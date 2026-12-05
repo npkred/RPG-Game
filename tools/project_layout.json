@@ -192,8 +192,16 @@
     },
     {
       "path": "builds",
-      "purpose": "Exported game builds. Contents are never committed to git and are ignored by Godot.",
+      "purpose": "Exported game builds, one sub-folder per system. Contents are never committed to git and are ignored by Godot.",
       "godot_ignored": true
+    },
+    {
+      "path": "builds/windows",
+      "purpose": "Where the export preset \"Windows Desktop\" writes the game (rpg_game.exe and rpg_game.pck belong together)."
+    },
+    {
+      "path": "builds/linux",
+      "purpose": "Where the export preset \"Linux\" writes the game."
     }
   ]
 }

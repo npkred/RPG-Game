@@ -217,6 +217,8 @@ gdscript_step() {
         echo "      gdlint: some scripts break the code style rules:"
         show_output
         echo "      How to fix: each line above names file:line and the rule. Correct the code there."
+        echo "      \"unused-argument\" (usual in a script fresh from the Godot editor): put an"
+        echo "      underscore in front of that name (delta -> _delta), or delete the empty function."
     fi
     if [ "$bad" -eq 1 ]; then
         record FAIL "$number" "$title"

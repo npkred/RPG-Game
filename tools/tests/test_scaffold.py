@@ -877,9 +877,14 @@ class RealLayoutTests(ProjectCase):
 
     def test_builds_placeholders_exist_for_the_gitignore_exceptions(self):
         self.assertEqual(self.run_tool()[0], 0)
-        if "builds" in scaffold.load_layout(self.root).by_path:
-            self.assertTrue(self.path("builds/.gitkeep").is_file())
+        paths = [folder.path for folder in scaffold.load_layout(self.root).folders]
+        if "builds" in paths:
             self.assertTrue(self.path("builds/.gdignore").is_file())
+            inside = [path for path in paths if path == "builds" or path.startswith("builds/")]
+            leaves = [path for path in inside if not any(other.startswith(path + "/") for other in inside)]
+            self.assertTrue(leaves)
+            for leaf in leaves:
+                self.assertTrue(self.path(leaf + "/.gitkeep").is_file(), leaf)
 
 
 class CommandLineTests(ProjectCase):

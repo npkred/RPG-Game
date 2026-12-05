@@ -41,7 +41,7 @@ CI (`.github/workflows/ci.yml`) reruns these checks on every push and, in its `g
 
 The Godot editor does this safely. From a shell, do all of it yourself:
 
-1. `git mv` the file and its sidecar (`<file>.import` or `<file>.uid`) together. Do not edit the sidecar's contents.
+1. `git mv` the file and its sidecar (`<file>.import` or `<file>.uid`) together. Do not edit the sidecar's contents. A moved `.import` still names the old path inside; Godot rewrites those path lines the next time the project is opened. Tell the owner that this later change is expected and gets committed.
 2. Update every reference to the old path: `grep -rn "res://old/path" project.godot src assets data tests`.
 3. Re-run `python3 tools/validate_project.py`. REF001, REF002 and SIDE001 must be gone.
 
@@ -51,7 +51,9 @@ When deleting a file, delete its sidecar and remove every reference too.
 
 - Never invent or hand-write a `uid://` value. Copy one only from the `.uid` / `.import` file or scene header that already declares it; otherwise leave the `uid=` attribute out. Godot then loads by `res://` path and adds UIDs when the scene is next saved in the editor.
 - Never create `.import` / `.uid` files by hand and never copy one to another file (duplicate IDs fail as UID001).
-- Keep hand-written `.tscn` / `.tres` files minimal and valid: a `[gd_scene format=3]` header, one `[ext_resource type="..." path="res://..." id="..."]` per dependency with unique ids, then the nodes, storing only non-default properties. Use `src/main/main.tscn` as the pattern.
+- Keep hand-written `.tscn` / `.tres` files minimal and valid, storing only non-default properties. A `.tscn` has a `[gd_scene format=3]` header, one `[ext_resource type="..." path="res://..." id="..."]` per dependency with unique ids, then the nodes. Use `src/main/main.tscn` as the pattern.
+- A `.tres` starts with `[gd_resource type="<BuiltInClass>" format=3]` instead (`type="Resource"` for a custom data script, which is then attached with an `ext_resource` line and `script = ExtResource("...")`), followed by one `[resource]` section holding the properties. A `gd_scene` header in a `.tres` does not load as a resource.
+- A Control node that stores anchors (`anchors_preset`, `anchor_*`) needs `layout_mode` on the line above them, as the editor writes it: `3` when the parent is not a Control, `1` under a plain Control, `2` inside a Container.
 - Every `res://` path must match the real file exactly, including letter case.
 - Game data is `.tres` or `.json` (plus `.csv` / `.po` translations). Plain `.txt` / `.cfg` are rejected in `data/` (PLACE001) because Godot leaves them out of exported builds.
 

@@ -4,10 +4,10 @@
 #   validate  fast checks that need no game engine: tool self-tests, folder
 #             layout, the project validator and GDScript formatting / style.
 #   godot     the real Godot engine (exact version from the file .godot-version)
-#             imports the project, loads every script / scene / resource and
-#             starts the game for a moment (tools/godot_check.sh). It then
-#             proves that this check really catches broken files
-#             (tools/godot_check_selftest.sh).
+#             imports the project, loads every script / scene / resource,
+#             starts the game for a moment, exports it and starts the exported
+#             game (tools/godot_check.sh). It then proves that this check
+#             really catches broken files (tools/godot_check_selftest.sh).
 #
 # The same checks run on your own computer with:  tools/check_all.sh
 name: CI
@@ -21,10 +21,11 @@ on:
 permissions:
   contents: read
 
-# A newer run for the same branch / pull request cancels the older one.
+# A newer run for the same branch / pull request cancels the older one. On the
+# default branch nothing is cancelled: every push there gets its own verdict.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 defaults:
   run:
@@ -76,9 +77,9 @@ jobs:
         run: gdlint src tests
 
   godot:
-    name: Godot engine (import, load every file, smoke run)
+    name: Godot engine (import, load every file, run, export)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out the project
         uses: actions/checkout@v7
@@ -137,31 +138,37 @@ jobs:
 
       # Started with "bash" so that it works even if the file lost its
       # executable flag. Each Godot call may take 8 minutes at most, so the
-      # three calls of this step need 24 minutes in the very worst case.
+      # five calls of this step need 40 minutes in the very worst case.
+      # Strict mode: on GitHub the game must not print a single engine error
+      # line, whether the check has a rule for that line or not.
       - name: Godot engine checks (tools/godot_check.sh)
         env:
           GODOT_VERSION: ${{ steps.version.outputs.version }}
           GODOT_CHECK_LOG_DIR: ${{ runner.temp }}/godot-check-logs
           GODOT_CHECK_TIMEOUT: "480"
+          GODOT_CHECK_STRICT: "1"
         run: |
           export GODOT="${HOME}/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64"
           bash tools/godot_check.sh
 
-      # A check that can never fail protects nothing. This step breaks
-      # throwaway copies of the project on purpose (bad script, missing file,
-      # broken image, ...) and requires the engine check to catch every one.
+      # A check that can never fail protects nothing. This step builds tiny
+      # throwaway projects that are broken on purpose (bad script, missing
+      # file, broken image, a file missing from the export, ...) and requires
+      # the engine check to catch every one. It never touches the real game.
       # If this step is red, tools/godot_check.sh needs fixing, not the game.
       - name: Prove the engine check catches broken files (self-test)
         env:
           GODOT_VERSION: ${{ steps.version.outputs.version }}
           GODOT_CHECK_LOG_DIR: ${{ runner.temp }}/godot-check-logs
-          GODOT_CHECK_TIMEOUT: "60"
+          GODOT_CHECK_TIMEOUT: "120"
         run: |
           export GODOT="${HOME}/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64"
           bash tools/godot_check_selftest.sh
 
-      - name: Upload the Godot logs (only when the checks failed)
-        if: ${{ failure() }}
+      # Also when the job was stopped (time limit): the logs are then the
+      # only way to see where Godot got stuck.
+      - name: Upload the Godot logs (only when the checks failed or were stopped)
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: godot-check-logs

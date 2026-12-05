@@ -244,6 +244,12 @@ Two small programs from the `gdtoolkit` package keep script code tidy.
   one-time setup script (see the next section) can do this for you.
 - When gdformat reports a file, run `gdformat src tests` and it fixes the
   file itself.
+- A script fresh from the Godot editor fails both checks. That is expected:
+  the editor's starting text (`pass # Replace with function body.` and an
+  empty `_process(delta)`) does not follow the style rules. Run
+  `gdformat src tests`, then clear what gdlint still reports. For
+  `unused-argument`, put an underscore in front of the name (`delta` becomes
+  `_delta`), or delete the function if it is still empty.
 - If they are not installed on your PC, the local checks skip this step. The
   checks on GitHub always run it.
 
@@ -387,10 +393,18 @@ push again.
   1. Give the file its old name and place back, in the same file manager.
   2. Switch to Godot, then rename or move it there, in the FileSystem dock.
 - **Fix, if you want to keep the new name:**
-  1. Open each broken scene in Godot. In the dialog click **Fix
-     Dependencies** and pick the file at its new place. Save the scene.
+  1. Open each broken scene in Godot. In the dialog, every missing file has a
+     small folder icon at the right end of its line (its tooltip is
+     **Search**). Click it and pick the file at its new place. When every
+     line shows a green tick, click **Open**. Do not click **Open Anyway**:
+     that opens the scene with the links still broken.
   2. Run the health check. Correct the script lines it reports as `REF001`.
   3. Delete the leftover helper files it reports as `SIDE001`.
+
+A file that was moved outside Godot together with its `.import` helper file
+keeps working, but the helper file still names the old place. Godot corrects
+the path lines inside it the next time the project is opened, and git then
+shows that `.import` file as changed. This is expected. Commit it.
 
 ### Works on Windows, broken in the exported game
 
@@ -428,8 +442,11 @@ push again.
 - **Fix:** run `git rm -r --cached .godot`, then commit. This only makes git
   forget the folder. Nothing is deleted from your disk.
 
-Deleting the `.godot` folder itself is always safe: Godot rebuilds it the next
-time the project is opened.
+Deleting the `.godot` folder itself never harms the game's own files: Godot
+rebuilds its cache the next time the project is opened. Two things in it are
+not rebuilt: the editor's memory of open scenes and window layout, and any
+passwords or keys typed under **Project > Export...** (they are stored only
+in `.godot/export_credentials.cfg`). Note those down before deleting.
 
 ### Merge-conflict markers in a scene
 

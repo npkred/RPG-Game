@@ -15,10 +15,11 @@
 # that import settings and resource IDs are identical on every machine.
 
 # ---------------------------------------------------------------------------
-# Exported builds (the folder itself is kept, its contents are not)
+# Exported builds (the folders themselves are kept, their contents are not)
 # ---------------------------------------------------------------------------
-/builds/*
-!/builds/.gitkeep
+/builds/**
+!/builds/**/
+!/builds/**/.gitkeep
 !/builds/.gdignore
 *.pck
 *.apk

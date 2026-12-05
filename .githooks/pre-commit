@@ -124,6 +124,10 @@ if [ -n "$(staged_gd_files | head -n 1)" ]; then
             printf '%s\n' "$output"
             echo ""
             say "Some scripts break the code style rules (file:line and rule are listed above)."
+            say "Fix: open each file at the line shown and correct it, then 'git add' it again."
+            say "     A script fresh from the Godot editor usually shows \"unused-argument\": put"
+            say "     an underscore in front of that name (delta -> _delta), or delete the function"
+            say "     if it is still empty."
         fi
     fi
 fi

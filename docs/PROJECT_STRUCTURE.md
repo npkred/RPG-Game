@@ -111,10 +111,12 @@ instead (for example `py -3 tools/scaffold.py`).
 |   `-- reference/            Reference images, mood boards and concept sketches.
 |-- docs/                     Project documentation and design notes.
 |-- tools/                    Project health-check scripts (validator, scaffolder, CI helpers).
-`-- builds/                   Exported game builds.
+`-- builds/                   Exported game builds, one sub-folder per system.
+    |-- windows/              Where the export preset "Windows Desktop" writes the game (rpg_game.exe and rpg_game.pck belong together).
+    `-- linux/                Where the export preset "Linux" writes the game.
 ```
 
-The project has 77 folders in its layout.
+The project has 79 folders in its layout.
 
 ## Folder by folder
 
@@ -260,7 +262,9 @@ file type is fine here and the naming rule is not enforced.
 
 | Folder | What goes here | Allowed file types | Example file names |
 |---|---|---|---|
-| `builds/` | Exported game builds. Contents are never committed to git and are ignored by Godot. | anything (Godot ignores this folder) | - |
+| `builds/` | Exported game builds, one sub-folder per system. Contents are never committed to git and are ignored by Godot. | anything (Godot ignores this folder) | - |
+| `builds/windows/` | Where the export preset "Windows Desktop" writes the game (rpg_game.exe and rpg_game.pck belong together). | anything (Godot ignores this folder) | - |
+| `builds/linux/` | Where the export preset "Linux" writes the game. | anything (Godot ignores this folder) | - |
 
 ## Rules that apply in every folder
 

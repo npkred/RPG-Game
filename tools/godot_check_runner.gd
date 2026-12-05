@@ -7,7 +7,17 @@ extends SceneTree
 ## It loads every script (.gd), scene (.tscn) and resource (.tres) of the project
 ## once, exactly the way the running game would, and reports each file that Godot
 ## cannot load. Loading a scene also loads everything the scene points at, so
-## broken links between files are found too. Nothing is instantiated or run.
+## broken links between files are found too. Every scene is also built once
+## (instantiate) and thrown away again without being put into the game: that is
+## when Godot notices a node type that does not exist. _ready() never runs for
+## these scenes, only _init() of their scripts.
+##
+## One more thing does run: the autoloads. Godot creates them before this script
+## starts (main/main.cpp, Main::start) and runs their _ready() right after
+## _initialize() below has returned (scene/main/scene_tree.cpp,
+## SceneTree::initialize), although quit() was already called. No main scene is
+## loaded in this run, so get_tree().current_scene is null there. An autoload
+## whose _ready() needs the main scene prints a SCRIPT ERROR in this step only.
 ##
 ## Why this exists instead of "godot --check-only --script <file>" per script:
 ## in Godot 4.7 "--check-only" compiles the script BEFORE the autoload singletons
@@ -91,6 +101,22 @@ func _check_file(path: String) -> void:
 		# but it is not valid and so cannot be instantiated.
 		if not loaded_script.can_instantiate():
 			_report(path, "this script has an error (the reason is printed above)")
+	elif loaded is PackedScene:
+		_check_scene(path, loaded as PackedScene)
+
+
+func _check_scene(path: String, scene: PackedScene) -> void:
+	if not scene.can_instantiate():
+		_report(path, "this scene holds no nodes, so Godot cannot build it")
+		return
+	# Building the scene is what makes Godot print "Node X of type Y cannot be
+	# created" for a node type that does not exist (tools/godot_check.sh counts
+	# that line as a failure). The copy never enters the game, so no _ready().
+	var built: Node = scene.instantiate()
+	if built == null:
+		_report(path, "Godot could not build this scene (the reason is printed above)")
+		return
+	built.free()
 
 
 func _report(path: String, problem: String) -> void:

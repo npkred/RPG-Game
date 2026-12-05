@@ -3,7 +3,8 @@
 # Godot engine check  -  tools/godot_check.sh
 #
 # Lets the real Godot engine prove that the project opens, that every script,
-# scene and resource loads, and that the game starts. Run it from anywhere:
+# scene and resource loads, that the game starts, and that it can be exported
+# and still starts from the exported files. Run it from anywhere:
 #
 #     tools/godot_check.sh
 #
@@ -11,9 +12,17 @@
 #   1. Import      godot --headless --path . --import
 #                  Godot reads every asset, exactly as when the editor opens.
 #   2. Load check  godot --headless --path . --script tools/godot_check_runner.gd
-#                  Loads every .gd / .tscn / .tres outside addons/ once.
+#                  Loads every .gd / .tscn / .tres outside addons/ once. Godot
+#                  also starts the autoloads here (their _ready() runs), but
+#                  without a main scene.
 #   3. Smoke run   godot --headless --path . --quit-after <frames>
 #                  Starts the main scene and lets it run for a moment.
+#   4. Export      godot --headless --path . --export-pack <preset> <file.pck>
+#                  godot --headless --main-pack <file.pck> --quit-after <frames>
+#                  Packs the game the way "Project > Export" does, then starts
+#                  the game from that pack only, in an empty folder. This finds
+#                  files that work in the editor but are missing in the exported
+#                  game. Skipped while the project has no export_presets.cfg.
 # After each step the log is searched for script / parse / resource errors.
 #
 # Exit code:  0 = everything passed
@@ -26,9 +35,14 @@
 #   GODOT_CHECK_LOG_DIR   Folder for the log files. Default: a new temp folder.
 #   GODOT_CHECK_TIMEOUT   Seconds one Godot call may take. Default: 600.
 #   GODOT_CHECK_FRAMES    Frames the smoke run lasts. Default: 120.
-#   GODOT_CHECK_STRICT    Set to 1 to make steps 2 and 3 fail on ANY engine
-#                         "ERROR:" line, not only on the known script / resource
-#                         errors listed below.
+#   GODOT_CHECK_STRICT    Set to 1 to make steps 2 and 3 and the exported game
+#                         of step 4 fail on ANY engine "ERROR:" line, not only
+#                         on the known script / resource errors listed below.
+#                         GitHub runs the check this way.
+#   GODOT_CHECK_EXPORT_PRESET
+#                         Name of the export preset step 4 uses. Default: the
+#                         first preset for this computer's system (Linux,
+#                         Windows Desktop, macOS), else the first preset.
 #
 # -----------------------------------------------------------------------------
 # Engine facts this script relies on. All were read from the Godot 4.7.2-stable
@@ -53,6 +67,21 @@
 #                     in the way: only the editor's file scanner, the language
 #                     server and find-in-files look at .gdignore, the resource
 #                     loader never does.
+#   --export-pack <preset> <path>
+#                     starts the editor, waits for the import, writes only the
+#                     data pack (.pck) of that export preset and quits; exit
+#                     code 1 when the export failed (editor/editor_node.cpp,
+#                     EditorNode::_fs_changed). Unlike a full export it needs NO
+#                     export templates: the template check sits in the other
+#                     branch of that function.
+#   --main-pack <file>
+#                     runs the project stored in that pack. No project folder is
+#                     set then (core/config/project_settings.cpp, _setup), so a
+#                     "res://" file that is not inside the pack is looked up
+#                     relative to the current folder (core/io/file_access.cpp,
+#                     fix_path). Step 4 therefore starts the pack in a folder
+#                     that holds nothing else: a file missing from the pack is
+#                     really missing, as on a player's computer.
 #   --check-only      NOT used. With "--check-only --script x.gd" Godot compiles
 #                     x.gd and returns BEFORE the autoload singletons are
 #                     registered as script globals. The compiler then cannot find
@@ -102,24 +131,48 @@
 #   ERROR: Failed loading scene: res://x.tscn.        main scene (main/main.cpp)
 #   ERROR: Failed to instantiate an autoload, ...     (main/main.cpp)
 #   ERROR: Can't load script: <file>          the --script file itself
+#   ERROR: Node not found: "X" (relative to "/root/Main").
+#                                             $X / get_node("X") names a node that
+#                                             is not there (scene/main/node.cpp)
+#   ERROR: Error calling from signal 'x' to callable: ...
+#                                             a signal is connected to a function
+#                                             that is gone (core/object/object.cpp)
+#   ERROR: The InputMap action "x" doesn't exist.
+#                                             code asks for an input action that
+#                                             project.godot does not define
+#                                             (core/input/input_map.cpp)
+#   WARNING: Node X of type Y cannot be created. A placeholder will be created
+#            instead.                         a scene names a node type that does
+#                                             not exist, e.g. a Godot 3 name; the
+#                                             only WARNING that counts
+#                                             (scene/resources/packed_scene.cpp)
 #   SHADER ERROR: <msg>
 #   GODOT_CHECK_FAIL: <file> - <reason>       printed by godot_check_runner.gd
 #
 # Lines treated as failures in step 1 (FATAL_IMPORT below):
 #   ERROR: Error importing 'res://x.png'.     (editor_file_system.cpp)
+#   The quote after "importing" is part of the pattern on purpose: the lines
+#   "ERROR: Error importing CSV translation: ..." (a column of a translation
+#   table was skipped, resource_importer_csv_translation.cpp) are not failed
+#   imports and are only shown as a note.
 #   Script and resource errors in the IMPORT log are deliberately not counted:
 #   during the very first import the editor may load scripts before the global
 #   class_name list exists and print errors that disappear afterwards. Real
 #   script errors are caught reliably by step 2, which runs after the import.
 #
+# Step 4 (export): the export itself fails on Godot's exit code or when no pack
+#   was written; its log is only searched for notes, like the import log. The
+#   game started from the pack is judged exactly like the smoke run of step 3.
+#
 # Never counted (harmless noise):
-#   WARNING: ...                              all warnings
+#   WARNING: ...                              all other warnings
 #   ERROR: <n> resources still in use at exit shutdown bookkeeping (resource.cpp)
 #   Any other "ERROR:" line is shown as a note but does not fail the check,
-#   unless GODOT_CHECK_STRICT=1 is set (then it fails steps 2 and 3).
+#   unless GODOT_CHECK_STRICT=1 is set (then it fails steps 2 and 3 and the
+#   exported game of step 4).
 # =============================================================================
 
-# No "set -e" on purpose: this script must run all three steps and add up the
+# No "set -e" on purpose: this script must run all four steps and add up the
 # results even when one of them fails. Every command that may fail is checked.
 set -uo pipefail
 
@@ -128,10 +181,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 RUNNER_FILE="tools/godot_check_runner.gd"
 VERSION_FILE=".godot-version"
+PRESETS_FILE="export_presets.cfg"
 DONE_MARKER="GODOT_CHECK_DONE:"
 
-FATAL_GAME='^(SCRIPT ERROR: |SHADER ERROR: |GODOT_CHECK_FAIL: |ERROR: (Failed to load script .|Attempt to open script .|Failed loading resource: |Resource file not found: |No loader found for resource: |Failed loading scene: |Failed to instantiate an autoload|Can.t load script: |Cannot open file .|Unable to open file: |Parse Error: |.+:[0-9]+ - Parse Error: ))'
-FATAL_IMPORT='^ERROR: Error importing '
+FATAL_GAME='^(SCRIPT ERROR: |WARNING: Node .+ cannot be created. A placeholder|SHADER ERROR: |GODOT_CHECK_FAIL: |ERROR: (Failed to load script .|Attempt to open script .|Failed loading resource: |Resource file not found: |No loader found for resource: |Failed loading scene: |Failed to instantiate an autoload|Can.t load script: |Cannot open file .|Unable to open file: |Parse Error: |.+:[0-9]+ - Parse Error: |Node not found: |Error calling from signal .|The InputMap action .))'
+FATAL_IMPORT="^ERROR: Error importing '"
 ANY_ERROR='^(ERROR|SCRIPT ERROR|SHADER ERROR|UNKNOWN ERROR): '
 HARMLESS='^ERROR: [0-9]+ resources still in use at exit'
 
@@ -152,15 +206,18 @@ TIMEOUT_HAS_KILL_OPTION=0
 RUN_STATUS=0
 RUN_TIMED_OUT=0
 RUN_COUNT=0
+LOG_DIR_IS_TEMP=0
 STEPS_FAILED=0
-STEPS_TOTAL=3
+STEPS_SKIPPED=0
+STEPS_TOTAL=4
 
 usage() {
     cat <<'EOF'
 Usage: tools/godot_check.sh
 
 Lets the Godot engine check the project: import all assets, load every
-script / scene / resource, and start the main scene for a moment.
+script / scene / resource, start the main scene for a moment, then export
+the game as a data pack and start it once more from that pack.
 
 Exit code: 0 = passed, 1 = problems found, 2 = Godot not found / cannot run.
 
@@ -169,7 +226,10 @@ Optional environment variables:
   GODOT_CHECK_LOG_DIR   folder for the log files (default: a new temp folder)
   GODOT_CHECK_TIMEOUT   seconds one Godot call may take (default: 600)
   GODOT_CHECK_FRAMES    frames the smoke run lasts (default: 120)
-  GODOT_CHECK_STRICT    1 = steps 2 and 3 fail on any engine "ERROR:" line
+  GODOT_CHECK_STRICT    1 = the game fails on any engine "ERROR:" line
+  GODOT_CHECK_EXPORT_PRESET
+                        export preset for step 4 (default: the first preset
+                        for this computer's system, else the first preset)
 
 Example:
   GODOT="/path/to/Godot_v4.7.2-stable_linux.x86_64" tools/godot_check.sh
@@ -468,9 +528,10 @@ print_timeout_help() {
     echo "      If the game itself never stops (an endless loop in a script), fix that script."
 }
 
-# print_notes <fatal pattern> <import|game>: other engine "ERROR:" lines.
-# They are only shown, except in strict mode, where they fail steps 2 and 3
-# (never step 1: see "Lines treated as failures in step 1" at the top).
+# print_notes <fatal pattern> <import|export|game>: other engine "ERROR:" lines.
+# They are only shown, except in strict mode, where they fail the game runs of
+# steps 2, 3 and 4 (never the import or the export itself, which run the
+# editor: see "Lines treated as failures in step 1" at the top).
 # Returns 1 when strict mode counted some as failures.
 print_notes() {
     local others
@@ -487,6 +548,9 @@ print_notes() {
         echo "      Note: ${others} other engine error line(s) were printed during the import. They are"
         echo "      NOT counted: the first import often prints errors that mean nothing, and real"
         echo "      script or resource problems are caught by steps 2 and 3."
+    elif [ "$2" = "export" ]; then
+        echo "      Note: ${others} engine error line(s) were printed while exporting. The export"
+        echo "      itself succeeded, so they are NOT counted, but have a look:"
     else
         echo "      Note: ${others} other engine error line(s) were printed. They are NOT counted as a"
         echo "      failure (set GODOT_CHECK_STRICT=1 to count them), but have a look:"
@@ -509,7 +573,7 @@ step_failed() {
 }
 
 # ---------------------------------------------------------------------------
-# The three steps
+# The four steps
 # ---------------------------------------------------------------------------
 
 step_import() {
@@ -571,6 +635,9 @@ step_load_check() {
         echo "      same line in red) and correct it. \"referenced non-existent resource\" or"
         echo "      \"Failed loading resource\" means a file was moved, renamed or deleted: put it"
         echo "      back, or open the scene in Godot and pick the file again."
+        echo "      An error at \"_ready\" of an autoload script that shows up only in this step:"
+        echo "      autoloads are started here without the main scene, so that _ready() must not"
+        echo "      rely on get_tree().current_scene (check it for null first)."
     fi
     if [ "$RUN_TIMED_OUT" -eq 0 ] && [ "$problems" -eq 0 ]; then
         if [ -z "$summary" ]; then
@@ -637,6 +704,185 @@ step_smoke_run() {
     fi
 }
 
+# list_export_presets: prints one line "<platform><TAB><name>" for every export
+# preset in export_presets.cfg, in file order.
+list_export_presets() {
+    tr -d '\r' <"$PRESETS_FILE" | awk '
+        function emit() {
+            if (in_preset && preset_name != "" && preset_platform != "") {
+                print preset_platform "\t" preset_name
+            }
+            preset_name = ""
+            preset_platform = ""
+        }
+        /^\[/ {
+            emit()
+            in_preset = ($0 ~ /^\[preset\.[0-9]+\][ \t]*$/)
+            next
+        }
+        in_preset && /^name="/ {
+            value = $0
+            sub(/^name="/, "", value)
+            sub(/"[ \t]*$/, "", value)
+            preset_name = value
+            next
+        }
+        in_preset && /^platform="/ {
+            value = $0
+            sub(/^platform="/, "", value)
+            sub(/"[ \t]*$/, "", value)
+            preset_platform = value
+            next
+        }
+        END { emit() }
+    '
+}
+
+# host_export_platform: Godot's name of the export platform that matches this
+# computer, or nothing when unknown.
+host_export_platform() {
+    case "$(uname -s 2>/dev/null)" in
+        Linux*) echo "Linux" ;;
+        Darwin*) echo "macOS" ;;
+        MINGW* | MSYS* | CYGWIN*) echo "Windows Desktop" ;;
+    esac
+}
+
+# pick_export_preset <preset list>: prints the name of the preset to use.
+# Returns 1 when GODOT_CHECK_EXPORT_PRESET names a preset that does not exist.
+pick_export_preset() {
+    local presets="$1" wanted_name="${GODOT_CHECK_EXPORT_PRESET:-}" host picked
+    if [ -n "$wanted_name" ]; then
+        picked="$(printf '%s\n' "$presets" | awk -F '\t' -v wanted="$wanted_name" '$2 == wanted { print $2; exit }')"
+        [ -n "$picked" ] || return 1
+        printf '%s\n' "$picked"
+        return 0
+    fi
+    host="$(host_export_platform)"
+    picked=""
+    if [ -n "$host" ]; then
+        picked="$(printf '%s\n' "$presets" | awk -F '\t' -v wanted="$host" '$1 == wanted { print $2; exit }')"
+    fi
+    if [ -z "$picked" ]; then
+        picked="$(printf '%s\n' "$presets" | awk -F '\t' 'NR == 1 { print $2 }')"
+    fi
+    printf '%s\n' "$picked"
+}
+
+step_export_check() {
+    local export_log="$LOG_DIR/4_export.log" game_log="$LOG_DIR/4_exported_game.log"
+    local pack_dir="$LOG_DIR/exported_game" pack_name="game.pck"
+    local presets preset problems failed=0 exported=0
+
+    step_header 4 "Export check: the game is packed as for a release, then started from that pack"
+    if [ ! -f "$PRESETS_FILE" ]; then
+        STEPS_SKIPPED=$((STEPS_SKIPPED + 1))
+        echo "      SKIPPED - this project has no export presets yet (file $PRESETS_FILE)."
+        echo "      To switch this check on: in Godot open Project > Export..., add a preset,"
+        echo "      close the window and commit the new file $PRESETS_FILE."
+        return 0
+    fi
+
+    presets="$(list_export_presets)" || scan_failed
+    if [ -z "$presets" ]; then
+        echo "      The file $PRESETS_FILE holds no export preset that could be read."
+        echo "      How to fix: in Godot open Project > Export..., add a preset (or delete the"
+        echo "      file if the game should not be exported yet), then commit the result."
+        in_github_actions && echo "::error file=${PRESETS_FILE},title=Godot export check::${PRESETS_FILE} holds no export preset that could be read."
+        step_failed "export check"
+        return 0
+    fi
+    if ! preset="$(pick_export_preset "$presets")"; then
+        echo "      GODOT_CHECK_EXPORT_PRESET is \"${GODOT_CHECK_EXPORT_PRESET:-}\", but $PRESETS_FILE has no preset"
+        echo "      with that name. It has:"
+        printf '%s\n' "$presets" | awk -F '\t' '{ print "        \"" $2 "\"" }'
+        step_failed "export check"
+        return 0
+    fi
+    echo "      Export preset: \"$preset\""
+
+    rm -rf "$pack_dir"
+    if ! mkdir -p "$pack_dir"; then
+        echo "      Cannot create the folder \"$pack_dir\" for the exported pack."
+        step_failed "export check"
+        return 0
+    fi
+
+    # --- 4a: export the data pack ---
+    run_godot "$TIMEOUT_SECS" "$export_log" --headless --path . --export-pack "$preset" "$pack_dir/$pack_name"
+    clean_log "$export_log"
+    if [ "$RUN_TIMED_OUT" -eq 1 ]; then
+        failed=1
+        print_timeout_help "$TIMEOUT_SECS"
+        in_github_actions && echo "::error title=Godot export check::Godot did not finish exporting within ${TIMEOUT_SECS} seconds."
+    elif [ "$RUN_STATUS" -ne 0 ] || [ ! -s "$pack_dir/$pack_name" ]; then
+        failed=1
+        echo "      Godot could not export the project with the preset \"$preset\" (exit code ${RUN_STATUS})."
+        problems="$(count_lines "$ANY_ERROR" "$HARMLESS")" || scan_failed
+        if [ "$problems" -gt 0 ]; then
+            echo "      Error lines of the export:"
+            print_blocks "$MAX_BLOCKS_SHOWN" "$ANY_ERROR" "$HARMLESS"
+        else
+            print_log_tail
+        fi
+        echo "      How to fix: the lines above say what stopped the export. Try the same in Godot:"
+        echo "      Project > Export..., select \"$preset\", click \"Export PCK/ZIP...\". The window"
+        echo "      shows the same problem with more detail."
+        in_github_actions && echo "::error title=Godot export check::Godot could not export the project with the preset \"${preset}\". See the log of this step."
+    else
+        exported=1
+        print_notes "$FATAL_IMPORT" export
+    fi
+
+    # --- 4b: start the game from the pack, in a folder that holds nothing else ---
+    if [ "$exported" -eq 1 ]; then
+        if ! cd "$pack_dir"; then
+            echo "      Cannot open the folder \"$pack_dir\"."
+            failed=1
+        else
+            run_godot "$TIMEOUT_SECS" "$game_log" --headless --main-pack "$pack_name" --quit-after "$SMOKE_FRAMES"
+            cd "$ROOT" || exit 2
+            clean_log "$game_log"
+            problems="$(count_lines "$FATAL_GAME")" || scan_failed
+
+            if [ "$RUN_TIMED_OUT" -eq 1 ]; then
+                failed=1
+                print_timeout_help "$TIMEOUT_SECS"
+                in_github_actions && echo "::error title=Godot export check::The exported game did not stop within ${TIMEOUT_SECS} seconds."
+            fi
+            if [ "$problems" -gt 0 ]; then
+                failed=1
+                echo "      The exported game printed ${problems} error line(s) while starting:"
+                print_blocks "$MAX_BLOCKS_SHOWN" "$FATAL_GAME"
+                print_annotations "Godot export check" "$FATAL_GAME"
+                echo "      How to fix: if step 3 passed, the game works in the editor but not once it is"
+                echo "      exported. The usual reasons: a file the game loads is not part of the export"
+                echo "      (Godot does not pack .txt or .cfg files, files in folders with a .gdignore,"
+                echo "      or files the preset's exclude filter names), or the capital letters of a"
+                echo "      file name differ from the path written in the code (exported games are"
+                echo "      strict about that). Use .json or .tres for data the game reads."
+            fi
+            if [ "$RUN_TIMED_OUT" -eq 0 ] && [ "$RUN_STATUS" -ne 0 ] && [ "$problems" -eq 0 ]; then
+                failed=1
+                echo "      The exported game stopped with exit code ${RUN_STATUS}."
+                print_log_tail
+                in_github_actions && echo "::error title=Godot export check::The exported game stopped with exit code ${RUN_STATUS}. See the log of this step."
+            fi
+            if ! print_notes "$FATAL_GAME" game; then
+                failed=1
+            fi
+        fi
+    fi
+    # The pack can be big and is of no use after the check.
+    rm -rf "$pack_dir"
+
+    if [ "$failed" -eq 1 ]; then
+        step_failed "export check (logs: 4_export.log and 4_exported_game.log in $LOG_DIR)"
+    else
+        step_passed "exported with the preset \"$preset\" and started from the pack"
+    fi
+}
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -696,6 +942,7 @@ main() {
             echo "godot_check: cannot create a temporary folder for the logs." >&2
             return 2
         fi
+        LOG_DIR_IS_TEMP=1
     fi
     CLEAN_LOG="$LOG_DIR/.cleaned.tmp"
 
@@ -715,7 +962,11 @@ main() {
     echo "Godot engine check (tools/godot_check.sh)"
     echo "  Godot program : $GODOT_BIN"
     echo "  Godot version : $got"
-    echo "  Log files     : $LOG_DIR"
+    if [ "$LOG_DIR_IS_TEMP" -eq 1 ]; then
+        echo "  Log files     : $LOG_DIR (deleted again when every check passes)"
+    else
+        echo "  Log files     : $LOG_DIR"
+    fi
 
     # .godot-version says "4.7.2-stable"; Godot itself prints
     # "4.7.2.stable.official.<commit>" (main/main.cpp, get_full_version_string).
@@ -742,6 +993,7 @@ main() {
     step_import
     step_load_check
     step_smoke_run
+    step_export_check
     rm -f "$CLEAN_LOG"
 
     echo ""
@@ -749,7 +1001,16 @@ main() {
         echo "RESULT: FAIL - ${STEPS_FAILED} of ${STEPS_TOTAL} Godot checks failed. Read the lines above; full logs: $LOG_DIR"
         return 1
     fi
-    echo "RESULT: PASS - Godot imported the project, loaded every file and started the game."
+    if [ "$LOG_DIR_IS_TEMP" -eq 1 ]; then
+        rm -rf "$LOG_DIR"
+    fi
+    if [ "$STEPS_SKIPPED" -gt 0 ]; then
+        echo "RESULT: PASS - Godot imported the project, loaded every file and started the game."
+        echo "        (The export check was skipped: no $PRESETS_FILE yet.)"
+    else
+        echo "RESULT: PASS - Godot imported the project, loaded every file, started the game,"
+        echo "        exported it and started the exported game."
+    fi
     return 0
 }
 
