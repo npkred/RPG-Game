@@ -1,0 +1,8 @@
+# Python packages used by the project's check tools (not by the game itself).
+# Install with:  tools/setup_dev.sh   (Windows: tools\setup_dev.bat)
+#           or:  python3 -m pip install -r tools/requirements.txt
+#
+# gdtoolkit provides "gdformat" (formats GDScript) and "gdlint" (style checks).
+# The version is pinned so that every computer and GitHub format scripts the
+# same way. gdtoolkit 4.5.x understands the GDScript of Godot 4.5 and newer.
+gdtoolkit==4.5.0

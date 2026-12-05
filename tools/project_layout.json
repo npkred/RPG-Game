@@ -23,7 +23,7 @@
     "script": ["gd"],
     "scene": ["tscn"],
     "resource": ["tres"],
-    "data": ["json", "csv", "cfg", "txt", "po"]
+    "data": ["json", "csv", "po"]
   },
   "godot_sidecar_extensions": ["import", "uid"],
   "always_allowed_filenames": [".gitkeep", ".gdignore", "README.md"],
@@ -42,7 +42,7 @@
   "folders": [
     {
       "path": "addons",
-      "purpose": "Third-party Godot plugins installed from the Asset Library. Never hand-edit; exempt from this project's naming and placement rules.",
+      "purpose": "Third-party Godot plugins installed from the Asset Store (the AssetLib tab in older Godot versions). Never hand-edit; exempt from this project's naming and placement rules.",
       "exempt": true
     },
 

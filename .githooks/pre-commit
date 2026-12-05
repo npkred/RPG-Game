@@ -1,0 +1,142 @@
+#!/bin/sh
+# =============================================================================
+# Git pre-commit hook: a quick project check before every commit.
+#
+# Switched on once per computer by tools/setup_dev.sh (Windows:
+# tools\setup_dev.bat), which runs:   git config core.hooksPath .githooks
+#
+# What it does (normally well under two seconds):
+#   1. python tools/validate_project.py --quiet     the whole project
+#   2. gdformat --check and gdlint                  only the .gd files that are
+#      part of this commit, and only when gdtoolkit is installed
+#
+# The commit is stopped when a check finds an error. When Python is not
+# installed the hook only prints a notice and lets the commit through (GitHub
+# runs the same checks again on every push).
+#
+# Good to know:
+#   - The checks look at the files as they are on disk right now.
+#   - Emergency exit:  git commit --no-verify   skips this hook.
+#
+# Written for plain POSIX sh so that it also runs in Git for Windows.
+# =============================================================================
+
+say() {
+    printf '[pre-commit] %s\n' "$*"
+}
+
+python_works() {
+    # True when the command starts a Python 3.8+ (also rejects the Windows
+    # "python3" placeholder that only opens the Microsoft Store).
+    "$@" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1
+}
+
+staged_gd_files() {
+    # .gd files added / changed in this commit, outside addons/ (third-party
+    # code). $1 is passed on to git: "-z" separates the names with NUL bytes so
+    # that names with spaces survive. Works for the very first commit too:
+    # without a HEAD, git compares against an empty project.
+    git diff --cached --name-only --diff-filter=ACMR "$@" -- '*.gd' ':(exclude)addons'
+}
+
+top="$(git rev-parse --show-toplevel 2>/dev/null)"
+if [ -z "$top" ] || ! cd "$top"; then
+    say "NOTICE: could not find the project folder, so the project check was skipped."
+    exit 0
+fi
+
+# --- find Python: private .venv first, then python3, python, "py -3" ---------
+PY=""
+if [ -x .venv/bin/python ] && python_works .venv/bin/python; then
+    PY=".venv/bin/python"
+elif [ -x .venv/Scripts/python.exe ] && python_works .venv/Scripts/python.exe; then
+    PY=".venv/Scripts/python.exe"
+elif python_works python3; then
+    PY="python3"
+elif python_works python; then
+    PY="python"
+elif python_works py -3; then
+    PY="py -3"
+fi
+
+if [ -z "$PY" ]; then
+    say "NOTICE: Python 3 was not found, so the project check was skipped."
+    say "        The commit goes ahead; GitHub will run the checks after you push."
+    say "        To get the check here too, install Python from https://www.python.org/downloads/"
+    exit 0
+fi
+if [ ! -f tools/validate_project.py ]; then
+    say "NOTICE: tools/validate_project.py is missing, so the project check was skipped."
+    exit 0
+fi
+
+failed=0
+
+# --- 1. project validator ----------------------------------------------------
+# $PY is split into words on purpose ("py -3").
+# shellcheck disable=SC2086
+output="$($PY tools/validate_project.py --quiet 2>&1)"
+status=$?
+if [ "$status" -ne 0 ]; then
+    failed=1
+    printf '%s\n' "$output"
+    echo ""
+    if [ "$status" -eq 1 ]; then
+        say "The project check found problems (listed above, each with a \"fix:\" line)."
+    else
+        say "The project check itself could not run (see the message above)."
+    fi
+fi
+
+# --- 2. GDScript format + style, staged .gd files only -----------------------
+if [ -n "$(staged_gd_files | head -n 1)" ]; then
+    GDFORMAT=""
+    GDLINT=""
+    # shellcheck disable=SC2086
+    if $PY -c 'import importlib.util, sys; sys.exit(0 if importlib.util.find_spec("gdtoolkit") else 1)' >/dev/null 2>&1; then
+        GDFORMAT="$PY -m gdtoolkit.formatter"
+        GDLINT="$PY -m gdtoolkit.linter"
+    elif command -v gdformat >/dev/null 2>&1 && command -v gdlint >/dev/null 2>&1; then
+        GDFORMAT="gdformat"
+        GDLINT="gdlint"
+    fi
+
+    if [ -z "$GDFORMAT" ]; then
+        say "NOTICE: gdtoolkit is not installed, so GDScript formatting was not checked."
+        say "        Install it once with: tools/setup_dev.sh   (Windows: tools\\setup_dev.bat)"
+    else
+        # shellcheck disable=SC2086
+        output="$(staged_gd_files -z | xargs -0 $GDFORMAT --check 2>&1)"
+        status=$?
+        if [ "$status" -ne 0 ]; then
+            failed=1
+            printf '%s\n' "$output"
+            echo ""
+            say "Some scripts are not formatted the standard way (listed above)."
+            say "Fix: run   $GDFORMAT <file>   for each file named above (it rewrites the"
+            say "     file for you), then 'git add' the file again."
+        fi
+        # shellcheck disable=SC2086
+        output="$(staged_gd_files -z | xargs -0 $GDLINT 2>&1)"
+        status=$?
+        if [ "$status" -ne 0 ]; then
+            failed=1
+            printf '%s\n' "$output"
+            echo ""
+            say "Some scripts break the code style rules (file:line and rule are listed above)."
+        fi
+    fi
+fi
+
+if [ "$failed" -ne 0 ]; then
+    echo ""
+    say "COMMIT STOPPED - nothing was committed and none of your work is lost."
+    say "  1. Fix the problems listed above."
+    say "  2. Stage the files again (git add) and commit again."
+    say "  See everything in detail:  $PY tools/validate_project.py   or   tools/check_all.sh"
+    say "  Emergency only:  git commit --no-verify   skips this check (GitHub still runs it)."
+    exit 1
+fi
+
+say "OK - project check passed."
+exit 0

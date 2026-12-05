@@ -1,0 +1,288 @@
+# Asset guide
+
+How to add art, sound and other files to the game without breaking anything.
+For the complete folder list see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
+When something has already gone wrong, see
+[BUILD_SAFETY.md](BUILD_SAFETY.md#troubleshooting).
+
+Contents:
+
+1. [Where does my file go?](#1-where-does-my-file-go)
+2. [Naming rules](#2-naming-rules)
+3. [File formats](#3-file-formats)
+4. [Pixel-art settings](#4-pixel-art-settings)
+5. [Adding a new asset safely](#5-adding-a-new-asset-safely)
+6. [Renaming or moving something safely](#6-renaming-or-moving-something-safely)
+7. [The .import and .uid helper files](#7-the-import-and-uid-helper-files)
+8. [raw_assets/ versus assets/](#8-raw_assets-versus-assets)
+9. [Data files](#9-data-files)
+
+## 1. Where does my file go?
+
+| I have ... | It goes in | Format |
+|---|---|---|
+| A sprite or animation sheet for the hero | `assets/sprites/player/` | PNG |
+| A sprite for a villager or shopkeeper | `assets/sprites/npcs/` | PNG |
+| A sprite for a regular enemy | `assets/sprites/enemies/` | PNG |
+| A sprite for a boss or mini-boss | `assets/sprites/bosses/` | PNG |
+| A pickup as it looks in the world (heart, key, upgrade) | `assets/sprites/items/` | PNG |
+| A weapon or projectile (sword, arrow, beam, bomb) | `assets/sprites/weapons/` | PNG |
+| A door, chest, switch, save point, breakable block | `assets/sprites/objects/` | PNG |
+| A hit spark, explosion, dust puff | `assets/sprites/effects/` | PNG |
+| A tile sheet | `assets/tilesets/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | PNG |
+| A sky, parallax layer or backdrop | `assets/backgrounds/` | PNG |
+| HUD art (hearts, meters, item slots) | `assets/ui/hud/` | PNG |
+| Title screen, menu or dialogue-box art | `assets/ui/menus/` | PNG |
+| An item, ability or button icon | `assets/ui/icons/` | PNG |
+| A character portrait for dialogue | `assets/ui/portraits/` | PNG |
+| Map or minimap art | `assets/ui/map/` | PNG |
+| A music track | `assets/audio/music/` | OGG |
+| A short sound effect | `assets/audio/sfx/` + `player/`, `enemies/`, `weapons/`, `items/`, `objects/`, `ui/` or `environment/` | WAV |
+| A long looping background sound (wind, rain) | `assets/audio/ambience/` | OGG |
+| A font | `assets/fonts/` | TTF or OTF |
+| A shader | `assets/shaders/` | `.gdshader` |
+| Item, ability or enemy numbers (stats) | `data/items/`, `data/abilities/`, `data/enemies/` | `.tres` |
+| Dialogue or story text | `data/dialogue/` | `.json` |
+| A translation table | `data/localization/` | `.csv` |
+| A scene or a script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
+| An Aseprite, Photoshop, Krita or audio project file | `raw_assets/` + `sprites/`, `tilesets/`, `ui/` or `audio/` | any |
+| A reference picture or concept sketch | `raw_assets/reference/` | any |
+| A Godot plugin made by someone else | `addons/` | as shipped |
+
+Three things to know:
+
+- **No loose files in `assets/` itself.** Media always goes into one of its
+  sub-folders. The health check reports a misplaced file as `PLACE001` and
+  names the folder it belongs in.
+- **You may create your own sub-folders** inside any folder above, for example
+  `assets/sprites/enemies/slime/`. They follow the same rules as the folder
+  they sit in.
+- **No folder fits?** Do not create a new folder at the top of the project by
+  hand. Add it to the folder plan instead: see "How to add a new folder" in
+  [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
+
+## 2. Naming rules
+
+**Lowercase letters, digits and underscores only.** No spaces, no capital
+letters, no hyphens, and only one dot: the one before the file extension. The
+extension is lowercase too.
+
+| Bad | What is wrong | Good |
+|---|---|---|
+| `Player_Walk.png` | capital letters | `player_walk.png` |
+| `player walk.png` | a space | `player_walk.png` |
+| `player-walk.png` | a hyphen | `player_walk.png` |
+| `player.walk.png` | an extra dot | `player_walk.png` |
+| `player_walk.PNG` | capital letters in the extension | `player_walk.png` |
+| `_player_walk.png` | starts with an underscore | `player_walk.png` |
+
+Why so strict: Windows treats `Player.png` and `player.png` as the same file.
+The exported game does not. A name that works while you test on Windows can
+fail after export. All-lowercase names remove that whole kind of problem.
+
+Habits that keep names easy to find (conventions, not checked by the tools):
+
+- Start with the subject, then the action or variant: `slime_hop.png`,
+  `slime_hit.wav`, `door_locked.png`, `chest_open.png`.
+- Number with a leading zero so files sort correctly:
+  `dungeon_01_entrance.tscn`, `cave_02_shaft.tscn`.
+- Give a scene and its script the same name: `slime.tscn` and `slime.gd`.
+
+The naming rule is checked in `assets/`, `data/`, `src/` and `tests/`. It is
+not checked in `raw_assets/`, `docs/`, `tools/`, `builds/` and `addons/`.
+Folder names follow the same rule.
+
+## 3. File formats
+
+| Kind of file | Use | Why |
+|---|---|---|
+| Sprites, tiles, UI art | **PNG** | Keeps every pixel exactly as drawn and supports transparency. Do not use JPG for pixel art: it smears the edges and has no transparency. |
+| Short sound effects | **WAV** | The cheapest format for the computer to play, so many sounds can play at once. |
+| Music, ambience, long loops | **OGG** (Ogg Vorbis) | Far smaller files than WAV at good quality. |
+| Fonts | **TTF** or **OTF** | Stay sharp at any size. |
+| Shaders | `.gdshader` | Godot's own shader format. |
+
+Notes:
+
+- **Music does not loop by itself.** Click the music file in the FileSystem
+  dock, open the **Import** dock, tick **Loop**, then click **Reimport**. For
+  a WAV file the option is called **Loop Mode**.
+- **OGG must be "Ogg Vorbis".** Godot cannot import "Ogg Opus" files. When
+  your audio program offers both, choose Vorbis.
+- **MP3 works too**, but prefer OGG. Use MP3 only when it is the only version
+  of the sound you have.
+- **Renaming a file does not convert it.** A JPG renamed to `.png` is still a
+  JPG, and Godot fails to import it. The health check reports this as
+  `FILE002`. Export the file again in the right format instead.
+- **Size limits.** A file over 10 MB gets a warning and a file over 50 MB is an
+  error. Music saved as WAV is the usual cause: save it as OGG.
+- **Pixel fonts that look soft.** Click the font in the FileSystem dock, open
+  the Import dock, set **Antialiasing** to **None** and **Subpixel
+  Positioning** to **Disabled**, then click **Reimport**.
+
+## 4. Pixel-art settings
+
+These are already set in `project.godot`. You do not need to change anything.
+
+| Setting | Value | What it does |
+|---|---|---|
+| Base resolution | 320 x 180 | The game is drawn on a canvas 320 pixels wide and 180 pixels high. |
+| Stretch mode | `viewport` | The small canvas is drawn first and then enlarged to fill the window, so every art pixel becomes a clean square block. |
+| Stretch scale mode | `integer` | The canvas is only enlarged by whole numbers (2x, 3x, 4x ...). Leftover space becomes black bars. Pixels never come out uneven. |
+| Window size at start | 1280 x 720 | On a desktop the game opens at 4x. |
+| Default texture filter | Nearest | No smoothing. Pixels keep hard edges. |
+| Snap 2D transforms to pixel | on | Objects are drawn on whole pixels, never in between. |
+| Renderer | Compatibility | The simplest renderer. It runs on old and weak computers. |
+
+What this means when you draw:
+
+1. **Draw at real size.** One pixel in your art program is one pixel in the
+   game. Never enlarge a sprite before exporting it. Godot does the enlarging.
+2. **The whole screen is 320 x 180 pixels.** A background that fills the
+   screen is exactly that size.
+3. **Suggested tile size: 16 x 16.** That makes the screen 20 tiles wide and a
+   little over 11 tiles high. This is a starting convention, not a rule: the
+   tools do not check it. Decide before you draw many tiles, because changing
+   the tile size later means redrawing them. Size characters and objects to
+   fit the grid, for example 16 x 16 or 16 x 32.
+4. **Sprite sheets use a regular grid.** Every frame has the same size and
+   there are no gaps between frames. Four 16 x 16 walk frames in a row make a
+   64 x 16 PNG. Godot can then cut the sheet into frames by itself.
+5. **Use a transparent background**, not a background color.
+6. **Keep the Scale of nodes at whole numbers** (1, 2, 3). A scale such as 1.5
+   makes some pixels wider than others.
+
+The common screen sizes are all whole multiples of 320 x 180:
+
+| Screen | Enlargement |
+|---|---|
+| 1280 x 720 | 4x |
+| 1920 x 1080 | 6x |
+| 2560 x 1440 | 8x |
+| 3840 x 2160 | 12x |
+
+If sprites ever look blurry, see
+[BUILD_SAFETY.md](BUILD_SAFETY.md#sprites-look-blurry-or-smoothed).
+
+## 5. Adding a new asset safely
+
+1. Keep your editable original (the `.aseprite`, `.psd`, `.kra` or audio
+   project file) in the matching folder under `raw_assets/`.
+2. Export the finished file in the right format
+   ([section 3](#3-file-formats)) with a correct name
+   ([section 2](#2-naming-rules)).
+3. Put the exported file into its folder under `assets/`
+   ([section 1](#1-where-does-my-file-go)). Either drag it from your file
+   manager onto that folder in Godot's FileSystem dock, or copy it there with
+   your file manager. Adding a new file from outside Godot is fine. Only
+   moving and renaming existing files must happen inside Godot.
+4. Switch to the Godot window. Godot notices the new file and imports it. It
+   also writes a helper file next to it, for example `slime_hop.png.import`.
+   You see that helper file in your file manager and in git, not inside Godot.
+5. Look at the result in Godot. If it needs different import settings (Loop
+   for music, for example), click the file, change the setting in the
+   **Import** dock and click **Reimport**.
+6. Run the health check: `py -3 tools/validate_project.py` on Windows,
+   `python3 tools/validate_project.py` on macOS and Linux.
+7. Commit the asset **together with its `.import` file**.
+
+To replace an asset with a new version, save the new file over the old one
+with exactly the same name. Everything that uses it picks up the new version.
+
+## 6. Renaming or moving something safely
+
+Do it inside Godot, in the FileSystem dock (bottom left by default). Never in
+Windows Explorer, Finder or another file manager.
+
+| To ... | Do this in the FileSystem dock |
+|---|---|
+| Rename | Right-click the file > **Rename...** (or press F2) |
+| Move | Drag it onto another folder, or right-click > **Move/Duplicate To...** |
+| Copy | Right-click > **Duplicate...** |
+| Delete | Right-click > **Delete**. Godot warns you if other files still need it. |
+
+Why inside Godot? Because Godot then does three things for you:
+
+1. It moves the `.import` or `.uid` helper file along with the file.
+2. It updates every scene and resource that uses the file.
+3. It updates the project settings that point at the file (main scene,
+   autoloads).
+
+One thing Godot does **not** update: a path typed as text inside a script,
+such as `load("res://assets/sprites/player/player_walk.png")`. So after every
+rename or move:
+
+1. Run the health check. A leftover old path is reported as `REF001`, with the
+   script and the line number.
+2. Fix the reported lines.
+3. Commit everything git shows as changed in one go: the moved file, its
+   helper file and the scenes Godot updated.
+
+Renamed something outside Godot by accident? See
+[BUILD_SAFETY.md](BUILD_SAFETY.md#file-not-found-after-renaming-or-moving-outside-godot).
+
+## 7. The .import and .uid helper files
+
+Godot writes small text files next to your files:
+
+| Helper file | Written for | What is in it |
+|---|---|---|
+| `player_walk.png.import` | Every picture, sound, font and translation table | The import settings you chose (Loop, for example) and the permanent ID of the file |
+| `player.gd.uid` | Every script and shader | The permanent ID of the file |
+
+Scenes (`.tscn`) and resources (`.tres`) keep their ID inside the file itself,
+so they have no helper file.
+
+The ID looks like `uid://b4x8k2...`. Scenes remember the files they use by
+this ID, which is why a file can be renamed or moved inside Godot without
+breaking anything.
+
+Why the helper files are committed: without them, every computer would make
+up its own IDs and fall back to default import settings. Links between files
+would break, and settings such as Loop would be lost.
+
+Rules:
+
+- **Commit them**, always together with the file they belong to.
+- **Never edit them by hand.** Change import settings in Godot's Import dock.
+- **Never move, rename or delete one on its own.** It follows its file
+  automatically when you work inside Godot.
+- **Never copy one to another file.** Two files with the same ID confuse Godot
+  (the health check reports `UID001`). To copy a file, use **Duplicate...** in
+  Godot.
+
+Do not confuse them with the `.godot` folder. That folder is Godot's private
+cache: it holds the converted copies of your assets and editor state. Godot
+rebuilds it whenever it is missing, it differs on every computer, and it is
+never committed.
+
+## 8. raw_assets/ versus assets/
+
+| | `raw_assets/` | `assets/` |
+|---|---|---|
+| Holds | Editable originals and reference material | Finished, exported files the game loads |
+| Examples | `player.aseprite`, `hud.psd`, `overworld_theme.flp` | `player_walk.png`, `heart_full.png`, `overworld_theme.ogg` |
+| Seen by Godot | No. Never imported, never part of the exported game | Yes. Imported and shipped with the game |
+| File types | Anything | Only the types listed for each folder |
+| Naming rule checked | No | Yes |
+| Size limits (10 MB warning, 50 MB error) | Yes | Yes |
+
+The workflow is always the same: work on the original in `raw_assets/`, then
+export a PNG, OGG or WAV into `assets/`.
+
+`raw_assets/` contains a hidden, empty file named `.gdignore`. That file is
+what makes Godot skip the folder. Never delete it, and never copy it into
+`assets/`, `src/` or `data/`: Godot would stop seeing everything in there.
+
+## 9. Data files
+
+Game data (item stats, enemy stats, dialogue) lives in `data/`.
+
+- **Prefer `.tres` or `.json`.** Godot includes both in the exported game
+  automatically.
+- **Plain `.txt` and `.cfg` files are not accepted in `data/`** (the health
+  check reports them as PLACE001). Godot leaves such files out of the exported
+  game, so the game would work in the editor and then fail to find the file
+  after export. Save the data as `.json` or `.tres` instead.
+- **`.csv` files are imported as translation tables.** Keep them in
+  `data/localization/`.

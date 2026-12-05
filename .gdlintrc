@@ -1,0 +1,27 @@
+# Settings for gdlint, the GDScript style checker (part of gdtoolkit 4.5.0).
+# gdlint finds this file by itself when it is started inside the project.
+# Run it with:  gdlint src tests      (tools/check_all.sh does that for you)
+#
+# Only the settings that differ from gdlint's built-in defaults, or that we
+# want to pin, are listed. Every setting that is missing keeps its default.
+#
+# To silence one rule on one line, put this comment on the line above it:
+#     # gdlint:ignore = max-line-length
+
+# Folder names that are never checked, wherever they appear:
+#   addons = third-party plugins (not our code), .godot = Godot's own cache.
+excluded_directories:
+  - .git
+  - .godot
+  - addons
+
+# Longest allowed line. 100 is also gdformat's default line length and the
+# guideline shown in the Godot script editor. A tab counts as 4 columns, the
+# same way gdformat and the Godot editor measure it.
+max-line-length: 100
+tab-characters: 4
+
+# Nothing is switched off. To switch a rule off project-wide, list its name:
+#   disable:
+#     - max-public-methods
+disable: []
