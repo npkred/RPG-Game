@@ -334,20 +334,42 @@ clean_log() {
     tr -d '\r' <"$1" | sed "s/${escape}\\[[0-9;]*[A-Za-z]//g" >"$CLEAN_LOG"
 }
 
-# count_lines <include pattern> [<exclude pattern> [<exclude pattern>]]
-count_lines() {
-    awk -v include="$1" -v exclude_a="${2:-}" -v exclude_b="${3:-}" '
-        $0 ~ include && (exclude_a == "" || $0 !~ exclude_a) && (exclude_b == "" || $0 !~ exclude_b) { n++ }
-        END { print n + 0 }
-    ' "$CLEAN_LOG"
+# NOTE for whoever edits the awk programs below: never name an awk variable
+# after an awk keyword or built-in. GNU awk (the "awk" on GitHub's Linux
+# machines) refuses e.g. "include", "func", "namespace", "load"; mawk and BSD
+# awk accept them, so the mistake only shows up on some machines.
+
+# scan_failed: the log could not be searched. Nothing can be trusted then, so
+# the whole check stops as "could not run" instead of reporting a false PASS.
+scan_failed() {
+    echo "" >&2
+    echo "godot_check.sh: INTERNAL ERROR - the Godot log could not be searched for errors" >&2
+    echo "  (the \"awk\" text tool failed). No result can be trusted, so this counts as" >&2
+    echo "  \"could not run\". This is a problem in tools/godot_check.sh, not in the game." >&2
+    exit 2
 }
 
-# print_blocks <max blocks> <include pattern> [<exclude pattern> [<exclude pattern>]]
+# count_lines <wanted pattern> [<exclude pattern> [<exclude pattern>]]
+# Prints the number of matching log lines. Returns 1 (and prints nothing) when
+# the search itself failed; callers must then call scan_failed.
+count_lines() {
+    local counted
+    counted="$(awk -v wanted="$1" -v exclude_a="${2:-}" -v exclude_b="${3:-}" '
+        $0 ~ wanted && (exclude_a == "" || $0 !~ exclude_a) && (exclude_b == "" || $0 !~ exclude_b) { n++ }
+        END { print n + 0 }
+    ' "$CLEAN_LOG")" || return 1
+    case "$counted" in
+        "" | *[!0-9]*) return 1 ;;
+    esac
+    printf '%s\n' "$counted"
+}
+
+# print_blocks <max blocks> <wanted pattern> [<exclude pattern> [<exclude pattern>]]
 # Prints each matching line together with the indented lines that follow it
 # (the "at: ..." location and, for script errors, the call stack).
 print_blocks() {
-    awk -v max="$1" -v include="$2" -v exclude_a="${3:-}" -v exclude_b="${4:-}" '
-        $0 ~ include && (exclude_a == "" || $0 !~ exclude_a) && (exclude_b == "" || $0 !~ exclude_b) {
+    awk -v max="$1" -v wanted="$2" -v exclude_a="${3:-}" -v exclude_b="${4:-}" '
+        $0 ~ wanted && (exclude_a == "" || $0 !~ exclude_a) && (exclude_b == "" || $0 !~ exclude_b) {
             blocks++
             follow = 0
             if (blocks <= max) {
@@ -370,13 +392,13 @@ print_blocks() {
     ' "$CLEAN_LOG"
 }
 
-# print_annotations <title> <include pattern>
+# print_annotations <title> <wanted pattern>
 # On GitHub only: turns the first error lines into annotations, so they are
 # shown on the run summary page and, when the line "at: ... (res://file:LINE)"
 # follows, right next to that line of the file.
 print_annotations() {
     in_github_actions || return 0
-    awk -v max="$MAX_ANNOTATIONS" -v title="$1" -v include="$2" '
+    awk -v max="$MAX_ANNOTATIONS" -v title="$1" -v wanted="$2" '
         function esc_data(text) {
             gsub(/%/, "%25", text)
             return text
@@ -400,7 +422,7 @@ print_annotations() {
             file = ""
             line = ""
         }
-        $0 ~ include {
+        $0 ~ wanted {
             emit()
             waiting = 0
             if (emitted < max) {
@@ -452,7 +474,7 @@ print_timeout_help() {
 # Returns 1 when strict mode counted some as failures.
 print_notes() {
     local others
-    others="$(count_lines "$ANY_ERROR" "$1" "$HARMLESS")"
+    others="$(count_lines "$ANY_ERROR" "$1" "$HARMLESS")" || scan_failed
     if [ "$others" -eq 0 ]; then
         return 0
     fi
@@ -495,7 +517,7 @@ step_import() {
     step_header 1 "Import: Godot reads every asset, as it does when the editor opens"
     run_godot "$TIMEOUT_SECS" "$log" --headless --path . --import
     clean_log "$log"
-    problems="$(count_lines "$FATAL_IMPORT")"
+    problems="$(count_lines "$FATAL_IMPORT")" || scan_failed
 
     if [ "$RUN_TIMED_OUT" -eq 1 ]; then
         failed=1
@@ -531,7 +553,7 @@ step_load_check() {
     step_header 2 "Load check: every script, scene and resource is loaded once"
     run_godot "$TIMEOUT_SECS" "$log" --headless --path . --script "$RUNNER_FILE"
     clean_log "$log"
-    problems="$(count_lines "$FATAL_GAME")"
+    problems="$(count_lines "$FATAL_GAME")" || scan_failed
     summary="$(grep -E "^${DONE_MARKER} " "$CLEAN_LOG" | tail -n 1)"
 
     if [ "$RUN_TIMED_OUT" -eq 1 ]; then
@@ -580,7 +602,7 @@ step_smoke_run() {
     step_header 3 "Smoke run: the game starts and runs its main scene for ${SMOKE_FRAMES} frames"
     run_godot "$TIMEOUT_SECS" "$log" --headless --path . --quit-after "$SMOKE_FRAMES"
     clean_log "$log"
-    problems="$(count_lines "$FATAL_GAME")"
+    problems="$(count_lines "$FATAL_GAME")" || scan_failed
 
     if [ "$RUN_TIMED_OUT" -eq 1 ]; then
         failed=1
