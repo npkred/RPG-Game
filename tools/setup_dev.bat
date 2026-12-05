@@ -57,7 +57,7 @@ cd /d "%~dp0.."
 if errorlevel 1 goto :cd_failed
 
 echo Project setup (tools\setup_dev.bat)
-echo Project folder: %CD%
+echo Project folder: "%CD%"
 echo.
 
 rem --- 1. git hook -------------------------------------------------------------
@@ -188,12 +188,12 @@ set "EXIT_CODE=1"
 goto :end
 
 :end
-rem Keep the window open when this file was started by a double-click, so the
-rem messages can be read. A double-click runs: cmd.exe /c "...\setup_dev.bat"
+rem Keep the window open so that the messages can be read: after a double-click
+rem the window would close at once. The pause happens every time (also when
+rem started from a command window) unless --no-pause was given. Guessing how
+rem the file was started is not reliable for folder names with special signs.
 if "%NO_PAUSE%"=="1" goto :finish
 if defined CI goto :finish
-echo %CMDCMDLINE% | findstr /i /c:"%~nx0" >nul 2>nul
-if errorlevel 1 goto :finish
 echo.
 pause
 

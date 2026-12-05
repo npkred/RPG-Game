@@ -6,16 +6,21 @@
 # tools\setup_dev.bat), which runs:   git config core.hooksPath .githooks
 #
 # What it does (normally well under two seconds):
-#   1. python tools/validate_project.py --quiet     the whole project
-#   2. gdformat --check and gdlint                  only the .gd files that are
-#      part of this commit, and only when gdtoolkit is installed
+#   1. python tools/validate_project.py --quiet     the whole project.
+#      Errors here STOP the commit: they are things that break the game or the
+#      project's order (missing files, bad names, files in the wrong place).
+#   2. gdformat --check and gdlint                  only the game scripts (.gd in
+#      src/ and tests/) that are part of this commit, and only when gdtoolkit
+#      is installed. These are tidiness remarks: they are printed as a NOTE and
+#      never stop the commit.
+#   3. A NOTE when files on disk differ from what is being committed.
 #
-# The commit is stopped when a check finds an error. When Python is not
-# installed the hook only prints a notice and lets the commit through (GitHub
-# runs the same checks again on every push).
+# When Python is not installed the hook only prints a notice and lets the
+# commit through (GitHub runs the checks again on every push).
 #
 # Good to know:
-#   - The checks look at the files as they are on disk right now.
+#   - The checks look at the files as they are on disk right now, not at the
+#     copies inside the commit. Step 3 tells you when that makes a difference.
 #   - Emergency exit:  git commit --no-verify   skips this hook.
 #
 # Written for plain POSIX sh so that it also runs in Git for Windows.
@@ -32,11 +37,21 @@ python_works() {
 }
 
 staged_gd_files() {
-    # .gd files added / changed in this commit, outside addons/ (third-party
-    # code). $1 is passed on to git: "-z" separates the names with NUL bytes so
-    # that names with spaces survive. Works for the very first commit too:
-    # without a HEAD, git compares against an empty project.
-    git diff --cached --name-only --diff-filter=ACMR "$@" -- '*.gd' ':(exclude)addons'
+    # Game scripts added / changed in this commit: .gd files anywhere below
+    # src/ and tests/, the same two folders that tools/check_all.sh and GitHub
+    # look at (in a git pathspec "*" also matches "/"). $1 is passed on to git:
+    # "-z" separates the names with NUL bytes so that names with spaces
+    # survive. Works for the very first commit too: without a HEAD, git
+    # compares against an empty project.
+    git diff --cached --name-only --diff-filter=ACMR "$@" -- 'src/*.gd' 'tests/*.gd'
+}
+
+list_files() {
+    # Prints up to 5 lines of standard input, indented, then "... and N more".
+    awk -v prefix="[pre-commit]         " '
+        NR <= 5 { print prefix $0 }
+        END { if (NR > 5) { printf("%s... and %d more\n", prefix, NR - 5) } }
+    '
 }
 
 top="$(git rev-parse --show-toplevel 2>/dev/null)"
@@ -88,48 +103,76 @@ if [ "$status" -ne 0 ]; then
     fi
 fi
 
-# --- 2. GDScript format + style, staged .gd files only -----------------------
+# --- 2. GDScript format + style: notes only, they never stop the commit ------
+style_notes=0
 if [ -n "$(staged_gd_files | head -n 1)" ]; then
     GDFORMAT=""
     GDLINT=""
-    # shellcheck disable=SC2086
-    if $PY -c 'import importlib.util, sys; sys.exit(0 if importlib.util.find_spec("gdtoolkit") else 1)' >/dev/null 2>&1; then
-        GDFORMAT="$PY -m gdtoolkit.formatter"
-        GDLINT="$PY -m gdtoolkit.linter"
-    elif command -v gdformat >/dev/null 2>&1 && command -v gdlint >/dev/null 2>&1; then
+    # gdtoolkit may belong to another Python than the one found above (on
+    # Windows "py -3" and "python" can be two different installations), so
+    # every candidate is tried, the Python found above first.
+    for candidate in "$PY" "python3" "python" "py -3"; do
+        # $candidate is split into words on purpose ("py -3").
+        # shellcheck disable=SC2086
+        if $candidate -c 'import gdtoolkit.formatter, gdtoolkit.linter' >/dev/null 2>&1; then
+            GDFORMAT="$candidate -m gdtoolkit.formatter"
+            GDLINT="$candidate -m gdtoolkit.linter"
+            break
+        fi
+    done
+    if [ -z "$GDFORMAT" ] && command -v gdformat >/dev/null 2>&1 && command -v gdlint >/dev/null 2>&1; then
         GDFORMAT="gdformat"
         GDLINT="gdlint"
     fi
 
     if [ -z "$GDFORMAT" ]; then
-        say "NOTICE: gdtoolkit is not installed, so GDScript formatting was not checked."
+        say "NOTICE: gdtoolkit is not installed, so the tidiness of the scripts was not looked at."
         say "        Install it once with: tools/setup_dev.sh   (Windows: tools\\setup_dev.bat)"
     else
         # shellcheck disable=SC2086
         output="$(staged_gd_files -z | xargs -0 $GDFORMAT --check 2>&1)"
         status=$?
         if [ "$status" -ne 0 ]; then
-            failed=1
+            style_notes=1
             printf '%s\n' "$output"
             echo ""
-            say "Some scripts are not formatted the standard way (listed above)."
-            say "Fix: run   $GDFORMAT <file>   for each file named above (it rewrites the"
-            say "     file for you), then 'git add' the file again."
+            say "NOTE: some scripts are not formatted the standard way (listed above)."
+            say "      This does NOT stop the commit: formatting cannot break the game."
+            say "      To tidy up later, run   $GDFORMAT <file>   (it rewrites the file for"
+            say "      you), or ask Claude. A script fresh from the Godot editor always shows up here."
         fi
         # shellcheck disable=SC2086
         output="$(staged_gd_files -z | xargs -0 $GDLINT 2>&1)"
         status=$?
         if [ "$status" -ne 0 ]; then
-            failed=1
+            style_notes=1
             printf '%s\n' "$output"
             echo ""
-            say "Some scripts break the code style rules (file:line and rule are listed above)."
-            say "Fix: open each file at the line shown and correct it, then 'git add' it again."
-            say "     A script fresh from the Godot editor usually shows \"unused-argument\": put"
-            say "     an underscore in front of that name (delta -> _delta), or delete the function"
-            say "     if it is still empty."
+            say "NOTE: gdlint has style remarks (file:line and rule are listed above)."
+            say "      This does NOT stop the commit. Fix them when you have time, or ask Claude."
         fi
     fi
+fi
+
+# --- 3. files on disk that differ from what is being committed ---------------
+# The checks above read the files on disk. GitHub checks what is inside the
+# commit, so say it when the two are not the same.
+changed_again="$({
+    git diff --cached --name-only --diff-filter=ACMR
+    git diff --name-only
+} 2>/dev/null | sort | uniq -d)"
+if [ -n "$changed_again" ]; then
+    say "NOTE: these files were changed again after they were added to the commit."
+    say "      The commit holds their OLDER version:"
+    printf '%s\n' "$changed_again" | list_files
+    say "      To commit the newest version: 'git add' them and commit again."
+fi
+left_out="$(git ls-files --others --exclude-standard -- assets src data tests 2>/dev/null)"
+if [ -n "$left_out" ]; then
+    say "NOTE: these new files in the game folders are NOT part of this commit:"
+    printf '%s\n' "$left_out" | list_files
+    say "      If a scene or script in this commit uses one of them, add it too"
+    say "      ('git add'), otherwise the game works on your computer only."
 fi
 
 if [ "$failed" -ne 0 ]; then
@@ -142,5 +185,9 @@ if [ "$failed" -ne 0 ]; then
     exit 1
 fi
 
-say "OK - project check passed."
+if [ "$style_notes" -ne 0 ]; then
+    say "OK - project check passed (with tidiness notes, see above)."
+else
+    say "OK - project check passed."
+fi
 exit 0

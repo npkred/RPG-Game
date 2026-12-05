@@ -2,7 +2,9 @@
 # GitHub's servers, so a broken project is noticed before it reaches anyone.
 #
 #   validate  fast checks that need no game engine: tool self-tests, folder
-#             layout, the project validator and GDScript formatting / style.
+#             layout and the project validator.
+#   style     GDScript formatting and style. Tidiness only: it cannot break the
+#             game, so this job only prints warnings and always stays green.
 #   godot     the real Godot engine (exact version from the file .godot-version)
 #             imports the project, loads every script / scene / resource,
 #             starts the game for a moment, exports it and starts the exported
@@ -33,7 +35,7 @@ defaults:
 
 jobs:
   validate:
-    name: Project checks (structure, names, links, code style)
+    name: Project checks (structure, names, links)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -47,12 +49,6 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: tools/requirements.txt
-
-      - name: Install the check tools (gdtoolkit)
-        id: install
-        run: python3 -m pip install --disable-pip-version-check -r tools/requirements.txt
 
       # Each check below runs even when an earlier check failed, so that one
       # run shows all problems at once.
@@ -68,13 +64,41 @@ jobs:
         if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: python3 tools/validate_project.py --format github
 
+  # Formatting and style cannot break the game, so nothing here can turn the
+  # run red: untidy scripts only produce a yellow warning on the run page.
+  # (A script that does not even parse is a real error; the "godot" job below
+  # reports that one in red.)
+  style:
+    name: Code style (tidiness only, cannot break the game)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install the style tools (gdtoolkit)
+        run: python3 -m pip install --disable-pip-version-check -r tools/requirements.txt
+
       - name: GDScript formatting (gdformat --check)
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: gdformat --check src tests
+        run: |
+          if ! gdformat --check src tests; then
+            echo "::warning title=Code style::Some scripts are not formatted the standard way (the log of this step lists them). This cannot break the game. To tidy up, run 'gdformat src tests' or ask Claude."
+          fi
 
       - name: GDScript style (gdlint)
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: gdlint src tests
+        run: |
+          if ! gdlint src tests; then
+            echo "::warning title=Code style::gdlint has style remarks (the log of this step lists them). This cannot break the game. Fix them when you have time, or ask Claude."
+          fi
 
   godot:
     name: Godot engine (import, load every file, run, export)

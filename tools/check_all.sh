@@ -9,16 +9,23 @@
 #   2. Folder layout       python3 tools/scaffold.py --check
 #   3. Project validator   python3 tools/validate_project.py
 #   4. GDScript style      gdformat --check  and  gdlint   over src/ and tests/
-#   5. Godot engine        tools/godot_check.sh
+#                          (tidiness only: untidy scripts cannot break the game)
+#   5. Godot engine        tools/godot_check.sh   (import, load, run, export)
 #
 # A step is SKIPPED when the program it needs is not installed (Python,
 # gdtoolkit, Godot) or when there is nothing to check (no .gd files yet).
+# When not a single step could run, the verdict is "NOT CHECKED", not "PASS".
 #
 #   --require-all   a step skipped because a program is missing counts as a
-#                   failure (this is what CI wants: there, no check may be
-#                   left out silently). "Nothing to check yet" never fails.
+#                   failure (for a computer that has everything installed and
+#                   where no check may be left out silently). "Nothing to
+#                   check yet" never fails.
 #
-# Exit code: 0 = no step failed, 1 = at least one step failed, 2 = bad option.
+# GitHub does not start this script: .github/workflows/ci.yml runs the same
+# steps one by one, so that each gets its own line on the GitHub page.
+#
+# Exit code: 0 = no step failed, 1 = at least one step failed or nothing could
+# be checked at all, 2 = bad option.
 # Works from any folder: it changes to the project folder by itself.
 # =============================================================================
 
@@ -48,10 +55,11 @@ Runs all project checks that this computer can run and prints one
 PASS / FAIL / SKIPPED line per step plus a final verdict.
 
   --require-all   a step skipped because a program is missing counts as a
-                  failure (used by CI)
+                  failure
   -h, --help      show this help
 
-Exit code: 0 = no step failed, 1 = at least one step failed, 2 = bad option.
+Exit code: 0 = no step failed, 1 = at least one step failed or nothing could
+be checked at all, 2 = bad option.
 EOF
 }
 
@@ -125,16 +133,37 @@ find_python() {
     fi
 }
 
+has_gdtoolkit() {
+    "$@" -c 'import gdtoolkit.formatter, gdtoolkit.linter' >/dev/null 2>&1
+}
+
 find_gdtoolkit() {
     # gdformat / gdlint come from the Python package "gdtoolkit". Prefer the
-    # copy that belongs to the Python found above, else the commands on PATH.
-    if [ "${#PYTHON[@]}" -gt 0 ] && "${PYTHON[@]}" -c 'import gdtoolkit.formatter, gdtoolkit.linter' >/dev/null 2>&1; then
+    # copy that belongs to the Python found above, else the commands on PATH,
+    # else any other Python on this computer that has it (on Windows "py -3"
+    # and "python" can be two different installations, and the setup may have
+    # installed gdtoolkit into the other one).
+    local candidate
+    if [ "${#PYTHON[@]}" -gt 0 ] && has_gdtoolkit "${PYTHON[@]}"; then
         GDFORMAT=("${PYTHON[@]}" -m gdtoolkit.formatter)
         GDLINT=("${PYTHON[@]}" -m gdtoolkit.linter)
         GDFORMAT_NAME="${GDFORMAT[*]}"
     elif command -v gdformat >/dev/null 2>&1 && command -v gdlint >/dev/null 2>&1; then
         GDFORMAT=(gdformat)
         GDLINT=(gdlint)
+    else
+        for candidate in "python3" "python" "py -3"; do
+            # $candidate is split into words on purpose ("py -3").
+            # shellcheck disable=SC2086
+            if python_works $candidate && has_gdtoolkit $candidate; then
+                # shellcheck disable=SC2206
+                GDFORMAT=($candidate -m gdtoolkit.formatter)
+                # shellcheck disable=SC2206
+                GDLINT=($candidate -m gdtoolkit.linter)
+                GDFORMAT_NAME="${GDFORMAT[*]}"
+                break
+            fi
+        done
     fi
     # The short name is nicer in "how to fix" hints when it works on this computer.
     if command -v gdformat >/dev/null 2>&1; then
@@ -208,17 +237,25 @@ gdscript_step() {
 
     if ! "${GDFORMAT[@]}" --check "${folders[@]}" >"$STEP_OUTPUT" 2>&1; then
         bad=1
-        echo "      gdformat: some scripts are not formatted the standard way:"
-        show_output
-        echo "      How to fix: run   ${GDFORMAT_NAME} ${folders[*]}   (it rewrites the files for you)."
+        if grep -Eq 'Unexpected (token|character|end)|UnexpectedInput|UnexpectedToken' "$STEP_OUTPUT"; then
+            echo "      gdformat could not read a script: it has a syntax error at the place marked below."
+            show_output
+            echo "      How to fix: open that script in the Godot editor (it marks the same line in"
+            echo "      red) and correct it. Formatting cannot repair a syntax error."
+        else
+            echo "      gdformat: some scripts are not formatted the standard way:"
+            show_output
+            echo "      This is tidiness only and cannot break the game. A script fresh from the"
+            echo "      Godot editor always shows up here."
+            echo "      How to fix: run   ${GDFORMAT_NAME} ${folders[*]}   (it rewrites the files for you)."
+        fi
     fi
     if ! "${GDLINT[@]}" "${folders[@]}" >"$STEP_OUTPUT" 2>&1; then
         bad=1
         echo "      gdlint: some scripts break the code style rules:"
         show_output
+        echo "      This is tidiness only and cannot break the game."
         echo "      How to fix: each line above names file:line and the rule. Correct the code there."
-        echo "      \"unused-argument\" (usual in a script fresh from the Godot editor): put an"
-        echo "      underscore in front of that name (delta -> _delta), or delete the empty function."
     fi
     if [ "$bad" -eq 1 ]; then
         record FAIL "$number" "$title"
@@ -228,7 +265,7 @@ gdscript_step() {
 }
 
 godot_step() {
-    local number=5 title="Godot engine (import, load every file, smoke run)" status=0
+    local number=5 title="Godot engine (import, load every file, run, export)" status=0
     step_title "$number" "$title"
     if ! godot_is_available; then
         echo "      Godot was not found (no GODOT variable, no \"godot\" or \"godot4\" on PATH)."
@@ -302,8 +339,19 @@ main() {
     printf '%s' "$SUMMARY"
     echo ""
     total_bad=$((FAILED + MISSING))
-    if [ "$total_bad" -gt 0 ]; then
+    if [ "$FAILED" -gt 0 ]; then
         echo "RESULT: FAIL - ${PASSED} passed, ${FAILED} failed, ${SKIPPED} skipped. Scroll up: each failed step says what is wrong and how to fix it."
+        return 1
+    fi
+    if [ "$total_bad" -gt 0 ]; then
+        echo "RESULT: FAIL - ${PASSED} passed, 0 failed, but ${MISSING} step(s) could not run and --require-all"
+        echo "        was given. Scroll up: each skipped step says which program is missing."
+        return 1
+    fi
+    if [ "$PASSED" -eq 0 ]; then
+        echo "RESULT: NOT CHECKED - not a single check could run on this computer, so nothing is"
+        echo "        known about the project. Scroll up: each skipped step says which program is"
+        echo "        missing (start with Python). GitHub still runs every check after a push."
         return 1
     fi
     if [ "$SKIPPED" -gt 0 ]; then

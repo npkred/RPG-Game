@@ -21,7 +21,11 @@ excluded_directories:
 max-line-length: 100
 tab-characters: 4
 
-# Nothing is switched off. To switch a rule off project-wide, list its name:
-#   disable:
-#     - max-public-methods
-disable: []
+# Rules that are switched off project-wide. To switch off another one, add its
+# name to the list.
+#   unused-argument: the text the Godot editor itself writes for a new script
+#   has an unused "delta" argument, and so does every signal function the
+#   editor creates. The editor shows its own warning for unused arguments, so
+#   nothing is lost.
+disable:
+  - unused-argument

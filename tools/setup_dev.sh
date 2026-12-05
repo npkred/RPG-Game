@@ -114,43 +114,71 @@ if [ "${#PYTHON[@]}" -eq 0 ]; then
     exit 0
 fi
 
-VENV_PYTHON=""
-if [ -x .venv/bin/python ]; then
-    VENV_PYTHON=".venv/bin/python"
-elif [ -x .venv/Scripts/python.exe ]; then
-    VENV_PYTHON=".venv/Scripts/python.exe"
+venv_python_path() {
+    # Prints the Python of the private environment .venv/, if there is one.
+    if [ -x .venv/bin/python ]; then
+        echo ".venv/bin/python"
+    elif [ -x .venv/Scripts/python.exe ]; then
+        echo ".venv/Scripts/python.exe"
+    fi
+}
+
+VENV_PYTHON="$(venv_python_path)"
+if [ -n "$VENV_PYTHON" ] && ! "$VENV_PYTHON" -m pip --version >/dev/null 2>&1; then
+    # Left behind by an earlier run that could not finish (typical on Debian,
+    # Ubuntu and WSL before the package python3-venv is installed).
+    echo "      The private environment .venv/ from an earlier run is incomplete (it has no"
+    echo "      pip). It is rebuilt now."
+    VENV_PYTHON=""
 fi
 
 installed=0
+venv_failed=0
+pip_error=""
 if [ -n "$VENV_PYTHON" ]; then
-    # A private environment from an earlier run exists: keep using it.
+    # A working private environment from an earlier run exists: keep using it.
     if "$VENV_PYTHON" -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt; then
         installed=1
         echo "      OK: installed into the project's private environment (.venv/)."
     fi
-elif "${PYTHON[@]}" -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt 2>/dev/null; then
+elif pip_error="$("${PYTHON[@]}" -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt 2>&1 >/dev/null)"; then
     installed=1
     echo "      OK: installed with pip."
 else
-    echo "      pip may not install packages system-wide on this computer; creating a private"
-    echo "      environment in .venv/ instead (inside the project, ignored by git) ..."
-    if "${PYTHON[@]}" -m venv .venv; then
-        if [ -x .venv/bin/python ]; then
-            VENV_PYTHON=".venv/bin/python"
-        else
-            VENV_PYTHON=".venv/Scripts/python.exe"
-        fi
-        if "$VENV_PYTHON" -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt; then
+    echo "      pip could not install the tools for this Python directly (normal on macOS and"
+    echo "      newer Linux); creating a private environment in .venv/ instead (inside the"
+    echo "      project, ignored by git) ..."
+    if "${PYTHON[@]}" -m venv --clear .venv; then
+        VENV_PYTHON="$(venv_python_path)"
+        if [ -n "$VENV_PYTHON" ] && "$VENV_PYTHON" -m pip install --quiet --disable-pip-version-check -r tools/requirements.txt; then
             installed=1
             echo "      OK: installed into .venv/."
         fi
+    else
+        # Do not leave a half-made environment behind: the check tools would
+        # pick it up and fail in confusing ways.
+        venv_failed=1
+        VENV_PYTHON=""
+        rm -rf .venv
     fi
 fi
 
 if [ "$installed" -ne 1 ]; then
     echo "      FAILED: the Python tools could not be installed (see the messages above)."
-    echo "      Check your internet connection and run this script again. The git check and"
-    echo "      the project validator work without them; only gdformat / gdlint are missing."
+    if [ "$venv_failed" -eq 1 ]; then
+        echo "      This Python can neither install packages directly nor create a private"
+        echo "      environment. On Debian, Ubuntu and WSL the missing parts are installed with:"
+        echo "          sudo apt install python3-venv python3-pip"
+        echo "      Then run this script again."
+        if [ -n "$pip_error" ]; then
+            echo "      What pip said at the first try:"
+            printf '%s\n' "$pip_error" | head -n 8 | sed 's/^/        | /'
+        fi
+    else
+        echo "      Check your internet connection and run this script again."
+    fi
+    echo "      The git check and the project validator work without these tools; only"
+    echo "      gdformat / gdlint are missing."
     exit 1
 fi
 
