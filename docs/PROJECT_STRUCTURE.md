@@ -28,15 +28,15 @@ without surprises.
    project folder. It reports anything that is misnamed or in the wrong
    place, and says how to fix it.
 
-On Windows, if the command `python3` is not found, type `python` or `py -3`
-instead (for example `py -3 tools/scaffold.py`).
+On Windows, if the command `python3` is not found, type `py -3` (or `python`)
+instead, for example `py -3 tools\scaffold.py`.
 
 ## Folder tree
 
 ```text
 (project folder)
 |-- addons/                   Third-party Godot plugins installed from the Asset Store (the AssetLib tab in older Godot versions).
-|-- assets/                   Finished, game-ready media that Godot imports (art, audio, fonts, shaders).
+|-- assets/                   Finished, game-ready media (art, sound, video, fonts, shaders); no scripts or scenes.
 |   |-- sprites/              Sprites and sprite sheets for everything that moves or can be interacted with.
 |   |   |-- player/           The hero: walk, attack, jump, hurt, item-use animations.
 |   |   |-- npcs/             Villagers, shopkeepers and other friendly characters.
@@ -58,9 +58,9 @@ instead (for example `py -3 tools/scaffold.py`).
 |   |   |-- icons/            Item, ability and button-prompt icons.
 |   |   |-- portraits/        Character portraits shown in dialogue.
 |   |   `-- map/              World-map and minimap art (room tiles, markers).
-|   |-- audio/                All sound.
+|   |-- audio/                All sound and music.
 |   |   |-- music/            Background music tracks (prefer .ogg so they loop cleanly).
-|   |   |-- sfx/              Short sound effects (prefer .wav).
+|   |   |-- sfx/              Short sound effects (prefer .wav), one sub-folder per source.
 |   |   |   |-- player/       Player sounds (footsteps, jump, hurt, sword swing).
 |   |   |   |-- enemies/      Enemy and boss sounds.
 |   |   |   |-- weapons/      Weapon and projectile sounds.
@@ -70,13 +70,15 @@ instead (for example `py -3 tools/scaffold.py`).
 |   |   |   `-- environment/  One-shot environment sounds (splash, thunder, rumble).
 |   |   `-- ambience/         Long looping background ambience (wind, cave drips, rain).
 |   |-- fonts/                Font files and font resources.
-|   `-- shaders/              Shader code (.gdshader) and ShaderMaterial resources (.tres).
+|   |-- shaders/              Shader code (.gdshader) and ShaderMaterial resources (.tres).
+|   |-- video/                Cutscene and intro videos.
+|   `-- branding/             Versions of the game icon, the boot splash and store images.
 |-- data/                     Game data edited as numbers and text rather than drawn: stats, item definitions, dialogue.
 |   |-- items/                Item and equipment definitions.
 |   |-- abilities/            Ability and upgrade definitions (the power-ups that open new paths).
 |   |-- enemies/              Enemy and boss stats (health, damage, drops).
 |   |-- dialogue/             Dialogue and other story text.
-|   `-- localization/         Translation tables.
+|   `-- localization/         Translation tables (.csv, .po).
 |-- src/                      Everything built inside Godot: scenes (.tscn) with their scripts (.gd) side by side.
 |   |-- main/                 The entry-point scene the game boots into.
 |   |-- autoload/             Global singletons registered in Project Settings > Globals (game state, save system, audio manager, scene transitions).
@@ -84,14 +86,14 @@ instead (for example `py -3 tools/scaffold.py`).
 |   |-- resources/            Scripts that define custom Resource types (the matching .tres data files live in data/).
 |   |-- components/           Small reusable building blocks attached to many scenes (health, hitbox, hurtbox).
 |   |-- entities/             Things that exist in the world.
-|   |   |-- player/           The player scene, its scripts and states.
+|   |   |-- player/           The player scene and its scripts.
 |   |   |-- npcs/             Friendly characters.
 |   |   |-- enemies/          Regular enemies.
 |   |   |-- bosses/           Bosses and mini-bosses.
 |   |   |-- projectiles/      Arrows, beams, bombs and other fired objects.
 |   |   |-- pickups/          Collectible items and ability upgrades placed in the world.
 |   |   `-- objects/          Interactive objects (doors, chests, switches, save points).
-|   |-- world/                Playable maps and rooms.
+|   |-- world/                Playable rooms, each either top-down or side-view.
 |   |   |-- overworld/        Outdoor maps.
 |   |   |-- dungeons/         Dungeon and temple rooms.
 |   |   |-- interiors/        Houses, shops and other interiors.
@@ -102,12 +104,12 @@ instead (for example `py -3 tools/scaffold.py`).
 |   |   |-- dialogue/         Dialogue box and text display.
 |   |   `-- map/              World-map and minimap screens.
 |   `-- effects/              Visual-effect scenes (particles, explosions, screen flashes).
-|-- tests/                    Automated tests for game scripts.
+|-- tests/                    Reserved for automated tests of game scripts.
 |-- raw_assets/               Editable working files (Aseprite, Photoshop, Krita, audio projects).
 |   |-- sprites/              Working files for sprites.
 |   |-- tilesets/             Working files for tile sheets.
 |   |-- ui/                   Working files for interface art.
-|   |-- audio/                Audio project files and uncompressed masters.
+|   |-- audio/                Audio project files.
 |   `-- reference/            Reference images, mood boards and concept sketches.
 |-- docs/                     Project documentation and design notes.
 |-- tools/                    Project health-check scripts (validator, scaffolder, CI helpers).
@@ -116,7 +118,7 @@ instead (for example `py -3 tools/scaffold.py`).
     `-- linux/                Where the export preset "Linux" writes the game.
 ```
 
-The project has 79 folders in its layout.
+The project has 81 folders in its layout.
 
 ## Folder by folder
 
@@ -136,7 +138,7 @@ come from other people and must keep the names they were shipped with.
 
 | Folder | What goes here | Allowed file types | Example file names |
 |---|---|---|---|
-| `assets/` | Finished, game-ready media that Godot imports (art, audio, fonts, shaders). No scripts or scenes here. Put files in the matching sub-folder, never loose in assets/. | no loose files (use the sub-folders) | - |
+| `assets/` | Finished, game-ready media (art, sound, video, fonts, shaders); no scripts or scenes. Put files in the matching sub-folder, never loose in assets/. | no loose files (use the sub-folders) | - |
 | `assets/sprites/` | Sprites and sprite sheets for everything that moves or can be interacted with. | `.png .svg .webp .jpg .jpeg .tres` | - |
 | `assets/sprites/player/` | The hero: walk, attack, jump, hurt, item-use animations. | `.png .svg .webp .jpg .jpeg .tres` | `player_walk.png`, `player_sword_slash.png` |
 | `assets/sprites/npcs/` | Villagers, shopkeepers and other friendly characters. | `.png .svg .webp .jpg .jpeg .tres` | `old_man_idle.png` |
@@ -146,11 +148,11 @@ come from other people and must keep the names they were shipped with.
 | `assets/sprites/weapons/` | Weapons and their projectiles (swords, arrows, beams, bombs). | `.png .svg .webp .jpg .jpeg .tres` | `arrow.png`, `beam_shot.png` |
 | `assets/sprites/objects/` | Interactive world objects (doors, chests, switches, save points, breakable blocks). | `.png .svg .webp .jpg .jpeg .tres` | `chest_open.png`, `door_locked.png` |
 | `assets/sprites/effects/` | Visual effects sprite sheets (hit sparks, explosions, dust, sparkles). | `.png .svg .webp .jpg .jpeg .tres` | `hit_spark.png`, `explosion_small.png` |
-| `assets/tilesets/` | Tile sheets (PNG) and the Godot TileSet resources (.tres) built from them. One sub-folder per kind of area. | `.png .svg .webp .jpg .jpeg .tres` | - |
-| `assets/tilesets/overworld/` | Outdoor areas (fields, forests, villages, mountains). | `.png .svg .webp .jpg .jpeg .tres` | `overworld_grass.png`, `overworld.tres` |
-| `assets/tilesets/dungeons/` | Dungeons and temples. | `.png .svg .webp .jpg .jpeg .tres` | `dungeon_stone.png` |
-| `assets/tilesets/interiors/` | Houses, shops and other building interiors. | `.png .svg .webp .jpg .jpeg .tres` | `house_wood.png` |
-| `assets/tilesets/caves/` | Caves, tunnels and underground zones. | `.png .svg .webp .jpg .jpeg .tres` | `cave_rock.png` |
+| `assets/tilesets/` | Tile sheets (PNG) and the Godot TileSet resources (.tres) built from them. Top-down and side-view tiles are separate sheets: say which at the end of the name (cave_rock_side.png). | `.png .svg .webp .jpg .jpeg .tres` | - |
+| `assets/tilesets/overworld/` | Outdoor areas (fields, forests, villages, mountains). | `.png .svg .webp .jpg .jpeg .tres` | `overworld_grass_top.png`, `overworld_top.tres` |
+| `assets/tilesets/dungeons/` | Dungeons and temples. | `.png .svg .webp .jpg .jpeg .tres` | `dungeon_stone_top.png` |
+| `assets/tilesets/interiors/` | Houses, shops and other building interiors. | `.png .svg .webp .jpg .jpeg .tres` | `house_wood_top.png` |
+| `assets/tilesets/caves/` | Caves, tunnels and underground zones. | `.png .svg .webp .jpg .jpeg .tres` | `cave_rock_side.png` |
 | `assets/backgrounds/` | Parallax layers, skies and static backdrops. | `.png .svg .webp .jpg .jpeg .tres` | `cave_parallax_far.png`, `sky_dusk.png` |
 | `assets/ui/` | User-interface art, plus Theme / StyleBox resources (.tres). | `.png .svg .webp .jpg .jpeg .tres` | - |
 | `assets/ui/hud/` | In-game HUD art (hearts, energy tanks, item slots, meters). | `.png .svg .webp .jpg .jpeg .tres` | `heart_full.png`, `energy_tank.png` |
@@ -158,30 +160,32 @@ come from other people and must keep the names they were shipped with.
 | `assets/ui/icons/` | Item, ability and button-prompt icons. | `.png .svg .webp .jpg .jpeg .tres` | `icon_bow.png`, `icon_button_a.png` |
 | `assets/ui/portraits/` | Character portraits shown in dialogue. | `.png .svg .webp .jpg .jpeg .tres` | `portrait_old_man.png` |
 | `assets/ui/map/` | World-map and minimap art (room tiles, markers). | `.png .svg .webp .jpg .jpeg .tres` | `map_room_tile.png`, `map_marker_save.png` |
-| `assets/audio/` | All sound. Only audio-bus resources (.tres) may sit directly here; sound files go in the sub-folders. | `.tres` | - |
-| `assets/audio/music/` | Background music tracks (prefer .ogg so they loop cleanly). | `.wav .ogg .mp3` | `overworld_theme.ogg`, `boss_battle.ogg` |
-| `assets/audio/sfx/` | Short sound effects (prefer .wav). One sub-folder per source. | `.wav .ogg .mp3` | - |
-| `assets/audio/sfx/player/` | Player sounds (footsteps, jump, hurt, sword swing). | `.wav .ogg .mp3` | `player_jump.wav` |
-| `assets/audio/sfx/enemies/` | Enemy and boss sounds. | `.wav .ogg .mp3` | `slime_hit.wav` |
-| `assets/audio/sfx/weapons/` | Weapon and projectile sounds. | `.wav .ogg .mp3` | `beam_fire.wav`, `bomb_explode.wav` |
-| `assets/audio/sfx/items/` | Pickup and item-use sounds. | `.wav .ogg .mp3` | `heart_pickup.wav`, `item_fanfare.wav` |
-| `assets/audio/sfx/objects/` | World-object sounds (doors, chests, switches). | `.wav .ogg .mp3` | `door_open.wav`, `chest_open.wav` |
-| `assets/audio/sfx/ui/` | Menu and interface sounds. | `.wav .ogg .mp3` | `menu_select.wav`, `menu_cancel.wav` |
-| `assets/audio/sfx/environment/` | One-shot environment sounds (splash, thunder, rumble). | `.wav .ogg .mp3` | `water_splash.wav` |
-| `assets/audio/ambience/` | Long looping background ambience (wind, cave drips, rain). | `.wav .ogg .mp3` | `cave_drips_loop.ogg` |
+| `assets/audio/` | All sound and music. Use the sub-folders below, or add your own next to them (for example voice/). | `.wav .ogg .mp3 .tres` | - |
+| `assets/audio/music/` | Background music tracks (prefer .ogg so they loop cleanly). AudioStream resources (.tres) that combine tracks live here too. | `.wav .ogg .mp3 .tres` | `overworld_theme.ogg`, `boss_battle.ogg` |
+| `assets/audio/sfx/` | Short sound effects (prefer .wav), one sub-folder per source. AudioStream resources (.tres) that vary or combine sounds live here too. | `.wav .ogg .mp3 .tres` | - |
+| `assets/audio/sfx/player/` | Player sounds (footsteps, jump, hurt, sword swing). | `.wav .ogg .mp3 .tres` | `player_jump.wav` |
+| `assets/audio/sfx/enemies/` | Enemy and boss sounds. | `.wav .ogg .mp3 .tres` | `slime_hit.wav` |
+| `assets/audio/sfx/weapons/` | Weapon and projectile sounds. | `.wav .ogg .mp3 .tres` | `beam_fire.wav`, `bomb_explode.wav` |
+| `assets/audio/sfx/items/` | Pickup and item-use sounds. | `.wav .ogg .mp3 .tres` | `heart_pickup.wav`, `item_fanfare.wav` |
+| `assets/audio/sfx/objects/` | World-object sounds (doors, chests, switches). | `.wav .ogg .mp3 .tres` | `door_open.wav`, `chest_open.wav` |
+| `assets/audio/sfx/ui/` | Menu and interface sounds. | `.wav .ogg .mp3 .tres` | `menu_select.wav`, `menu_cancel.wav` |
+| `assets/audio/sfx/environment/` | One-shot environment sounds (splash, thunder, rumble). | `.wav .ogg .mp3 .tres` | `water_splash.wav` |
+| `assets/audio/ambience/` | Long looping background ambience (wind, cave drips, rain). | `.wav .ogg .mp3 .tres` | `cave_drips_loop.ogg` |
 | `assets/fonts/` | Font files and font resources. | `.ttf .otf .woff .woff2 .fnt .font .png .svg .webp .jpg .jpeg .tres` | `pixel_main.ttf` |
-| `assets/shaders/` | Shader code (.gdshader) and ShaderMaterial resources (.tres). | `.gdshader .gdshaderinc .tres` | `hit_flash.gdshader`, `water_ripple.gdshader` |
+| `assets/shaders/` | Shader code (.gdshader) and ShaderMaterial resources (.tres). Textures that a shader samples (noise, palette look-up) live here too. | `.gdshader .gdshaderinc .tres .png .svg .webp .jpg .jpeg` | `hit_flash.gdshader`, `water_ripple.gdshader`, `noise_clouds.png` |
+| `assets/video/` | Cutscene and intro videos. Ogg Theora (.ogv) only: it is the one video format Godot plays. | `.ogv` | `intro.ogv` |
+| `assets/branding/` | Versions of the game icon, the boot splash and store images. The main icon.svg stays in the project folder itself. | `.png .svg .webp .jpg .jpeg` | `icon_256.png`, `boot_splash.png`, `store_banner.png` |
 
 ### data/
 
 | Folder | What goes here | Allowed file types | Example file names |
 |---|---|---|---|
-| `data/` | Game data edited as numbers and text rather than drawn: stats, item definitions, dialogue. Godot resources (.tres) or plain data files. | `.tres .json .csv .po` | - |
-| `data/items/` | Item and equipment definitions. | `.tres .json .csv .po` | `bow.tres`, `small_key.tres` |
-| `data/abilities/` | Ability and upgrade definitions (the power-ups that open new paths). | `.tres .json .csv .po` | `double_jump.tres` |
-| `data/enemies/` | Enemy and boss stats (health, damage, drops). | `.tres .json .csv .po` | `slime.tres` |
-| `data/dialogue/` | Dialogue and other story text. | `.tres .json .csv .po` | `old_man_intro.json` |
-| `data/localization/` | Translation tables. | `.tres .json .csv .po` | `strings.csv` |
+| `data/` | Game data edited as numbers and text rather than drawn: stats, item definitions, dialogue. Godot resources (.tres) or .json files. | `.tres .json` | - |
+| `data/items/` | Item and equipment definitions. | `.tres .json` | `bow.tres`, `small_key.tres` |
+| `data/abilities/` | Ability and upgrade definitions (the power-ups that open new paths). | `.tres .json` | `double_jump.tres` |
+| `data/enemies/` | Enemy and boss stats (health, damage, drops). | `.tres .json` | `slime.tres` |
+| `data/dialogue/` | Dialogue and other story text. | `.tres .json` | `old_man_intro.json` |
+| `data/localization/` | Translation tables (.csv, .po). Keep every .csv here: Godot treats any .csv as a translation table. | `.csv .po .pot .tres .json` | `strings.csv` |
 
 ### src/
 
@@ -194,18 +198,18 @@ come from other people and must keep the names they were shipped with.
 | `src/resources/` | Scripts that define custom Resource types (the matching .tres data files live in data/). | `.gd .tscn .tres` | `item_data.gd` |
 | `src/components/` | Small reusable building blocks attached to many scenes (health, hitbox, hurtbox). | `.gd .tscn .tres` | `health_component.gd`, `hitbox.tscn` |
 | `src/entities/` | Things that exist in the world. One sub-folder per kind. | `.gd .tscn .tres` | - |
-| `src/entities/player/` | The player scene, its scripts and states. | `.gd .tscn .tres` | `player.tscn`, `player.gd` |
+| `src/entities/player/` | The player scene and its scripts. Both control modes live here (player_top_down.gd, player_side_view.gd). | `.gd .tscn .tres` | `player.tscn`, `player_top_down.gd`, `player_side_view.gd` |
 | `src/entities/npcs/` | Friendly characters. | `.gd .tscn .tres` | `shopkeeper.tscn` |
 | `src/entities/enemies/` | Regular enemies. | `.gd .tscn .tres` | `slime.tscn`, `slime.gd` |
 | `src/entities/bosses/` | Bosses and mini-bosses. | `.gd .tscn .tres` | `stone_golem.tscn` |
 | `src/entities/projectiles/` | Arrows, beams, bombs and other fired objects. | `.gd .tscn .tres` | `arrow.tscn` |
 | `src/entities/pickups/` | Collectible items and ability upgrades placed in the world. | `.gd .tscn .tres` | `heart_pickup.tscn` |
 | `src/entities/objects/` | Interactive objects (doors, chests, switches, save points). | `.gd .tscn .tres` | `chest.tscn`, `locked_door.tscn` |
-| `src/world/` | Playable maps and rooms. One sub-folder per kind of area (mirrors assets/tilesets). | `.gd .tscn .tres` | - |
-| `src/world/overworld/` | Outdoor maps. | `.gd .tscn .tres` | `overworld_a1.tscn` |
-| `src/world/dungeons/` | Dungeon and temple rooms. | `.gd .tscn .tres` | `dungeon_01_entrance.tscn` |
-| `src/world/interiors/` | Houses, shops and other interiors. | `.gd .tscn .tres` | `village_shop.tscn` |
-| `src/world/caves/` | Caves and underground zones. | `.gd .tscn .tres` | `cave_01_shaft.tscn` |
+| `src/world/` | Playable rooms, each either top-down or side-view. Say which at the end of the scene name (overworld_a1_top.tscn, cave_01_shaft_side.tscn); the four area folders are a starting suggestion and may be renamed. | `.gd .tscn .tres` | - |
+| `src/world/overworld/` | Outdoor maps. | `.gd .tscn .tres` | `overworld_a1_top.tscn` |
+| `src/world/dungeons/` | Dungeon and temple rooms. | `.gd .tscn .tres` | `dungeon_01_entrance_top.tscn` |
+| `src/world/interiors/` | Houses, shops and other interiors. | `.gd .tscn .tres` | `village_shop_top.tscn` |
+| `src/world/caves/` | Caves and underground zones. | `.gd .tscn .tres` | `cave_01_shaft_side.tscn` |
 | `src/ui/` | User-interface scenes and scripts. One sub-folder per screen type. | `.gd .tscn .tres` | - |
 | `src/ui/hud/` | In-game HUD. | `.gd .tscn .tres` | `hud.tscn` |
 | `src/ui/menus/` | Title, pause, inventory and options menus. | `.gd .tscn .tres` | `title_screen.tscn`, `pause_menu.tscn` |
@@ -217,7 +221,7 @@ come from other people and must keep the names they were shipped with.
 
 | Folder | What goes here | Allowed file types | Example file names |
 |---|---|---|---|
-| `tests/` | Automated tests for game scripts. | `.gd .tscn .tres` | - |
+| `tests/` | Reserved for automated tests of game scripts. No test runner is set up yet, so nothing in here runs on its own. | `.gd .tscn .tres .json` | - |
 
 ### raw_assets/
 
@@ -227,11 +231,11 @@ file type is fine here and the naming rule is not enforced.
 
 | Folder | What goes here | Allowed file types | Example file names |
 |---|---|---|---|
-| `raw_assets/` | Editable working files (Aseprite, Photoshop, Krita, audio projects). Godot ignores this folder completely. Export the finished PNG / OGG / WAV into assets/. | anything (Godot ignores this folder) | - |
+| `raw_assets/` | Editable working files (Aseprite, Photoshop, Krita, audio projects). Godot ignores this folder completely: export the finished PNG / OGG / WAV into assets/. | anything (Godot ignores this folder) | - |
 | `raw_assets/sprites/` | Working files for sprites. | anything (Godot ignores this folder) | `player.aseprite` |
 | `raw_assets/tilesets/` | Working files for tile sheets. | anything (Godot ignores this folder) | `overworld.aseprite` |
 | `raw_assets/ui/` | Working files for interface art. | anything (Godot ignores this folder) | `hud.psd` |
-| `raw_assets/audio/` | Audio project files and uncompressed masters. | anything (Godot ignores this folder) | `overworld_theme.flp` |
+| `raw_assets/audio/` | Audio project files. Keep long masters as FLAC or outside the project: files over the size limit are rejected. | anything (Godot ignores this folder) | `overworld_theme.flp`, `overworld_theme_master.flac` |
 | `raw_assets/reference/` | Reference images, mood boards and concept sketches. | anything (Godot ignores this folder) | `palette_ideas.png` |
 
 ### docs/
@@ -270,22 +274,33 @@ file type is fine here and the naming rule is not enforced.
 
 - **Names** follow the "Naming rule" below.
 - **Godot's helper files stay next to their file.** Godot creates
-  `<file>.import` next to every asset it imports and `<file>.uid` next to every script and shader.
-  They are allowed wherever their file is allowed. Commit them to git, and
-  never move, rename or delete one on its own. To move or rename a file, do
-  it inside the Godot editor so the helper file moves with it.
-- **Allowed in every folder:** `.gitkeep`, `.gdignore`, `README.md`.
+  `<file>.import` next to every asset it imports and `<file>.uid` next to every
+  script, shader and video. They are allowed wherever their file is allowed.
+  Commit them to git, and never move, rename or delete one on its own. To move
+  or rename a file, do it inside the Godot editor so the helper file moves with
+  it.
+- **Allowed in every folder:** `README.md`, `readme.txt`, `license`,
+  `license.txt`, `license.md`, `licence.txt`, `licence.md`, `ofl.txt`,
+  `copying`, `copying.txt`, `notice.txt`, `credits.txt`, `credits.md`. Capital
+  letters do not matter for these names (`LICENSE.txt` is as good as
+  `license.txt`). So the licence or credits file that came with art, sound or a
+  font made by someone else can stay right next to those files.
 - **`.gitkeep`** is an empty placeholder. Git cannot store an empty folder, so
   this file keeps the folder in the project. Leave it where it is, even after
-  the folder has real files in it.
+  the folder has real files in it. If one goes missing nothing breaks: the
+  check prints a warning and `python3 tools/scaffold.py` puts it back.
 - **`.gdignore`** tells Godot to skip a folder completely. Never delete one,
   and never copy one into another folder: Godot would stop seeing every file
   in that folder.
 - **Your own sub-folders are welcome.** You may create sub-folders inside any
-  folder listed on this page. They follow the same rules as the listed folder
-  they sit in.
+  folder listed on this page. They accept the same file types as the listed
+  folder they sit in. Mind the folders that take no loose files (`assets/`): a
+  new folder made directly inside one of them accepts nothing either, until it
+  has its own entry in the layout (see "How to add a new folder").
 - **File size:** a file larger than 10 MB produces a warning, and a file larger
-  than 50 MB is rejected.
+  than 50 MB is rejected. Working files are bigger, so in the folders that
+  Godot ignores the warning starts at 50 MB and a file larger than 95 MB is
+  rejected. GitHub refuses any file over 100 MB.
 
 ## Naming rule
 
@@ -296,7 +311,7 @@ Why so strict? Windows treats `Player.png` and `player.png` as the same file,
 but an exported game does not. A name that works on your PC can fail in the
 exported game. All-lowercase names remove that whole kind of problem.
 
-Good names: `player_walk.png`, `dungeon_01_entrance.tscn`, `heart_container.png`, `menu_select.wav`
+Good names: `player_walk.png`, `cave_01_shaft_side.tscn`, `heart_container.png`, `menu_select.wav`
 
 | Bad name | What is wrong | Use instead |
 |---|---|---|
@@ -332,14 +347,17 @@ Only these files may sit loose at the top of the project, next to
 - `LICENSE.txt`
 
 Files whose name starts with a dot (such as `.gitignore`) are settings files
-and are fine there too. Do not create new folders at the top of the project by
-hand: add them to the layout as described next.
+and are fine there too.
+So are the names listed under "Allowed in every folder" above.
+Do not create new folders at the top of the project by hand: add them to the
+layout as described next.
 
 ## How to add a new folder
 
 You can always create your own sub-folder inside a listed folder. Add a folder
 to the layout itself when it deserves its own description on this page, needs
-its own list of allowed file types, or sits at the top of the project.
+its own list of allowed file types, sits directly in a folder that takes no
+loose files (`assets/`), or sits at the top of the project.
 
 1. Open `tools/project_layout.json` in a text editor.
 2. In the `"folders"` list, add a line for the new folder next to the related
@@ -350,7 +368,7 @@ its own list of allowed file types, or sits at the top of the project.
    ```
 
 3. Run `python3 tools/scaffold.py`. It creates the folder and rewrites this page.
-4. Commit the changes.
+4. Commit the changes: the layout file, this page and the new folder.
 
 What the parts of a folder entry mean:
 
@@ -369,13 +387,73 @@ File-type groups that can be used in `allow`:
 |---|---|
 | `image` | `.png .svg .webp .jpg .jpeg` |
 | `audio` | `.wav .ogg .mp3` |
+| `video` | `.ogv` |
 | `font` | `.ttf .otf .woff .woff2 .fnt .font` |
 | `shader` | `.gdshader .gdshaderinc` |
 | `script` | `.gd` |
 | `scene` | `.tscn` |
 | `resource` | `.tres` |
-| `data` | `.json .csv .po` |
+| `data` | `.json` |
+| `translation` | `.csv .po .pot` |
 
-If the layout file has a mistake in it, `python3 tools/scaffold.py` changes nothing and
-says what to fix. To check that every folder is still in place without changing
-anything, run `python3 tools/scaffold.py --check`.
+## Renaming or removing a folder
+
+`python3 tools/scaffold.py` only ever adds things. It never renames, moves or
+deletes a folder, so do it in this order:
+
+1. **Move the files first.** To rename a folder, rename it in the Godot editor
+   (FileSystem dock > right-click > Rename): Godot then updates everything
+   that uses the files in it. To remove a folder, first move or delete what is
+   in it, also in the Godot editor. From a command line, use
+   `git mv old_folder new_folder` and then correct every `res://` path that
+   still names the old folder.
+2. **Edit the layout.** In `tools/project_layout.json`, change the `"path"` of
+   the folder's entry, and of every entry below it, to the new name. To remove
+   a folder, delete its entry and the entries below it.
+3. **Run `python3 tools/scaffold.py`.** It rewrites this page and creates
+   whatever the changed entries still need.
+4. **Remove what is left over.** When an old folder is still there and holds
+   nothing but placeholder files (`.gitkeep`, `.gdignore`), the tool lists it
+   as a leftover folder and prints the command that removes it, for example
+   `git rm -r "old_folder"`. A leftover folder is harmless. An old folder that
+   still holds files is never listed: it stays a normal sub-folder until you
+   move the files out.
+5. **Commit the changes.** Pages written by hand that mention the old name
+   (`README.md`, the guides in `docs/`) need the new name too.
+
+## Allowing a new kind of file
+
+A folder accepts a file when the file's extension belongs to one of the
+file-type groups on the folder's `"allow"` list. Both are set in
+`tools/project_layout.json`; the table of groups is a little further up.
+
+- **A file type that no group lists yet:** add its extension to a group in
+  `"extension_groups"`, in lowercase and without the dot (for example
+  `"tga"`), or add a new group for it. Every folder that allows the group
+  then accepts the new type.
+- **A known file type in a folder that rejects it:** add the group's name to
+  the `"allow"` list in that folder's entry. A folder without an `"allow"` list
+  uses the list of the folder above it; give it its own list to change that.
+
+Then run `python3 tools/scaffold.py` (it rewrites this page) and commit.
+
+Only allow a file type in a game folder when Godot, or a plugin you installed,
+can load it: Godot leaves files it does not know out of the exported game.
+Working files that the game never loads need no entry at all. They belong in a
+folder that Godot ignores (`raw_assets/`).
+
+## Checking the folders
+
+`python3 tools/scaffold.py --check` changes nothing and lists what is missing
+or out of date:
+
+- A missing folder or a missing `.gitkeep` is a **warning**. It cannot break
+  the game, and `python3 tools/scaffold.py` puts it back.
+- A missing or stray `.gdignore`, an out-of-date copy of this page and a folder
+  name with the wrong capital letters are **errors**.
+- A folder that is not in the layout and holds nothing but placeholder files
+  (`.gitkeep`, `.gdignore`) is mentioned as a leftover folder. That is a note,
+  never an error.
+
+If the layout file itself has a mistake in it, the tool changes nothing and
+says what to fix.

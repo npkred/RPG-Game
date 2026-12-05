@@ -554,7 +554,7 @@ print_notes() {
         echo "      itself succeeded, so they are NOT counted, but have a look:"
     else
         echo "      Note: ${others} other engine error line(s) were printed. They are NOT counted as a"
-        echo "      failure (set GODOT_CHECK_STRICT=1 to count them), but have a look:"
+        echo "      failure here, but GitHub counts them (it runs with GODOT_CHECK_STRICT=1), so fix them:"
     fi
     print_blocks "$MAX_NOTES_SHOWN" "$ANY_ERROR" "$1" "$HARMLESS"
     return 0

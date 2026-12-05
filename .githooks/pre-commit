@@ -12,7 +12,8 @@
 #   2. gdformat --check and gdlint                  only the game scripts (.gd in
 #      src/ and tests/) that are part of this commit, and only when gdtoolkit
 #      is installed. These are tidiness remarks: they are printed as a NOTE and
-#      never stop the commit.
+#      never stop the commit. A script that gdformat cannot read at all (a
+#      syntax error) gets a WARNING instead; the commit still goes ahead.
 #   3. A NOTE when files on disk differ from what is being committed.
 #
 # When Python is not installed the hook only prints a notice and lets the
@@ -105,6 +106,7 @@ fi
 
 # --- 2. GDScript format + style: notes only, they never stop the commit ------
 style_notes=0
+syntax_error=0
 if [ -n "$(staged_gd_files | head -n 1)" ]; then
     GDFORMAT=""
     GDLINT=""
@@ -133,23 +135,41 @@ if [ -n "$(staged_gd_files | head -n 1)" ]; then
         output="$(staged_gd_files -z | xargs -0 $GDFORMAT --check 2>&1)"
         status=$?
         if [ "$status" -ne 0 ]; then
-            style_notes=1
             printf '%s\n' "$output"
             echo ""
-            say "NOTE: some scripts are not formatted the standard way (listed above)."
-            say "      This does NOT stop the commit: formatting cannot break the game."
-            say "      To tidy up later, run   $GDFORMAT <file>   (it rewrites the file for"
-            say "      you), or ask Claude. A script fresh from the Godot editor always shows up here."
+            # gdformat starts its message with one of these two texts when it
+            # cannot read a script at all (wording of gdtoolkit 4.5.0). That is
+            # not a matter of tidiness.
+            if printf '%s\n' "$output" | grep -Eq '^(Unexpected |No terminal matches )'; then
+                syntax_error=1
+                say "WARNING: gdformat could not read a script in this commit (the place is shown above)."
+                say "      That nearly always means a syntax error, a typing mistake in the code."
+                say "      Godot cannot load a script like that, so the game is broken until it is"
+                say "      corrected. This does NOT stop the commit; the Godot check on GitHub will"
+                say "      tell for sure."
+                say "      How to fix: open the script in the Godot editor. It marks the faulty line"
+                say "      in red. Correct it, then 'git add' the file and commit again. Or ask Claude."
+            else
+                style_notes=1
+                say "NOTE: some scripts are not formatted the standard way (listed above)."
+                say "      This does NOT stop the commit: formatting cannot break the game."
+                say "      To tidy up later, run   $GDFORMAT <file>   (it rewrites the file for"
+                say "      you), or ask Claude. A script fresh from the Godot editor always shows up here."
+            fi
         fi
-        # shellcheck disable=SC2086
-        output="$(staged_gd_files -z | xargs -0 $GDLINT 2>&1)"
-        status=$?
-        if [ "$status" -ne 0 ]; then
-            style_notes=1
-            printf '%s\n' "$output"
-            echo ""
-            say "NOTE: gdlint has style remarks (file:line and rule are listed above)."
-            say "      This does NOT stop the commit. Fix them when you have time, or ask Claude."
+        # gdlint cannot read a script with a syntax error either and would only
+        # print the same error once more, so it waits until that is corrected.
+        if [ "$syntax_error" -eq 0 ]; then
+            # shellcheck disable=SC2086
+            output="$(staged_gd_files -z | xargs -0 $GDLINT 2>&1)"
+            status=$?
+            if [ "$status" -ne 0 ]; then
+                style_notes=1
+                printf '%s\n' "$output"
+                echo ""
+                say "NOTE: gdlint has style remarks (file:line and rule are listed above)."
+                say "      This does NOT stop the commit. Fix them when you have time, or ask Claude."
+            fi
         fi
     fi
 fi
@@ -167,7 +187,7 @@ if [ -n "$changed_again" ]; then
     printf '%s\n' "$changed_again" | list_files
     say "      To commit the newest version: 'git add' them and commit again."
 fi
-left_out="$(git ls-files --others --exclude-standard -- assets src data tests 2>/dev/null)"
+left_out="$(git ls-files --others --exclude-standard -- assets src data tests addons 2>/dev/null)"
 if [ -n "$left_out" ]; then
     say "NOTE: these new files in the game folders are NOT part of this commit:"
     printf '%s\n' "$left_out" | list_files
@@ -185,7 +205,9 @@ if [ "$failed" -ne 0 ]; then
     exit 1
 fi
 
-if [ "$style_notes" -ne 0 ]; then
+if [ "$syntax_error" -ne 0 ]; then
+    say "OK - project check passed, BUT a script could not be read (see the WARNING above)."
+elif [ "$style_notes" -ne 0 ]; then
     say "OK - project check passed (with tidiness notes, see above)."
 else
     say "OK - project check passed."

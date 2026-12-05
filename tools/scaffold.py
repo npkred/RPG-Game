@@ -9,6 +9,8 @@ Usage (run from the project folder):
                                           or out of date
     python3 tools/scaffold.py --root DIR  work on the project in DIR
 
+On Windows, when "python3" is not found, type "py -3" in its place.
+
 Folder policy (tools/project_layout.json is the single source of truth):
 
   * every folder listed in the layout exists;
@@ -19,12 +21,27 @@ Folder policy (tools/project_layout.json is the single source of truth):
   * docs/PROJECT_STRUCTURE.md is generated from the layout.
 
 This tool never deletes or renames anything, and the only file it ever
-overwrites is docs/PROJECT_STRUCTURE.md, which it owns.
+overwrites is docs/PROJECT_STRUCTURE.md, which it owns. A folder that was
+renamed or removed in the layout therefore stays on disk; when such a folder
+holds nothing but placeholder files (.gitkeep / .gdignore) it is listed as a
+"leftover", together with the command that removes it.
+
+What --check reports:
+
+  * WARNING (exit code stays 0): a missing layout folder or a missing
+    .gitkeep. Neither can break the game; a plain run puts them back.
+  * ERROR (exit code 1): a missing or stray .gdignore, a missing or
+    out-of-date docs/PROJECT_STRUCTURE.md, a folder or file with the wrong
+    capital letters, something in the way.
 
 Exit codes:
-    0  everything is in place
-    1  something is missing, out of date or in the way
+    0  everything is in place (with --check: nothing worse than a warning)
+    1  an error from the list above (with --check), or something a plain run
+       could not put right by itself
     2  tools/project_layout.json is missing or broken (nothing is touched)
+
+A console that goes away while the tool is printing (a closed pipe), or that
+was never there, never stops the work and never changes the exit code.
 
 Standard library only, Python 3.8+, plain ASCII console output.
 """
@@ -34,6 +51,7 @@ import json
 import os
 import re
 import sys
+import textwrap
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -44,6 +62,7 @@ DOC_REL = DOC_DIR + "/" + DOC_NAME
 GITKEEP = ".gitkeep"
 GDIGNORE = ".gdignore"
 BASE_COMMAND = "python3 tools/scaffold.py"
+WINDOWS_COMMAND = "py -3 tools\\scaffold.py"
 SUPPORTED_SCHEMA_VERSION = 1
 
 EXIT_OK = 0
@@ -58,10 +77,25 @@ WINDOWS_RESERVED_NAMES = frozenset(
     ["con", "prn", "aux", "nul"] + ["com%d" % n for n in range(10)] + ["lpt%d" % n for n in range(10)]
 )
 
+# The empty files this tool creates. A folder that holds nothing else is empty.
+PLACEHOLDER_NAMES = (GITKEEP, GDIGNORE)
 MARKER_REASONS = {
     GITKEEP: "an empty placeholder that makes git keep the folder",
-    GDIGNORE: "tells Godot to skip this folder",
+    GDIGNORE: "it tells Godot to skip this folder; without it Godot treats everything inside as part of the game",
 }
+
+# Size limits read from "limits" in the layout (all optional, megabytes).
+LIMIT_KEYS = (
+    "warn_file_size_mb",
+    "max_file_size_mb",
+    "godot_ignored_warn_file_size_mb",
+    "godot_ignored_max_file_size_mb",
+)
+# Folders that are never looked into (same default as tools/validate_project.py).
+DEFAULT_NEVER_WALK = (".git", ".godot", "__pycache__", ".venv", "venv", "node_modules")
+# A leftover folder is only offered a ready-made "git rm" command when its name
+# is safe to type inside double quotes in every shell (cmd, PowerShell, bash).
+_SAFE_FOLDER_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 
 
 # ---------------------------------------------------------------------------
@@ -124,9 +158,13 @@ class Layout(object):
         self.max_path_length = None  # type: Optional[float]
         self.warn_file_size_mb = None  # type: Optional[float]
         self.max_file_size_mb = None  # type: Optional[float]
+        self.godot_ignored_warn_file_size_mb = None  # type: Optional[float]
+        self.godot_ignored_max_file_size_mb = None  # type: Optional[float]
         self.extension_groups = {}  # type: Dict[str, List[str]]
         self.sidecar_extensions = []  # type: List[str]
         self.always_allowed = []  # type: List[str]
+        self.never_walk = list(DEFAULT_NEVER_WALK)  # type: List[str]
+        self.local_only_dirs = []  # type: List[str]  (only checked here; the validator uses it)
         self.root_allowed_files = []  # type: List[str]
         self.folders = []  # type: List[Folder]  (order of the JSON file)
         self.by_path = {}  # type: Dict[str, Folder]
@@ -142,13 +180,23 @@ class Layout(object):
                     result.append(ext)
         return result
 
+    def is_always_allowed(self, name: str) -> bool:
+        """True for a file name from "always_allowed_filenames" (capital letters do not matter)."""
+        wanted = name.lower()
+        return any(wanted == allowed.lower() for allowed in self.always_allowed)
+
 
 def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
 def _is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    """A real, finite number (JSON also lets NaN and Infinity through)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+        return False
+    return True
 
 
 def _is_str_list(value: Any) -> bool:
@@ -270,10 +318,10 @@ def parse_layout(text: str) -> Layout:
         if not isinstance(limits, dict):
             problems.append('"limits" must be an object: { "warn_file_size_mb": 10, ... }')
         else:
-            for key in ("warn_file_size_mb", "max_file_size_mb"):
+            for key in LIMIT_KEYS:
                 value = limits.get(key)
                 if value is not None and not (_is_number(value) and value > 0):
-                    problems.append('"limits" > "%s" must be a number above 0' % key)
+                    problems.append('"limits" > "%s" must be a number above 0, like 50' % key)
                 else:
                     setattr(layout, key, value)
 
@@ -302,6 +350,8 @@ def parse_layout(text: str) -> Layout:
         ("root_allowed_files", "root_allowed_files"),
         ("always_allowed_filenames", "always_allowed"),
         ("godot_sidecar_extensions", "sidecar_extensions"),
+        ("never_walk_dirs", "never_walk"),
+        ("local_only_dirs", "local_only_dirs"),
     ):
         if key not in raw:
             continue
@@ -460,7 +510,7 @@ def parse_layout(text: str) -> Layout:
             continue
         allowed = layout.extensions_for(folder)
         for example in folder.examples:
-            if example in layout.always_allowed:
+            if layout.is_always_allowed(example):
                 continue
             stem, dot, ext = example.rpartition(".")
             if not dot or not stem:
@@ -518,7 +568,7 @@ def load_layout(root: Path) -> Layout:
 
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\"'])")
 
-GOOD_NAME_EXAMPLES = ("player_walk.png", "dungeon_01_entrance.tscn", "heart_container.png", "menu_select.wav")
+GOOD_NAME_EXAMPLES = ("player_walk.png", "cave_01_shaft_side.tscn", "heart_container.png", "menu_select.wav")
 BAD_NAME_EXAMPLES = (
     ("Player_Walk.png", "capital letters"),
     ("player walk.png", "a space"),
@@ -527,6 +577,12 @@ BAD_NAME_EXAMPLES = (
     ("_player_walk.png", "starts with an underscore"),
 )
 BAD_NAME_FIX = "player_walk.png"
+# File names in "always_allowed_filenames" that are licence or credits files.
+LICENCE_NAME_STARTS = ("licen", "copying", "notice", "credits", "ofl")
+# Picture formats Godot can import; the first one no group lists yet becomes
+# the example in "Allowing a new kind of file".
+NEW_TYPE_EXAMPLES = ("tga", "bmp", "exr", "hdr")
+_CODE_SPAN = re.compile(r"`[^`]*`")
 
 
 def first_sentence(text: str) -> str:
@@ -550,6 +606,59 @@ def _number(value: Any) -> str:
 
 def _dotted(extensions: Sequence[str]) -> str:
     return " ".join("." + ext for ext in extensions)
+
+
+def _wrapped(text: str, first: str = "", rest: str = "") -> List[str]:
+    """Break a paragraph into lines of at most 79 characters, never inside `code`."""
+    glued = _CODE_SPAN.sub(lambda match: match.group(0).replace(" ", "\0"), text)
+    lines = textwrap.wrap(
+        glued,
+        width=79,
+        initial_indent=first,
+        subsequent_indent=rest,
+        break_long_words=False,
+        break_on_hyphens=False,
+    )
+    return [line.replace("\0", " ") for line in lines]
+
+
+def _always_allowed_text(names: Sequence[str]) -> str:
+    """The "Allowed in every folder" rule (the two marker files have their own rules)."""
+    sample = names[0]
+    for name in names:
+        if name.lower().startswith(LICENCE_NAME_STARTS) and "." in name:
+            sample = name
+            break
+    # The same name written with other capital letters, to show that both are fine.
+    stem, dot, ext = sample.rpartition(".")
+    if sample != sample.lower():
+        twin = sample.lower()
+    else:
+        twin = stem.upper() + dot + ext if dot else sample.upper()
+    text = (
+        "**Allowed in every folder:** %s. Capital letters do not matter for these names (%s is as good "
+        "as %s)." % (", ".join(_code(name) for name in names), _code(twin), _code(sample))
+    )
+    if any(name.lower().startswith(LICENCE_NAME_STARTS) for name in names):
+        text += (
+            " So the licence or credits file that came with art, sound or a font made by someone else can "
+            "stay right next to those files."
+        )
+    return text
+
+
+def _no_loose_file_folders(layout: Layout) -> List[str]:
+    """Top-most Godot-visible folders that accept no file directly (allow is [])."""
+
+    def takes_nothing(folder: Folder) -> bool:
+        return not (folder.godot_ignored or folder.exempt or layout.extensions_for(folder))
+
+    result = []  # type: List[str]
+    for folder in layout.tree_order:
+        parent = layout.by_path[folder.parent] if folder.parent else None
+        if takes_nothing(folder) and not (parent is not None and takes_nothing(parent)):
+            result.append(folder.path)
+    return result
 
 
 def allowed_text(layout: Layout, folder: Folder) -> str:
@@ -629,6 +738,7 @@ def render_doc(layout: Layout) -> str:
     add = out.append
     ignored_tops = _topmost(layout, "godot_ignored")
     exempt_tops = _topmost(layout, "exempt")
+    no_loose = _no_loose_file_folders(layout)
 
     add("<!--")
     add("  AUTO-GENERATED FILE - DO NOT EDIT BY HAND.")
@@ -660,8 +770,8 @@ def render_doc(layout: Layout) -> str:
     add("   project folder. It reports anything that is misnamed or in the wrong")
     add("   place, and says how to fix it.")
     add("")
-    add("On Windows, if the command `python3` is not found, type `python` or `py -3`")
-    add("instead (for example `py -3 tools/scaffold.py`).")
+    add("On Windows, if the command `python3` is not found, type `py -3` (or `python`)")
+    add("instead, for example `%s`." % WINDOWS_COMMAND)
     add("")
     add("## Folder tree")
     add("")
@@ -707,33 +817,61 @@ def render_doc(layout: Layout) -> str:
     if "import" in layout.sidecar_extensions:
         sidecars.append("`<file>.import` next to every asset it imports")
     if "uid" in layout.sidecar_extensions:
-        sidecars.append("`<file>.uid` next to every script and shader")
+        sidecars.append("`<file>.uid` next to every script, shader and video")
     for ext in layout.sidecar_extensions:
         if ext not in ("import", "uid"):
             sidecars.append("`<file>.%s`" % ext)
     if sidecars:
-        add("- **Godot's helper files stay next to their file.** Godot creates")
-        add("  %s." % " and ".join(sidecars))
-        add("  They are allowed wherever their file is allowed. Commit them to git, and")
-        add("  never move, rename or delete one on its own. To move or rename a file, do")
-        add("  it inside the Godot editor so the helper file moves with it.")
-    if layout.always_allowed:
-        add("- **Allowed in every folder:** %s." % ", ".join(_code(n) for n in layout.always_allowed))
+        out.extend(
+            _wrapped(
+                "**Godot's helper files stay next to their file.** Godot creates %s. They are allowed "
+                "wherever their file is allowed. Commit them to git, and never move, rename or delete one on "
+                "its own. To move or rename a file, do it inside the Godot editor so the helper file moves "
+                "with it." % " and ".join(sidecars),
+                "- ",
+                "  ",
+            )
+        )
+    notes = [name for name in layout.always_allowed if name not in (GITKEEP, GDIGNORE)]
+    if notes:
+        out.extend(_wrapped(_always_allowed_text(notes), "- ", "  "))
     add("- **`.gitkeep`** is an empty placeholder. Git cannot store an empty folder, so")
     add("  this file keeps the folder in the project. Leave it where it is, even after")
-    add("  the folder has real files in it.")
+    add("  the folder has real files in it. If one goes missing nothing breaks: the")
+    add("  check prints a warning and `%s` puts it back." % BASE_COMMAND)
     add("- **`.gdignore`** tells Godot to skip a folder completely. Never delete one,")
     add("  and never copy one into another folder: Godot would stop seeing every file")
     add("  in that folder.")
-    add("- **Your own sub-folders are welcome.** You may create sub-folders inside any")
-    add("  folder listed on this page. They follow the same rules as the listed folder")
-    add("  they sit in.")
-    if layout.warn_file_size_mb is not None and layout.max_file_size_mb is not None:
-        add(
-            "- **File size:** a file larger than %s MB produces a warning, and a file larger"
-            % _number(layout.warn_file_size_mb)
+    sentence = (
+        "**Your own sub-folders are welcome.** You may create sub-folders inside any folder listed on this "
+        "page. They accept the same file types as the listed folder they sit in."
+    )
+    if no_loose:
+        sentence += (
+            " Mind the folders that take no loose files (%s): a new folder made directly inside one of them "
+            'accepts nothing either, until it has its own entry in the layout (see "How to add a new folder").'
+            % ", ".join(_code(p + "/") for p in no_loose)
         )
-        add("  than %s MB is rejected." % _number(layout.max_file_size_mb))
+    out.extend(_wrapped(sentence, "- ", "  "))
+    if layout.warn_file_size_mb is not None and layout.max_file_size_mb is not None:
+        sentence = (
+            "**File size:** a file larger than %s MB produces a warning, and a file larger than %s MB is "
+            "rejected." % (_number(layout.warn_file_size_mb), _number(layout.max_file_size_mb))
+        )
+        if (
+            ignored_tops
+            and layout.godot_ignored_warn_file_size_mb is not None
+            and layout.godot_ignored_max_file_size_mb is not None
+        ):
+            sentence += (
+                " Working files are bigger, so in the folders that Godot ignores the warning starts at "
+                "%s MB and a file larger than %s MB is rejected. GitHub refuses any file over 100 MB."
+                % (
+                    _number(layout.godot_ignored_warn_file_size_mb),
+                    _number(layout.godot_ignored_max_file_size_mb),
+                )
+            )
+        out.extend(_wrapped(sentence, "- ", "  "))
     add("")
 
     add("## Naming rule")
@@ -786,15 +924,26 @@ def render_doc(layout: Layout) -> str:
         add("- %s" % _code(name))
     add("")
     add("Files whose name starts with a dot (such as `.gitignore`) are settings files")
-    add("and are fine there too. Do not create new folders at the top of the project by")
-    add("hand: add them to the layout as described next.")
+    add("and are fine there too.")
+    if notes:
+        add('So are the names listed under "Allowed in every folder" above.')
+    add("Do not create new folders at the top of the project by hand: add them to the")
+    add("layout as described next.")
     add("")
 
     add("## How to add a new folder")
     add("")
-    add("You can always create your own sub-folder inside a listed folder. Add a folder")
-    add("to the layout itself when it deserves its own description on this page, needs")
-    add("its own list of allowed file types, or sits at the top of the project.")
+    reasons = "it deserves its own description on this page, needs its own list of allowed file types"
+    if no_loose:
+        reasons += ", sits directly in a folder that takes no loose files (%s)" % ", ".join(
+            _code(p + "/") for p in no_loose
+        )
+    out.extend(
+        _wrapped(
+            "You can always create your own sub-folder inside a listed folder. Add a folder to the layout "
+            "itself when %s, or sits at the top of the project." % reasons
+        )
+    )
     add("")
     add("1. Open `%s` in a text editor." % LAYOUT_REL)
     add('2. In the `"folders"` list, add a line for the new folder next to the related')
@@ -805,7 +954,7 @@ def render_doc(layout: Layout) -> str:
     add("   ```")
     add("")
     add("3. Run `%s`. It creates the folder and rewrites this page." % BASE_COMMAND)
-    add("4. Commit the changes.")
+    add("4. Commit the changes: the layout file, this page and the new folder.")
     add("")
     add("What the parts of a folder entry mean:")
     add("")
@@ -844,9 +993,72 @@ def render_doc(layout: Layout) -> str:
     for group, extensions in layout.extension_groups.items():
         add("| %s | %s |" % (_code(group), _code(_dotted(extensions))))
     add("")
-    add("If the layout file has a mistake in it, `%s` changes nothing and" % BASE_COMMAND)
-    add("says what to fix. To check that every folder is still in place without changing")
-    add("anything, run `%s --check`." % BASE_COMMAND)
+    add("## Renaming or removing a folder")
+    add("")
+    add("`%s` only ever adds things. It never renames, moves or" % BASE_COMMAND)
+    add("deletes a folder, so do it in this order:")
+    add("")
+    add("1. **Move the files first.** To rename a folder, rename it in the Godot editor")
+    add("   (FileSystem dock > right-click > Rename): Godot then updates everything")
+    add("   that uses the files in it. To remove a folder, first move or delete what is")
+    add("   in it, also in the Godot editor. From a command line, use")
+    add("   `git mv old_folder new_folder` and then correct every `res://` path that")
+    add("   still names the old folder.")
+    add('2. **Edit the layout.** In `%s`, change the `"path"` of' % LAYOUT_REL)
+    add("   the folder's entry, and of every entry below it, to the new name. To remove")
+    add("   a folder, delete its entry and the entries below it.")
+    add("3. **Run `%s`.** It rewrites this page and creates" % BASE_COMMAND)
+    add("   whatever the changed entries still need.")
+    add("4. **Remove what is left over.** When an old folder is still there and holds")
+    add("   nothing but placeholder files (`.gitkeep`, `.gdignore`), the tool lists it")
+    add("   as a leftover folder and prints the command that removes it, for example")
+    add('   `git rm -r "old_folder"`. A leftover folder is harmless. An old folder that')
+    add("   still holds files is never listed: it stays a normal sub-folder until you")
+    add("   move the files out.")
+    add("5. **Commit the changes.** Pages written by hand that mention the old name")
+    add("   (`README.md`, the guides in `%s/`) need the new name too." % DOC_DIR)
+    add("")
+
+    add("## Allowing a new kind of file")
+    add("")
+    add("A folder accepts a file when the file's extension belongs to one of the")
+    add("file-type groups on the folder's `\"allow\"` list. Both are set in")
+    add("`%s`; the table of groups is a little further up." % LAYOUT_REL)
+    add("")
+    known = set(ext for extensions in layout.extension_groups.values() for ext in extensions)
+    new_type = next((ext for ext in NEW_TYPE_EXAMPLES if ext not in known), "xyz")
+    add("- **A file type that no group lists yet:** add its extension to a group in")
+    add('  `"extension_groups"`, in lowercase and without the dot (for example')
+    add('  `"%s"`), or add a new group for it. Every folder that allows the group' % new_type)
+    add("  then accepts the new type.")
+    add("- **A known file type in a folder that rejects it:** add the group's name to")
+    add("  the `\"allow\"` list in that folder's entry. A folder without an `\"allow\"` list")
+    add("  uses the list of the folder above it; give it its own list to change that.")
+    add("")
+    add("Then run `%s` (it rewrites this page) and commit." % BASE_COMMAND)
+    add("")
+    add("Only allow a file type in a game folder when Godot, or a plugin you installed,")
+    add("can load it: Godot leaves files it does not know out of the exported game.")
+    if ignored_tops:
+        add("Working files that the game never loads need no entry at all. They belong in a")
+        add("folder that Godot ignores (%s)." % _code(ignored_tops[0] + "/"))
+    add("")
+
+    add("## Checking the folders")
+    add("")
+    add("`%s --check` changes nothing and lists what is missing" % BASE_COMMAND)
+    add("or out of date:")
+    add("")
+    add("- A missing folder or a missing `.gitkeep` is a **warning**. It cannot break")
+    add("  the game, and `%s` puts it back." % BASE_COMMAND)
+    add("- A missing or stray `.gdignore`, an out-of-date copy of this page and a folder")
+    add("  name with the wrong capital letters are **errors**.")
+    add("- A folder that is not in the layout and holds nothing but placeholder files")
+    add("  (`.gitkeep`, `.gdignore`) is mentioned as a leftover folder. That is a note,")
+    add("  never an error.")
+    add("")
+    add("If the layout file itself has a mistake in it, the tool changes nothing and")
+    add("says what to fix.")
     return "\n".join(out) + "\n"
 
 
@@ -864,10 +1076,9 @@ class Plan(object):
         self.repair_files = []  # type: List[str]  marker files missing from existing folders
         self.doc_state = "ok"  # "ok" | "missing" | "stale" | "blocked"
         self.manual = []  # type: List[str]  problems only a person can fix
-
-    @property
-    def clean(self) -> bool:
-        return not (self.new_dirs or self.repair_files or self.manual) and self.doc_state == "ok"
+        #: folders that are not in the layout and hold nothing but placeholder files
+        #: (what a rename or removal in the layout leaves behind); never a problem
+        self.leftovers = []  # type: List[str]
 
 
 class _Listing(object):
@@ -876,21 +1087,79 @@ class _Listing(object):
     def __init__(self) -> None:
         self._cache = {}  # type: Dict[str, List[str]]
 
-    def find(self, directory: Path, name: str) -> Tuple[str, str]:
-        """Return ("exact", name), ("case", name_on_disk) or ("missing", "")."""
+    def names(self, directory: Path) -> List[str]:
+        """Every name directly inside the folder, sorted (empty when it cannot be read)."""
         key = str(directory)
         if key not in self._cache:
             try:
                 self._cache[key] = sorted(os.listdir(key))
             except OSError:
                 self._cache[key] = []
-        names = self._cache[key]
+        return self._cache[key]
+
+    def find(self, directory: Path, name: str) -> Tuple[str, str]:
+        """Return ("exact", name), ("case", name_on_disk) or ("missing", "")."""
+        names = self.names(directory)
         if name in names:
             return "exact", name
         for other in names:
             if other.lower() == name.lower():
                 return "case", other
         return "missing", ""
+
+
+def _holds_only_placeholders(directory: str) -> bool:
+    """True when the folder tree holds at least one .gitkeep / .gdignore and no other file."""
+    found = False
+    pending = [directory]
+    try:
+        while pending:
+            with os.scandir(pending.pop()) as entries:
+                for entry in entries:
+                    if entry.is_symlink():
+                        return False
+                    if entry.is_dir(follow_symlinks=False):
+                        pending.append(entry.path)
+                    elif entry.name in PLACEHOLDER_NAMES:
+                        found = True
+                    else:
+                        return False
+    except OSError:
+        return False
+    return found
+
+
+def find_leftovers(root: Path, layout: Layout, existing: Sequence[str], listing: _Listing) -> List[str]:
+    """Folders a rename or removal in the layout left behind. Reads only.
+
+    A leftover sits directly in the project folder or in a layout folder that
+    exists, is not a layout folder itself, could have been one (its name
+    follows the naming rule) and holds nothing but the placeholder files this
+    tool makes (.gitkeep / .gdignore). Folders with anything else in them are
+    the user's own and are never listed.
+    """
+    result = []  # type: List[str]
+    skip = set(layout.never_walk)
+    parents = [None]  # type: List[Optional[str]]  (None is the project folder itself)
+    parents.extend(existing)
+    for parent in parents:
+        folder = layout.by_path[parent] if parent else None
+        if folder is not None and folder.exempt:
+            continue
+        siblings = layout.top_level if folder is None else folder.children
+        taken = set(path.rsplit("/", 1)[-1].lower() for path in siblings)
+        parent_dir = root / parent if parent else root
+        for name in listing.names(parent_dir):
+            if name.startswith(".") or name in skip or name.lower() in taken:
+                continue
+            if not (layout.name_re.fullmatch(name) and _SAFE_FOLDER_NAME.fullmatch(name)):
+                continue
+            target = parent_dir / name
+            if target.is_symlink() or not target.is_dir():
+                continue
+            if _holds_only_placeholders(str(target)):
+                result.append(_join(parent, name))
+    return sorted(result)
 
 
 def _join(parent: Optional[str], name: str) -> str:
@@ -996,12 +1265,62 @@ def build_plan(root: Path, layout: Layout, doc_bytes: bytes) -> Plan:
                 # A copy saved with Windows line endings still counts as up to date.
                 if current.replace(b"\r\n", b"\n") != doc_bytes:
                     plan.doc_state = "stale"
+
+    existing = [folder.path for folder in layout.tree_order if state[folder.path] == "ok"]
+    plan.leftovers = find_leftovers(root, layout, existing, listing)
     return plan
 
 
 # ---------------------------------------------------------------------------
 # Command line
 # ---------------------------------------------------------------------------
+
+
+class _Console(object):
+    """Wraps stdout / stderr so that a console that went away cannot stop the work.
+
+    When the reader of a pipe has gone ("scaffold.py | head -1", a closed
+    terminal) every write fails. That must neither leave the folders half
+    made nor change the exit code, so the first failure is remembered, the
+    rest of the output is dropped and the tool carries on.
+    """
+
+    def __init__(self, stream: Any) -> None:
+        self._stream = stream
+        # Python has no console object at all when the output was closed
+        # before the start (">&-") or the tool runs without a window.
+        self.lost = stream is None
+
+    def write(self, text: str) -> None:
+        if self.lost:
+            return
+        try:
+            self._stream.write(text)
+        except (OSError, ValueError):
+            self._give_up()
+
+    def flush(self) -> None:
+        flush = getattr(self._stream, "flush", None)
+        if self.lost or flush is None:
+            return
+        try:
+            flush()
+        except (OSError, ValueError):
+            self._give_up()
+
+    def _give_up(self) -> None:
+        self.lost = True
+        # Python flushes its own buffer once more when the program ends. Point
+        # the real console at "nowhere" so that this last flush stays silent.
+        try:
+            descriptor = self._stream.fileno()
+            nowhere = os.open(os.devnull, os.O_WRONLY)
+            try:
+                os.dup2(nowhere, descriptor)
+            finally:
+                os.close(nowhere)
+        except (AttributeError, OSError, ValueError):
+            pass
 
 
 def _say(stream: Any, text: str = "") -> None:
@@ -1013,11 +1332,21 @@ def _plural(count: int, word: str) -> str:
     return "%d %s%s" % (count, word, "" if count == 1 else "s")
 
 
-def _fix_command(root_arg: Optional[str]) -> str:
-    if root_arg is None:
-        return BASE_COMMAND
-    shown = root_arg.replace("\\", "/")
-    return '%s --root "%s"' % (BASE_COMMAND, shown)
+def _command_lines(root_arg: Optional[str], extra: str = "") -> List[str]:
+    """The command to type, as it is written on Linux / macOS and on Windows."""
+    tail = extra
+    if root_arg is not None:
+        tail = ' --root "%s"%s' % (root_arg.replace("\\", "/"), extra)
+    return [
+        "    %s%s" % (BASE_COMMAND, tail),
+        "    (on Windows:  %s%s)" % (WINDOWS_COMMAND, tail),
+    ]
+
+
+def _say_command(stream: Any, root_arg: Optional[str], extra: str = "") -> None:
+    _say(stream)
+    for line in _command_lines(root_arg, extra):
+        _say(stream, line)
 
 
 def _report_layout_error(err: Any, error: LayoutError, root_arg: Optional[str]) -> int:
@@ -1026,52 +1355,111 @@ def _report_layout_error(err: Any, error: LayoutError, root_arg: Optional[str]) 
     for problem in error.problems:
         _say(err, "  - %s." % problem.rstrip("."))
     _say(err)
-    _say(err, "Nothing was changed. Fix %s, then run:  %s" % (LAYOUT_REL, _fix_command(root_arg)))
+    _say(err, "Nothing was changed. Fix %s, then run:" % LAYOUT_REL)
+    _say_command(err, root_arg)
     return EXIT_BAD_LAYOUT
 
 
-def _run_check(out: Any, layout: Layout, plan: Plan, root_arg: Optional[str]) -> int:
-    if plan.clean:
-        _say(
-            out,
-            "scaffold --check: OK. All %s, their %s / %s files and %s are in place and up to date."
-            % (_plural(len(layout.folders), "layout folder"), GITKEEP, GDIGNORE, DOC_REL),
-        )
-        return EXIT_OK
+def _report_leftovers(out: Any, plan: Plan) -> None:
+    """A note, never a problem: old folders the layout no longer lists."""
+    count = len(plan.leftovers)
+    if not count:
+        return
+    one = count == 1
+    _say(out)
+    _say(
+        out,
+        "NOTE: %s not in the layout (any more) and %s nothing but placeholder files (%s):"
+        % (
+            "1 leftover folder is" if one else "%d leftover folders are" % count,
+            "holds" if one else "hold",
+            " / ".join(PLACEHOLDER_NAMES),
+        ),
+    )
+    _say(out)
+    for path in plan.leftovers:
+        _say(out, "    %s/" % path)
+    _say(out)
+    _say(
+        out,
+        "%s harmless, and this tool never deletes anything. To remove %s, run"
+        % ("It is" if one else "They are", "it" if one else "them"),
+    )
+    _say(out, "this from the project folder and then commit:")
+    _say(out)
+    for path in plan.leftovers:
+        _say(out, '    git rm -r "%s"' % path)
+    _say(out)
+    _say(out, "Deleting the folder by hand (in the Godot editor or your file manager) works too,")
+    _say(out, 'and is the way to go when git answers "did not match any files": such a folder')
+    _say(out, "was never committed. To keep a folder instead, add it to %s." % LAYOUT_REL)
 
-    auto = []  # type: List[str]
-    for path in plan.new_dirs:
-        auto.append("missing folder: %s/" % path)
+
+def _run_check(out: Any, layout: Layout, plan: Plan, root_arg: Optional[str]) -> int:
+    # A missing folder or .gitkeep cannot break the game: a warning, exit code 0.
+    # "repairable" errors are put right by a plain run, "plan.manual" ones by a person.
+    warnings = ["missing folder: %s/" % path for path in plan.new_dirs]
+    repairable = []  # type: List[str]
     for rel in plan.repair_files:
-        auto.append("missing file: %s (%s)" % (rel, MARKER_REASONS[rel.rsplit("/", 1)[-1]]))
+        marker = rel.rsplit("/", 1)[-1]
+        line = "missing file: %s (%s)" % (rel, MARKER_REASONS[marker])
+        (repairable if marker == GDIGNORE else warnings).append(line)
     if plan.doc_state == "missing":
-        auto.append("missing file: %s (the generated folder guide)" % DOC_REL)
+        repairable.append("missing file: %s (the generated folder guide)" % DOC_REL)
     elif plan.doc_state == "stale":
-        auto.append(
+        repairable.append(
             "out of date: %s no longer matches %s (the layout changed, or the file was edited by hand)"
             % (DOC_REL, LAYOUT_REL)
         )
+    errors = repairable + plan.manual
 
-    _say(out, "scaffold --check: %s found." % _plural(len(auto) + len(plan.manual), "problem"))
-    _say(out)
-    for line in auto:
-        _say(out, "  - %s" % line)
-    for line in plan.manual:
-        _say(out, "  - %s" % line)
-    _say(out)
-    command = _fix_command(root_arg)
-    if auto:
-        _say(out, "How to fix: run this command from the project folder, then commit the result:")
-        _say(out)
-        _say(out, "    %s" % command)
-        if plan.manual:
-            _say(out)
-            _say(out, "Lines that say \"by hand\" need you to do what they describe first.")
+    if errors:
+        headline = "%s found" % _plural(len(errors), "problem")
+        if warnings:
+            headline += " (plus %s)" % _plural(len(warnings), "warning")
+        headline += "."
+    elif warnings:
+        headline = "OK, with %s. Nothing below can break the game." % _plural(len(warnings), "warning")
     else:
-        _say(out, "How to fix: do what each line above describes, then check again with:")
+        headline = "OK. All %s, their %s / %s files and %s are in place and up to date." % (
+            _plural(len(layout.folders), "layout folder"),
+            GITKEEP,
+            GDIGNORE,
+            DOC_REL,
+        )
+    _say(out, "scaffold --check: " + headline)
+
+    if errors or warnings:
         _say(out)
-        _say(out, "    %s --check" % command)
-    return EXIT_PROBLEMS
+        for line in errors:
+            _say(out, "ERROR   %s" % line)
+        for line in warnings:
+            # tools/check_all.sh shows this output when a line starts with "WARNING ".
+            _say(out, "WARNING %s" % line)
+        _say(out)
+        if not errors:
+            what = "it" if len(warnings) == 1 else "them"
+            _say(out, "To put %s back, run this command from the project folder, then commit the result:" % what)
+            _say_command(out, root_arg)
+        elif repairable or warnings:
+            _say(out, "How to fix: run this command from the project folder, then commit the result:")
+            _say_command(out, root_arg)
+            if plan.manual:
+                _say(out)
+                _say(out, "Lines that say \"by hand\" need you to do what they describe first.")
+        else:
+            _say(out, "How to fix: do what each line above describes, then check again with:")
+            _say_command(out, root_arg, " --check")
+        if plan.new_dirs:
+            _say(out)
+            _say(out, "Did you remove a folder on purpose? Then take its entry out of")
+            _say(out, '%s instead (see "Renaming or removing a folder" in' % LAYOUT_REL)
+            _say(out, "%s)." % DOC_REL)
+
+    _report_leftovers(out, plan)
+    _say(out)
+    _say(out, "Summary: %s, %s" % (_plural(len(errors), "error"), _plural(len(warnings), "warning")))
+    return EXIT_PROBLEMS if errors else EXIT_OK
 
 
 def _run_apply(out: Any, root: Path, layout: Layout, plan: Plan, doc_bytes: bytes, root_arg: Optional[str]) -> int:
@@ -1134,11 +1522,14 @@ def _run_apply(out: Any, root: Path, layout: Layout, plan: Plan, doc_bytes: byte
             _say(out, "  - %s" % line)
         _say(out)
         _say(out, "scaffold never deletes, renames or overwrites your files, so these are yours to fix.")
-        _say(out, "Afterwards run:  %s" % _fix_command(root_arg))
+        _say(out, "Afterwards run:")
+        _say_command(out, root_arg)
+        _report_leftovers(out, plan)
         return EXIT_PROBLEMS
 
     if not (made_dirs or made_files or doc_written):
         _say(out, "scaffold: nothing to do. All %s and %s are already in place." % (total, DOC_REL))
+        _report_leftovers(out, plan)
         return EXIT_OK
 
     done = []
@@ -1149,23 +1540,39 @@ def _run_apply(out: Any, root: Path, layout: Layout, plan: Plan, doc_bytes: byte
     if doc_written:
         done.append("wrote %s" % DOC_REL)
     _say(out, "scaffold: done, %s. All %s are in place." % (", ".join(done), total))
+    _report_leftovers(out, plan)
     return EXIT_OK
 
 
 def main(argv: Optional[Sequence[str]] = None, out: Any = None, err: Any = None) -> int:
-    out = sys.stdout if out is None else out
-    err = sys.stderr if err is None else err
+    out = _Console(sys.stdout if out is None else out)
+    err = _Console(sys.stderr if err is None else err)
+    try:
+        return _main(argv, out, err)
+    finally:
+        # Flush here, inside the guard: a console that has gone away is then
+        # noticed now and not while Python shuts down (traceback, exit code 120).
+        out.flush()
+        err.flush()
+
+
+def _main(argv: Optional[Sequence[str]], out: Any, err: Any) -> int:
     parser = argparse.ArgumentParser(
         prog="scaffold.py",
         description=(
             "Create the folders listed in tools/project_layout.json (with their .gitkeep / "
             ".gdignore files) and regenerate docs/PROJECT_STRUCTURE.md. Never deletes anything."
         ),
+        epilog='On Windows, when "python3" is not found, type "py -3" in its place.',
     )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="change nothing; exit with code 1 and list what is missing or out of date",
+        help=(
+            "change nothing; list what is missing or out of date. A missing folder or .gitkeep is a "
+            "warning (exit code 0); a missing or stray .gdignore or an out-of-date "
+            "docs/PROJECT_STRUCTURE.md is an error (exit code 1)"
+        ),
     )
     parser.add_argument(
         "--root",
@@ -1189,7 +1596,9 @@ def main(argv: Optional[Sequence[str]] = None, out: Any = None, err: Any = None)
     except LayoutError as error:
         return _report_layout_error(err, error, args.root)
 
-    doc_bytes = render_doc(layout).encode("utf-8")
+    # "backslashreplace": a broken character in the layout (half of a surrogate
+    # pair written as a \u escape) must not stop the tool with a traceback.
+    doc_bytes = render_doc(layout).encode("utf-8", "backslashreplace")
     plan = build_plan(root, layout, doc_bytes)
     if args.check:
         return _run_check(out, layout, plan, args.root)

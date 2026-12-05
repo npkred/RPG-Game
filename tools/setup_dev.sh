@@ -126,9 +126,12 @@ venv_python_path() {
 VENV_PYTHON="$(venv_python_path)"
 if [ -n "$VENV_PYTHON" ] && ! "$VENV_PYTHON" -m pip --version >/dev/null 2>&1; then
     # Left behind by an earlier run that could not finish (typical on Debian,
-    # Ubuntu and WSL before the package python3-venv is installed).
+    # Ubuntu and WSL before the package python3-venv is installed). Nothing
+    # can ever be installed into it and the check tools would still pick its
+    # Python, so it is thrown away; it is made again below when it is needed.
     echo "      The private environment .venv/ from an earlier run is incomplete (it has no"
-    echo "      pip). It is rebuilt now."
+    echo "      pip), so it is removed. The tools are installed afresh now."
+    rm -rf .venv
     VENV_PYTHON=""
 fi
 

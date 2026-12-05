@@ -30,6 +30,8 @@ import scaffold  # noqa: E402  (needs the sys.path line above)
 
 DOC = "docs/PROJECT_STRUCTURE.md"
 LAYOUT = "tools/project_layout.json"
+POSIX_COMMAND = "python3 tools/scaffold.py"
+WINDOWS_COMMAND = "py -3 tools\\scaffold.py"
 
 LEAF_FOLDERS = [
     "addons",
@@ -224,7 +226,24 @@ class CheckTests(ProjectCase):
         for fragment in fragments:
             self.assertIn(fragment, out)
         self.assertIn("python3 tools/scaffold.py", out)
+        self.assertRegex(out, r"(?m)^ERROR   ")
         self.assert_ascii(out + err)
+        self.assertEqual(self.snapshot(), before, "--check must not change anything")
+        return out
+
+    def assert_check_only_warns(self, *fragments):
+        """Exit code 0, every finding is a line that starts with "WARNING "."""
+        before = self.snapshot()
+        code, out, err = self.run_tool("--check")
+        self.assertEqual((code, err), (0, ""), out)
+        for fragment in fragments:
+            self.assertIn("\nWARNING " + fragment, out)
+        self.assertIn("scaffold --check: OK, with ", out)
+        self.assertIn("Nothing below can break the game", out)
+        self.assertNotIn("ERROR", out)
+        self.assertNotIn("problem", out)
+        self.assertIn("python3 tools/scaffold.py", out)
+        self.assert_ascii(out)
         self.assertEqual(self.snapshot(), before, "--check must not change anything")
         return out
 
@@ -234,6 +253,9 @@ class CheckTests(ProjectCase):
         code, out, err = self.run_tool("--check")
         self.assertEqual((code, err), (0, ""), out)
         self.assertIn("OK", out)
+        self.assertNotIn("WARNING", out)
+        self.assertNotIn("NOTE", out)
+        self.assertTrue(out.endswith("\nSummary: 0 errors, 0 warnings\n"), out)
         self.assertEqual(self.snapshot(), before)
 
     def test_check_on_an_empty_project_reports_and_creates_nothing(self):
@@ -243,22 +265,86 @@ class CheckTests(ProjectCase):
         # Marker files of folders that do not exist yet are implied, not listed.
         self.assertNotIn(".gitkeep", out)
 
-    def test_check_fails_after_deleting_a_folder(self):
+    def test_check_only_warns_after_deleting_a_folder(self):
+        # A missing folder cannot break the game: warning, exit code 0.
         self.scaffolded()
         shutil.rmtree(str(self.path("assets/sprites")))
-        out = self.assert_check_fails("missing folder: assets/sprites/", "missing folder: assets/sprites/player/")
-        self.assertIn("2 problems", out)
+        out = self.assert_check_only_warns("missing folder: assets/sprites/", "missing folder: assets/sprites/player/")
+        self.assertIn("with 2 warnings", out)
+        self.assertTrue(out.endswith("\nSummary: 0 errors, 2 warnings\n"), out)
 
-    def test_check_fails_after_deleting_a_gitkeep(self):
+    def test_check_only_warns_after_deleting_a_gitkeep(self):
         self.scaffolded()
         self.path("assets/sprites/player/.gitkeep").unlink()
-        out = self.assert_check_fails("missing file: assets/sprites/player/.gitkeep")
-        self.assertIn("1 problem ", out)
+        out = self.assert_check_only_warns("missing file: assets/sprites/player/.gitkeep")
+        self.assertIn("with 1 warning.", out)
+        self.assertTrue(out.endswith("\nSummary: 0 errors, 1 warning\n"), out)
+
+    def test_check_only_warns_when_a_godot_ignored_folder_is_gone(self):
+        # No folder, nothing for Godot to pick up: its .gdignore is not missed.
+        self.scaffolded()
+        shutil.rmtree(str(self.path("raw_assets")))
+        out = self.assert_check_only_warns("missing folder: raw_assets/", "missing folder: raw_assets/sprites/")
+        self.assertNotIn(".gdignore", out)
+
+    def test_check_says_what_to_do_when_a_folder_was_removed_on_purpose(self):
+        self.scaffolded()
+        hint = (
+            "Did you remove a folder on purpose? Then take its entry out of\n"
+            'tools/project_layout.json instead (see "Renaming or removing a folder" in\n'
+            "docs/PROJECT_STRUCTURE.md).\n"
+        )
+        self.path("src/.gitkeep").unlink()
+        self.assertNotIn("on purpose", self.assert_check_only_warns("missing file: src/.gitkeep"))
+        shutil.rmtree(str(self.path("assets/audio")))
+        self.assertIn(hint, self.assert_check_only_warns("missing folder: assets/audio/"))
+        # Also next to errors.
+        self.path("docs/.gdignore").unlink()
+        self.assertIn(hint, self.assert_check_fails("ERROR   missing file: docs/.gdignore"))
+
+    def test_a_plain_run_puts_back_what_check_warned_about(self):
+        self.scaffolded()
+        reference = self.snapshot()
+        shutil.rmtree(str(self.path("assets/sprites")))
+        self.path("src/.gitkeep").unlink()
+        self.assert_check_only_warns("missing folder: assets/sprites/", "missing file: src/.gitkeep")
+        code, out, err = self.run_tool()
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertEqual(self.snapshot(), reference)
+        self.assertNotIn("WARNING", self.run_tool("--check")[1])
 
     def test_check_fails_after_deleting_a_gdignore(self):
         self.scaffolded()
         self.path("raw_assets/.gdignore").unlink()
-        self.assert_check_fails("missing file: raw_assets/.gdignore")
+        out = self.assert_check_fails("ERROR   missing file: raw_assets/.gdignore")
+        self.assertIn("1 problem found.", out)
+        self.assertIn("part of the game", out)  # says why it matters
+        self.assertTrue(out.endswith("\nSummary: 1 error, 0 warnings\n"), out)
+
+    def test_check_lists_errors_before_warnings_and_counts_them_apart(self):
+        self.scaffolded()
+        self.path("docs/.gdignore").unlink()
+        self.path("addons/.gitkeep").unlink()
+        shutil.rmtree(str(self.path("assets/audio")))
+        out = self.assert_check_fails(
+            "ERROR   missing file: docs/.gdignore",
+            "WARNING missing file: addons/.gitkeep",
+            "WARNING missing folder: assets/audio/",
+        )
+        self.assertIn("scaffold --check: 1 problem found (plus 2 warnings).", out)
+        self.assertLess(out.index("ERROR   "), out.index("WARNING "))
+        self.assertTrue(out.endswith("\nSummary: 1 error, 2 warnings\n"), out)
+
+    def test_warning_and_error_lines_start_in_the_first_column(self):
+        # tools/check_all.sh shows the output of a passing step only when a
+        # line starts with "WARNING ".
+        self.scaffolded()
+        self.path("docs/.gdignore").unlink()
+        self.path("addons/.gitkeep").unlink()
+        out = self.run_tool("--check")[1]
+        lines = out.split("\n")
+        self.assertEqual([line for line in lines if "missing file: addons" in line][0][:8], "WARNING ")
+        self.assertEqual([line for line in lines if "missing file: docs" in line][0][:8], "ERROR   ")
 
     def test_check_fails_after_editing_the_doc(self):
         self.scaffolded()
@@ -276,7 +362,8 @@ class CheckTests(ProjectCase):
         layout = base_layout()
         layout["folders"].append({"path": "assets/sprites/enemies", "purpose": "Enemies."})
         self.write_layout(layout)
-        self.assert_check_fails("missing folder: assets/sprites/enemies/", "out of date: " + DOC)
+        # The new folder is only a warning; the stale folder guide is the error.
+        self.assert_check_fails("WARNING missing folder: assets/sprites/enemies/", "ERROR   out of date: " + DOC)
 
     def test_every_failure_is_repaired_by_a_plain_run(self):
         self.scaffolded()
@@ -306,7 +393,10 @@ class CheckTests(ProjectCase):
         self.scaffolded()
         self.path("assets/sprites/.gdignore").write_bytes(b"")
         out = self.assert_check_fails("assets/sprites/.gdignore", "by hand")
-        self.assertIn("stray file", out)
+        self.assertIn("ERROR   stray file", out)
+        # Nothing here can be repaired by the tool, so the advice is to check again.
+        self.assertIn(POSIX_COMMAND + ' --root "%s" --check' % self.root.as_posix(), out)
+        self.assertIn(WINDOWS_COMMAND + ' --root "%s" --check' % self.root.as_posix(), out)
         code, out, _err = self.run_tool()
         self.assertEqual(code, 1, out)
         self.assertTrue(self.path("assets/sprites/.gdignore").is_file(), "scaffold must never delete")
@@ -426,6 +516,7 @@ class UserFilesTests(ProjectCase):
             code, out, err = self.run_tool(*args)
             self.assertEqual(code, 1, out + err)
             self.assertIn('"Src/" must be named "src/"', out)
+            self.assertNotIn("leftover", out)  # a wrongly spelled layout folder is not a leftover
             self.assertEqual(sorted(n for n in os.listdir(str(self.root)) if n.lower() == "src"), ["Src"])
             self.assertEqual(self.path("Src/keep.gd").read_bytes(), b"extends Node\n")
 
@@ -490,6 +581,20 @@ INVALID_LAYOUTS = {
     "naming pattern is a broken regex": (_set_top("naming", {"pattern": "[a-z"}), "regular expression"),
     "bad max_path_length": (_set_top("naming", {"pattern": "^[a-z_]+$", "max_path_length": "long"}), "max_path_length"),
     "bad limits": (_set_top("limits", {"warn_file_size_mb": "big"}), "warn_file_size_mb"),
+    "limit is zero": (_set_top("limits", {"max_file_size_mb": 0}), '"max_file_size_mb" must be a number above 0'),
+    "limit is not a number (NaN)": (_set_top("limits", {"warn_file_size_mb": float("nan")}), "warn_file_size_mb"),
+    "limit is Infinity": (_set_top("limits", {"max_file_size_mb": float("inf")}), "max_file_size_mb"),
+    "bad limit for Godot-ignored folders": (
+        _set_top("limits", {"godot_ignored_max_file_size_mb": "95"}),
+        '"godot_ignored_max_file_size_mb" must be a number above 0',
+    ),
+    "negative warning limit for Godot-ignored folders": (
+        _set_top("limits", {"godot_ignored_warn_file_size_mb": -1}),
+        "godot_ignored_warn_file_size_mb",
+    ),
+    "never_walk_dirs is text": (_set_top("never_walk_dirs", ".git"), '"never_walk_dirs" must be a list'),
+    "never_walk_dirs holds a number": (_set_top("never_walk_dirs", [".git", 7]), '"never_walk_dirs" must be a list'),
+    "local_only_dirs is text": (_set_top("local_only_dirs", "builds"), '"local_only_dirs" must be a list'),
     "extension_groups is a list": (_set_top("extension_groups", ["png"]), '"extension_groups" must be an object'),
     "extension group is not a list": (_set_top("extension_groups", {"image": "png"}), "list of file extensions"),
     "extension written with a dot": (_set_top("extension_groups", {"image": [".png"]}), "without the dot"),
@@ -694,6 +799,35 @@ class TolerantLayoutTests(ProjectCase):
         folder_entry(layout, "assets")["examples"] = ["README.md"]
         self.assert_accepted(layout)
 
+    def test_always_allowed_file_names_match_without_regard_to_capital_letters(self):
+        layout = base_layout()
+        layout["always_allowed_filenames"] += ["license.txt", "ofl.txt"]
+        folder_entry(layout, "assets")["examples"] = ["LICENSE.txt", "OFL.txt", "readme.md"]
+        self.assert_accepted(layout)
+        parsed = scaffold.parse_layout(json.dumps(layout))
+        for name in ("license.txt", "License.TXT", "README.md", "readme.MD", ".gitkeep"):
+            self.assertTrue(parsed.is_always_allowed(name), name)
+        for name in ("licence.txt", "license", "notes.txt"):
+            self.assertFalse(parsed.is_always_allowed(name), name)
+
+    def test_optional_size_limits_for_godot_ignored_folders_are_read(self):
+        layout = base_layout()
+        layout["limits"].update({"godot_ignored_warn_file_size_mb": 50, "godot_ignored_max_file_size_mb": 95.0})
+        self.assert_accepted(layout)
+        parsed = scaffold.parse_layout(json.dumps(layout))
+        self.assertEqual(parsed.godot_ignored_warn_file_size_mb, 50)
+        self.assertEqual(parsed.godot_ignored_max_file_size_mb, 95)
+        self.assertIsNone(scaffold.parse_layout(json.dumps(base_layout())).godot_ignored_max_file_size_mb)
+
+    def test_a_broken_character_in_a_purpose_does_not_crash_the_tool(self):
+        layout = base_layout()
+        folder_entry(layout, "src")["purpose"] = "Scenes \ud800 and scripts."  # half a surrogate pair
+        self.write_layout(layout)
+        code, out, err = self.run_tool()
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn(b"Scenes \\ud800 and scripts.", self.path(DOC).read_bytes())
+        self.assertEqual(self.run_tool("--check")[0], 0)
+
     def test_non_ascii_purpose_is_written_to_the_doc_but_console_stays_ascii(self):
         layout = base_layout()
         folder_entry(layout, "src")["purpose"] = "Sc\u00e8nes et scripts."
@@ -798,7 +932,7 @@ class DocTests(ProjectCase):
     def test_naming_rule_has_good_and_bad_examples(self):
         self.assertIn("## Naming rule", self.doc)
         self.assertIn("**lowercase snake_case**", self.doc)
-        self.assertIn("Good names: `player_walk.png`", self.doc)
+        self.assertIn("Good names: `player_walk.png`, `cave_01_shaft_side.tscn`", self.doc)
         for bad in ("`Player_Walk.png`", "`player walk.png`", "`player-walk.png`", "`player_walk.PNG`"):
             self.assertIn("| %s |" % bad, self.doc)
         self.assertIn("`^[a-z0-9][a-z0-9_]*$`", self.doc)
@@ -821,9 +955,127 @@ class DocTests(ProjectCase):
         self.assertIn('{ "path": "assets/sprites/my_new_folder"', self.doc)
         self.assertIn('"examples": ["my_file.png"]', self.doc)
         self.assertIn("| `image` | `.png .svg` |", self.doc)
-        self.assertIn("`.gitkeep`, `.gdignore`, `README.md`", self.doc)
-        self.assertIn("`<file>.import`", self.doc)
-        self.assertIn("`<file>.uid`", self.doc)
+        rules = " ".join(self.section("Rules that apply in every folder").split())
+        self.assertIn("Godot creates `<file>.import` next to every asset it imports and", rules)
+        # Godot writes a .uid file next to an .ogv video as well (it has no importer).
+        self.assertIn("`<file>.uid` next to every script, shader and video.", rules)
+
+    def render(self, mutate=None):
+        layout = base_layout()
+        if mutate:
+            mutate(layout)
+        return scaffold.render_doc(scaffold.parse_layout(json.dumps(layout)))
+
+    def section(self, title, doc=None):
+        doc = self.doc if doc is None else doc
+        start = doc.index("\n## %s\n" % title)
+        end = doc.find("\n## ", start + 1)
+        return doc[start : end if end != -1 else len(doc)]
+
+    def test_files_allowed_in_every_folder(self):
+        rules = self.section("Rules that apply in every folder")
+        # The two marker files have their own entries and are not repeated.
+        self.assertIn("- **Allowed in every folder:** `README.md`. Capital letters do not matter", rules)
+        self.assertIn("(`readme.md` is as good as `README.md`)", rules)
+        self.assertNotIn("licence", rules)
+
+        def add_licence_names(layout):
+            layout["always_allowed_filenames"] += ["license", "license.txt", "credits.md"]
+
+        rules = " ".join(self.section("Rules that apply in every folder", self.render(add_licence_names)).split())
+        self.assertIn("**Allowed in every folder:** `README.md`, `license`, `license.txt`, `credits.md`.", rules)
+        self.assertIn("(`LICENSE.txt` is as good as `license.txt`)", rules)
+        self.assertIn("licence or credits file", rules)
+        self.assertIn('So are the names listed under "Allowed in every folder" above.', self.doc)
+
+    def test_a_missing_gitkeep_is_described_as_a_warning(self):
+        rules = " ".join(self.section("Rules that apply in every folder").split())
+        self.assertIn("If one goes missing nothing breaks: the check prints a warning", rules)
+        check = " ".join(self.section("Checking the folders").split())
+        self.assertIn("A missing folder or a missing `.gitkeep` is a **warning**", check)
+        self.assertIn("A missing or stray `.gdignore`, an out-of-date copy of this page", check)
+        self.assertIn("are **errors**", check)
+        self.assertIn("holds nothing but placeholder files (`.gitkeep`, `.gdignore`)", check)
+        self.assertIn("leftover folder. That is a note, never an error", check)
+
+    def test_folders_that_take_no_loose_files_are_named(self):
+        # A sub-folder made directly in assets/ inherits "no files": say so.
+        rules = " ".join(self.section("Rules that apply in every folder").split())
+        self.assertIn("They accept the same file types as the listed folder they sit in.", rules)
+        self.assertIn("Mind the folders that take no loose files (`assets/`)", rules)
+        self.assertIn("accepts nothing either, until it has its own entry in the layout", rules)
+        how_to = " ".join(self.section("How to add a new folder").split())
+        self.assertIn("sits directly in a folder that takes no loose files (`assets/`)", how_to)
+
+        doc = self.render(_set("assets", "allow", ["image"]))
+        self.assertNotIn("takes no loose files", doc)
+        self.assertNotIn("take no loose files", doc)
+
+    def test_file_size_limits(self):
+        rules = " ".join(self.section("Rules that apply in every folder").split())
+        self.assertIn("a file larger than 10 MB produces a warning, and a file larger than 50 MB is rejected.", rules)
+        self.assertNotIn("folders that Godot ignores the warning", rules)
+
+        def add_ignored_limits(layout):
+            layout["limits"].update({"godot_ignored_warn_file_size_mb": 50, "godot_ignored_max_file_size_mb": 95})
+
+        rules = " ".join(self.section("Rules that apply in every folder", self.render(add_ignored_limits)).split())
+        self.assertIn(
+            "in the folders that Godot ignores the warning starts at 50 MB and a file larger than 95 MB is rejected",
+            rules,
+        )
+
+    def test_windows_form_of_the_command_is_shown(self):
+        self.assertIn("for example `%s`." % WINDOWS_COMMAND, self.doc)
+
+    def test_how_to_rename_or_remove_a_folder(self):
+        section = self.section("Renaming or removing a folder")
+        self.assertGreater(self.doc.index("## Renaming or removing a folder"), self.doc.index("## How to add a new folder"))
+        flat = " ".join(section.split())
+        for fragment in (
+            "It never renames, moves or deletes a folder",
+            "rename it in the Godot editor (FileSystem dock > right-click > Rename)",
+            "`git mv old_folder new_folder`",
+            'In `tools/project_layout.json`, change the `"path"`',
+            "**Run `python3 tools/scaffold.py`.**",
+            "holds nothing but placeholder files (`.gitkeep`, `.gdignore`)",
+            "lists it as a leftover folder",
+            '`git rm -r "old_folder"`',
+            "An old folder that still holds files is never listed",
+            "**Commit the changes.**",
+        ):
+            self.assertIn(fragment, flat)
+        steps = [line[:2] for line in section.split("\n") if line[:1].isdigit()]
+        self.assertEqual(steps, ["1.", "2.", "3.", "4.", "5."])
+
+    def test_how_to_allow_a_new_kind_of_file(self):
+        flat = " ".join(self.section("Allowing a new kind of file").split())
+        for fragment in (
+            '`"extension_groups"`',
+            "in lowercase and without the dot",
+            'add the group\'s name to the `"allow"` list in that folder\'s entry',
+            "uses the list of the folder above it",
+            "Then run `python3 tools/scaffold.py` (it rewrites this page) and commit.",
+            "Godot leaves files it does not know out of the exported game",
+            "folder that Godot ignores (`raw_assets/`)",
+        ):
+            self.assertIn(fragment, flat)
+        # The example is a type the layout does not list yet.
+        self.assertIn('(for example `"tga"`)', flat)
+        doc = self.render(_set_top("extension_groups", {"image": ["png", "svg", "tga"], "audio": ["wav", "ogg"], "script": ["gd"], "scene": ["tscn"]}))
+        self.assertIn('`"bmp"`', doc)
+        self.assertNotIn('`"tga"`', doc)
+
+    def test_generated_paragraphs_are_wrapped_but_never_inside_code(self):
+        lines = scaffold._wrapped("word " * 30 + "`python3 tools/scaffold.py --check` " * 4, "- ", "  ")
+        self.assertGreater(len(lines), 3)
+        self.assertTrue(lines[0].startswith("- word"))
+        for line in lines[1:]:
+            self.assertTrue(line.startswith("  "), line)
+        for line in lines:
+            self.assertLessEqual(len(line), 79, line)
+            self.assertEqual(line.count("`") % 2, 0, line)
+        self.assertEqual(" ".join(line.strip() for line in lines)[2:], ("word " * 30 + "`python3 tools/scaffold.py --check` " * 4).strip())
 
     def test_table_breaking_characters_in_a_purpose_are_escaped(self):
         layout = base_layout()
@@ -842,6 +1094,308 @@ class DocTests(ProjectCase):
         }
         for text, expected in cases.items():
             self.assertEqual(scaffold.first_sentence(text), expected)
+
+
+class LeftoverFolderTests(ProjectCase):
+    """A rename or removal in the layout leaves the old folder behind: report it."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_layout()
+        self.assertEqual(self.run_tool()[0], 0)
+
+    def change_layout(self, *mutations):
+        layout = base_layout()
+        for mutate in mutations:
+            mutate(layout)
+        self.write_layout(layout)
+
+    def leftovers(self):
+        layout = scaffold.load_layout(self.root)
+        doc_bytes = scaffold.render_doc(layout).encode("utf-8")
+        return scaffold.build_plan(self.root, layout, doc_bytes).leftovers
+
+    def test_a_renamed_folder_is_reported_with_the_command_that_removes_it(self):
+        self.change_layout(_rename("assets/sprites/player", "assets/sprites/hero"))
+        code, out, err = self.run_tool()
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("created folder  assets/sprites/hero/", out)
+        self.assertIn(
+            "NOTE: 1 leftover folder is not in the layout (any more) and holds nothing but placeholder files "
+            "(.gitkeep / .gdignore):\n",
+            out,
+        )
+        self.assertIn("\n    assets/sprites/player/\n", out)
+        self.assertIn('\n    git rm -r "assets/sprites/player"\n', out)
+        self.assertIn("never deletes anything", out)
+        self.assertIn("Deleting the folder by hand (in the Godot editor or your file manager) works too", out)
+        self.assertIn("did not match any files", out)
+        self.assertIn("add it to tools/project_layout.json", out)
+        self.assert_ascii(out)
+        # Reported, never removed.
+        self.assertTrue(self.path("assets/sprites/player/.gitkeep").is_file())
+
+        code, out, err = self.run_tool("--check")
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("scaffold --check: OK.", out)
+        self.assertIn('git rm -r "assets/sprites/player"', out)
+        self.assertTrue(out.endswith("\nSummary: 0 errors, 0 warnings\n"), out)
+
+        code, out, _err = self.run_tool()
+        self.assertEqual(code, 0)
+        self.assertIn("nothing to do", out)
+        self.assertIn('git rm -r "assets/sprites/player"', out)
+
+    def test_removing_the_leftover_ends_the_note(self):
+        self.change_layout(_rename("assets/sprites/player", "assets/sprites/hero"))
+        self.run_tool()
+        shutil.rmtree(str(self.path("assets/sprites/player")))
+        for args in ((), ("--check",)):
+            code, out, _err = self.run_tool(*args)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("leftover", out)
+            self.assertNotIn("NOTE", out)
+
+    def test_a_folder_that_still_holds_a_file_is_never_listed(self):
+        self.path("assets/sprites/player/hero.png").write_bytes(b"\x89PNG fake")
+        self.change_layout(_rename("assets/sprites/player", "assets/sprites/hero"))
+        for args in ((), ("--check",)):
+            code, out, _err = self.run_tool(*args)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("leftover", out)
+        self.assertEqual(self.leftovers(), [])
+
+    def test_a_removed_branch_is_reported_once_at_its_top(self):
+        self.change_layout(_drop_folder("assets/sprites/player"), _drop_folder("assets/sprites"))
+        code, out, _err = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.leftovers(), ["assets/sprites"])
+        self.assertIn("NOTE: 1 leftover folder is", out)
+        self.assertIn('git rm -r "assets/sprites"', out)
+        self.assertNotIn('git rm -r "assets/sprites/player"', out)
+
+    def test_several_leftovers_are_listed_in_a_fixed_order(self):
+        self.change_layout(_drop_folder("src"), _rename("assets/audio", "assets/sound"), _rename("raw_assets/sprites", "raw_assets/art"))
+        code, out, _err = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.leftovers(), ["assets/audio", "raw_assets/sprites", "src"])
+        self.assertIn("NOTE: 3 leftover folders are not in the layout (any more) and hold nothing but", out)
+        self.assertIn("They are harmless", out)
+        self.assertLess(out.index('git rm -r "assets/audio"'), out.index('git rm -r "raw_assets/sprites"'))
+        self.assertLess(out.index('git rm -r "raw_assets/sprites"'), out.index('git rm -r "src"'))
+
+    def test_a_leftover_is_a_note_and_never_changes_the_exit_code(self):
+        self.change_layout(_rename("assets/sprites/player", "assets/sprites/hero"))
+        # Stale folder guide (error) + missing new folder (warning) + leftover (note).
+        code, out, _err = self.run_tool("--check")
+        self.assertEqual(code, 1, out)
+        self.assertIn("1 problem found (plus 1 warning).", out)
+        self.assertIn("NOTE: 1 leftover folder", out)
+        self.assertTrue(out.endswith("\nSummary: 1 error, 1 warning\n"), out)
+        self.run_tool()
+        self.path("assets/sprites/.gdignore").write_bytes(b"")
+        code, out, _err = self.run_tool()
+        self.assertEqual(code, 1, out)  # because of the stray .gdignore, not the leftover
+        self.assertIn("1 thing needs your attention", out)
+        self.assertIn('git rm -r "assets/sprites/player"', out)
+
+    def test_folders_that_are_not_leftovers(self):
+        not_leftovers = [
+            "assets/sprites/my_own_empty_folder",  # empty: git does not even see it
+            ".github",  # hidden folders are never looked into
+            "node_modules",  # default "never walk" folder
+            "addons/some_plugin",  # third-party folders are left alone
+            "assets/sprites/Old Folder",  # could never have been a layout folder
+            "assets/sprites/player/forest",  # the user's own folder with a file in it
+            "src/mixed",  # a .gitkeep next to something else
+        ]
+        for rel in not_leftovers:
+            self.path(rel).mkdir(parents=True)
+        for rel in (".github", "node_modules", "addons/some_plugin", "assets/sprites/Old Folder", "src/mixed"):
+            self.path(rel + "/.gitkeep").write_bytes(b"")
+        self.path("assets/sprites/player/forest/tree.png").write_bytes(b"\x89PNG fake")
+        self.path("src/mixed/inner").mkdir()
+        self.path("src/mixed/inner/.gitkeep").write_bytes(b"")
+        self.path("src/mixed/notes.gd").write_bytes(b"extends Node\n")
+        before = self.snapshot()
+        self.assertEqual(self.leftovers(), [])
+        for args in ((), ("--check",)):
+            code, out, _err = self.run_tool(*args)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("leftover", out)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_never_walk_dirs_from_the_layout_are_respected(self):
+        self.path("cache_stuff").mkdir()
+        self.path("cache_stuff/.gitkeep").write_bytes(b"")
+        self.assertEqual(self.leftovers(), ["cache_stuff"])
+        self.change_layout(_set_top("never_walk_dirs", [".git", "cache_stuff"]))
+        self.assertEqual(self.leftovers(), [])
+
+    def test_a_renamed_godot_ignored_folder_is_reported_too(self):
+        # Such a folder holds a .gdignore as well; both files were made by this tool.
+        self.change_layout(_rename("raw_assets/sprites", "art_sources/sprites"), _rename("raw_assets", "art_sources"))
+        code, out, _err = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertTrue(self.path("raw_assets/.gdignore").is_file())
+        self.assertEqual(self.leftovers(), ["raw_assets"])
+        self.assertIn('\n    git rm -r "raw_assets"\n', out)
+
+    def test_only_folders_made_of_placeholder_files_count(self):
+        made = self.path("made_of_placeholders")
+        (made / "a" / "b").mkdir(parents=True)
+        (made / "a" / "b" / ".gitkeep").write_bytes(b"")
+        (made / "c").mkdir()
+        (made / "c" / ".gitkeep").write_bytes(b"")
+        self.assertTrue(scaffold._holds_only_placeholders(str(made)))
+        (made / ".gdignore").write_bytes(b"")
+        self.assertTrue(scaffold._holds_only_placeholders(str(made)))
+        (made / "c" / "real_file.txt").write_bytes(b"x")
+        self.assertFalse(scaffold._holds_only_placeholders(str(made)))
+        self.assertFalse(scaffold._holds_only_placeholders(str(self.path("no_such_folder"))))
+        empty = self.path("empty_folder")
+        empty.mkdir()
+        self.assertFalse(scaffold._holds_only_placeholders(str(empty)))
+
+
+class _GoneConsole(object):
+    """A console whose reader has gone away: every write fails."""
+
+    def __init__(self, error):
+        self.error = error
+        self.attempts = 0
+
+    def write(self, _text):
+        self.attempts += 1
+        raise self.error
+
+    def flush(self):
+        raise self.error
+
+
+class ClosedConsoleTests(ProjectCase):
+    """Output that cannot be delivered must not stop the work or change the exit code."""
+
+    ERRORS = (BrokenPipeError(32, "Broken pipe"), OSError(22, "Invalid argument"), ValueError("I/O operation on closed file"))
+
+    def setUp(self):
+        super().setUp()
+        self.write_layout()
+        other = Path(self._tmp) / "reference"
+        self.write_layout(root=other)
+        self.assertEqual(self.run_tool(root=other)[0], 0)
+        self.reference = self.snapshot(other)
+
+    def test_a_plain_run_finishes_all_its_work(self):
+        for error in self.ERRORS:
+            with self.subTest(error=repr(error)):
+                shutil.rmtree(str(self.root))
+                self.write_layout()
+                console = _GoneConsole(error)
+                code = scaffold.main(["--root", str(self.root)], out=console, err=io.StringIO())
+                self.assertEqual(code, 0)
+                self.assertEqual(self.snapshot(), self.reference)
+                self.assertEqual(console.attempts, 1, "after the first failure nothing more is written")
+
+    def test_check_keeps_its_exit_code(self):
+        self.assertEqual(self.run_tool()[0], 0)
+        gone = _GoneConsole(BrokenPipeError(32, "Broken pipe"))
+        self.assertEqual(scaffold.main(["--root", str(self.root), "--check"], out=gone, err=io.StringIO()), 0)
+        self.path("docs/.gdignore").unlink()
+        self.assertEqual(scaffold.main(["--root", str(self.root), "--check"], out=gone, err=io.StringIO()), 1)
+
+    def test_a_broken_layout_still_exits_2(self):
+        self.write_layout("{ not json")
+        gone = _GoneConsole(BrokenPipeError(32, "Broken pipe"))
+        self.assertEqual(scaffold.main(["--root", str(self.root)], out=io.StringIO(), err=gone), 2)
+        self.assertEqual(set(self.snapshot()), {"tools", LAYOUT})
+
+    def test_no_console_at_all(self):
+        # Python sets sys.stdout / sys.stderr to None when the output was closed
+        # before the start (">&-") or the tool runs without a console window.
+        real = sys.stdout, sys.stderr
+        sys.stdout = sys.stderr = None
+        try:
+            code = scaffold.main(["--root", str(self.root)])
+            check = scaffold.main(["--root", str(self.root), "--check"])
+            self.path("docs/.gdignore").unlink()
+            failing_check = scaffold.main(["--root", str(self.root), "--check"])
+            self.write_layout("{ not json", root=Path(self._tmp) / "broken")
+            broken = scaffold.main(["--root", str(Path(self._tmp) / "broken")])
+        finally:
+            sys.stdout, sys.stderr = real
+        self.assertEqual((code, check, failing_check, broken), (0, 0, 1, 2))
+        self.path("docs/.gdignore").write_bytes(b"")
+        self.assertEqual(self.snapshot(), self.reference)
+
+    def run_with_closed_pipe(self, *args, unbuffered):
+        read_end, write_end = os.pipe()
+        os.close(read_end)  # nobody will ever read what the tool prints
+        env = dict(os.environ)
+        env.pop("PYTHONUNBUFFERED", None)
+        command = [sys.executable] + (["-u"] if unbuffered else []) + [str(SCRIPT), "--root", str(self.root)]
+        try:
+            result = subprocess.run(command + list(args), stdout=write_end, stderr=subprocess.PIPE, env=env)
+        finally:
+            os.close(write_end)
+        return result.returncode, result.stderr.decode("ascii", "replace")
+
+    @unittest.skipIf(os.name == "nt", "closed pipes are exercised in-process on Windows")
+    def test_closed_pipe_gives_no_traceback_and_no_half_made_project(self):
+        for unbuffered in (True, False):
+            with self.subTest(unbuffered=unbuffered):
+                shutil.rmtree(str(self.root))
+                self.write_layout()
+                code, stderr = self.run_with_closed_pipe(unbuffered=unbuffered)
+                self.assertEqual((code, stderr), (0, ""))
+                self.assertEqual(self.snapshot(), self.reference)
+                code, stderr = self.run_with_closed_pipe("--check", unbuffered=unbuffered)
+                self.assertEqual((code, stderr), (0, ""))
+                self.path("docs/.gdignore").unlink()
+                code, stderr = self.run_with_closed_pipe("--check", unbuffered=unbuffered)
+                self.assertEqual((code, stderr), (1, ""))
+
+
+class WindowsCommandTests(ProjectCase):
+    """Every "run this" advice shows the Windows form of the command too."""
+
+    def assert_both_forms(self, text, extra=""):
+        tail = ' --root "%s"%s' % (self.root.as_posix(), extra)
+        self.assertIn("\n    %s%s\n" % (POSIX_COMMAND, tail), text)
+        self.assertIn("\n    (on Windows:  %s%s)\n" % (WINDOWS_COMMAND, tail), text)
+
+    def test_check_advice(self):
+        self.write_layout()
+        self.assert_both_forms(self.run_tool("--check")[1])  # errors: run the tool
+        self.run_tool()
+        self.path("src/.gitkeep").unlink()
+        self.assert_both_forms(self.run_tool("--check")[1])  # warnings only: run the tool
+
+    def test_layout_error_advice(self):
+        self.write_layout("{ not json")
+        code, out, err = self.run_tool()
+        self.assertEqual((code, out), (2, ""))
+        self.assert_both_forms(err)
+
+    def test_advice_after_a_run_that_needs_attention(self):
+        self.write_layout()
+        self.path("assets").write_bytes(b"a file in the way")
+        code, out, _err = self.run_tool()
+        self.assertEqual(code, 1)
+        self.assertIn("Afterwards run:", out)
+        self.assert_both_forms(out)
+
+    def test_without_root_the_plain_commands_are_shown(self):
+        self.assertEqual(scaffold._command_lines(None), ["    " + POSIX_COMMAND, "    (on Windows:  %s)" % WINDOWS_COMMAND])
+        self.assertEqual(
+            scaffold._command_lines("C:\\game", " --check"),
+            [
+                '    %s --root "C:/game" --check' % POSIX_COMMAND,
+                '    (on Windows:  %s --root "C:/game" --check)' % WINDOWS_COMMAND,
+            ],
+        )
+        self.assertEqual(WINDOWS_COMMAND, scaffold.WINDOWS_COMMAND)
+        self.assertEqual(POSIX_COMMAND, scaffold.BASE_COMMAND)
 
 
 class RealLayoutTests(ProjectCase):
@@ -874,6 +1428,73 @@ class RealLayoutTests(ProjectCase):
         doc = self.path(DOC).read_text(encoding="utf-8")
         for folder in scaffold.load_layout(self.root).folders:
             self.assertIn("| `%s/` |" % folder.path, doc)
+
+    # (folder, file extension, accepted?) - what the project decided the layout
+    # must accept. A row is skipped when its folder is not in the layout, so
+    # renaming or removing a folder never fails this test. If you change an
+    # "allow" list on purpose, update the matching row.
+    ACCEPTANCE = (
+        ("assets/audio", "ogg", True),  # so that an own sub-folder (voice/) can hold sound
+        ("assets/audio/music", "tres", True),  # AudioStream resources that combine tracks
+        ("assets/audio/sfx", "tres", True),
+        ("assets/audio/sfx/player", "tres", True),
+        ("assets/audio/ambience", "tres", True),
+        ("assets/shaders", "png", True),  # textures a shader samples
+        ("assets/shaders", "gdshader", True),
+        ("assets/video", "ogv", True),
+        ("assets/video", "png", False),
+        ("assets/branding", "png", True),
+        ("tests", "json", True),
+        ("tests", "gd", True),
+        ("data", "json", True),
+        ("data/items", "json", True),
+        ("data/localization", "csv", True),
+        ("data/localization", "po", True),
+        ("data/localization", "pot", True),
+        ("data/localization", "tres", True),
+        ("data/localization", "json", True),
+        # Godot imports every .csv as a translation table and leaves the .csv
+        # itself out of the exported game, so no other data folder may take one.
+        ("data", "csv", False),
+        ("data/items", "csv", False),
+        ("data/dialogue", "csv", False),
+    )
+
+    def test_real_layout_accepts_what_was_decided(self):
+        layout = scaffold.load_layout(self.root)
+        for path, ext, expected in self.ACCEPTANCE:
+            if path not in layout.by_path:
+                continue
+            with self.subTest(folder=path, ext=ext):
+                self.assertEqual(ext in layout.extensions_for(layout.by_path[path]), expected)
+
+    def test_real_layout_keeps_csv_inside_the_translation_folder(self):
+        layout = scaffold.load_layout(self.root)
+        if "data/localization" not in layout.by_path:
+            self.skipTest("this layout has no data/localization folder")
+        for folder in layout.tree_order:
+            if folder.godot_ignored or folder.exempt:
+                continue
+            if "csv" in layout.extensions_for(folder):
+                self.assertTrue(
+                    (folder.path + "/").startswith("data/localization/"),
+                    "%s accepts .csv, but Godot turns every .csv into a translation and does not "
+                    "ship the file itself" % folder.path,
+                )
+
+    def test_real_layout_lets_licence_and_credit_files_sit_next_to_assets(self):
+        layout = scaffold.load_layout(self.root)
+        for name in ("LICENSE", "License.txt", "LICENCE.md", "OFL.txt", "CREDITS.md", "credits.txt", "COPYING", "README.txt"):
+            self.assertTrue(layout.is_always_allowed(name), name)
+
+    def test_real_layout_examples_follow_its_own_rules(self):
+        # parse_layout checks every example against the folder's allow list and
+        # the naming rule; the doc must show the examples of the new folders.
+        self.assertEqual(self.run_tool()[0], 0)
+        doc = self.path(DOC).read_text(encoding="utf-8")
+        for heading in ("## Renaming or removing a folder", "## Allowing a new kind of file", "## Checking the folders"):
+            self.assertIn(heading, doc)
+        self.assertTrue(all(ord(ch) < 128 for ch in doc), "the generated folder guide must stay plain ASCII")
 
     def test_builds_placeholders_exist_for_the_gitignore_exceptions(self):
         self.assertEqual(self.run_tool()[0], 0)
@@ -908,12 +1529,21 @@ class CommandLineTests(ProjectCase):
     def test_run_then_check(self):
         self.write_layout()
         code, out, err = self.cli("--check", "--root", str(self.root))
-        self.assertEqual(code, 1, out + err)
-        self.assertIn("missing folder: src/", out)
+        self.assertEqual(code, 1, out + err)  # the folder guide is missing: an error
+        self.assertIn("WARNING missing folder: src/", out)
+        self.assertIn("ERROR   missing file: " + DOC, out)
         code, out, err = self.cli("--root", str(self.root))
         self.assertEqual((code, err), (0, ""), out)
         code, out, err = self.cli("--root", str(self.root), "--check")
         self.assertEqual((code, err), (0, ""), out)
+
+    def test_help_explains_warnings_and_the_windows_command(self):
+        code, out, err = self.cli("--help")
+        self.assertEqual((code, err), (0, ""), out)
+        flat = " ".join(out.split())
+        self.assertIn("A missing folder or .gitkeep is a warning (exit code 0)", flat)
+        self.assertIn("is an error (exit code 1)", flat)
+        self.assertIn('On Windows, when "python3" is not found, type "py -3" in its place.', flat)
 
     def test_relative_root(self):
         self.write_layout()
@@ -945,6 +1575,19 @@ class CommandLineTests(ProjectCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(self.path("assets/sprites/player/.gitkeep").is_file())
         self.assertEqual(os.listdir(str(elsewhere)), [])
+        # Without --root the advice is the bare command, in both spellings.
+        self.path("src/.gitkeep").unlink()
+        result = subprocess.run(
+            [sys.executable, str(self.path("tools/scaffold.py")), "--check"],
+            cwd=str(elsewhere),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        self.assertEqual((result.returncode, result.stderr), (0, b""), result.stdout)
+        lines = result.stdout.decode("ascii").splitlines()
+        self.assertIn("WARNING missing file: src/.gitkeep (an empty placeholder that makes git keep the folder)", lines)
+        self.assertIn("    " + POSIX_COMMAND, lines)
+        self.assertIn("    (on Windows:  %s)" % WINDOWS_COMMAND, lines)
 
 
 class LayoutModelTests(unittest.TestCase):

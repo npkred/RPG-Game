@@ -1,8 +1,9 @@
 # Continuous integration: every push and every pull request is checked on
 # GitHub's servers, so a broken project is noticed before it reaches anyone.
 #
-#   validate  fast checks that need no game engine: tool self-tests, folder
-#             layout and the project validator.
+#   validate  fast checks that need no game engine: tool self-tests (of the
+#             Python tools and of the shell scripts), folder layout and the
+#             project validator.
 #   style     GDScript formatting and style. Tidiness only: it cannot break the
 #             game, so this job only prints warnings and always stays green.
 #   godot     the real Godot engine (exact version from the file .godot-version)
@@ -55,6 +56,12 @@ jobs:
       - name: Tool self-tests
         if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: python3 -m unittest discover -s tools/tests -p "test_*.py"
+
+      # The tests of the shell scripts (git hook, setup, check_all, engine
+      # check). They bring their own stand-ins for Python and Godot.
+      - name: Tool self-tests (shell scripts)
+        if: ${{ !cancelled() }}
+        run: bash tools/tests/shell/run_all.sh
 
       - name: Folder layout (scaffold --check)
         if: ${{ !cancelled() && steps.python.outcome == 'success' }}

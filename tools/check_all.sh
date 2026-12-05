@@ -6,6 +6,9 @@
 # one PASS / FAIL / SKIPPED line per step plus a final verdict:
 #
 #   1. Tool self-tests     python3 -m unittest discover -s tools/tests -p "test_*.py"
+#                          bash tools/tests/shell/run_all.sh
+#                          (the check tools test themselves; says nothing about
+#                          the game. The second line is left out on Windows.)
 #   2. Folder layout       python3 tools/scaffold.py --check
 #   3. Project validator   python3 tools/validate_project.py
 #   4. GDScript style      gdformat --check  and  gdlint   over src/ and tests/
@@ -107,6 +110,14 @@ show_output() {
     fi
 }
 
+on_windows() {
+    # True in Git Bash, MSYS2 and Cygwin.
+    case "$(uname -s 2>/dev/null)" in
+        MINGW* | MSYS* | CYGWIN*) return 0 ;;
+    esac
+    return 1
+}
+
 # ---------------------------------------------------------------------------
 # Finding the programs
 # ---------------------------------------------------------------------------
@@ -183,14 +194,69 @@ godot_is_available() {
 # The steps
 # ---------------------------------------------------------------------------
 
+python_is_missing() {
+    # Used by the steps that need Python: prints the hint and returns 0 when
+    # no Python was found.
+    if [ "${#PYTHON[@]}" -gt 0 ]; then
+        return 1
+    fi
+    echo "      Python 3 was not found. Install it from https://www.python.org/downloads/"
+    echo "      (on Windows tick \"Add python.exe to PATH\" in the installer), then run this again."
+    return 0
+}
+
+# Step 1: the check tools test themselves. Two parts, both must pass:
+#   - the Python unit tests of the validator and the scaffold tool
+#   - the tests of the shell scripts (git hook, setup, this script, the engine
+#     check). They use stand-ins for Python, gdformat and Godot and are written
+#     for Linux and macOS, so they are left out on Windows; GitHub runs them.
+selftest_step() {
+    local number=1 title="Tool self-tests" detail="" shell_detail="" bad=0
+    local shell_tests="tools/tests/shell/run_all.sh"
+    step_title "$number" "$title"
+    if python_is_missing; then
+        record SKIPPED "$number" "$title" "Python 3 is not installed"
+        return
+    fi
+
+    if "${PYTHON[@]}" -m unittest discover -s tools/tests -p "test_*.py" >"$STEP_OUTPUT" 2>&1; then
+        # For example "Ran 185 tests".
+        detail="$(grep -E '^Ran [0-9]+ tests? ' "$STEP_OUTPUT" | head -n 1 | sed -e 's/ in [0-9.]*s$//')"
+    else
+        bad=1
+        show_output
+    fi
+
+    if on_windows; then
+        echo "      (The tests of the shell scripts in tools/tests/shell/ are made for Linux and"
+        echo "      macOS and were left out on this Windows computer. GitHub runs them.)"
+    elif [ ! -f "$shell_tests" ]; then
+        bad=1
+        echo "      The file $shell_tests is missing."
+        echo "      How to fix: restore it from git:   git checkout -- tools/tests/shell"
+    elif bash "$shell_tests" >"$STEP_OUTPUT" 2>&1; then
+        # "RESULT: PASS - 6 suites, 150 checks." -> "shell tests: 6 suites, 150 checks"
+        shell_detail="$(grep -E '^RESULT: PASS - ' "$STEP_OUTPUT" | head -n 1 | sed -e 's/^RESULT: PASS - /shell tests: /' -e 's/\.$//')"
+        detail="${detail}${detail:+; }${shell_detail}"
+    else
+        bad=1
+        show_output
+    fi
+
+    if [ "$bad" -eq 1 ]; then
+        echo "      This means the check tools themselves are broken, not your game. Ask Claude to fix tools/."
+        record FAIL "$number" "$title"
+    else
+        record PASS "$number" "$title" "$detail"
+    fi
+}
+
 # python_step <number> <title> <hint shown on failure> <python arguments...>
 python_step() {
     local number="$1" title="$2" hint="$3" detail=""
     shift 3
     step_title "$number" "$title"
-    if [ "${#PYTHON[@]}" -eq 0 ]; then
-        echo "      Python 3 was not found. Install it from https://www.python.org/downloads/"
-        echo "      (on Windows tick \"Add python.exe to PATH\" in the installer), then run this again."
+    if python_is_missing; then
         record SKIPPED "$number" "$title" "Python 3 is not installed"
         return
     fi
@@ -199,8 +265,8 @@ python_step() {
         if grep -Eq '^WARNING ' "$STEP_OUTPUT"; then
             show_output
         fi
-        # One line of detail, for example "Ran 185 tests" or "0 errors, 1 warning".
-        detail="$(grep -E '^(Summary: |Ran [0-9]+ tests? )' "$STEP_OUTPUT" | head -n 1 | sed -e 's/^Summary: //' -e 's/ - checked.*$//' -e 's/ in [0-9.]*s$//')"
+        # One line of detail, for example "0 errors, 1 warning".
+        detail="$(grep -E '^Summary: ' "$STEP_OUTPUT" | head -n 1 | sed -e 's/^Summary: //' -e 's/ - checked.*$//')"
         record PASS "$number" "$title" "$detail"
     else
         show_output
@@ -213,7 +279,10 @@ python_step() {
 
 gdscript_step() {
     local number=4 title="GDScript style (gdformat + gdlint)"
-    local folders=() folder first_file="" bad=0
+    local folders=() folder first_file="" bad=0 syntax_error=0
+    # gdformat and gdlint start their message with one of these two texts when
+    # they cannot read a script at all (wording of gdtoolkit 4.5.0).
+    local cannot_read='^(Unexpected |No terminal matches )'
     step_title "$number" "$title"
 
     if [ "${#GDFORMAT[@]}" -eq 0 ]; then
@@ -237,11 +306,17 @@ gdscript_step() {
 
     if ! "${GDFORMAT[@]}" --check "${folders[@]}" >"$STEP_OUTPUT" 2>&1; then
         bad=1
-        if grep -Eq 'Unexpected (token|character|end)|UnexpectedInput|UnexpectedToken' "$STEP_OUTPUT"; then
+        if grep -Eq "$cannot_read" "$STEP_OUTPUT"; then
+            syntax_error=1
             echo "      gdformat could not read a script: it has a syntax error at the place marked below."
             show_output
+            echo "      This is a real error, not untidiness: Godot cannot load a script with a syntax error."
             echo "      How to fix: open that script in the Godot editor (it marks the same line in"
             echo "      red) and correct it. Formatting cannot repair a syntax error."
+            if grep -q '^would reformat ' "$STEP_OUTPUT"; then
+                echo "      The scripts named in the lines \"would reformat ...\" above are only untidy."
+                echo "      How to fix those: run   ${GDFORMAT_NAME} ${folders[*]}   (it rewrites the files for you)."
+            fi
         else
             echo "      gdformat: some scripts are not formatted the standard way:"
             show_output
@@ -250,7 +325,11 @@ gdscript_step() {
             echo "      How to fix: run   ${GDFORMAT_NAME} ${folders[*]}   (it rewrites the files for you)."
         fi
     fi
-    if ! "${GDLINT[@]}" "${folders[@]}" >"$STEP_OUTPUT" 2>&1; then
+    if [ "$syntax_error" -eq 1 ]; then
+        # gdlint cannot read that script either and would print the same error
+        # once more.
+        echo "      gdlint was left out: it runs again once the syntax error is corrected."
+    elif ! "${GDLINT[@]}" "${folders[@]}" >"$STEP_OUTPUT" 2>&1; then
         bad=1
         echo "      gdlint: some scripts break the code style rules:"
         show_output
@@ -325,9 +404,7 @@ main() {
     echo "Full project check (tools/check_all.sh)"
     echo "Project folder: $ROOT"
 
-    python_step 1 "Tool self-tests" \
-        "This means the check tools themselves are broken, not your game. Ask Claude to fix tools/." \
-        -m unittest discover -s tools/tests -p "test_*.py"
+    selftest_step
     python_step 2 "Folder layout (scaffold --check)" "" tools/scaffold.py --check
     python_step 3 "Project validator" "" tools/validate_project.py
     gdscript_step

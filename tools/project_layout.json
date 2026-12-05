@@ -4,7 +4,8 @@
     "SINGLE SOURCE OF TRUTH for the project's folder structure.",
     "tools/scaffold.py creates the folders listed here and regenerates docs/PROJECT_STRUCTURE.md.",
     "tools/validate_project.py enforces the naming + placement rules listed here.",
-    "To add a new home for assets: add a folder entry below, then run: python3 tools/scaffold.py"
+    "To add, rename or remove a folder, or to allow a new kind of file: follow the how-to sections",
+    "at the end of docs/PROJECT_STRUCTURE.md, then run: python3 tools/scaffold.py"
   ],
   "naming": {
     "pattern": "^[a-z0-9][a-z0-9_]*$",
@@ -13,20 +14,28 @@
   },
   "limits": {
     "warn_file_size_mb": 10,
-    "max_file_size_mb": 50
+    "max_file_size_mb": 50,
+    "godot_ignored_warn_file_size_mb": 50,
+    "godot_ignored_max_file_size_mb": 95
   },
   "extension_groups": {
     "image": ["png", "svg", "webp", "jpg", "jpeg"],
     "audio": ["wav", "ogg", "mp3"],
+    "video": ["ogv"],
     "font": ["ttf", "otf", "woff", "woff2", "fnt", "font"],
     "shader": ["gdshader", "gdshaderinc"],
     "script": ["gd"],
     "scene": ["tscn"],
     "resource": ["tres"],
-    "data": ["json", "csv", "po"]
+    "data": ["json"],
+    "translation": ["csv", "po", "pot"]
   },
   "godot_sidecar_extensions": ["import", "uid"],
-  "always_allowed_filenames": [".gitkeep", ".gdignore", "README.md"],
+  "always_allowed_filenames": [
+    ".gitkeep", ".gdignore", "README.md", "readme.txt",
+    "license", "license.txt", "license.md", "licence.txt", "licence.md", "ofl.txt",
+    "copying", "copying.txt", "notice.txt", "credits.txt", "credits.md"
+  ],
   "never_walk_dirs": [".git", ".godot", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache", ".mypy_cache", ".ruff_cache"],
   "root_allowed_files": [
     "project.godot",
@@ -48,7 +57,7 @@
 
     {
       "path": "assets",
-      "purpose": "Finished, game-ready media that Godot imports (art, audio, fonts, shaders). No scripts or scenes here. Put files in the matching sub-folder, never loose in assets/.",
+      "purpose": "Finished, game-ready media (art, sound, video, fonts, shaders); no scripts or scenes. Put files in the matching sub-folder, never loose in assets/.",
       "allow": []
     },
     {
@@ -67,13 +76,13 @@
 
     {
       "path": "assets/tilesets",
-      "purpose": "Tile sheets (PNG) and the Godot TileSet resources (.tres) built from them. One sub-folder per kind of area.",
+      "purpose": "Tile sheets (PNG) and the Godot TileSet resources (.tres) built from them. Top-down and side-view tiles are separate sheets: say which at the end of the name (cave_rock_side.png).",
       "allow": ["image", "resource"]
     },
-    { "path": "assets/tilesets/overworld", "purpose": "Outdoor areas (fields, forests, villages, mountains).", "examples": ["overworld_grass.png", "overworld.tres"] },
-    { "path": "assets/tilesets/dungeons", "purpose": "Dungeons and temples.", "examples": ["dungeon_stone.png"] },
-    { "path": "assets/tilesets/interiors", "purpose": "Houses, shops and other building interiors.", "examples": ["house_wood.png"] },
-    { "path": "assets/tilesets/caves", "purpose": "Caves, tunnels and underground zones.", "examples": ["cave_rock.png"] },
+    { "path": "assets/tilesets/overworld", "purpose": "Outdoor areas (fields, forests, villages, mountains).", "examples": ["overworld_grass_top.png", "overworld_top.tres"] },
+    { "path": "assets/tilesets/dungeons", "purpose": "Dungeons and temples.", "examples": ["dungeon_stone_top.png"] },
+    { "path": "assets/tilesets/interiors", "purpose": "Houses, shops and other building interiors.", "examples": ["house_wood_top.png"] },
+    { "path": "assets/tilesets/caves", "purpose": "Caves, tunnels and underground zones.", "examples": ["cave_rock_side.png"] },
 
     {
       "path": "assets/backgrounds",
@@ -95,11 +104,11 @@
 
     {
       "path": "assets/audio",
-      "purpose": "All sound. Only audio-bus resources (.tres) may sit directly here; sound files go in the sub-folders.",
-      "allow": ["resource"]
+      "purpose": "All sound and music. Use the sub-folders below, or add your own next to them (for example voice/).",
+      "allow": ["audio", "resource"]
     },
-    { "path": "assets/audio/music", "purpose": "Background music tracks (prefer .ogg so they loop cleanly).", "allow": ["audio"], "examples": ["overworld_theme.ogg", "boss_battle.ogg"] },
-    { "path": "assets/audio/sfx", "purpose": "Short sound effects (prefer .wav). One sub-folder per source.", "allow": ["audio"] },
+    { "path": "assets/audio/music", "purpose": "Background music tracks (prefer .ogg so they loop cleanly). AudioStream resources (.tres) that combine tracks live here too.", "allow": ["audio", "resource"], "examples": ["overworld_theme.ogg", "boss_battle.ogg"] },
+    { "path": "assets/audio/sfx", "purpose": "Short sound effects (prefer .wav), one sub-folder per source. AudioStream resources (.tres) that vary or combine sounds live here too.", "allow": ["audio", "resource"] },
     { "path": "assets/audio/sfx/player", "purpose": "Player sounds (footsteps, jump, hurt, sword swing).", "examples": ["player_jump.wav"] },
     { "path": "assets/audio/sfx/enemies", "purpose": "Enemy and boss sounds.", "examples": ["slime_hit.wav"] },
     { "path": "assets/audio/sfx/weapons", "purpose": "Weapon and projectile sounds.", "examples": ["beam_fire.wav", "bomb_explode.wav"] },
@@ -107,7 +116,7 @@
     { "path": "assets/audio/sfx/objects", "purpose": "World-object sounds (doors, chests, switches).", "examples": ["door_open.wav", "chest_open.wav"] },
     { "path": "assets/audio/sfx/ui", "purpose": "Menu and interface sounds.", "examples": ["menu_select.wav", "menu_cancel.wav"] },
     { "path": "assets/audio/sfx/environment", "purpose": "One-shot environment sounds (splash, thunder, rumble).", "examples": ["water_splash.wav"] },
-    { "path": "assets/audio/ambience", "purpose": "Long looping background ambience (wind, cave drips, rain).", "allow": ["audio"], "examples": ["cave_drips_loop.ogg"] },
+    { "path": "assets/audio/ambience", "purpose": "Long looping background ambience (wind, cave drips, rain).", "allow": ["audio", "resource"], "examples": ["cave_drips_loop.ogg"] },
 
     {
       "path": "assets/fonts",
@@ -117,21 +126,33 @@
     },
     {
       "path": "assets/shaders",
-      "purpose": "Shader code (.gdshader) and ShaderMaterial resources (.tres).",
-      "allow": ["shader", "resource"],
-      "examples": ["hit_flash.gdshader", "water_ripple.gdshader"]
+      "purpose": "Shader code (.gdshader) and ShaderMaterial resources (.tres). Textures that a shader samples (noise, palette look-up) live here too.",
+      "allow": ["shader", "resource", "image"],
+      "examples": ["hit_flash.gdshader", "water_ripple.gdshader", "noise_clouds.png"]
+    },
+    {
+      "path": "assets/video",
+      "purpose": "Cutscene and intro videos. Ogg Theora (.ogv) only: it is the one video format Godot plays.",
+      "allow": ["video"],
+      "examples": ["intro.ogv"]
+    },
+    {
+      "path": "assets/branding",
+      "purpose": "Versions of the game icon, the boot splash and store images. The main icon.svg stays in the project folder itself.",
+      "allow": ["image"],
+      "examples": ["icon_256.png", "boot_splash.png", "store_banner.png"]
     },
 
     {
       "path": "data",
-      "purpose": "Game data edited as numbers and text rather than drawn: stats, item definitions, dialogue. Godot resources (.tres) or plain data files.",
+      "purpose": "Game data edited as numbers and text rather than drawn: stats, item definitions, dialogue. Godot resources (.tres) or .json files.",
       "allow": ["resource", "data"]
     },
     { "path": "data/items", "purpose": "Item and equipment definitions.", "examples": ["bow.tres", "small_key.tres"] },
     { "path": "data/abilities", "purpose": "Ability and upgrade definitions (the power-ups that open new paths).", "examples": ["double_jump.tres"] },
     { "path": "data/enemies", "purpose": "Enemy and boss stats (health, damage, drops).", "examples": ["slime.tres"] },
     { "path": "data/dialogue", "purpose": "Dialogue and other story text.", "examples": ["old_man_intro.json"] },
-    { "path": "data/localization", "purpose": "Translation tables.", "examples": ["strings.csv"] },
+    { "path": "data/localization", "purpose": "Translation tables (.csv, .po). Keep every .csv here: Godot treats any .csv as a translation table.", "allow": ["translation", "resource", "data"], "examples": ["strings.csv"] },
 
     {
       "path": "src",
@@ -144,18 +165,18 @@
     { "path": "src/resources", "purpose": "Scripts that define custom Resource types (the matching .tres data files live in data/).", "examples": ["item_data.gd"] },
     { "path": "src/components", "purpose": "Small reusable building blocks attached to many scenes (health, hitbox, hurtbox).", "examples": ["health_component.gd", "hitbox.tscn"] },
     { "path": "src/entities", "purpose": "Things that exist in the world. One sub-folder per kind." },
-    { "path": "src/entities/player", "purpose": "The player scene, its scripts and states.", "examples": ["player.tscn", "player.gd"] },
+    { "path": "src/entities/player", "purpose": "The player scene and its scripts. Both control modes live here (player_top_down.gd, player_side_view.gd).", "examples": ["player.tscn", "player_top_down.gd", "player_side_view.gd"] },
     { "path": "src/entities/npcs", "purpose": "Friendly characters.", "examples": ["shopkeeper.tscn"] },
     { "path": "src/entities/enemies", "purpose": "Regular enemies.", "examples": ["slime.tscn", "slime.gd"] },
     { "path": "src/entities/bosses", "purpose": "Bosses and mini-bosses.", "examples": ["stone_golem.tscn"] },
     { "path": "src/entities/projectiles", "purpose": "Arrows, beams, bombs and other fired objects.", "examples": ["arrow.tscn"] },
     { "path": "src/entities/pickups", "purpose": "Collectible items and ability upgrades placed in the world.", "examples": ["heart_pickup.tscn"] },
     { "path": "src/entities/objects", "purpose": "Interactive objects (doors, chests, switches, save points).", "examples": ["chest.tscn", "locked_door.tscn"] },
-    { "path": "src/world", "purpose": "Playable maps and rooms. One sub-folder per kind of area (mirrors assets/tilesets)." },
-    { "path": "src/world/overworld", "purpose": "Outdoor maps.", "examples": ["overworld_a1.tscn"] },
-    { "path": "src/world/dungeons", "purpose": "Dungeon and temple rooms.", "examples": ["dungeon_01_entrance.tscn"] },
-    { "path": "src/world/interiors", "purpose": "Houses, shops and other interiors.", "examples": ["village_shop.tscn"] },
-    { "path": "src/world/caves", "purpose": "Caves and underground zones.", "examples": ["cave_01_shaft.tscn"] },
+    { "path": "src/world", "purpose": "Playable rooms, each either top-down or side-view. Say which at the end of the scene name (overworld_a1_top.tscn, cave_01_shaft_side.tscn); the four area folders are a starting suggestion and may be renamed." },
+    { "path": "src/world/overworld", "purpose": "Outdoor maps.", "examples": ["overworld_a1_top.tscn"] },
+    { "path": "src/world/dungeons", "purpose": "Dungeon and temple rooms.", "examples": ["dungeon_01_entrance_top.tscn"] },
+    { "path": "src/world/interiors", "purpose": "Houses, shops and other interiors.", "examples": ["village_shop_top.tscn"] },
+    { "path": "src/world/caves", "purpose": "Caves and underground zones.", "examples": ["cave_01_shaft_side.tscn"] },
     { "path": "src/ui", "purpose": "User-interface scenes and scripts. One sub-folder per screen type." },
     { "path": "src/ui/hud", "purpose": "In-game HUD.", "examples": ["hud.tscn"] },
     { "path": "src/ui/menus", "purpose": "Title, pause, inventory and options menus.", "examples": ["title_screen.tscn", "pause_menu.tscn"] },
@@ -165,19 +186,19 @@
 
     {
       "path": "tests",
-      "purpose": "Automated tests for game scripts.",
-      "allow": ["script", "scene", "resource"]
+      "purpose": "Reserved for automated tests of game scripts. No test runner is set up yet, so nothing in here runs on its own.",
+      "allow": ["script", "scene", "resource", "data"]
     },
 
     {
       "path": "raw_assets",
-      "purpose": "Editable working files (Aseprite, Photoshop, Krita, audio projects). Godot ignores this folder completely. Export the finished PNG / OGG / WAV into assets/.",
+      "purpose": "Editable working files (Aseprite, Photoshop, Krita, audio projects). Godot ignores this folder completely: export the finished PNG / OGG / WAV into assets/.",
       "godot_ignored": true
     },
     { "path": "raw_assets/sprites", "purpose": "Working files for sprites.", "examples": ["player.aseprite"] },
     { "path": "raw_assets/tilesets", "purpose": "Working files for tile sheets.", "examples": ["overworld.aseprite"] },
     { "path": "raw_assets/ui", "purpose": "Working files for interface art.", "examples": ["hud.psd"] },
-    { "path": "raw_assets/audio", "purpose": "Audio project files and uncompressed masters.", "examples": ["overworld_theme.flp"] },
+    { "path": "raw_assets/audio", "purpose": "Audio project files. Keep long masters as FLAC or outside the project: files over the size limit are rejected.", "examples": ["overworld_theme.flp", "overworld_theme_master.flac"] },
     { "path": "raw_assets/reference", "purpose": "Reference images, mood boards and concept sketches.", "examples": ["palette_ideas.png"] },
 
     {
