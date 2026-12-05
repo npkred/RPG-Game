@@ -143,8 +143,9 @@
 #                                             (core/input/input_map.cpp)
 #   WARNING: Node X of type Y cannot be created. A placeholder will be created
 #            instead.                         a scene names a node type that does
-#                                             not exist, e.g. a Godot 3 name; the
-#                                             only WARNING that counts
+#                                             not exist (a typing mistake, or a
+#                                             plugin that is missing); the only
+#                                             WARNING that counts
 #                                             (scene/resources/packed_scene.cpp)
 #   SHADER ERROR: <msg>
 #   GODOT_CHECK_FAIL: <file> - <reason>       printed by godot_check_runner.gd

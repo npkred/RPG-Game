@@ -331,18 +331,21 @@ EOF
         'canary_missing_link\.tscn|canary_does_not_exist\.gd'
 
     # --- 5. scene with a node type that does not exist -----------------------
-    # Godot only prints a WARNING and puts a placeholder node there.
+    # A typing mistake, or a node type of a plugin that is not installed. Godot
+    # only prints a WARNING and puts a placeholder node there. (Old Godot 3
+    # names such as "Sprite" would not do as a test: Godot 4 still accepts them
+    # and quietly uses the new type.)
     name="scene_unknown_node_type"
     new_case "$name"
-    write_file "$WORK/$name/src/core/canary_old_node.tscn" <<'EOF'
+    write_file "$WORK/$name/src/core/canary_unknown_node.tscn" <<'EOF'
 [gd_scene format=3]
 
 [node name="Canary" type="Node2D"]
 
-[node name="CanaryOldSprite" type="Sprite" parent="."]
+[node name="CanaryStrangeNode" type="CanaryNoSuchNodeType" parent="."]
 EOF
-    run_case "$name" fail 0 "a scene with a node type that does not exist (\"Sprite\" is a Godot 3 name)" \
-        'CanaryOldSprite'
+    run_case "$name" fail 0 "a scene with a node type that does not exist" \
+        'CanaryStrangeNode'
 
     # --- 6. main scene that crashes when the game starts ----------------------
     name="runtime_error"
