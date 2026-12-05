@@ -1,0 +1,78 @@
+# Normalise every text file to LF line endings in the repository and in the
+# working tree. Godot always writes LF, so this stops Windows checkouts from
+# producing "every line changed" diffs and broken scene/script files.
+* text=auto eol=lf
+
+# --- Godot text formats (always LF) ---------------------------------------
+*.gd            text eol=lf
+*.gdshader      text eol=lf
+*.gdshaderinc   text eol=lf
+*.tscn          text eol=lf
+*.tres          text eol=lf
+*.godot         text eol=lf
+*.import        text eol=lf
+*.uid           text eol=lf
+*.cfg           text eol=lf
+*.json          text eol=lf
+*.csv           text eol=lf
+*.po            text eol=lf
+*.md            text eol=lf
+*.txt           text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.py            text eol=lf
+*.sh            text eol=lf
+*.svg           text eol=lf
+
+# --- Windows scripts must keep CRLF ---------------------------------------
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+*.ps1           text eol=crlf
+
+# --- Binary files: never touch line endings, never try to merge or diff ---
+# Images
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.webp          binary
+*.gif           binary
+*.bmp           binary
+*.tga           binary
+*.ico           binary
+*.icns          binary
+# Audio / video
+*.wav           binary
+*.ogg           binary
+*.mp3           binary
+*.flac          binary
+*.ogv           binary
+*.mp4           binary
+*.webm          binary
+# Fonts
+*.ttf           binary
+*.otf           binary
+*.woff          binary
+*.woff2         binary
+# Godot binary resources
+*.res           binary
+*.scn           binary
+*.pck           binary
+*.ctex          binary
+# Art / audio working files (raw_assets/)
+*.aseprite      binary
+*.ase           binary
+*.psd           binary
+*.xcf           binary
+*.kra           binary
+*.clip          binary
+*.blend         binary
+*.flp           binary
+*.als           binary
+# Archives / executables
+*.zip           binary
+*.7z            binary
+*.gz            binary
+*.exe           binary
+*.dll           binary
+*.so            binary
+*.dylib         binary

@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "_comment": [
+    "SINGLE SOURCE OF TRUTH for the project's folder structure.",
+    "tools/scaffold.py creates the folders listed here and regenerates docs/PROJECT_STRUCTURE.md.",
+    "tools/validate_project.py enforces the naming + placement rules listed here.",
+    "To add a new home for assets: add a folder entry below, then run: python3 tools/scaffold.py"
+  ],
+  "naming": {
+    "pattern": "^[a-z0-9][a-z0-9_]*$",
+    "description": "lowercase snake_case: letters a-z, digits 0-9 and underscores only (no spaces, capitals, hyphens or extra dots)",
+    "max_path_length": 180
+  },
+  "limits": {
+    "warn_file_size_mb": 10,
+    "max_file_size_mb": 50
+  },
+  "extension_groups": {
+    "image": ["png", "svg", "webp", "jpg", "jpeg"],
+    "audio": ["wav", "ogg", "mp3"],
+    "font": ["ttf", "otf", "woff", "woff2", "fnt", "font"],
+    "shader": ["gdshader", "gdshaderinc"],
+    "script": ["gd"],
+    "scene": ["tscn"],
+    "resource": ["tres"],
+    "data": ["json", "csv", "cfg", "txt", "po"]
+  },
+  "godot_sidecar_extensions": ["import", "uid"],
+  "always_allowed_filenames": [".gitkeep", ".gdignore", "README.md"],
+  "never_walk_dirs": [".git", ".godot", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache", ".mypy_cache", ".ruff_cache"],
+  "root_allowed_files": [
+    "project.godot",
+    "icon.svg",
+    "export_presets.cfg",
+    "default_bus_layout.tres",
+    "README.md",
+    "CLAUDE.md",
+    "LICENSE",
+    "LICENSE.md",
+    "LICENSE.txt"
+  ],
+  "folders": [
+    {
+      "path": "addons",
+      "purpose": "Third-party Godot plugins installed from the Asset Library. Never hand-edit; exempt from this project's naming and placement rules.",
+      "exempt": true
+    },
+
+    {
+      "path": "assets",
+      "purpose": "Finished, game-ready media that Godot imports (art, audio, fonts, shaders). No scripts or scenes here. Put files in the matching sub-folder, never loose in assets/.",
+      "allow": []
+    },
+    {
+      "path": "assets/sprites",
+      "purpose": "Sprites and sprite sheets for everything that moves or can be interacted with.",
+      "allow": ["image", "resource"]
+    },
+    { "path": "assets/sprites/player", "purpose": "The hero: walk, attack, jump, hurt, item-use animations.", "examples": ["player_walk.png", "player_sword_slash.png"] },
+    { "path": "assets/sprites/npcs", "purpose": "Villagers, shopkeepers and other friendly characters.", "examples": ["old_man_idle.png"] },
+    { "path": "assets/sprites/enemies", "purpose": "Regular enemies.", "examples": ["slime_hop.png", "bat_fly.png"] },
+    { "path": "assets/sprites/bosses", "purpose": "Bosses and mini-bosses.", "examples": ["stone_golem_attack.png"] },
+    { "path": "assets/sprites/items", "purpose": "Pickups and collectibles as they appear in the world (hearts, keys, ability upgrades).", "examples": ["heart_container.png", "small_key.png"] },
+    { "path": "assets/sprites/weapons", "purpose": "Weapons and their projectiles (swords, arrows, beams, bombs).", "examples": ["arrow.png", "beam_shot.png"] },
+    { "path": "assets/sprites/objects", "purpose": "Interactive world objects (doors, chests, switches, save points, breakable blocks).", "examples": ["chest_open.png", "door_locked.png"] },
+    { "path": "assets/sprites/effects", "purpose": "Visual effects sprite sheets (hit sparks, explosions, dust, sparkles).", "examples": ["hit_spark.png", "explosion_small.png"] },
+
+    {
+      "path": "assets/tilesets",
+      "purpose": "Tile sheets (PNG) and the Godot TileSet resources (.tres) built from them. One sub-folder per kind of area.",
+      "allow": ["image", "resource"]
+    },
+    { "path": "assets/tilesets/overworld", "purpose": "Outdoor areas (fields, forests, villages, mountains).", "examples": ["overworld_grass.png", "overworld.tres"] },
+    { "path": "assets/tilesets/dungeons", "purpose": "Dungeons and temples.", "examples": ["dungeon_stone.png"] },
+    { "path": "assets/tilesets/interiors", "purpose": "Houses, shops and other building interiors.", "examples": ["house_wood.png"] },
+    { "path": "assets/tilesets/caves", "purpose": "Caves, tunnels and underground zones.", "examples": ["cave_rock.png"] },
+
+    {
+      "path": "assets/backgrounds",
+      "purpose": "Parallax layers, skies and static backdrops.",
+      "allow": ["image", "resource"],
+      "examples": ["cave_parallax_far.png", "sky_dusk.png"]
+    },
+
+    {
+      "path": "assets/ui",
+      "purpose": "User-interface art, plus Theme / StyleBox resources (.tres).",
+      "allow": ["image", "resource"]
+    },
+    { "path": "assets/ui/hud", "purpose": "In-game HUD art (hearts, energy tanks, item slots, meters).", "examples": ["heart_full.png", "energy_tank.png"] },
+    { "path": "assets/ui/menus", "purpose": "Title screen, pause menu, inventory and dialogue-box art.", "examples": ["title_logo.png", "dialogue_box.png"] },
+    { "path": "assets/ui/icons", "purpose": "Item, ability and button-prompt icons.", "examples": ["icon_bow.png", "icon_button_a.png"] },
+    { "path": "assets/ui/portraits", "purpose": "Character portraits shown in dialogue.", "examples": ["portrait_old_man.png"] },
+    { "path": "assets/ui/map", "purpose": "World-map and minimap art (room tiles, markers).", "examples": ["map_room_tile.png", "map_marker_save.png"] },
+
+    {
+      "path": "assets/audio",
+      "purpose": "All sound. Only audio-bus resources (.tres) may sit directly here; sound files go in the sub-folders.",
+      "allow": ["resource"]
+    },
+    { "path": "assets/audio/music", "purpose": "Background music tracks (prefer .ogg so they loop cleanly).", "allow": ["audio"], "examples": ["overworld_theme.ogg", "boss_battle.ogg"] },
+    { "path": "assets/audio/sfx", "purpose": "Short sound effects (prefer .wav). One sub-folder per source.", "allow": ["audio"] },
+    { "path": "assets/audio/sfx/player", "purpose": "Player sounds (footsteps, jump, hurt, sword swing).", "examples": ["player_jump.wav"] },
+    { "path": "assets/audio/sfx/enemies", "purpose": "Enemy and boss sounds.", "examples": ["slime_hit.wav"] },
+    { "path": "assets/audio/sfx/weapons", "purpose": "Weapon and projectile sounds.", "examples": ["beam_fire.wav", "bomb_explode.wav"] },
+    { "path": "assets/audio/sfx/items", "purpose": "Pickup and item-use sounds.", "examples": ["heart_pickup.wav", "item_fanfare.wav"] },
+    { "path": "assets/audio/sfx/objects", "purpose": "World-object sounds (doors, chests, switches).", "examples": ["door_open.wav", "chest_open.wav"] },
+    { "path": "assets/audio/sfx/ui", "purpose": "Menu and interface sounds.", "examples": ["menu_select.wav", "menu_cancel.wav"] },
+    { "path": "assets/audio/sfx/environment", "purpose": "One-shot environment sounds (splash, thunder, rumble).", "examples": ["water_splash.wav"] },
+    { "path": "assets/audio/ambience", "purpose": "Long looping background ambience (wind, cave drips, rain).", "allow": ["audio"], "examples": ["cave_drips_loop.ogg"] },
+
+    {
+      "path": "assets/fonts",
+      "purpose": "Font files and font resources.",
+      "allow": ["font", "image", "resource"],
+      "examples": ["pixel_main.ttf"]
+    },
+    {
+      "path": "assets/shaders",
+      "purpose": "Shader code (.gdshader) and ShaderMaterial resources (.tres).",
+      "allow": ["shader", "resource"],
+      "examples": ["hit_flash.gdshader", "water_ripple.gdshader"]
+    },
+
+    {
+      "path": "data",
+      "purpose": "Game data edited as numbers and text rather than drawn: stats, item definitions, dialogue. Godot resources (.tres) or plain data files.",
+      "allow": ["resource", "data"]
+    },
+    { "path": "data/items", "purpose": "Item and equipment definitions.", "examples": ["bow.tres", "small_key.tres"] },
+    { "path": "data/abilities", "purpose": "Ability and upgrade definitions (the power-ups that open new paths).", "examples": ["double_jump.tres"] },
+    { "path": "data/enemies", "purpose": "Enemy and boss stats (health, damage, drops).", "examples": ["slime.tres"] },
+    { "path": "data/dialogue", "purpose": "Dialogue and other story text.", "examples": ["old_man_intro.json"] },
+    { "path": "data/localization", "purpose": "Translation tables.", "examples": ["strings.csv"] },
+
+    {
+      "path": "src",
+      "purpose": "Everything built inside Godot: scenes (.tscn) with their scripts (.gd) side by side. No raw media here - media lives in assets/.",
+      "allow": ["script", "scene", "resource"]
+    },
+    { "path": "src/main", "purpose": "The entry-point scene the game boots into.", "examples": ["main.tscn", "main.gd"] },
+    { "path": "src/autoload", "purpose": "Global singletons registered in Project Settings > Globals (game state, save system, audio manager, scene transitions).", "examples": ["game_state.gd"] },
+    { "path": "src/core", "purpose": "Shared base classes, constants and utilities used across the game.", "examples": ["state_machine.gd"] },
+    { "path": "src/resources", "purpose": "Scripts that define custom Resource types (the matching .tres data files live in data/).", "examples": ["item_data.gd"] },
+    { "path": "src/components", "purpose": "Small reusable building blocks attached to many scenes (health, hitbox, hurtbox).", "examples": ["health_component.gd", "hitbox.tscn"] },
+    { "path": "src/entities", "purpose": "Things that exist in the world. One sub-folder per kind." },
+    { "path": "src/entities/player", "purpose": "The player scene, its scripts and states.", "examples": ["player.tscn", "player.gd"] },
+    { "path": "src/entities/npcs", "purpose": "Friendly characters.", "examples": ["shopkeeper.tscn"] },
+    { "path": "src/entities/enemies", "purpose": "Regular enemies.", "examples": ["slime.tscn", "slime.gd"] },
+    { "path": "src/entities/bosses", "purpose": "Bosses and mini-bosses.", "examples": ["stone_golem.tscn"] },
+    { "path": "src/entities/projectiles", "purpose": "Arrows, beams, bombs and other fired objects.", "examples": ["arrow.tscn"] },
+    { "path": "src/entities/pickups", "purpose": "Collectible items and ability upgrades placed in the world.", "examples": ["heart_pickup.tscn"] },
+    { "path": "src/entities/objects", "purpose": "Interactive objects (doors, chests, switches, save points).", "examples": ["chest.tscn", "locked_door.tscn"] },
+    { "path": "src/world", "purpose": "Playable maps and rooms. One sub-folder per kind of area (mirrors assets/tilesets)." },
+    { "path": "src/world/overworld", "purpose": "Outdoor maps.", "examples": ["overworld_a1.tscn"] },
+    { "path": "src/world/dungeons", "purpose": "Dungeon and temple rooms.", "examples": ["dungeon_01_entrance.tscn"] },
+    { "path": "src/world/interiors", "purpose": "Houses, shops and other interiors.", "examples": ["village_shop.tscn"] },
+    { "path": "src/world/caves", "purpose": "Caves and underground zones.", "examples": ["cave_01_shaft.tscn"] },
+    { "path": "src/ui", "purpose": "User-interface scenes and scripts. One sub-folder per screen type." },
+    { "path": "src/ui/hud", "purpose": "In-game HUD.", "examples": ["hud.tscn"] },
+    { "path": "src/ui/menus", "purpose": "Title, pause, inventory and options menus.", "examples": ["title_screen.tscn", "pause_menu.tscn"] },
+    { "path": "src/ui/dialogue", "purpose": "Dialogue box and text display.", "examples": ["dialogue_box.tscn"] },
+    { "path": "src/ui/map", "purpose": "World-map and minimap screens.", "examples": ["map_screen.tscn"] },
+    { "path": "src/effects", "purpose": "Visual-effect scenes (particles, explosions, screen flashes).", "examples": ["explosion.tscn"] },
+
+    {
+      "path": "tests",
+      "purpose": "Automated tests for game scripts.",
+      "allow": ["script", "scene", "resource"]
+    },
+
+    {
+      "path": "raw_assets",
+      "purpose": "Editable working files (Aseprite, Photoshop, Krita, audio projects). Godot ignores this folder completely. Export the finished PNG / OGG / WAV into assets/.",
+      "godot_ignored": true
+    },
+    { "path": "raw_assets/sprites", "purpose": "Working files for sprites.", "examples": ["player.aseprite"] },
+    { "path": "raw_assets/tilesets", "purpose": "Working files for tile sheets.", "examples": ["overworld.aseprite"] },
+    { "path": "raw_assets/ui", "purpose": "Working files for interface art.", "examples": ["hud.psd"] },
+    { "path": "raw_assets/audio", "purpose": "Audio project files and uncompressed masters.", "examples": ["overworld_theme.flp"] },
+    { "path": "raw_assets/reference", "purpose": "Reference images, mood boards and concept sketches.", "examples": ["palette_ideas.png"] },
+
+    {
+      "path": "docs",
+      "purpose": "Project documentation and design notes. Ignored by Godot.",
+      "godot_ignored": true
+    },
+    {
+      "path": "tools",
+      "purpose": "Project health-check scripts (validator, scaffolder, CI helpers). Ignored by Godot.",
+      "godot_ignored": true
+    },
+    {
+      "path": "builds",
+      "purpose": "Exported game builds. Contents are never committed to git and are ignored by Godot.",
+      "godot_ignored": true
+    }
+  ]
+}

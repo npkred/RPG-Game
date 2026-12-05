@@ -1,0 +1,33 @@
+# Editor settings shared by everyone working on the project.
+# Most code editors read this file automatically. https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# GDScript and shaders: tabs, as the Godot editor writes them.
+[*.{gd,gdshader,gdshaderinc}]
+indent_style = tab
+indent_size = 4
+
+# Godot writes these files itself - do not let editors reformat them.
+[*.{tscn,tres,godot,import,uid,cfg}]
+trim_trailing_whitespace = false
+insert_final_newline = unset
+
+[*.{py,sh}]
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,md}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd,ps1}]
+end_of_line = crlf
