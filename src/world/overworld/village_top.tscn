@@ -30,6 +30,12 @@ position = Vector2(240, 408)
 [node name="East" type="Marker2D" parent="Entries"]
 position = Vector2(1168, 376)
 
+[node name="Cottage" type="Marker2D" parent="Entries"]
+position = Vector2(588, 262)
+
+[node name="Storehouse" type="Marker2D" parent="Entries"]
+position = Vector2(876, 262)
+
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="ToFields" type="Area2D" parent="Exits"]
@@ -61,9 +67,15 @@ message = "DANGER! THE FIELDS TO THE EAST\nARE OVERRUN BY ALIENS."
 
 [node name="House" parent="Actors" instance=ExtResource("6_house")]
 position = Vector2(608, 220)
+interior_room = "res://src/world/interiors/house_01_cottage_top.tscn"
+interior_entry = &"Door"
 
 [node name="House2" parent="Actors" instance=ExtResource("6_house")]
 position = Vector2(896, 220)
+interior_room = "res://src/world/interiors/house_02_storehouse_top.tscn"
+interior_entry = &"Door"
+locked = true
+door_id = &"village_storehouse_door"
 
 [node name="WillowTree" parent="Actors" instance=ExtResource("7_tree")]
 position = Vector2(80, 88)

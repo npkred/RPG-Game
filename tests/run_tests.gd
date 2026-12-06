@@ -1,7 +1,8 @@
 extends Node
 ## Plays the real game without a window and checks the main features: moving,
-## chests, the sword, the bow, room exits, lava, spikes, water, cave platforming, the boss,
-## game over, pausing, and that every room is wired up correctly.
+## dashing, chests and their items, the shop, potions, the sword, the bow, room
+## exits, house doors and locks, lava, spikes, water, cave platforming, the
+## boss, game over, pausing, and that every room is wired up correctly.
 ##
 ## Run it with tools/godot_tests.sh (GitHub runs it after every push).
 ## Each test prints PASS or FAIL. The last line sums up; the exit code is 0
@@ -15,10 +16,12 @@ const VILLAGE := "res://src/world/overworld/village_top.tscn"
 const FIELDS := "res://src/world/overworld/fields_top.tscn"
 const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
 const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
+const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
+const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
-const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR]
+const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE]
 const ACTIONS := [
-	&"move_left", &"move_right", &"move_up", &"move_down", &"jump", &"attack", &"shoot"
+	&"move_left", &"move_right", &"move_up", &"move_down", &"jump", &"attack", &"shoot", &"dash"
 ]
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
@@ -44,9 +47,9 @@ func _run_all() -> void:
 		test_title_and_victory_screens_load,
 		test_new_game_starts_in_the_village,
 		test_hero_walks_in_top_down_rooms,
-		test_chest_gives_the_sword,
+		test_chests_give_items,
 		test_sword_defeats_an_enemy,
-		test_exit_leads_to_the_next_room,
+		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
 		test_message_box_never_hides_the_hero,
 		test_lava_hurts_in_top_down_rooms,
@@ -112,6 +115,9 @@ func test_rooms_are_wired_correctly() -> void:
 			)
 			if room_exit != null:
 				_check_exit(path, room_exit, entries)
+		for node: Node in room.get_node(^"Actors").get_children():
+			if node is House:
+				_check_door(path, node as House)
 		room.free()
 
 
@@ -167,9 +173,22 @@ func test_hero_walks_in_top_down_rooms() -> void:
 	var x := game.player.position.x
 	_check(x > 12.2 * T + 8, "the hero walks up to the bush (x = %.1f)" % x)
 	_check(x < 13 * T - 2, "the bush stops the hero (x = %.1f)" % x)
+	# Dashing: a quick burst of speed, much farther than walking in that time.
+	game.player.position = game.room.get_entry_position(&"Start")
+	await _frames(20)
+	var dash_start := game.player.position.x
+	Input.action_press(&"move_right")
+	Input.action_press(&"dash")
+	var dashing := await _wait_until(func() -> bool: return game.player.is_dashing(), 10)
+	Input.action_release(&"dash")
+	await _frames(12)
+	Input.action_release(&"move_right")
+	var dashed := game.player.position.x - dash_start
+	_check(dashing, "pressing dash starts a dash")
+	_check(dashed > 50.0, "a dash covers ground quickly (moved %.1f px)" % dashed)
 
 
-func test_chest_gives_the_sword() -> void:
+func test_chests_give_items() -> void:
 	await _start_game(VILLAGE, &"Start")
 	var chest := _find_actor("Chest") as Chest
 	_check(chest != null and not chest.opened, "the village has a closed chest")
@@ -184,6 +203,30 @@ func test_chest_gives_the_sword() -> void:
 	_check(opened, "walking into the chest opens it")
 	_check(GameState.has_item(Items.SWORD), "the village chest gives the sword")
 	_check(game.get_hud().current_message().contains("SWORD"), "a message names the sword")
+	# The cottage: one chest holds a key, one holds coins, and potions are sold.
+	await _stop_game()
+	await _start_game(COTTAGE, &"Door")
+	for chest_node: Node in game.room.get_node(^"Actors").get_children():
+		if chest_node is Chest:
+			(chest_node as Chest).open()
+	await _frames(1)
+	_check(GameState.keys == 1, "a cottage chest gives a key (keys: %d)" % GameState.keys)
+	_check(GameState.coins == 10, "a cottage chest gives 10 coins (coins: %d)" % GameState.coins)
+	var shop := _find_actor("ShopItem") as ShopItem
+	_check(shop != null, "the cottage sells potions")
+	if shop == null:
+		return
+	game.player.position = shop.position + Vector2(0, 4)
+	await _frames(3)
+	_check(GameState.potions == 0, "10 coins are not enough for a potion")
+	_check(game.get_hud().current_message().contains("COSTS"), "the price is shown")
+	GameState.add_coins(15)
+	game.player.position = shop.position + Vector2(0, 60)
+	await _frames(3)
+	game.player.position = shop.position + Vector2(0, 4)
+	await _frames(3)
+	_check(GameState.potions == 1, "with 25 coins the hero buys a potion")
+	_check(GameState.coins == 5, "the potion costs 20 coins (coins: %d)" % GameState.coins)
 
 
 func test_sword_defeats_an_enemy() -> void:
@@ -204,7 +247,7 @@ func test_sword_defeats_an_enemy() -> void:
 	_check(gone, "one sword hit defeats an enemy with one heart")
 
 
-func test_exit_leads_to_the_next_room() -> void:
+func test_exits_and_doors_lead_to_other_rooms() -> void:
 	await _start_game(VILLAGE, &"Start")
 	game.player.position = Vector2(39 * T + 8, 12 * T)
 	var arrived := await _wait_until(
@@ -215,6 +258,46 @@ func test_exit_leads_to_the_next_room() -> void:
 		var entry := game.room.get_entry_position(&"West")
 		_check(game.player.position.distance_to(entry) < 2.0, "the hero arrives at the West entry")
 		_check(RoomManager.current_room_path == FIELDS, "RoomManager knows the new room")
+	# The cottage door is open: walking into it leads inside.
+	await _stop_game()
+	await _start_game(VILLAGE, &"Cottage")
+	Input.action_press(&"move_up")
+	var inside := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == COTTAGE and not game.is_busy(), 200
+	)
+	Input.action_release(&"move_up")
+	_check(inside, "the cottage door leads into the cottage")
+	# The storehouse is locked until the hero has a key.
+	game.load_room(VILLAGE, &"Storehouse")
+	await _frames(2)
+	Input.action_press(&"move_up")
+	await _frames(40)
+	_check(game.room.scene_file_path == VILLAGE, "the locked storehouse stays shut without a key")
+	_check(game.get_hud().current_message().contains("LOCKED"), "a message says it is locked")
+	Input.action_release(&"move_up")
+	GameState.give_item(Items.KEY, 1, false)
+	game.player.position = game.room.get_entry_position(&"Storehouse")
+	await _frames(2)
+	Input.action_press(&"move_up")
+	inside = await _wait_until(
+		func() -> bool: return game.room.scene_file_path == STOREHOUSE and not game.is_busy(), 200
+	)
+	Input.action_release(&"move_up")
+	_check(inside, "with a key the storehouse door opens and leads inside")
+	_check(GameState.keys == 0, "opening the door uses up the key")
+	_check(GameState.has_flag(&"village_storehouse_door"), "the opened door is remembered")
+	# Inside: a heart container chest, and the way back out at the bottom.
+	for chest_node: Node in game.room.get_node(^"Actors").get_children():
+		var chest := chest_node as Chest
+		if chest != null and chest.item_id == Items.HEART_CONTAINER:
+			chest.open()
+	_check(GameState.max_health == 4, "the storehouse chest holds a heart container")
+	Input.action_press(&"move_down")
+	var back := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == VILLAGE and not game.is_busy(), 200
+	)
+	Input.action_release(&"move_down")
+	_check(back, "walking out of the storehouse leads back to the village")
 
 
 func test_messages_stay_in_their_room() -> void:
@@ -391,6 +474,14 @@ func test_pause_stops_the_world() -> void:
 
 func test_game_over_restarts_the_room() -> void:
 	await _start_game(VILLAGE, &"Start")
+	# A potion saves the hero once: losing the last heart refills them all.
+	GameState.give_item(Items.POTION, 1, false)
+	GameState.damage(GameState.health)
+	await _frames(2)
+	_check(GameState.health == GameState.max_health, "a potion refills every heart")
+	_check(GameState.potions == 0, "the potion is used up")
+	_check(not game.player.is_dead(), "the potion keeps the hero alive")
+	# Without a potion, losing the last heart ends the game.
 	GameState.damage(GameState.health - 1)
 	var old_player := game.player
 	var old_id := old_player.get_instance_id()
@@ -489,6 +580,20 @@ func _check_exit(path: String, room_exit: RoomExit, entries: Array[Node]) -> voi
 	for marker: Node in entries:
 		var spot := (marker as Node2D).position
 		_check(not zone.has_point(spot), "%s is too close to entry %s" % [label, marker.name])
+
+
+func _check_door(path: String, house: House) -> void:
+	if house.interior_room == "":
+		return
+	var label := "%s: the door of %s" % [path, house.name]
+	var target := load(house.interior_room) as PackedScene
+	_check(target != null, label + " leads to a room that does not exist")
+	if target == null:
+		return
+	var inside := target.instantiate()
+	var entry_path := NodePath("Entries/" + String(house.interior_entry))
+	_check(inside.has_node(entry_path), label + " names a missing entry point")
+	inside.free()
 
 
 func _is_solid(tiles: TileMapLayer, point: Vector2) -> bool:

@@ -1,0 +1,66 @@
+class_name House
+extends StaticBody2D
+## A village house. Walking into its door takes the hero inside, to the room
+## named in Interior Room. A locked house needs a key: the first touch with a
+## key opens the door for good.
+
+## The room inside the house, a scene in src/world/interiors/. Empty = the
+## door stays shut.
+@export_file("*.tscn") var interior_room: String = ""
+## The Marker2D under "Entries" in the interior room where the hero appears.
+@export var interior_entry: StringName = &"Door"
+## On: the door needs a key.
+@export var locked: bool = false
+## A name no other chest, door or crystal uses. Remembers that the door was
+## unlocked, so it stays open after leaving the room.
+@export var door_id: StringName = &""
+
+@onready var _door: Area2D = $Door
+@onready var _padlock: Sprite2D = $Padlock
+
+
+func _ready() -> void:
+	if locked and door_id != &"" and GameState.has_flag(door_id):
+		locked = false
+	_padlock.visible = locked
+	_door.body_entered.connect(_on_door_body_entered)
+
+
+## Opens the lock: the padlock jumps off and fades away.
+func unlock() -> void:
+	if not locked:
+		return
+	locked = false
+	if door_id != &"":
+		GameState.set_flag(door_id)
+	var tween := create_tween()
+	tween.tween_property(_padlock, ^"position:y", _padlock.position.y - 16.0, 0.4)
+	tween.parallel().tween_property(_padlock, ^"modulate:a", 0.0, 0.4)
+	tween.tween_callback(_padlock.hide)
+	# Then go in, if the hero still stands at the door.
+	tween.tween_interval(0.3)
+	tween.tween_callback(_enter_if_at_door)
+
+
+func _go_inside() -> void:
+	if interior_room != "":
+		RoomManager.go_to(interior_room, interior_entry)
+
+
+func _enter_if_at_door() -> void:
+	for body: Node2D in _door.get_overlapping_bodies():
+		if body.is_in_group(&"player"):
+			_go_inside()
+			return
+
+
+func _on_door_body_entered(body: Node2D) -> void:
+	if not body.is_in_group(&"player") or interior_room == "":
+		return
+	if not locked:
+		_go_inside()
+	elif GameState.use_key():
+		GameState.show_message("THE KEY OPENS THE DOOR!")
+		unlock()
+	else:
+		GameState.show_message("THE DOOR IS LOCKED.\nFIND A KEY TO OPEN IT.")

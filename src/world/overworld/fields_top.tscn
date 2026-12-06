@@ -11,7 +11,8 @@
 [ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="9_mage"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/boulder.tscn" id="10_boulder"]
 [ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="11_heart"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/cave_entrance.png" id="12_cave_entrance"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="12_chest"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/cave_entrance.png" id="13_cave_entrance"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 64)
@@ -33,7 +34,7 @@ tile_set = ExtResource("2_tiles")
 
 [node name="Decor1" type="Sprite2D" parent="."]
 position = Vector2(640, 46)
-texture = ExtResource("12_cave_entrance")
+texture = ExtResource("13_cave_entrance")
 
 [node name="Entries" type="Node2D" parent="."]
 
@@ -126,3 +127,9 @@ position = Vector2(784, 312)
 
 [node name="HeartPickup" parent="Actors" instance=ExtResource("11_heart")]
 position = Vector2(656, 568)
+
+[node name="Chest" parent="Actors" instance=ExtResource("12_chest")]
+position = Vector2(864, 664)
+chest_id = &"fields_coins"
+item_id = &"coins"
+amount = 20

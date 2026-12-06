@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/shop_item.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
+size = Vector2(24, 16)
+
+[node name="ShopItem" type="Area2D"]
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="Icon" type="Sprite2D" parent="."]
+position = Vector2(0, -22)
+scale = Vector2(2, 2)
+
+[node name="Price" type="Node2D" parent="."]
+position = Vector2(0, -4)
+script = ExtResource("2_text")
+text = "20"
+centered = true
+color = Color(1, 0.99, 0.6, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_zone")

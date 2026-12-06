@@ -38,6 +38,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 |---|---|---|
 | Move | WASD or the arrow keys | D-pad or left stick |
 | Jump (side-view rooms only) | Space or Z | A |
+| Dash (a quick dodge; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
 | Swing the sword | J or X | X |
 | Shoot an arrow | K or C | B |
 | Pause | Esc or P | Start |
@@ -46,7 +47,11 @@ The sword and the bow have to be found first. A short walkthrough of what is
 there so far:
 
 1. **Meadow Village** (top-down). The chest in the old stone ruins north of
-   the start holds the sword. The road east leads out of the village.
+   the start holds the sword. Walk into the door of the left house to enter
+   the **Cozy Cottage**: one chest holds a key, another holds coins, and
+   potions are for sale (walk into one to buy it). The key opens the locked
+   right house, the **Old Storehouse**, where a heart container and a potion
+   wait. The road east leads out of the village.
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
@@ -63,8 +68,11 @@ there so far:
    charges. When it crashes into a wall it is dizzy for a moment: strike
    then. Beat it to reach the victory screen.
 
-Losing every heart shows GAME OVER, and you start again at the entrance of
-the room with full hearts. Items, opened chests and broken crystals stay.
+The numbers under the hearts count your coins, keys and potions. Enemies
+sometimes drop a coin. A potion is drunk by itself the moment you lose your
+last heart and fills every heart again. Without a potion, losing every heart
+shows GAME OVER, and you start again at the entrance of the room with full
+hearts. Items, coins, opened chests and doors, and broken crystals stay.
 
 ### Where things are in the project
 
@@ -74,8 +82,11 @@ the room with full hearts. Items, opened chests and broken crystals stay.
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the boss | `src/entities/enemies/`, `src/entities/bosses/` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `heart_container`) and Amount |
+| Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
 | Items and their messages | `src/core/items.gd` |
-| Hearts at the start, saved progress during a game | `src/autoload/game_state.gd` |
+| Hearts at the start, coins, keys, potions, saved progress during a game | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Title screen, HUD, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 
@@ -205,7 +216,7 @@ These were set up as sensible starting points. None of them is final.
 | Screen size the game is drawn at | 640 x 360 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
 | Tile size | 32 x 32 pixels (the tile sets and rooms use it) | Your art and TileSets. Changing it again means rebuilding the rooms |
 | The game's name | "RPG Game" (the title screen shows it) | Project Settings > Application > Config > Name |
-| The hero | The blue-haired armoured hero from your updated sheet, animated (stand, run, jump, fall, sword, bow) | Redraw the frames in `assets/sprites/player/hero_*.png`, see [ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) |
+| The hero | The blue-haired armoured hero from your updated sheet, animated from the front, the back and the side (stand, walk, sword, bow; jump and fall in side-view rooms) | Redraw the frames in `assets/sprites/player/hero_*.png`, see [ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) |
 | Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |
 | Area folders | `overworld`, `dungeons`, `interiors`, `caves`; rooms named `_top` or `_side` | `tools/project_layout.json`, see "Renaming or removing a folder" in [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
 | Export presets | Windows and Linux | **Project > Export...** in Godot |

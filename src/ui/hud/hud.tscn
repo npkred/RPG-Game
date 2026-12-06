@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://src/ui/hud/hud_bar.gd" id="2_bar"]
 [ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/hud_coin.png" id="4_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/hud_key.png" id="5_key"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/hud_potion.png" id="6_potion"]
 
 [node name="Hud" type="CanvasLayer"]
 scale = Vector2(2, 2)
@@ -10,6 +13,38 @@ script = ExtResource("1_hud")
 
 [node name="Bar" type="Node2D" parent="."]
 script = ExtResource("2_bar")
+
+[node name="Counters" type="Node2D" parent="."]
+position = Vector2(4, 14)
+
+[node name="CoinIcon" type="Sprite2D" parent="Counters"]
+texture = ExtResource("4_coin")
+centered = false
+
+[node name="CoinCount" type="Node2D" parent="Counters"]
+position = Vector2(9, 0)
+script = ExtResource("3_text")
+text = "0"
+
+[node name="KeyIcon" type="Sprite2D" parent="Counters"]
+position = Vector2(32, 0)
+texture = ExtResource("5_key")
+centered = false
+
+[node name="KeyCount" type="Node2D" parent="Counters"]
+position = Vector2(41, 0)
+script = ExtResource("3_text")
+text = "0"
+
+[node name="PotionIcon" type="Sprite2D" parent="Counters"]
+position = Vector2(54, 0)
+texture = ExtResource("6_potion")
+centered = false
+
+[node name="PotionCount" type="Node2D" parent="Counters"]
+position = Vector2(63, 0)
+script = ExtResource("3_text")
+text = "0"
 
 [node name="SwordKey" type="Node2D" parent="."]
 position = Vector2(289, 19)

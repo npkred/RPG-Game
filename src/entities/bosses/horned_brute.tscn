@@ -13,6 +13,7 @@ script = ExtResource("1_script")
 max_health = 10
 knockback_speed = 45.0
 heart_drop_chance = 0.0
+coin_drop_chance = 0.0
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")

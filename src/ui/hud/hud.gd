@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## The on-screen display: hearts, items, room names, messages and fades.
+## The on-screen display: hearts, coins, keys, potions, items, room names,
+## messages and fades.
 ## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the
 ## Hud node), so it fills the 640 x 360 screen with chunky, readable pixels.
 
@@ -25,6 +26,9 @@ var _room_name_timer: float = 0.0
 var _message_at_top: bool = false
 
 @onready var _bar: HudBar = $Bar
+@onready var _coin_count: PixelText = $Counters/CoinCount
+@onready var _key_count: PixelText = $Counters/KeyCount
+@onready var _potion_count: PixelText = $Counters/PotionCount
 @onready var _room_name: PixelText = $RoomName
 @onready var _message_box: ColorRect = $MessageBox
 @onready var _message_text: PixelText = $MessageBox/Text
@@ -36,6 +40,8 @@ func _ready() -> void:
 	GameState.health_changed.connect(_on_health_changed)
 	GameState.item_obtained.connect(_on_item_obtained)
 	GameState.message_requested.connect(show_message)
+	GameState.counters_changed.connect(_on_counters_changed)
+	_on_counters_changed()
 	_message_box.visible = false
 	_room_name.text = ""
 	_big_text.text = ""
@@ -122,3 +128,9 @@ func _on_health_changed(_health: int, _max_health: int) -> void:
 
 func _on_item_obtained(_item_id: StringName) -> void:
 	_bar.queue_redraw()
+
+
+func _on_counters_changed() -> void:
+	_coin_count.text = str(GameState.coins)
+	_key_count.text = str(GameState.keys)
+	_potion_count.text = str(GameState.potions)

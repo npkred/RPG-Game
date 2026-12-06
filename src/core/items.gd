@@ -3,15 +3,36 @@ extends RefCounted
 ## The list of items the hero can find, with their icons and messages.
 ##
 ## To add an item: add an id constant, then a line in each function below.
-## Chests name the item they hold with the same id (for example &"bow").
+## Chests name the item they hold with the same id (for example &"bow"), and
+## an amount for items that are counted (coins, keys, potions).
+##
+## - Sword and bow: kept for good once found.
+## - Coins: counted. Enemies drop them too.
+## - Keys: counted. Each one opens one locked door.
+## - Potions: counted. When the last heart is lost, a potion is drunk by itself
+##   and fills every heart again.
+## - Heart container: one more heart, and all hearts filled.
 
 const SWORD := &"sword"
 const BOW := &"bow"
+const COINS := &"coins"
+const KEY := &"key"
+const POTION := &"potion"
+const HEART_CONTAINER := &"heart_container"
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
 const SWORD_ICON_PATH := "res://assets/ui/icons/icon_sword.png"
 const BOW_ICON_PATH := "res://assets/ui/icons/icon_bow.png"
+const COINS_ICON_PATH := "res://assets/ui/icons/icon_coins.png"
+const KEY_ICON_PATH := "res://assets/ui/icons/icon_key.png"
+const POTION_ICON_PATH := "res://assets/ui/icons/icon_potion.png"
+const HEART_CONTAINER_ICON_PATH := "res://assets/ui/icons/icon_heart_container.png"
+
+
+## Whether the hero can own several of this item (shown as a number).
+static func is_counted(item_id: StringName) -> bool:
+	return item_id in [COINS, KEY, POTION]
 
 
 ## The small picture shown in the HUD and above an opened chest.
@@ -21,14 +42,30 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(SWORD_ICON_PATH) as Texture2D
 		BOW:
 			return load(BOW_ICON_PATH) as Texture2D
+		COINS:
+			return load(COINS_ICON_PATH) as Texture2D
+		KEY:
+			return load(KEY_ICON_PATH) as Texture2D
+		POTION:
+			return load(POTION_ICON_PATH) as Texture2D
+		HEART_CONTAINER:
+			return load(HEART_CONTAINER_ICON_PATH) as Texture2D
 	return null
 
 
-## The text shown when the hero finds the item.
-static func found_message(item_id: StringName) -> String:
+## The text shown when the hero finds the item. amount: how many were found.
+static func found_message(item_id: StringName, amount: int = 1) -> String:
 	match item_id:
 		SWORD:
 			return "YOU FOUND A SWORD!\nPRESS J OR X TO SWING IT."
 		BOW:
 			return "YOU FOUND A BOW!\nPRESS K OR C TO SHOOT.\nARROWS SHATTER CRYSTALS."
+		COINS:
+			return "YOU FOUND %d COINS!" % amount
+		KEY:
+			return "YOU FOUND A KEY!\nIT OPENS ONE LOCKED DOOR."
+		POTION:
+			return "YOU FOUND A POTION!\nIT REFILLS YOUR HEARTS\nWHEN THE LAST ONE IS LOST."
+		HEART_CONTAINER:
+			return "YOU FOUND A HEART CONTAINER!\nONE MORE HEART FOR YOU."
 	return "YOU FOUND SOMETHING!"

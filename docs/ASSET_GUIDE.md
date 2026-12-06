@@ -341,27 +341,28 @@ from your updated sheet (kept whole in `raw_assets/sprites/updated_sheet.png`;
 the hero cut out of it and cleaned up is `raw_assets/sprites/hero_master.png`),
 and placeholder pieces drawn for the project in the same colours. Replace any
 of them by saving a new picture over the old one, with the same name. Godot
-picks up the change by itself. Everything except the hero was drawn for
-16-pixel tiles and has been enlarged to fit the 32-pixel world (each pixel
-doubled, with the corners smoothed); redraw any of them at full detail when
-you like.
+picks up the change by itself. The tile sheets are drawn at full 32-pixel
+detail. Most objects and monsters were drawn for 16-pixel tiles and have been
+enlarged to fit the 32-pixel world (each pixel doubled, with the corners
+smoothed); redraw any of them at full detail when you like.
 
 | Picture | From | Used for |
 |---|---|---|
-| `sprites/player/hero_idle.png`, `hero_run.png`, `hero_jump.png`, `hero_fall.png`, `hero_attack_side.png`, `hero_attack_up.png`, `hero_attack_down.png`, `hero_shoot.png` | your updated sheet: the blue-haired hero, posed frame by frame | the hero's animations (see below) |
+| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
 | `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` and `bow.png` are kept but not used: the hero's frames show his sword and bow |
 | `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
 | `sprites/objects/spikes.png` | drawn for the game in grey steel (your first sheet had red spikes), so it never looks like lava | metal spike traps |
-| `tilesets/...`: grey stone, mossy stone, alien brick | your first sheet, twice the size | walls |
-| `tilesets/...`: lava | your water tile's swirls recoloured orange and yellow, with dark crust; the side-view one has a bright surface on top | lava (hurts) |
-| `tilesets/...`: water, grass, stone path, grass with a dirt edge, water with a dirt or grass shore | your updated sheet, twice the size | water, village floors, ponds |
-| `tilesets/...`: the extra rows (bushes, fences, bridges, farm field, crates, alien plates and pods; cave crystals, earth, metal grate, torches, stalactites and more) | drawn for the game at 16 pixels with colours from your tiles, then doubled | decorations in every room |
-| `tilesets/...`: flowers, pink and blue corrupted ground, planks, cave background | placeholder, twice the size | floors and platforms |
+| `tilesets/overworld/overworld_top.png`, `tilesets/caves/cave_side.png` | redrawn for the game at full 32-pixel detail from your tiles (same colours and the same layout as before) | every floor, wall, pond and decoration outdoors and in the cave |
+| `tilesets/interiors/interior_top.png` | drawn for the game at 32 pixels in your browns | floors, walls and furniture inside houses |
 | `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder, twice the size | objects in the rooms |
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
 | `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
+| `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
+| `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
+| `sprites/items/coin.png` | drawn for the game: 4 frames of 12 x 12 side by side (a spinning coin) | coins dropped by enemies |
+| `sprites/objects/padlock.png` | drawn for the game | the lock on a locked house door |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 
 **A picture with a different size.** Characters and objects stand on their
@@ -385,20 +386,25 @@ save over the old file. The strips are collected in
 animation's speed (FPS) and whether it loops, or add frames from a strip with
 the grid button (*Add frames from sprite sheet*: set Horizontal to the number
 of frames and Vertical to 1). The game asks for these animation names, so keep
-them: `idle`, `run`, `jump`, `fall`, `attack_side`, `attack_up`,
-`attack_down`, `shoot`. The hero is 73 pixels tall; the Sprite node in
+them: `idle_down`, `idle_up`, `idle_side`, `walk_down`, `walk_up`,
+`walk_side`, `attack_down`, `attack_up`, `attack_side`, `shoot_down`,
+`shoot_up`, `shoot_side`, `jump_side`, `fall_side`. `_down` shows the hero's
+front (walking towards the screen), `_up` his back, `_side` his right side.
+Swings and shots play once; the others loop. The light blue water line over
+his legs while he wades is a shader (`assets/shaders/wading.gdshader`), not
+part of the pictures. The hero is 73 pixels tall; the Sprite node in
 `src/entities/player/player.tscn` has the Offset `(0, -46)`.
 
-**The tile sheets.** Each tile is 32 x 32 pixels. Right now they are your
-16-pixel tiles with every pixel doubled, ready to be redrawn with more detail
-in Aseprite or another pixel editor: turn on a 32 x 32 grid there and keep
-every tile inside its square. The lower rows (overworld rows 5 and 6, cave
-rows 2 and 3) are extra tiles drawn for the game in the same style and only
-with colours from your tiles; redraw them too if you like.
+**The tile sheets.** Each tile is 32 x 32 real pixels (no doubled pixels).
+To change one, open the sheet in Aseprite or another pixel editor, turn on a
+32 x 32 grid and keep every tile inside its square. Ground tiles join up with
+copies of themselves on every side, so keep the edges matching when you
+redraw them.
 
 | Sheet | Layout |
 |---|---|
 | `tilesets/overworld/overworld_top.png` (320 x 192, a grid of 10 x 6 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts. Row 5: dirt, tall grass, bush, rock, tree stump, wooden fence (left-right), wooden fence (up-down), fence post, wooden bridge (left-right), wooden bridge (up-down). Row 6: lily pads, red and yellow flowers, wooden floor, stone floor, farm field, crate, alien floor plate, alien vent, alien crystals, alien pod. Solid (the hero cannot walk through): bush, rock, stump, the fences, crate, alien crystals, alien pod |
+| `tilesets/interiors/interior_top.png` (256 x 128, a grid of 8 x 4 tiles) | Row 1: wooden floor, wooden floor (other joints), stone floor, wall top (the dark beam along the side and bottom walls), wall, wall with a window, wall with a bookshelf, wall with a fireplace. Row 2: rug top-left, rug top, rug top-right, doormat, wall with a painting, wall with a shelf, wall with a clock, striped wall. Row 3: rug left, rug middle, rug right, bed (top half), table with a candle, chair, barrel, potted plant. Row 4: rug bottom-left, rug bottom, rug bottom-right, bed (bottom half), dresser, clay jars, crate, stool. Solid: the wall top, all walls, bed, table, barrel, plant, dresser, jars, crate |
 | `tilesets/caves/cave_side.png` (256 x 96, a grid of 8 x 3 tiles) | Row 1: grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), lava with its surface (hurts), water (safe: the hero sinks to the bottom of a pool and walks on). Row 2: stone with moss on top, stone with crystals, earth, earth with grass on top (all four solid), metal grate (can be jumped through from below, like the plank), crate (solid), water surface (the top of a pool: safe), deep lava without a surface (hurts). Row 3, background pictures for the Background layer (no collision): stalactites, stalagmites, glowing crystals, mushrooms, torch, wooden beam (up-down), wooden beam (left-right), alien symbol |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`
@@ -433,10 +439,23 @@ Rules that keep rooms working:
 
 - Put each entry point at least two tiles away from the exits of its own
   room, so the hero does not walk straight back out.
-- Chests (**Chest Id**), crystals (**Barrier Id**) and heart containers
-  (**Pickup Id**) each need a name no other one uses. GameState remembers
-  them by that name, so an opened chest stays open.
+- Chests (**Chest Id**), crystals (**Barrier Id**), heart containers
+  (**Pickup Id**), locked doors (**Door Id**) and one-time shop items
+  (**Sold Id**) each need a name no other one uses. GameState remembers them
+  by that name, so an opened chest stays open.
+- A chest's **Item Id** is one of `sword`, `bow`, `coins`, `key`, `potion`,
+  `heart_container`; **Amount** says how many coins, keys or potions.
 - In side-view rooms, put enemies and chests on top of a floor tile.
+
+**Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
+own room in `src/world/interiors/`. Select the house and set **Interior Room**
+(the scene inside) and **Interior Entry** (a Marker2D in that scene, usually
+`Door`). Turn on **Locked** and give a **Door Id** for a house that needs a
+key. The door is the arched door in the house picture, 20 pixels left of the
+house's middle. Put an entry point in the outside room just below the door,
+and an exit in the gap of the interior's bottom wall that leads back to it.
+Interiors use `tilesets/interiors/interior_top.tres`; a room smaller than the
+screen is shown in the middle with the Background Color around it.
 
 **A new room:** in the FileSystem dock, right-click a room of the same view
 and choose **Duplicate**, give it a name ending in `_top.tscn` or

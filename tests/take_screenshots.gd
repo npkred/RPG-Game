@@ -14,6 +14,8 @@ const VILLAGE := "res://src/world/overworld/village_top.tscn"
 const FIELDS := "res://src/world/overworld/fields_top.tscn"
 const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
 const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
+const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
+const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -60,12 +62,16 @@ func _take_all() -> void:
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "06_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "07_cave_bottom")
 	await _show_room(LAIR, &"West", Vector2(160, 260), "08_lair_boss")
+	GameState.add_coins(37)
+	GameState.give_item(Items.KEY, 1, false)
+	await _show_room(COTTAGE, &"Door", Vector2(208, 200), "09_cottage")
+	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "10_storehouse")
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()
 	add_child(victory)
 	await _frames(10)
-	await _save("09_victory")
+	await _save("11_victory")
 	print("Screenshots saved in " + ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 

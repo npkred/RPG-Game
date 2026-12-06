@@ -10,6 +10,9 @@ extends Node2D
 ## Set "Side View" for platformer rooms with gravity, leave it off for
 ## top-down rooms.
 
+## Pixels from the top of the highest water tile down to the drawn surface.
+const WATER_SURFACE_DROP := 6.0
+
 ## Shown at the top of the screen when the hero enters.
 @export var display_name: String = ""
 ## On: platformer room with gravity and jumping. Off: top-down room.
@@ -63,10 +66,26 @@ func get_bounds() -> Rect2:
 ## True when the tile at this point hurts (lava...).
 ## Tiles hurt when their "hazard" custom data is on in the tile set.
 func is_hazard_at(world_position: Vector2) -> bool:
-	var data := _tile_data_at(world_position)
-	if data == null or not tiles.tile_set.has_custom_data_layer_by_name("hazard"):
-		return false
-	return data.get_custom_data("hazard") == true
+	return _tile_flag(_tile_data_at(world_position), "hazard")
+
+
+## True when the tile at this point is water the hero wades through.
+## Tiles are water when their "water" custom data is on in the tile set.
+func is_water_at(world_position: Vector2) -> bool:
+	return _tile_flag(_tile_data_at(world_position), "water")
+
+
+## The height (y) of the water surface above this point, or INF when the
+## point is not in water. Used in side-view rooms, where water fills tiles
+## from below: the surface is near the top of the highest water tile.
+func water_surface_y(world_position: Vector2) -> float:
+	var cell: Vector2i = tiles.local_to_map(tiles.to_local(world_position))
+	if not _tile_flag(tiles.get_cell_tile_data(cell), "water"):
+		return INF
+	while _tile_flag(tiles.get_cell_tile_data(cell + Vector2i.UP), "water"):
+		cell += Vector2i.UP
+	var tile_top := tiles.map_to_local(cell).y - tiles.tile_set.tile_size.y / 2.0
+	return tiles.to_global(Vector2(0.0, tile_top + WATER_SURFACE_DROP)).y
 
 
 ## True when the tile at this point has a collision shape (walls, floors,
@@ -79,3 +98,9 @@ func is_solid_at(world_position: Vector2) -> bool:
 func _tile_data_at(world_position: Vector2) -> TileData:
 	var cell: Vector2i = tiles.local_to_map(tiles.to_local(world_position))
 	return tiles.get_cell_tile_data(cell)
+
+
+func _tile_flag(data: TileData, layer_name: String) -> bool:
+	if data == null or not tiles.tile_set.has_custom_data_layer_by_name(layer_name):
+		return false
+	return data.get_custom_data(layer_name) == true

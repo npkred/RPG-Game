@@ -11,8 +11,8 @@ script = ExtResource("1_script")
 [node name="Hero" type="AnimatedSprite2D" parent="."]
 position = Vector2(320, 190)
 sprite_frames = ExtResource("3_hero")
-animation = &"idle"
-autoplay = &"idle"
+animation = &"idle_down"
+autoplay = &"idle_down"
 offset = Vector2(0, -46)
 
 [node name="Heart" type="Sprite2D" parent="."]

@@ -1,7 +1,7 @@
 class_name Enemy
 extends CharacterBody2D
 ## Shared code for every enemy: health, getting hit, knockback, flashing,
-## dropping hearts and dying.
+## dropping hearts or coins and dying.
 ##
 ## Each enemy type extends this script and only writes how it moves, in
 ## _move(). An enemy scene needs a Sprite2D called "Sprite" and a collision
@@ -14,6 +14,7 @@ signal died(enemy: Enemy)
 const GRAVITY := 1100.0
 const MAX_FALL_SPEED := 520.0
 const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
+const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 
 @export var max_health: int = 2
@@ -23,6 +24,10 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 @export var knockback_speed: float = 200.0
 ## Chance (0 to 1) of leaving a small heart behind.
 @export_range(0.0, 1.0) var heart_drop_chance: float = 0.3
+## Chance (0 to 1) of leaving a coin behind when no heart drops.
+@export_range(0.0, 1.0) var coin_drop_chance: float = 0.5
+## Coins the dropped coin is worth.
+@export var coin_value: int = 1
 ## On: ignores gravity in side-view rooms (bats, ghosts).
 @export var flying: bool = false
 
@@ -109,6 +114,12 @@ func die() -> void:
 		heart.position = position + Vector2(0, -4)
 		heart.lifetime = 8.0
 		parent.add_child.call_deferred(heart)
+	elif randf() < coin_drop_chance:
+		var coin := COIN_SCENE.instantiate() as CoinPickup
+		coin.position = position + Vector2(0, -4)
+		coin.value = coin_value
+		coin.lifetime = 10.0
+		parent.add_child.call_deferred(coin)
 	queue_free()
 
 
