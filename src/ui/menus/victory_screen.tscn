@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menus/victory_screen.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player.png" id="3_hero"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/heart_container.png" id="4_heart"]
+
+[node name="VictoryScreen" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Hero" type="Sprite2D" parent="."]
+position = Vector2(160, 64)
+texture = ExtResource("3_hero")
+
+[node name="Heart" type="Sprite2D" parent="."]
+position = Vector2(160, 40)
+texture = ExtResource("4_heart")
+
+[node name="Text" type="Node2D" parent="."]
+position = Vector2(160, 110)
+script = ExtResource("2_text")
+text = "THE HORNED BRUTE IS DEFEATED!
+THE KINGDOM CAN BEGIN TO HEAL.
+
+THANK YOU FOR PLAYING THIS EARLY BUILD."
+centered = true
+color = Color(1, 0.82, 0.93, 1)
+
+[node name="Prompt" type="Node2D" parent="."]
+position = Vector2(160, 160)
+script = ExtResource("2_text")
+text = "PRESS ENTER"
+centered = true
+color = Color(1, 0.99, 0.25, 1)

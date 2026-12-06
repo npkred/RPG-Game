@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://src/ui/hud/hud_bar.gd" id="2_bar"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Bar" type="Node2D" parent="."]
+script = ExtResource("2_bar")
+
+[node name="SwordKey" type="Node2D" parent="."]
+position = Vector2(289, 19)
+script = ExtResource("3_text")
+text = "J"
+
+[node name="BowKey" type="Node2D" parent="."]
+position = Vector2(307, 19)
+script = ExtResource("3_text")
+text = "K"
+
+[node name="RoomName" type="Node2D" parent="."]
+position = Vector2(160, 30)
+script = ExtResource("3_text")
+text = "ROOM NAME"
+centered = true
+color = Color(1, 0.99, 0.6, 1)
+
+[node name="MessageBox" type="ColorRect" parent="."]
+offset_left = 16.0
+offset_top = 132.0
+offset_right = 304.0
+offset_bottom = 174.0
+mouse_filter = 2
+color = Color(0.05, 0.04, 0.09, 0.88)
+
+[node name="Text" type="Node2D" parent="MessageBox"]
+position = Vector2(6, 6)
+script = ExtResource("3_text")
+text = "MESSAGE"
+
+[node name="BigText" type="Node2D" parent="."]
+position = Vector2(160, 86)
+script = ExtResource("3_text")
+text = "BIG TEXT"
+centered = true
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

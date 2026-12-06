@@ -8,7 +8,8 @@
 #
 # What the suites test: the project's helper scripts (.githooks/pre-commit,
 # tools/check_all.sh, tools/setup_dev.sh, tools/godot_check.sh,
-# tools/godot_check_selftest.sh and the scripts inside .github/workflows/ci.yml).
+# tools/godot_check_selftest.sh, tools/godot_tests.sh and the scripts inside
+# .github/workflows/ci.yml).
 #
 # How: every script under test runs in a throwaway folder below $WORK with a
 # PATH that holds only
@@ -35,6 +36,7 @@ REPO_ROOT="$(cd "$TESTS_DIR/../../.." && pwd)"
 # git runs a hook or a rebase and would point git at the real project).
 unset GITHUB_ACTIONS GITHUB_OUTPUT CI GODOT GODOT_CHECK_LOG_DIR GODOT_CHECK_TIMEOUT GODOT_CHECK_FRAMES
 unset GODOT_CHECK_STRICT GODOT_CHECK_EXPORT_PRESET GODOT_VERSION XDG_CONFIG_HOME
+unset GODOT_TESTS_LOG_DIR GODOT_TESTS_TIMEOUT
 for name in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do
     unset "$name"
 done
