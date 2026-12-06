@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/items/heart_small.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
-size = Vector2(10, 10)
+size = Vector2(20, 20)
 
 [node name="HeartPickup" type="Area2D"]
 collision_layer = 32
@@ -12,9 +12,9 @@ collision_mask = 2
 script = ExtResource("1_script")
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -4)
+position = Vector2(0, -8)
 texture = ExtResource("2_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -4)
+position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_pickup")

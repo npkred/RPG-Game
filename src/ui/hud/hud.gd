@@ -1,21 +1,24 @@
 class_name Hud
 extends CanvasLayer
 ## The on-screen display: hearts, items, room names, messages and fades.
+## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the
+## Hud node), so it fills the 640 x 360 screen with chunky, readable pixels.
 
 ## Seconds a message stays on screen.
 const MESSAGE_TIME := 4.0
 ## Seconds the room name stays on screen.
 const ROOM_NAME_TIME := 2.5
-## Where the top edge of the message box sits: near the bottom of the screen,
-## or just below the hearts while the hero stands low on the screen.
-## The box is 42 pixels tall and the hero 73, so the hero always fits beside it.
+## Where the top edge of the message box sits (in HUD pixels): near the
+## bottom of the screen, or near the top while the hero stands low on the
+## screen. The box is 42 HUD pixels tall; the hero is about 37 (73 screen
+## pixels), so he always fits beside it.
 const MESSAGE_BOX_LOW_Y := 132.0
-const MESSAGE_BOX_HIGH_Y := 26.0
+const MESSAGE_BOX_HIGH_Y := 38.0
 ## The box moves up once the hero's feet are lower than this on the screen ...
-const HERO_LOW_Y := 140.0
+const HERO_LOW_Y := 134.0
 ## ... and back down once they are higher than this. The gap between the two
 ## stops the box from jumping up and down while the hero walks.
-const HERO_HIGH_Y := 132.0
+const HERO_HIGH_Y := 126.0
 
 var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0
@@ -104,7 +107,8 @@ func _place_message_box() -> void:
 	var hero := get_tree().get_first_node_in_group(&"player") as Node2D
 	if hero == null:
 		return
-	var feet_y := hero.get_global_transform_with_canvas().origin.y
+	# Screen pixels to HUD pixels (the HUD is drawn scale times as big).
+	var feet_y := hero.get_global_transform_with_canvas().origin.y / scale.y
 	if not _message_at_top and feet_y > HERO_LOW_Y:
 		_message_at_top = true
 	elif _message_at_top and feet_y < HERO_HIGH_Y:

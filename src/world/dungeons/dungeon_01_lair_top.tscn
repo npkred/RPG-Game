@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/bosses/horned_brute.tscn" id="4_brute"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
-size = Vector2(16, 32)
+size = Vector2(32, 64)
 
 [node name="Dungeon01LairTop" type="Node2D"]
 script = ExtResource("1_room")
@@ -20,12 +20,12 @@ tile_set = ExtResource("2_tiles")
 [node name="Entries" type="Node2D" parent="."]
 
 [node name="West" type="Marker2D" parent="Entries"]
-position = Vector2(56, 124)
+position = Vector2(112, 248)
 
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="ToFields" type="Area2D" parent="Exits"]
-position = Vector2(8, 128)
+position = Vector2(16, 256)
 collision_layer = 64
 collision_mask = 2
 script = ExtResource("3_exit")
@@ -39,4 +39,4 @@ shape = SubResource("RectangleShape2D_ToFields")
 y_sort_enabled = true
 
 [node name="HornedBrute" parent="Actors" instance=ExtResource("4_brute")]
-position = Vector2(264, 156)
+position = Vector2(528, 312)

@@ -35,6 +35,6 @@ func shatter() -> void:
 	if barrier_id != &"":
 		GameState.set_flag(barrier_id)
 	var poof := POOF_SCENE.instantiate() as Node2D
-	poof.position = position + Vector2(0, -10)
+	poof.position = position + Vector2(0, -20)
 	get_parent().add_child.call_deferred(poof)
 	queue_free()

@@ -14,8 +14,8 @@ const HEART_CONTAINER_SCENE: PackedScene = preload(
 
 ## A name that marks this boss as beaten in GameState.
 @export var boss_id: StringName = &"horned_brute"
-@export var walk_speed: float = 45.0
-@export var charge_speed: float = 230.0
+@export var walk_speed: float = 60.0
+@export var charge_speed: float = 300.0
 @export var walk_time: float = 2.0
 @export var wind_up_time: float = 0.6
 @export var max_charge_time: float = 1.4

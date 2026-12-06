@@ -200,8 +200,8 @@ These were set up as sensible starting points. None of them is final.
 
 | Choice | Starting point | Where to change it |
 |---|---|---|
-| Screen size the game is drawn at | 320 x 180 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
-| Tile size | 16 x 16 pixels (the tile sets and rooms use it) | Your art and TileSets. Decide before drawing many tiles |
+| Screen size the game is drawn at | 640 x 360 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
+| Tile size | 32 x 32 pixels (the tile sets and rooms use it) | Your art and TileSets. Changing it again means rebuilding the rooms |
 | The game's name | "RPG Game" (the title screen shows it) | Project Settings > Application > Config > Name |
 | The hero | The blue-haired armoured hero from your updated sheet, animated (stand, run, jump, fall, sword, bow) | Redraw the frames in `assets/sprites/player/hero_*.png`, see [ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) |
 | Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |

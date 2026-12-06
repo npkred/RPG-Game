@@ -146,10 +146,10 @@ These are already set in `project.godot`. You do not need to change anything.
 
 | Setting | Value | What it does |
 |---|---|---|
-| Base resolution | 320 x 180 | The game is drawn on a canvas 320 pixels wide and 180 pixels high. |
+| Base resolution | 640 x 360 | The game is drawn on a canvas 640 pixels wide and 360 pixels high. |
 | Stretch mode | `viewport` | The small canvas is drawn first and then enlarged to fill the window, so every art pixel becomes a clean square block. |
 | Stretch scale mode | `integer` | The canvas is only enlarged by whole numbers (2x, 3x, 4x ...). Leftover space becomes black bars. Pixels never come out uneven. |
-| Window size at start | 1280 x 720 | On a desktop the game opens at 4x. |
+| Window size at start | 1280 x 720 | On a desktop the game opens at 2x. |
 | Default texture filter | Nearest | No smoothing. Pixels keep hard edges. |
 | Snap 2D transforms to pixel | on | Objects are drawn on whole pixels, never in between. |
 | Renderer | Compatibility | The simplest renderer. It runs on old and weak computers. |
@@ -158,28 +158,31 @@ What this means when you draw:
 
 1. **Draw at real size.** One pixel in your art program is one pixel in the
    game. Never enlarge a sprite before exporting it. Godot does the enlarging.
-2. **The whole screen is 320 x 180 pixels.** A background that fills the
+2. **The whole screen is 640 x 360 pixels.** A background that fills the
    screen is exactly that size.
-3. **Suggested tile size: 16 x 16.** That makes the screen 20 tiles wide and a
-   little over 11 tiles high. This is a starting convention, not a rule: the
-   tools do not check it. Decide before you draw many tiles, because changing
-   the tile size later means redrawing them. Size characters and objects to
-   fit the grid, for example 16 x 16 or 16 x 32.
+3. **Tile size: 32 x 32.** That makes the screen 20 tiles wide and a little
+   over 11 tiles high. The hero is 73 pixels tall, a bit over 2 tiles. The
+   tile sets and rooms use 32; the tools do not check it. Size characters and
+   objects to fit the grid, for example 32 x 32 or 32 x 64.
 4. **Sprite sheets use a regular grid.** Every frame has the same size and
-   there are no gaps between frames. Four 16 x 16 walk frames in a row make a
-   64 x 16 PNG. Godot can then cut the sheet into frames by itself.
+   there are no gaps between frames. Four 32 x 32 walk frames in a row make a
+   128 x 32 PNG. Godot can then cut the sheet into frames by itself.
 5. **Use a transparent background**, not a background color.
 6. **Keep the Scale of nodes at whole numbers** (1, 2, 3). A scale such as 1.5
    makes some pixels wider than others.
 
-The common screen sizes are all whole multiples of 320 x 180:
+The common screen sizes are all whole multiples of 640 x 360:
 
 | Screen | Enlargement |
 |---|---|
-| 1280 x 720 | 4x |
-| 1920 x 1080 | 6x |
-| 2560 x 1440 | 8x |
-| 3840 x 2160 | 12x |
+| 1280 x 720 | 2x |
+| 1920 x 1080 | 3x |
+| 2560 x 1440 | 4x |
+| 3840 x 2160 | 6x |
+
+The HUD (hearts, item slots, messages), the title screen text and the victory
+screen text are drawn twice as big (the **Scale** of their nodes is 2), so
+the 5 x 7 pixel font stays readable on the bigger screen.
 
 If sprites ever look blurry, see
 [BUILD_SAFETY.md](BUILD_SAFETY.md#sprites-look-blurry-or-smoothed).
@@ -338,21 +341,24 @@ from your updated sheet (kept whole in `raw_assets/sprites/updated_sheet.png`;
 the hero cut out of it and cleaned up is `raw_assets/sprites/hero_master.png`),
 and placeholder pieces drawn for the project in the same colours. Replace any
 of them by saving a new picture over the old one, with the same name. Godot
-picks up the change by itself.
+picks up the change by itself. Everything except the hero was drawn for
+16-pixel tiles and has been enlarged to fit the 32-pixel world (each pixel
+doubled, with the corners smoothed); redraw any of them at full detail when
+you like.
 
 | Picture | From | Used for |
 |---|---|---|
 | `sprites/player/hero_idle.png`, `hero_run.png`, `hero_jump.png`, `hero_fall.png`, `hero_attack_side.png`, `hero_attack_up.png`, `hero_attack_down.png`, `hero_shoot.png` | your updated sheet: the blue-haired hero, posed frame by frame | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
 | `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
-| `sprites/weapons/sword.png`, `bow.png`, `arrow.png` | your sheet | the sword swing, the arrow |
-| `sprites/objects/chest.png`, `spikes.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one) | objects in the rooms |
-| `tilesets/...`: grey stone, mossy stone, alien brick, thorns | your first sheet | walls and hazards |
-| `tilesets/...`: blue goo, grass, stone path, grass with a dirt edge, water with a dirt or grass shore | your updated sheet | goo, village floors, ponds |
-| `tilesets/...`: flowers, pink and blue corrupted ground, planks, cave background | placeholder | floors and platforms |
-| `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder | objects in the rooms |
-| `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png` (twice the size), `sprites/effects/hit_spark.png` | placeholder | pickups, enemy shots, hit effect |
-| `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder | the HUD |
+| `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` and `bow.png` are kept but not used: the hero's frames show his sword and bow |
+| `sprites/objects/chest.png`, `spikes.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
+| `tilesets/...`: grey stone, mossy stone, alien brick, thorns | your first sheet, twice the size | walls and hazards |
+| `tilesets/...`: blue goo, grass, stone path, grass with a dirt edge, water with a dirt or grass shore | your updated sheet, twice the size | goo, village floors, ponds |
+| `tilesets/...`: flowers, pink and blue corrupted ground, planks, cave background | placeholder, twice the size | floors and platforms |
+| `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder, twice the size | objects in the rooms |
+| `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
+| `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 
 **A picture with a different size.** Characters and objects stand on their
@@ -380,19 +386,24 @@ them: `idle`, `run`, `jump`, `fall`, `attack_side`, `attack_up`,
 `attack_down`, `shoot`. The hero is 73 pixels tall; the Sprite node in
 `src/entities/player/player.tscn` has the Offset `(0, -46)`.
 
-**The tile sheets.** Each tile is 16 x 16 pixels, in one row:
+**The tile sheets.** Each tile is 32 x 32 pixels. Right now they are your
+16-pixel tiles with every pixel doubled, ready to be redrawn with more detail
+in Aseprite or another pixel editor: turn on a 32 x 32 grid there and keep
+every tile inside its square.
 
-| Sheet | Tiles, from left to right |
+| Sheet | Layout |
 |---|---|
-| `tilesets/overworld/overworld_top.png` | 0 grass, 1 grass with flowers, 2 stone path, 3 mossy stone wall, 4 grey stone wall, 5 blue goo (blocks), 6 pink corrupted ground, 7 blue corrupted ground, 8 alien brick wall, 9 thorns (hurts), 10 to 18 grass with a dirt edge, a 3 x 3 square in reading order: 10 top-left, 11 top, 12 top-right, 13 left, 14 middle, 15 right, 16 bottom-left, 17 bottom, 18 bottom-right (the dirt is on the side the name says; put them around grass that meets a path), 19 to 27 water with a dirt shore and 28 to 36 water with a grass shore, each a 3 x 3 square in the same order (the water part blocks the hero, the shore does not) |
-| `tilesets/caves/cave_side.png` | 0 grey stone, 1 mossy stone, 2 alien brick (all three solid), 3 wooden plank (can be jumped through from below), 4 cave wall and 5 dark stone (background, no collision), 6 thorns and 7 blue goo (hurt) |
+| `tilesets/overworld/overworld_top.png` (320 x 128, a grid of 10 x 4 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, blue goo (blocks), pink corrupted ground, blue corrupted ground, alien brick wall, thorns (hurt). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The water part blocks the hero, the shore does not |
+| `tilesets/caves/cave_side.png` (256 x 32, one row) | grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), thorns and blue goo (hurt) |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`
 file with the same name). Open it in Godot to change it: double-click the
 `.tres`, then use the **TileSet** panel at the bottom. **Physics** is the
 collision shape (walls, floors, planks; a plank's shape is marked *one way*).
-**Custom Data > hazard** marks tiles that hurt the hero. To add a tile, make
-the sheet 16 pixels wider, draw the tile, and add it in the TileSet panel.
+**Custom Data > hazard** marks tiles that hurt the hero. To add a tile, draw
+it in an empty 32 x 32 square of the sheet (or make the sheet bigger by whole
+tiles), then add it in the TileSet panel. Do not move tiles that are already
+used: rooms find a tile by its square in the sheet.
 
 **The font.** `pixel_font_5x7.png` holds the characters from space to `_` in
 the order of the ASCII table, 16 per row, each in a 6 x 8 cell. Small letters

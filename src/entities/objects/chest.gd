@@ -33,7 +33,7 @@ func open() -> void:
 	_item_icon.texture = Items.icon(item_id)
 	_item_icon.visible = true
 	var tween := create_tween()
-	tween.tween_property(_item_icon, ^"position:y", _item_icon.position.y - 10.0, 0.6)
+	tween.tween_property(_item_icon, ^"position:y", _item_icon.position.y - 20.0, 0.6)
 	tween.tween_interval(1.0)
 	tween.tween_callback(_item_icon.hide)
 	GameState.give_item(item_id)

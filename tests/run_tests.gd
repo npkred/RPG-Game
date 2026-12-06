@@ -22,6 +22,8 @@ const ACTIONS := [
 ]
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
+## Size of one tile in pixels. Positions below are written in tiles.
+const T := 32
 
 var game: Game = null
 var _passed: int = 0
@@ -193,7 +195,7 @@ func test_sword_defeats_an_enemy() -> void:
 
 func test_exit_leads_to_the_next_room() -> void:
 	await _start_game(VILLAGE, &"Start")
-	game.player.position = Vector2(39 * 16 + 4, 12 * 16)
+	game.player.position = Vector2(39 * T + 8, 12 * T)
 	var arrived := await _wait_until(
 		func() -> bool: return game.room.scene_file_path == FIELDS and not game.is_busy()
 	)
@@ -222,7 +224,7 @@ func test_message_box_never_hides_the_hero() -> void:
 	_check(not hud.is_message_at_top(), "high on the screen, the message box is at the bottom")
 	# The floor of the cave: the camera stops at the room's edge, so the hero
 	# stands low on the screen.
-	game.player.position = Vector2(30 * 16 + 8, 30 * 16)
+	game.player.position = Vector2(30.5 * T, 20 * T)
 	var moved_up := await _wait_until(func() -> bool: return hud.is_message_at_top(), 30)
 	_check(moved_up, "low on the screen, the message box moves to the top")
 	game.player.position = game.room.get_entry_position(&"Top")
@@ -233,7 +235,7 @@ func test_message_box_never_hides_the_hero() -> void:
 func test_thorns_hurt_in_top_down_rooms() -> void:
 	await _start_game(FIELDS, &"West")
 	_remove_enemies()
-	game.player.position = Vector2(5 * 16 + 8, 5 * 16 + 12)
+	game.player.position = Vector2(5.5 * T, 5.75 * T)
 	await _frames(3)
 	_check(
 		GameState.health == 2, "stepping on thorns costs a heart (hearts: %d)" % GameState.health
@@ -244,15 +246,15 @@ func test_thorns_hurt_in_top_down_rooms() -> void:
 func test_water_stops_the_hero() -> void:
 	await _start_game(VILLAGE, &"Start")
 	_remove_enemies()
-	# Two tiles above the pond (its top row of water is tile row 15).
-	game.player.position = Vector2(17 * 16 + 8, 13 * 16 + 12)
+	# Above the pond (its top row of water is tile row 15).
+	game.player.position = Vector2(17.5 * T, 13.75 * T)
 	await _frames(1)
 	Input.action_press(&"move_down")
 	await _frames(40)
 	Input.action_release(&"move_down")
 	var y := game.player.position.y
-	_check(y > 15 * 16 - 4, "the hero walks down to the shore (feet at y = %.1f)" % y)
-	_check(y < 15 * 16 + 6, "the water stops the hero at the shore (feet at y = %.1f)" % y)
+	_check(y > 15 * T - 8, "the hero walks down to the shore (feet at y = %.1f)" % y)
+	_check(y < 15 * T + 12, "the water stops the hero at the shore (feet at y = %.1f)" % y)
 
 
 func test_crystal_needs_arrows() -> void:
@@ -272,7 +274,7 @@ func test_crystal_needs_arrows() -> void:
 		var bottom_left := not GameState.has_flag(&"fields_crystal_bottom")
 		if not bottom_left and GameState.has_flag(&"fields_crystal_top"):
 			break
-		game.player.position = Vector2(520, 204 if bottom_left else 190)
+		game.player.position = Vector2(32.5 * T, 408 if bottom_left else 380)
 		game.player.facing = Vector2.RIGHT
 		await _frames(2)
 		game.player.shoot_arrow()
@@ -300,15 +302,15 @@ func test_cave_has_gravity_and_jumping() -> void:
 func test_planks_can_be_jumped_through() -> void:
 	await _start_game(CAVE, &"Top")
 	_remove_enemies()
-	# On the cave floor, under the lowest plank (3 tiles up).
-	game.player.position = Vector2(21 * 16 + 8, 30 * 16)
+	# On the cave floor, under the lowest plank (2 tiles up).
+	game.player.position = Vector2(17.5 * T, 20 * T)
 	await _wait_until(func() -> bool: return game.player.is_on_floor(), 60)
 	Input.action_press(&"jump")
 	await _frames(30)
 	Input.action_release(&"jump")
 	await _wait_until(func() -> bool: return game.player.is_on_floor(), 120)
 	var y := game.player.position.y
-	_check(absf(y - 27 * 16) < 1.5, "jumping from below lands on top of the plank (y = %.1f)" % y)
+	_check(absf(y - 18 * T) < 1.5, "jumping from below lands on top of the plank (y = %.1f)" % y)
 
 
 func test_cave_chest_gives_the_bow() -> void:
@@ -319,7 +321,7 @@ func test_cave_chest_gives_the_bow() -> void:
 	if chest == null:
 		return
 	# Beside the chest, touching its open zone but not its solid box.
-	game.player.position = chest.position + Vector2(-18, 0)
+	game.player.position = chest.position + Vector2(-28, 0)
 	await _frames(5)
 	_check(GameState.has_item(Items.BOW), "the cave chest gives the bow")
 
@@ -327,7 +329,7 @@ func test_cave_chest_gives_the_bow() -> void:
 func test_goo_hurts_in_side_view_rooms() -> void:
 	await _start_game(CAVE, &"Top")
 	_remove_enemies()
-	game.player.position = Vector2(14 * 16 + 8, 29 * 16)
+	game.player.position = Vector2(9.5 * T, 19 * T)
 	var hurt := await _wait_until(func() -> bool: return GameState.health < 3, 120)
 	_check(hurt, "falling into alien goo costs a heart")
 

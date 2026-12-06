@@ -12,59 +12,63 @@
 script = ExtResource("1_main")
 
 [node name="Ground" type="ColorRect" parent="."]
-offset_top = 128.0
-offset_right = 320.0
-offset_bottom = 180.0
+offset_top = 256.0
+offset_right = 640.0
+offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0.25, 0.13, 0.3, 1)
 
 [node name="Tree" type="Sprite2D" parent="."]
-position = Vector2(40, 100)
+position = Vector2(80, 200)
 texture = ExtResource("6_tree")
 
 [node name="Crystal" type="Sprite2D" parent="."]
-position = Vector2(276, 117.5)
+position = Vector2(552, 235)
 texture = ExtResource("7_crystal")
 
 [node name="Hero" type="AnimatedSprite2D" parent="."]
-position = Vector2(110, 128)
+position = Vector2(220, 256)
 sprite_frames = ExtResource("3_hero")
 animation = &"idle"
 autoplay = &"idle"
 offset = Vector2(0, -46)
 
 [node name="Alien" type="Sprite2D" parent="."]
-position = Vector2(214, 96)
+position = Vector2(420, 224)
 texture = ExtResource("4_alien")
 flip_h = true
 
 [node name="Wisp" type="Sprite2D" parent="."]
-position = Vector2(266, 60)
+position = Vector2(490, 170)
 texture = ExtResource("5_wisp")
 
 [node name="Title" type="Node2D" parent="."]
-position = Vector2(160, 30)
+position = Vector2(320, 60)
+scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "RPG GAME"
 centered = true
 color = Color(1, 0.82, 0.93, 1)
 
 [node name="Subtitle" type="Node2D" parent="."]
-position = Vector2(160, 46)
+position = Vector2(320, 92)
+scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "THE KINGDOM IS OVERRUN BY ALIENS"
 centered = true
 color = Color(0.65, 0.99, 0.86, 1)
 
 [node name="Prompt" type="Node2D" parent="."]
-position = Vector2(160, 136)
+position = Vector2(320, 272)
+scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "PRESS ENTER TO START"
 centered = true
 color = Color(1, 0.99, 0.25, 1)
 
 [node name="Controls" type="Node2D" parent="."]
-position = Vector2(160, 158)
+position = Vector2(320, 316)
+scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "MOVE: WASD/ARROWS  JUMP: SPACE/Z
 SWORD: J/X  BOW: K/C  PAUSE: ESC"

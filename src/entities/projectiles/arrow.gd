@@ -3,7 +3,7 @@ extends Area2D
 ## The hero's arrow. Flies straight, hurts the first thing it hits and breaks
 ## crystal barriers that a sword cannot.
 
-@export var speed: float = 300.0
+@export var speed: float = 380.0
 @export var damage: int = 1
 @export var lifetime: float = 1.2
 ## How many pixels above its flight line the arrow is drawn. In top-down rooms

@@ -18,7 +18,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
-	_sprite.position.y = roundf(sin(_age * 4.0) * 1.5) - 4.0
+	_sprite.position.y = roundf(sin(_age * 4.0) * 3.0) - 8.0
 	if lifetime > 0.0:
 		var left := lifetime - _age
 		if left <= 0.0:

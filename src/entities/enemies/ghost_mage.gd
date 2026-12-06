@@ -7,7 +7,7 @@ const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_sh
 ## Seconds between two shots.
 @export var shot_interval: float = 2.2
 ## Only shoots when the hero is closer than this many pixels.
-@export var shot_range: float = 200.0
+@export var shot_range: float = 280.0
 
 var _shot_timer: float = 1.5
 var _age: float = 0.0

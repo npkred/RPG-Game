@@ -2,9 +2,9 @@ class_name Wisp
 extends Enemy
 ## A floating alien spark. Drifts slowly towards the hero on a wavy path.
 
-@export var speed: float = 45.0
+@export var speed: float = 60.0
 ## The hero is followed once closer than this many pixels.
-@export var notice_distance: float = 170.0
+@export var notice_distance: float = 240.0
 
 var _age: float = 0.0
 

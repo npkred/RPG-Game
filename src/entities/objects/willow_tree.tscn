@@ -3,15 +3,15 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/willow_tree.png" id="1_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
-size = Vector2(12, 8)
+size = Vector2(24, 16)
 
 [node name="WillowTree" type="StaticBody2D"]
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("1_tex")
-offset = Vector2(0, -28)
+offset = Vector2(0, -56)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -4)
+position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_base")

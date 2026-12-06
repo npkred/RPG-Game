@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
 
 [node name="Hud" type="CanvasLayer"]
+scale = Vector2(2, 2)
 script = ExtResource("1_hud")
 
 [node name="Bar" type="Node2D" parent="."]

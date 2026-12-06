@@ -20,7 +20,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
-	_sprite.position.y = roundf(sin(_age * 3.0) * 2.0) - 6.0
+	_sprite.position.y = roundf(sin(_age * 3.0) * 4.0) - 12.0
 
 
 func _on_body_entered(body: Node2D) -> void:

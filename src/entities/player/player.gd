@@ -19,14 +19,14 @@ const ARROW_SCENE: PackedScene = preload("res://src/entities/projectiles/arrow.t
 
 @export_group("Top-down rooms")
 ## Walking speed in pixels per second.
-@export var walk_speed: float = 115.0
+@export var walk_speed: float = 150.0
 
 @export_group("Side-view rooms")
-@export var run_speed: float = 130.0
+@export var run_speed: float = 160.0
 ## Starting speed of a jump. Higher = higher jumps.
-@export var jump_speed: float = 430.0
+@export var jump_speed: float = 480.0
 @export var gravity: float = 1100.0
-@export var max_fall_speed: float = 520.0
+@export var max_fall_speed: float = 600.0
 ## A jump still works this many seconds after walking off a ledge.
 @export var coyote_time: float = 0.1
 ## A jump pressed this many seconds before landing still happens on landing.

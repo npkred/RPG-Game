@@ -47,19 +47,19 @@ func _take_all() -> void:
 	await _save("02_village_start")
 
 	GameState.give_item(Items.SWORD)
-	_game.player.position = Vector2(300, 200)
+	_game.player.position = Vector2(600, 400)
 	_game.player.facing = Vector2.RIGHT
 	await _frames(10)
 	_game.player.start_attack()
 	await _frames(4)
 	await _save("03_village_sword")
 
-	await _show_room(FIELDS, &"West", Vector2(260, 190), "04_fields")
+	await _show_room(FIELDS, &"West", Vector2(520, 380), "04_fields")
 	GameState.give_item(Items.BOW)
-	await _show_room(FIELDS, &"West", Vector2(500, 190), "05_fields_crystals")
-	await _show_room(CAVE, &"Top", Vector2(72, 144), "06_cave_top")
-	await _show_room(CAVE, &"Top", Vector2(660, 480), "07_cave_bottom")
-	await _show_room(LAIR, &"West", Vector2(80, 130), "08_lair_boss")
+	await _show_room(FIELDS, &"West", Vector2(1000, 380), "05_fields_crystals")
+	await _show_room(CAVE, &"Top", Vector2(112, 192), "06_cave_top")
+	await _show_room(CAVE, &"Top", Vector2(1200, 640), "07_cave_bottom")
+	await _show_room(LAIR, &"West", Vector2(160, 260), "08_lair_boss")
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()

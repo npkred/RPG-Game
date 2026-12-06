@@ -4,10 +4,10 @@ extends Enemy
 ## Top-down rooms: wanders, and chases the hero who comes close.
 ## Side-view rooms: walks back and forth and turns at walls and ledges.
 
-@export var wander_speed: float = 40.0
-@export var chase_speed: float = 70.0
+@export var wander_speed: float = 55.0
+@export var chase_speed: float = 95.0
 ## The hero is chased once closer than this many pixels.
-@export var chase_distance: float = 150.0
+@export var chase_distance: float = 220.0
 
 var _wander_direction: Vector2 = Vector2.ZERO
 var _wander_timer: float = 0.0

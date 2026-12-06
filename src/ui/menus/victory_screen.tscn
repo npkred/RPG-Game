@@ -9,18 +9,19 @@
 script = ExtResource("1_script")
 
 [node name="Hero" type="AnimatedSprite2D" parent="."]
-position = Vector2(160, 99)
+position = Vector2(320, 190)
 sprite_frames = ExtResource("3_hero")
 animation = &"idle"
 autoplay = &"idle"
 offset = Vector2(0, -46)
 
 [node name="Heart" type="Sprite2D" parent="."]
-position = Vector2(160, 16)
+position = Vector2(320, 48)
 texture = ExtResource("4_heart")
 
 [node name="Text" type="Node2D" parent="."]
-position = Vector2(160, 110)
+position = Vector2(320, 236)
+scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "THE HORNED BRUTE IS DEFEATED!
 THE KINGDOM CAN BEGIN TO HEAL.
@@ -30,7 +31,8 @@ centered = true
 color = Color(1, 0.82, 0.93, 1)
 
 [node name="Prompt" type="Node2D" parent="."]
-position = Vector2(160, 160)
+position = Vector2(320, 320)
+scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "PRESS ENTER"
 centered = true

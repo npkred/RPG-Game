@@ -3,10 +3,10 @@ extends Enemy
 ## A cave bat. Hangs still until the hero comes close, swoops at the hero,
 ## then flutters back to its perch.
 
-@export var swoop_speed: float = 120.0
-@export var return_speed: float = 65.0
+@export var swoop_speed: float = 160.0
+@export var return_speed: float = 85.0
 ## Swoops once the hero is closer than this many pixels.
-@export var notice_distance: float = 130.0
+@export var notice_distance: float = 190.0
 @export var swoop_time: float = 1.2
 
 var _home: Vector2 = Vector2.ZERO

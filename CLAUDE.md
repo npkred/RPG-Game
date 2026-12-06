@@ -9,7 +9,7 @@ Rules for Claude Code sessions in this repository. The owner is not an experienc
 - Language: GDScript only. Static typing is mandatory: `untyped_declaration` is an error in `project.godot`. Type every variable, parameter and return value (`var hp: int = 3`, `var dir := Vector2.ZERO`, `func hit(amount: int) -> void:`), and the loop variable of a `for` over an untyped Array or Dictionary (`for name: String in names:`).
 - Indent with tabs. Line length 100 (gdformat and gdlint default).
 - Script order (gdlint): `@tool`, `class_name`, `extends`, `##` doc comment, signals, enums, constants, static vars, `@export` vars, public vars, private vars, `@onready` vars, functions.
-- Pixel-art setup: 320x180 viewport, integer scaling, nearest filter, pixel snap. Do not change these settings unasked.
+- Pixel-art setup: 640x360 viewport, 32x32 tiles, integer scaling, nearest filter, pixel snap. Do not change these settings unasked. The HUD and menu text are drawn at Scale 2; the hero (73 px) is drawn at 1x.
 - Files the game writes while running (saves, settings) go to `user://`, never `res://`.
 - No trademarked game, character or franchise names anywhere: code, file names, data, docs, commit messages.
 
