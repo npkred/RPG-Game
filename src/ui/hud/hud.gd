@@ -6,9 +6,19 @@ extends CanvasLayer
 const MESSAGE_TIME := 4.0
 ## Seconds the room name stays on screen.
 const ROOM_NAME_TIME := 2.5
+## Where the top edge of the message box sits: near the bottom of the screen,
+## or near the top while the hero stands low on the screen.
+const MESSAGE_BOX_LOW_Y := 132.0
+const MESSAGE_BOX_HIGH_Y := 38.0
+## The box moves up once the hero's feet are lower than this on the screen ...
+const HERO_LOW_Y := 124.0
+## ... and back down once they are higher than this. The gap between the two
+## stops the box from jumping up and down while the hero walks.
+const HERO_HIGH_Y := 108.0
 
 var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0
+var _message_at_top: bool = false
 
 @onready var _bar: HudBar = $Bar
 @onready var _room_name: PixelText = $RoomName
@@ -33,6 +43,8 @@ func _process(delta: float) -> void:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
 			_message_box.visible = false
+	if _message_box.visible:
+		_place_message_box()
 	if _room_name_timer > 0.0:
 		_room_name_timer -= delta
 		if _room_name_timer <= 0.0:
@@ -43,11 +55,22 @@ func show_message(text: String) -> void:
 	_message_text.text = text
 	_message_box.visible = true
 	_message_timer = MESSAGE_TIME
+	_place_message_box()
+
+
+func hide_message() -> void:
+	_message_box.visible = false
+	_message_timer = 0.0
 
 
 ## The message on screen right now, or "" when there is none.
 func current_message() -> String:
 	return _message_text.text if _message_box.visible else ""
+
+
+## True while the message box sits at the top of the screen.
+func is_message_at_top() -> bool:
+	return _message_at_top
 
 
 func show_room_name(room_name: String) -> void:
@@ -73,6 +96,19 @@ func fade(to_alpha: float, duration: float) -> Tween:
 	var tween := create_tween()
 	tween.tween_property(_fade, ^"color:a", to_alpha, duration)
 	return tween
+
+
+# Keeps the message box away from the hero, so it never hides them.
+func _place_message_box() -> void:
+	var hero := get_tree().get_first_node_in_group(&"player") as Node2D
+	if hero == null:
+		return
+	var feet_y := hero.get_global_transform_with_canvas().origin.y
+	if not _message_at_top and feet_y > HERO_LOW_Y:
+		_message_at_top = true
+	elif _message_at_top and feet_y < HERO_HIGH_Y:
+		_message_at_top = false
+	_message_box.position.y = MESSAGE_BOX_HIGH_Y if _message_at_top else MESSAGE_BOX_LOW_Y
 
 
 func _on_health_changed(_health: int, _max_health: int) -> void:

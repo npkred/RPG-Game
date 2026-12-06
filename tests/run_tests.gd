@@ -45,6 +45,8 @@ func _run_all() -> void:
 		test_chest_gives_the_sword,
 		test_sword_defeats_an_enemy,
 		test_exit_leads_to_the_next_room,
+		test_messages_stay_in_their_room,
+		test_message_box_never_hides_the_hero,
 		test_thorns_hurt_in_top_down_rooms,
 		test_crystal_needs_arrows,
 		test_cave_has_gravity_and_jumping,
@@ -199,6 +201,32 @@ func test_exit_leads_to_the_next_room() -> void:
 		var entry := game.room.get_entry_position(&"West")
 		_check(game.player.position.distance_to(entry) < 2.0, "the hero arrives at the West entry")
 		_check(RoomManager.current_room_path == FIELDS, "RoomManager knows the new room")
+
+
+func test_messages_stay_in_their_room() -> void:
+	await _start_game(VILLAGE, &"Start")
+	GameState.show_message("A MESSAGE FROM THE VILLAGE")
+	game.load_room(FIELDS, &"West")
+	await _frames(2)
+	var message := game.get_hud().current_message()
+	_check(message == "", 'a message is cleared in the next room (got "%s")' % message)
+
+
+func test_message_box_never_hides_the_hero() -> void:
+	await _start_game(CAVE, &"Top")
+	_remove_enemies()
+	var hud := game.get_hud()
+	GameState.show_message("HELLO")
+	await _frames(2)
+	_check(not hud.is_message_at_top(), "high on the screen, the message box is at the bottom")
+	# The bottom of the cave: the camera stops at the room's edge, so the hero
+	# stands low on the screen.
+	game.player.position = Vector2(480, 352)
+	var moved_up := await _wait_until(func() -> bool: return hud.is_message_at_top(), 30)
+	_check(moved_up, "low on the screen, the message box moves to the top")
+	game.player.position = game.room.get_entry_position(&"Top")
+	var moved_down := await _wait_until(func() -> bool: return not hud.is_message_at_top(), 30)
+	_check(moved_down, "high on the screen again, the message box moves back down")
 
 
 func test_thorns_hurt_in_top_down_rooms() -> void:

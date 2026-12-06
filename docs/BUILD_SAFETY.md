@@ -425,6 +425,7 @@ by pressing the same buttons a player would, and checks the result:
 | the village chest opens and gives the sword |
 | one sword hit defeats a weak enemy |
 | the east exit of the village leads to the fields |
+| a message stays in its room and the message box never hides the hero |
 | thorns hurt in top-down rooms, goo hurts in side-view rooms |
 | a sword cannot break the crystals, arrows can |
 | the cave has gravity, the hero can jump, and jumps up through planks |

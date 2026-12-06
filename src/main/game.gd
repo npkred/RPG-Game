@@ -75,6 +75,8 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 		room.queue_free()
 	room = new_room
 	_world.add_child(room)
+	# A sign's message belongs to its room: it does not follow the hero.
+	_hud.hide_message()
 	RoomManager.current_room_path = room_path
 	RoomManager.current_entry = entry_name
 	player = PLAYER_SCENE.instantiate() as Player

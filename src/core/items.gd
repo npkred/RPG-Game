@@ -8,17 +8,19 @@ extends RefCounted
 const SWORD := &"sword"
 const BOW := &"bow"
 
-const SWORD_ICON: Texture2D = preload("res://assets/ui/icons/icon_sword.png")
-const BOW_ICON: Texture2D = preload("res://assets/ui/icons/icon_bow.png")
+# Paths, not preloads: the GameState autoload uses this script, and Godot reads
+# autoloads before it has imported the pictures of a freshly downloaded project.
+const SWORD_ICON_PATH := "res://assets/ui/icons/icon_sword.png"
+const BOW_ICON_PATH := "res://assets/ui/icons/icon_bow.png"
 
 
 ## The small picture shown in the HUD and above an opened chest.
 static func icon(item_id: StringName) -> Texture2D:
 	match item_id:
 		SWORD:
-			return SWORD_ICON
+			return load(SWORD_ICON_PATH) as Texture2D
 		BOW:
-			return BOW_ICON
+			return load(BOW_ICON_PATH) as Texture2D
 	return null
 
 
