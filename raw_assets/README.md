@@ -7,15 +7,19 @@ game. Any file type and any file name is fine.
 **Goes here:**
 
 - `sprites/`, `tilesets/`, `ui/`: Aseprite, Photoshop, Krita and similar files
-- `audio/`: audio project files and uncompressed masters
+- `audio/`: audio project files. Keep long masters as FLAC (much smaller than
+  WAV) or outside the project.
 - `reference/`: reference pictures, mood boards, concept sketches
+- Windows (`.ico`) or Mac (`.icns`) icon files, if you ever make one: an
+  export preset may point at them here. Godot does not need them: it makes
+  the Windows icon from `icon.svg` by itself.
 
 **Never goes here:**
 
 - Anything the game has to load. Export the finished PNG, OGG or WAV into the
   matching folder under `assets/`.
-- Files larger than 50 MB. The health check rejects them, and GitHub refuses
-  files over 100 MB.
+- Files larger than 95 MB. The health check rejects them (and warns from
+  50 MB on), and GitHub refuses files over 100 MB.
 
 Do not delete the hidden `.gdignore` file in this folder. It is what makes
 Godot skip the folder.

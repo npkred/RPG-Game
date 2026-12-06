@@ -34,15 +34,15 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 
 | Folder | What lives there | Used by Godot? |
 |---|---|---|
-| `assets/` | Finished, game-ready media: sprites, tilesets, backgrounds, UI art, audio, fonts, shaders | yes |
+| `assets/` | Finished, game-ready media: sprites, tilesets, backgrounds, UI art, audio, video, icon and store art, fonts, shaders | yes |
 | `src/` | Everything built inside Godot: scenes (`.tscn`) with their scripts (`.gd`) next to them | yes |
 | `data/` | Game data: item, ability and enemy definitions, dialogue, translations | yes |
-| `tests/` | Automated tests for game scripts | yes |
+| `tests/` | Reserved for automated tests of game scripts (no test runner is set up yet) | yes |
 | `addons/` | Third-party Godot plugins | yes |
 | `raw_assets/` | Editable working files (Aseprite, Photoshop, Krita, audio projects) | no, ignored |
 | `docs/` | Documentation | no, ignored |
 | `tools/` | The health-check scripts | no, ignored |
-| `builds/` | Exported builds of the game (never committed) | no, ignored |
+| `builds/` | Exported builds of the game, in `windows/` and `linux/` (never committed) | no, ignored |
 
 The full list, with every sub-folder, the file types each one accepts and
 example file names, is in
@@ -102,14 +102,52 @@ for Windows.
 
 Run this once after downloading the project. From then on the health check
 runs by itself before every commit and stops the commit if it finds errors.
+Remarks about script tidiness are only shown as notes; they never stop a
+commit.
 
 | System | Command |
 |---|---|
-| Windows | `tools\setup_dev.bat` |
+| Windows | `tools\setup_dev.bat` (double-click works too) |
 | macOS, Linux | `bash tools/setup_dev.sh` |
 
-The same checks, plus a test with the real Godot engine, also run on GitHub
-after every push. See the **Actions** tab of the repository.
+It also installs the script style tools. If Python may not install them for
+your user, it makes a private `.venv` folder inside the project for them; git
+ignores that folder.
+
+### Checks on GitHub
+
+After every push GitHub runs three checks. See the **Actions** tab of the
+repository.
+
+| Check | Means |
+|---|---|
+| Project checks (structure, names, links) | The same health and folder checks as on your PC |
+| Code style (tidiness only, cannot break the game) | Never red; at most a yellow warning |
+| Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game and tests an export |
+
+What to do when one is red:
+[docs/BUILD_SAFETY.md](docs/BUILD_SAFETY.md#automatic-checks-on-github-ci).
+
+## Making a playable build
+
+Exporting turns the project into a game a friend can start without Godot.
+Presets for Windows and Linux are ready. Install Godot's export templates once
+(**Editor > Manage Export Templates...**), then use **Project > Export...**.
+The step-by-step guide is in
+[docs/BUILD_SAFETY.md](docs/BUILD_SAFETY.md#exporting-the-game-making-the-playable-build).
+
+## Choices that are yours to change
+
+These were set up as sensible starting points. None of them is final.
+
+| Choice | Starting point | Where to change it |
+|---|---|---|
+| Screen size the game is drawn at | 320 x 180 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
+| Tile size | 16 x 16 pixels (a suggestion; nothing checks it) | Your art and TileSets. Decide before drawing many tiles |
+| Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |
+| Area folders | `overworld`, `dungeons`, `interiors`, `caves`; rooms named `_top` or `_side` | `tools/project_layout.json`, see "Renaming or removing a folder" in [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
+| Export presets | Windows and Linux | **Project > Export...** in Godot |
+| Script style rules | gdlint defaults, unused arguments allowed; notes only, never blocking | `.gdlintrc` |
 
 ## More documentation
 
@@ -117,5 +155,6 @@ after every push. See the **Actions** tab of the repository.
 |---|---|
 | [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) | You have a new sprite, sound, font or other file and want to add it, or you need to rename or move something |
 | [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) | You want the complete folder list, or you need a new folder |
-| [docs/BUILD_SAFETY.md](docs/BUILD_SAFETY.md) | A check failed, something broke, or you want to know what each safety check does |
+| [docs/BUILD_SAFETY.md](docs/BUILD_SAFETY.md) | A check failed, something broke, you want to export the game, or you want to know what each safety check does |
+| [docs/CREDITS.md](docs/CREDITS.md) | You added art, sound, a font or a plugin made by someone else |
 | [CLAUDE.md](CLAUDE.md) | Working rules for Claude Code sessions in this project |

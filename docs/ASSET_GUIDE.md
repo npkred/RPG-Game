@@ -16,6 +16,7 @@ Contents:
 7. [The .import and .uid helper files](#7-the-import-and-uid-helper-files)
 8. [raw_assets/ versus assets/](#8-raw_assets-versus-assets)
 9. [Data files](#9-data-files)
+10. [Art, sound and fonts made by someone else](#10-art-sound-and-fonts-made-by-someone-else)
 
 ## 1. Where does my file go?
 
@@ -29,7 +30,7 @@ Contents:
 | A weapon or projectile (sword, arrow, beam, bomb) | `assets/sprites/weapons/` | PNG |
 | A door, chest, switch, save point, breakable block | `assets/sprites/objects/` | PNG |
 | A hit spark, explosion, dust puff | `assets/sprites/effects/` | PNG |
-| A tile sheet | `assets/tilesets/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | PNG |
+| A tile sheet (top-down and side-view tiles are separate sheets) | `assets/tilesets/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | PNG |
 | A sky, parallax layer or backdrop | `assets/backgrounds/` | PNG |
 | HUD art (hearts, meters, item slots) | `assets/ui/hud/` | PNG |
 | Title screen, menu or dialogue-box art | `assets/ui/menus/` | PNG |
@@ -39,27 +40,41 @@ Contents:
 | A music track | `assets/audio/music/` | OGG |
 | A short sound effect | `assets/audio/sfx/` + `player/`, `enemies/`, `weapons/`, `items/`, `objects/`, `ui/` or `environment/` | WAV |
 | A long looping background sound (wind, rain) | `assets/audio/ambience/` | OGG |
+| Another kind of sound (voice lines, for example) | your own sub-folder of `assets/audio/`, such as `voice/` | OGG or WAV |
+| A cutscene or intro video | `assets/video/` | OGV (Ogg Theora) |
+| A version of the game icon, the boot splash, a store picture | `assets/branding/` | PNG |
 | A font | `assets/fonts/` | TTF or OTF |
-| A shader | `assets/shaders/` | `.gdshader` |
+| A shader, or a picture a shader uses (noise, palette) | `assets/shaders/` | `.gdshader`, PNG |
 | Item, ability or enemy numbers (stats) | `data/items/`, `data/abilities/`, `data/enemies/` | `.tres` |
 | Dialogue or story text | `data/dialogue/` | `.json` |
-| A translation table | `data/localization/` | `.csv` |
-| A scene or a script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
+| A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
+| A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
+| Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
 | An Aseprite, Photoshop, Krita or audio project file | `raw_assets/` + `sprites/`, `tilesets/`, `ui/` or `audio/` | any |
 | A reference picture or concept sketch | `raw_assets/reference/` | any |
 | A Godot plugin made by someone else | `addons/` | as shipped |
+| The licence or credits file that came with an asset | right next to that asset | as shipped |
 
-Three things to know:
+Four things to know:
 
 - **No loose files in `assets/` itself.** Media always goes into one of its
   sub-folders. The health check reports a misplaced file as `PLACE001` and
   names the folder it belongs in.
 - **You may create your own sub-folders** inside any folder above, for example
-  `assets/sprites/enemies/slime/`. They follow the same rules as the folder
-  they sit in.
-- **No folder fits?** Do not create a new folder at the top of the project by
-  hand. Add it to the folder plan instead: see "How to add a new folder" in
-  [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
+  `assets/sprites/enemies/slime/`. They accept the same files as the folder
+  they sit in. The one exception is a new folder directly inside `assets/`
+  (next to `sprites/`, `audio/` ...): it accepts nothing until it is added to
+  the folder plan.
+- **No folder fits?** Do not create a new folder at the top of the project or
+  directly inside `assets/` by hand. Add it to the folder plan instead: see
+  "How to add a new folder" in [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
+- **Top-down or side-view?** The game has both kinds of rooms. Say which at
+  the end of the name: `overworld_a1_top.tscn`, `cave_01_shaft_side.tscn`,
+  `cave_rock_side.png`. The player folder holds both ways of moving
+  (`player_top_down.gd`, `player_side_view.gd`). The four area folders
+  (`overworld`, `dungeons`, `interiors`, `caves`) are only a starting
+  suggestion: rename or replace them as your world takes shape (see "Renaming
+  or removing a folder" in [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)).
 
 ## 2. Naming rules
 
@@ -85,7 +100,7 @@ Habits that keep names easy to find (conventions, not checked by the tools):
 - Start with the subject, then the action or variant: `slime_hop.png`,
   `slime_hit.wav`, `door_locked.png`, `chest_open.png`.
 - Number with a leading zero so files sort correctly:
-  `dungeon_01_entrance.tscn`, `cave_02_shaft.tscn`.
+  `dungeon_01_entrance_top.tscn`, `cave_02_shaft_side.tscn`.
 - Give a scene and its script the same name: `slime.tscn` and `slime.gd`.
 
 The naming rule is checked in `assets/`, `data/`, `src/` and `tests/`. It is
@@ -101,6 +116,7 @@ Folder names follow the same rule.
 | Music, ambience, long loops | **OGG** (Ogg Vorbis) | Far smaller files than WAV at good quality. |
 | Fonts | **TTF** or **OTF** | Stay sharp at any size. |
 | Shaders | `.gdshader` | Godot's own shader format. |
+| Videos | **OGV** (Ogg Theora) | The only video format Godot plays. The free tool ffmpeg can convert other videos to it. |
 
 Notes:
 
@@ -114,8 +130,10 @@ Notes:
 - **Renaming a file does not convert it.** A JPG renamed to `.png` is still a
   JPG, and Godot fails to import it. The health check reports this as
   `FILE002`. Export the file again in the right format instead.
-- **Size limits.** A file over 10 MB gets a warning and a file over 50 MB is an
-  error. Music saved as WAV is the usual cause: save it as OGG.
+- **Size limits.** In the game folders a file over 10 MB gets a warning and a
+  file over 50 MB is an error. Music saved as WAV is the usual cause: save it
+  as OGG. In `raw_assets/` the limits are 50 MB and 95 MB, because GitHub
+  refuses any file over 100 MB.
 - **Pixel fonts that look soft.** Click the font in the FileSystem dock, open
   the Import dock, set **Antialiasing** to **None** and **Subpixel
   Positioning** to **Disabled**, then click **Reimport**.
@@ -228,7 +246,7 @@ Godot writes small text files next to your files:
 | Helper file | Written for | What is in it |
 |---|---|---|
 | `player_walk.png.import` | Every picture, sound, font and translation table | The import settings you chose (Loop, for example) and the permanent ID of the file |
-| `player.gd.uid` | Every script and shader | The permanent ID of the file |
+| `player.gd.uid` | Every script, shader and video | The permanent ID of the file |
 
 Scenes (`.tscn`) and resources (`.tres`) keep their ID inside the file itself,
 so they have no helper file.
@@ -265,7 +283,7 @@ never committed.
 | Seen by Godot | No. Never imported, never part of the exported game | Yes. Imported and shipped with the game |
 | File types | Anything | Only the types listed for each folder |
 | Naming rule checked | No | Yes |
-| Size limits (10 MB warning, 50 MB error) | Yes | Yes |
+| Size limits | 50 MB warning, 95 MB error | 10 MB warning, 50 MB error |
 
 The workflow is always the same: work on the original in `raw_assets/`, then
 export a PNG, OGG or WAV into `assets/`.
@@ -284,5 +302,28 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   check reports them as PLACE001). Godot leaves such files out of the exported
   game, so the game would work in the editor and then fail to find the file
   after export. Save the data as `.json` or `.tres` instead.
-- **`.csv` files are imported as translation tables.** Keep them in
-  `data/localization/`.
+- **`.csv` files are imported as translation tables.** Godot does that with
+  every `.csv` and leaves the file itself out of the exported game, so `.csv`
+  is only accepted in `data/localization/`. For a table of numbers, use
+  `.json` or `.tres`.
+- **Files the game writes go to `user://`, never `res://`.** Save games and
+  settings are written while the game runs, for example to
+  `user://save_01.json`. The game folder (`res://`) is read-only in the
+  exported game. Godot keeps `user://` in a folder of its own on each player's
+  computer, so nothing the game writes ends up in this project.
+
+## 10. Art, sound and fonts made by someone else
+
+Free and bought assets almost always come with a licence that says how you
+may use them, and many ask to be named in the credits.
+
+1. Put the asset into its normal folder, renamed to the naming rule.
+2. Keep the licence or credits file that came with it right next to it, for
+   example `assets/fonts/ofl.txt` next to the font. These names are accepted
+   in every folder, in any letter case: `license`, `license.txt`,
+   `license.md`, `licence.txt`, `licence.md`, `ofl.txt`, `copying`,
+   `copying.txt`, `notice.txt`, `credits.txt`, `credits.md`, `readme.txt`,
+   `README.md`.
+3. Add a line to [CREDITS.md](CREDITS.md): what the asset is, who made it,
+   the licence and where you got it. That list is what you copy into the
+   game's credits screen later.

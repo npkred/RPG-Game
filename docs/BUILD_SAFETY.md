@@ -12,6 +12,8 @@ what to do when something breaks anyway.
 - [All checks at once: check_all.sh](#all-checks-at-once-check_allsh)
 - [The real engine test: godot_check.sh](#the-real-engine-test-godot_checksh)
 - [Automatic checks on GitHub (CI)](#automatic-checks-on-github-ci)
+- [Exporting the game (making the playable build)](#exporting-the-game-making-the-playable-build)
+- [Protecting the main branch (recommended once)](#protecting-the-main-branch-recommended-once)
 - [Troubleshooting](#troubleshooting)
 
 Commands are typed in a terminal opened in the project folder (the folder that
@@ -32,10 +34,11 @@ for Windows.
 | `.gdignore` in `raw_assets/`, `docs/`, `tools/`, `builds/` | Always | Godot importing and exporting files that are not part of the game |
 | Health check (`tools/validate_project.py`) | On demand, on commit, on GitHub | Wrong names, misplaced files, broken links, damaged files |
 | Folder builder (`tools/scaffold.py`) | On demand, on GitHub | Missing folders, an out-of-date folder guide |
-| gdformat and gdlint | On commit, on GitHub | Inconsistent or sloppy script code |
+| gdformat and gdlint | On demand, on commit and on GitHub as notes only | Untidy script code (never blocks anything) |
 | Pre-commit hook (`.githooks/pre-commit`) | Every commit | Committing a project that has errors |
 | `tools/check_all.sh` | On demand | Forgetting one of the checks |
-| `tools/godot_check.sh` | On GitHub, or on your PC | Errors only the real engine finds |
+| `tools/godot_check.sh` | On GitHub, or on your PC | Errors only the real engine finds, including in the exported game |
+| Export presets (`export_presets.cfg`) | When you export, and on GitHub | Building the game with the wrong settings |
 | CI (`.github/workflows/ci.yml`) | Every push | Anything that slipped past the checks on your PC |
 
 ## Strict script typing
@@ -60,6 +63,9 @@ var speed := 60.0                         # good: the type comes from the value
 
 func take_damage(amount):                 # error: no types
 func take_damage(amount: int) -> void:    # good
+
+for name in names:                        # error if "names" is a plain Array
+for name: String in names:                # good
 ```
 
 The error Godot shows looks like this:
@@ -72,15 +78,11 @@ Warnings do not stop the game. Plugins in `addons/` are not affected: Godot
 leaves that folder out of these checks by default.
 
 **The one-line way to relax it.** In `project.godot`, change
-
-```text
-gdscript/warnings/untyped_declaration=2
-```
-
-to `=1` (show a warning but run anyway) or `=0` (off). The same switch is in
-Godot under **Project > Project Settings... > General**: turn on **Advanced
-Settings**, then go to **Debug > GDScript** and set **Untyped Declaration** to
-Warn. Think twice before relaxing it; the strictness prevents real bugs.
+`gdscript/warnings/untyped_declaration=2` to `=1` (show a warning but run
+anyway) or `=0` (off). The same switch is in Godot under **Project > Project
+Settings... > General**: turn on **Advanced Settings**, then go to **Debug >
+GDScript** and set **Untyped Declaration** to Warn. Think twice before
+relaxing it; the strictness prevents real bugs.
 
 One more setting helps with file names: `editor/naming/script_name_casing=2`
 makes Godot propose snake_case names for new scripts.
@@ -106,22 +108,29 @@ It needs Python 3.8 or newer and nothing else.
 
 ### Reading the output
 
-This is what the check prints when one file has a bad name:
+This is what the check prints when a picture has a bad name and was only half
+copied:
 
 ```text
 Project check (tools/validate_project.py)
 
 ERROR [NAME001] assets/sprites/player/Player Walk.png
-    what: The file name "Player Walk.png" breaks the naming rule: lowercase snake_case: letters a-z, digits 0-9 and underscores only (no spaces, capitals, hyphens or extra dots).
-    fix:  Rename it to "player_walk.png". Do it inside the Godot editor (FileSystem dock > right-click > Rename) so that everything using it is updated too.
+    what: The file name "Player Walk.png" breaks the naming rule: lowercase snake_case: ...
+    fix:  Rename it to "player_walk.png". Do it inside the Godot editor (FileSystem dock > ...
+
+ERROR [FILE002] assets/sprites/player/Player Walk.png
+    what: The file is named .png but it is cut off: the end of the picture is missing ...
+    fix:  Export it again from your art / audio program in the right format ...
 
 INFO [SIDE002] 3 files, for example assets/sprites/player/Player Walk.png
     what: File has no Godot sidecar (.import / .uid helper file) yet. Nothing is broken.
-    fix:  Open the project in the Godot editor once, then commit the new .import / .uid files it creates.
+    fix:  Open the project in the Godot editor once, then commit the new .import / .uid ...
 
-Summary: 1 error, 0 warnings, 3 info - checked 86 files in 79 folders.
-RESULT: FAIL - fix the 1 error listed above, then run this check again.
+Summary: 2 errors, 0 warnings, 3 info - checked 113 files in 85 folders.
+RESULT: FAIL - fix the 2 errors listed above, then run this check again.
 ```
+
+(Long lines are shortened here with `...`; the real output shows them whole.)
 
 - The first line of each block gives the level, the check ID in brackets and
   the file.
@@ -137,7 +146,7 @@ RESULT: FAIL - fix the 1 error listed above, then run this check again.
 
 | Exit code | Meaning |
 |---|---|
-| 0 | No errors |
+| 0 | No errors (warnings and notes are allowed) |
 | 1 | At least one error (or a warning, with `--strict`) |
 | 2 | The check could not run. The message starts with `CANNOT RUN:` |
 
@@ -148,59 +157,74 @@ rest are only counted. Fix those and run the check again.
 
 | ID | Level | What it means | How to fix |
 |---|---|---|---|
-| STRUCT001 | error | A folder at the top of the project is not in the folder plan. | Move its contents into the existing folders and delete it. If the project really needs it, add it to `tools/project_layout.json` and run the folder builder. |
+| STRUCT001 | error | A folder at the top of the project is not in the folder plan. Tool folders such as `venv` or `node_modules` count too, because Godot would scan them. | Move its contents into the existing folders and delete it. If the project really needs it, add it to the folder plan (see [The folder builder](#the-folder-builder-scaffolder)). |
 | STRUCT002 | error | A loose file sits at the top of the project. | Move it into the folder the message names. Files the game does not use go in `raw_assets/` or `docs/`. |
-| STRUCT003 | error | A folder from the folder plan is missing. | Run `python3 tools/scaffold.py`. |
+| STRUCT003 | warning | A folder from the folder plan, or its `.gitkeep`, is missing. Nothing breaks. | Run `python3 tools/scaffold.py`. If you removed the folder on purpose, take its entry out of `tools/project_layout.json`. |
 | NAME001 | error | A file or folder name is not lowercase snake_case. | Rename it inside Godot. The message suggests the new name. |
 | NAME002 | error | A file extension has capital letters (`.PNG`). | Rename it inside Godot to the lowercase extension. |
 | NAME003 | error | Two names differ only by capital letters (`Hero.png`, `hero.png`). | Keep one; rename or delete the other. |
 | NAME004 | error | A name Windows cannot use: a reserved word (`con`, `nul`, `aux`, `com1` ...), a forbidden character (such as `?`, `*`, `:` or `<`), or a dot or space at the end. | Rename it using only lowercase letters, digits and underscores. |
 | NAME005 | warning | A path is longer than 180 characters. | Shorten the file name or the folder names above it. |
-| PLACE001 | error | This kind of file is not allowed in this folder. | Move it to the folder the message names, by dragging it in Godot's FileSystem dock. |
+| PLACE001 | error | This kind of file is not allowed in this folder. Also: a `.csv` outside `data/localization/`, a stray `.gdignore` or a second `project.godot` inside the game folders, or a file in a new folder made directly inside `assets/`. | Follow the message: it names the right folder, or the layout entry the new folder needs. Move files by dragging them in Godot's FileSystem dock. |
 | FILE001 | error | A file is empty (0 bytes). | Replace it with the real file (the save or copy probably failed), or delete it. |
-| FILE002 | error | The content does not match the extension, for example a JPG renamed to `.png`, a web page saved as `.ogg`, or Ogg Opus audio in an `.ogg` file. | Export the file again in the right format. Renaming never converts a file. |
+| FILE002 | error | The content does not match the extension, for example a JPG renamed to `.png`, a web page saved as `.ogg`, Ogg Opus audio in an `.ogg` file, a cut-off PNG, or a `.tscn` / `.tres` that does not start like one. | Export the file again in the right format, or copy it again. Renaming never converts a file. |
 | FILE003 | error | The file is only a Git LFS placeholder, not the real file. | Install Git LFS, run `git lfs install` and `git lfs pull`, or copy the real file in again. |
-| FILE004 | warning | A file is larger than 10 MB. | Make it smaller if you can (music as OGG instead of WAV). |
-| FILE005 | error | A file is larger than 50 MB. | Make it smaller, or keep it outside the project. |
-| FILE006 | error | A text file Godot reads is not clean UTF-8 text. | Save it again as "UTF-8" (without BOM) in your text editor. |
+| FILE004 | warning | A large file: over 10 MB in the game folders, over 50 MB in the folders Godot ignores (`raw_assets/`, `docs/`, `tools/`). | Make it smaller if you can. |
+| FILE005 | error | A file that is too large: over 50 MB in the game folders, over 95 MB in the folders Godot ignores. GitHub refuses files over 100 MB. | Make it smaller (in the game folders: music as OGG instead of WAV; in `raw_assets/`: long masters as FLAC), or keep it outside the project. |
+| FILE006 | error or warning | A text file Godot reads is not clean UTF-8 text. A hidden "byte order mark" at the start is an error in `project.godot`, `.cfg` and `.import` files and only a warning in scripts, shaders, scenes and resources. | Save it again as "UTF-8" (without BOM) in your text editor. |
+| FILE007 | error | A symbolic link (a shortcut-like file) stands where a real file or folder should be. Godot and git handle these differently on each system. | Replace the link with a real copy of the file or folder. |
+| FILE008 | error | A file or folder could not be read, so it was **not** checked. | Check its permissions, or whether another program has it locked, then run the check again. |
+| FILE009 | error | A `.json` file is not JSON that Godot can read. The message gives the line and column. | Correct the file at that place. Missing commas and quotes are the usual cause. |
 | MERGE001 | error | Git merge-conflict markers were left in a file. | See [Merge-conflict markers in a scene](#merge-conflict-markers-in-a-scene). |
-| REF001 | error | A `res://` path points at a file that does not exist. | Correct the path on the reported line, or put the missing file back. |
+| REF001 | error | A `res://` path points at a file that does not exist, or at a file in a folder Godot ignores (such as `raw_assets/`). | Correct the path on the reported line, or put the missing file back. |
 | REF002 | error | A `res://` path matches a file except for capital letters. | Change the path to the exact name the message shows. |
 | REF003 | error | A path that exists on one computer only (`C:\...`, `/home/...`, `/Users/...`, `file://`). | Use a path inside the project (`res://...`). Copy the file into the project first if needed. |
+| REF004 | error | A scene or resource file uses an internal id (`ExtResource("...")` or `SubResource("...")`) that the file never declares, or declares one twice. Usually a hand edit gone wrong. | Undo the hand edit (`git checkout -- <file>`), or open the file in Godot and fix the broken part there. |
 | UID001 | error | Two files have the same `uid://` ID, usually because a file was copied outside Godot. | Follow the message: it says which copy needs a fresh ID and how. Duplicate files inside Godot next time. |
 | UID002 | warning | A line in a scene links to a file by ID and by path, and they disagree. | Open the scene in Godot and save it again. |
 | SIDE001 | error | A leftover `.import` or `.uid` helper file whose own file is gone. | Delete the helper file, or put its file back. |
 | SIDE002 | info | A file has no helper file yet. | Open the project in Godot once, then commit the new helper files. |
-| CLASS001 | error | Two scripts declare the same `class_name`. | See [Duplicate class_name](#duplicate-class_name). |
+| CLASS001 | error | Two scripts declare the same `class_name`, or a `class_name` has the same name as an autoload. | See [Duplicate class_name](#duplicate-class_name). |
 | CLASS002 | warning | A `class_name` is not PascalCase (`StateMachine`). | Rename the class and update the places that use it. |
-| PROJ001 | error | `project.godot` is missing, has no main scene, or its main scene, an autoload or the icon points at a missing file. | In Godot open Project > Project Settings... and pick an existing file. |
+| PROJ001 | error | `project.godot` is missing or has no main scene, or its main scene, an autoload or the icon points at a missing file, at a `uid://` no file has, or into a folder Godot ignores. | In Godot open **Project > Project Settings...** and pick an existing file. |
 | PROJ002 | warning | The project was last saved by a Godot version other than the one in `.godot-version`. | See [Project opened with the wrong Godot version](#project-opened-with-the-wrong-godot-version). |
 | GIT001 | error | The `.godot` folder, or a file inside `builds/`, is tracked by git. | Run the `git rm --cached` command the message shows, then commit. Nothing is deleted from your disk. |
 
 Where the checks look: naming and placement are checked in the folders Godot
 uses (`assets/`, `data/`, `src/`, `tests/`). Plugins in `addons/` are not
-judged. File size, names that clash by letter case, Windows-illegal names and
+judged, and their `.json` files are not read. File size, symbolic links,
+unreadable files, names that clash by letter case, Windows-illegal names and
 merge-conflict markers are checked in the whole project, including
 `raw_assets/`. Files inside `builds/` are not looked at.
 
 ### Telling the check to skip one line
 
-If a script mentions a `res://` path that only exists while the game runs,
-the check would report `REF001`. Put the words `validator:ignore` on that
-line to skip it:
+Sometimes a script mentions a `res://` path on purpose that does not exist in
+the project. Put the words `validator:ignore` in a comment at the end of that
+line and the check skips it:
 
 ```gdscript
-var pack_path: String = "res://data/optional_pack.json"  # validator:ignore
+var mod_path: String = "res://mods/extra_levels.json"  # validator:ignore
 ```
 
-Use this rarely. A skipped line is a line nobody checks.
+In a shader file the comment starts with `//` instead of `#`. Never put this
+comment into a scene (`.tscn`), a resource (`.tres`), a `.cfg` file or
+`project.godot`: a `#` line there can damage the file. Fix the path instead.
+
+Files the game itself writes while it runs (save games, settings) do not
+belong under `res://` at all. Use `user://`, for example
+`user://save_01.json`. The game folder is read-only in the exported game.
+Godot stores `user://` files in a folder of its own on each player's computer.
+
+Use the skip comment rarely. A skipped line is a line nobody checks.
 
 ## The folder builder (scaffolder)
 
 `tools/scaffold.py` creates the project's folders from the folder plan in
 `tools/project_layout.json`, and writes the folder guide
 [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md). It never deletes or renames
-anything. The only file it overwrites is `docs/PROJECT_STRUCTURE.md`.
+anything. The only file it overwrites is `docs/PROJECT_STRUCTURE.md`, so never
+edit that page by hand.
 
 | Command | What it does |
 |---|---|
@@ -210,59 +234,74 @@ anything. The only file it overwrites is `docs/PROJECT_STRUCTURE.md`.
 
 | Exit code | Meaning |
 |---|---|
-| 0 | Everything is in place |
-| 1 | Something is missing or out of date, or something is in the way that you must fix by hand |
+| 0 | Everything is in place, or only warnings (a missing folder or `.gitkeep`: nothing breaks) |
+| 1 | An error: a missing or stray `.gdignore`, an out-of-date folder guide, a folder name with the wrong capital letters, or something in the way that you must fix by hand |
 | 2 | `tools/project_layout.json` is missing or has a mistake. Nothing was changed |
 
-Use it when:
-
-- the health check reports `STRUCT003` (a folder is missing), or
-- you want a new folder. Add it to `tools/project_layout.json` first, then run
-  the command. The steps are in "How to add a new folder" in
-  [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
-
-What the output looks like when a folder was missing:
+What the check prints when a folder was deleted:
 
 ```text
-  created folder  assets/sprites/bosses/
-scaffold: done, created 1 folder, created 1 placeholder file (.gitkeep / .gdignore). All 77 layout folders are in place.
+scaffold --check: OK, with 1 warning. Nothing below can break the game.
+
+WARNING missing folder: assets/sprites/bosses/
+
+To put it back, run this command from the project folder, then commit the result:
+
+    python3 tools/scaffold.py
+    (on Windows:  py -3 tools\scaffold.py)
 ```
 
-Never edit `docs/PROJECT_STRUCTURE.md` by hand: the next run overwrites it.
+How to add, rename or remove a folder, how to allow a new kind of file, and
+what the check reports, is explained step by step at the end of
+[PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) ("How to add a new folder",
+"Renaming or removing a folder", "Allowing a new kind of file", "Checking the
+folders"). That page is written by this tool, so it always matches it.
 
 ## Script style: gdformat and gdlint
 
-Two small programs from the `gdtoolkit` package keep script code tidy.
+Two small programs from the `gdtoolkit` package keep script code tidy. **Their
+findings never stop a commit and never turn GitHub red**: untidy code cannot
+break the game.
 
 | Tool | What it does | Command |
 |---|---|---|
 | gdformat | Rewrites scripts in one consistent layout (tabs, spacing, line length) | `gdformat src tests` |
 | gdformat, check only | Reports files that need formatting and changes nothing | `gdformat --check src tests` |
-| gdlint | Reports style problems: naming, order of declarations, unused function arguments and more | `gdlint src tests` |
+| gdlint | Reports style remarks: naming, order of declarations and more | `gdlint src tests` |
 
-- Install them once with `pip install -r tools/requirements.txt`. The
-  one-time setup script (see the next section) can do this for you.
-- When gdformat reports a file, run `gdformat src tests` and it fixes the
+- `tools/setup_dev.sh` (Windows: `tools\setup_dev.bat`) installs them.
+- When gdformat reports a file, run `gdformat src tests` and it tidies the
   file itself.
-- A script fresh from the Godot editor fails both checks. That is expected:
-  the editor's starting text (`pass # Replace with function body.` and an
-  empty `_process(delta)`) does not follow the style rules. Run
-  `gdformat src tests`, then clear what gdlint still reports. For
-  `unused-argument`, put an underscore in front of the name (`delta` becomes
-  `_delta`), or delete the function if it is still empty.
-- If they are not installed on your PC, the local checks skip this step. The
-  checks on GitHub always run it.
+- gdlint's settings are in `.gdlintrc`. The rule about unused function
+  arguments is switched off there, because the starting text the Godot editor
+  writes for a new script has one.
+- One exception is a real error: when gdformat says it **could not read** a
+  script, the script almost always has a syntax error, and Godot cannot load
+  it either. Open it in the Godot editor, which marks the faulty line in red.
+- If gdtoolkit is not installed on your PC, the local checks skip this step.
+  GitHub always runs it.
 
 ## The pre-commit hook
 
 A git hook is a small script git runs by itself. This one,
 `.githooks/pre-commit`, runs before every commit:
 
-1. It runs the health check.
-2. If gdtoolkit is installed, it runs gdformat and gdlint on the scripts you
-   are committing.
-3. If there are errors, the commit is stopped and the problems are listed. Fix
-   them and commit again.
+1. It runs the health check. **Only health-check errors stop a commit.**
+2. If gdtoolkit is installed, it runs gdformat and gdlint on the scripts in
+   `src/` and `tests/` that the commit adds or changes. What they find is
+   printed as a `NOTE`; the commit goes ahead.
+3. It adds a `NOTE` when a file was changed again after you added it to the
+   commit (the commit holds the older version), and when new files in the game
+   folders are not part of the commit.
+
+The last line says how it went:
+
+| Last line | Meaning |
+|---|---|
+| `OK - project check passed.` | Committed |
+| `OK - project check passed (with tidiness notes, see above).` | Committed; the notes are optional tidying |
+| `OK - project check passed, BUT a script could not be read (see the WARNING above).` | Committed, but a script probably has a syntax error: open it in Godot and fix it |
+| `COMMIT STOPPED - nothing was committed and none of your work is lost.` | Fix the errors listed above it and commit again |
 
 If Python is not installed, the hook prints a notice and lets the commit
 through, so it never locks you out.
@@ -272,14 +311,19 @@ after downloading the project:
 
 | System | Command |
 |---|---|
-| Windows | `tools\setup_dev.bat` |
+| Windows | `tools\setup_dev.bat` (double-click works too) |
 | macOS, Linux | `bash tools/setup_dev.sh` |
 
 It tells git to use the hooks in `.githooks/` (the command behind it is
-`git config core.hooksPath .githooks`) and can install gdtoolkit as well.
+`git config core.hooksPath .githooks`) and installs gdtoolkit. When Python is
+not allowed to install packages for your user (common on macOS and newer
+Linux), it makes a private Python environment in a `.venv` folder inside the
+project instead. Git ignores that folder and the check tools find it by
+themselves. With `--hooks-only` the script only switches the hook on and
+installs nothing. Running it again is always safe.
 
-Do not skip the hook with `git commit --no-verify`. The same checks run on
-GitHub anyway, so the problem only comes back later.
+The stop message mentions `git commit --no-verify` as an emergency exit. Avoid
+it: the same checks run on GitHub anyway, so the problem only comes back later.
 
 ## All checks at once: check_all.sh
 
@@ -288,20 +332,30 @@ bash tools/check_all.sh
 ```
 
 It runs the following steps in order and prints one line for each, marked
-PASS, FAIL or SKIPPED, followed by a final verdict.
+PASS, FAIL or SKIPPED, followed by a final verdict. It takes about half a
+minute without Godot.
 
 | Step | What runs | Skipped when |
 |---|---|---|
-| 1 | The tools' own tests | - |
-| 2 | `tools/scaffold.py --check` | - |
-| 3 | `tools/validate_project.py` | - |
+| 1 | The tools' own tests (Python unit tests, and the tests of the shell scripts in `tools/tests/shell/`) | Python 3 is not installed. The shell-script tests are left out on Windows |
+| 2 | `tools/scaffold.py --check` | Python 3 is not installed |
+| 3 | `tools/validate_project.py` | Python 3 is not installed |
 | 4 | `gdformat --check` and `gdlint` on `src/` and `tests/` | gdtoolkit is not installed, or there are no scripts yet |
-| 5 | `tools/godot_check.sh` | no Godot program is found |
+| 5 | `tools/godot_check.sh` (the real engine test) | No Godot program is found |
 
-Steps 1 to 3 only need Python. A skipped step is not a failure on your PC.
-With `bash tools/check_all.sh --require-all` a skipped step counts as a
-failure. That form is meant for automatic runs, where every tool is installed
-and nothing should be skipped silently.
+A failure in step 1 means the check tools themselves are broken, not your
+game. A failure in step 4 is only untidiness, unless it names a syntax error.
+
+| Verdict | Meaning |
+|---|---|
+| `RESULT: PASS - all 5 steps passed.` | Everything was checked and is fine |
+| `RESULT: PASS - 4 passed, 0 failed, 1 skipped ...` | Fine, but the skipped step was **not** checked on this computer. GitHub runs it |
+| `RESULT: FAIL - ...` | Scroll up: each failed step says what is wrong and how to fix it |
+| `RESULT: NOT CHECKED - ...` | Not a single step could run (for example, neither Python nor Godot is installed). Exit code 1 |
+
+With `bash tools/check_all.sh --require-all` a step skipped because a program
+is missing counts as a failure. That form is meant for a computer where every
+tool is installed and nothing should be skipped silently.
 
 ## The real engine test: godot_check.sh
 
@@ -311,12 +365,19 @@ lets it prove that the project works:
 | Step | What Godot does |
 |---|---|
 | 1. Import | Reads every asset, exactly as when the editor opens the project |
-| 2. Load check | Loads every script, scene and resource outside `addons/` once and reports each file it cannot load |
-| 3. Smoke run | Starts the main scene and lets the game run for a moment |
+| 2. Load check | Loads every script, scene and resource outside `addons/` once, and builds every scene once, and reports each file it cannot load or build |
+| 3. Smoke run | Starts the main scene and lets the game run for 120 frames |
+| 4. Export check | Packs the game data with an export preset (as for a release), then starts the game from that pack, in an empty folder. A file the exported game would miss shows up here |
 
 After each step the script searches Godot's log for script errors, parse
-errors and files that could not be loaded, and prints those lines together
-with advice. Each step has a time limit, so the test cannot hang.
+errors, files that could not be loaded, missing nodes, missing input actions
+and similar problems, and prints those lines together with advice. Each step
+has a time limit, so the test cannot hang.
+
+**Strict mode.** Some engine error lines have no rule of their own in the
+script. By default they are printed as a note and do not fail the test. With
+`GODOT_CHECK_STRICT=1` every such line fails it. **GitHub always runs strict**,
+so a note that appears on your PC will turn GitHub red: fix it.
 
 | Exit code | Meaning |
 |---|---|
@@ -334,7 +395,14 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_check.sh
 
 Replace the path with the place where your Godot 4.7.2 program is. The script
 warns when the Godot it found is not the version in `.godot-version`.
-`bash tools/godot_check.sh --help` lists a few more settings.
+`bash tools/godot_check.sh --help` lists the other settings.
+
+**Self-test.** `tools/godot_check_selftest.sh` proves that the engine test
+really catches problems: it builds a tiny project of its own, breaks it in ten
+different ways (a script with a syntax error, a missing file, a missing node,
+a file the exported game would miss, and so on) and checks that every one is
+caught, while the healthy version passes. GitHub runs it after the engine
+test.
 
 ## Automatic checks on GitHub (CI)
 
@@ -342,24 +410,88 @@ warns when the Godot it found is not the version in `.godot-version`.
 after every push, for every branch, and for every pull request. It can also
 be started by hand.
 
-| Job | What it runs |
-|---|---|
-| `validate` | The tools' own tests, the folder check (`scaffold.py --check`), the health check, gdformat and gdlint |
-| `godot` | Downloads exactly the Godot version named in `.godot-version` and runs `tools/godot_check.sh` |
+| Job (as GitHub shows it) | What it runs | When it is red |
+|---|---|---|
+| Project checks (structure, names, links) | The tools' own tests, the folder check (`scaffold.py --check`) and the health check | A health-check or folder error, or the check tools themselves are broken. The errors are listed with the same "what" and "fix" text as on your PC |
+| Code style (tidiness only, cannot break the game) | `gdformat --check` and `gdlint` | Never. Style findings show as yellow warnings titled "Code style". Tidy up when you have time |
+| Godot engine (import, load every file, run, export) | Downloads exactly the Godot version named in `.godot-version`, runs `tools/godot_check.sh` in strict mode, then its self-test | The real engine found a problem: a script that does not load, a missing file, an error while the game runs, or a problem in the exported game |
 
 Where to see the results:
 
 1. Open the repository on GitHub and click the **Actions** tab.
 2. Every push is one row. A green check mark means all checks passed. A red
    cross means something failed.
-3. Click the row, then the job with the red cross (`validate` or `godot`) to
-   read its output. Problems found by the health check are also shown as
-   annotations on the run's summary page, with the same "what" and "fix" text.
-4. When the `godot` job fails, Godot's log files are attached to the run as
-   a downloadable artifact on the summary page.
+3. Click the row, then the job with the red cross, to read its output.
+   Problems found by the health check are also shown as annotations on the
+   run's summary page.
+4. When the engine job fails or is stopped, Godot's log files are attached to
+   the run as a downloadable artifact named `godot-check-logs` on the summary
+   page.
 
 A red cross does not damage anything. It means: fix the reported problem and
 push again.
+
+## Exporting the game (making the playable build)
+
+"Exporting" turns the project into a game other people can start without
+Godot. Two export presets are ready in `export_presets.cfg`: **Windows
+Desktop** and **Linux**.
+
+**Once per computer: install the export templates.** Godot needs extra files
+(the "export templates") to build a game. In Godot open **Editor > Manage
+Export Templates...** and install the templates for 4.7.2. If the window says
+it is offline, click **Go Online** first. The templates must be the same
+version as Godot.
+
+**Every time you want a build:**
+
+1. In Godot open **Project > Export...**.
+2. Select the preset on the left, **Windows Desktop** or **Linux**.
+3. Click **Export Project...**. The file name is already filled in
+   (`builds/windows/rpg_game.exe` or `builds/linux/rpg_game.x86_64`). Untick
+   **Export With Debug** for a build you give away, then click **Save**.
+4. Give the whole folder (`builds/windows/` or `builds/linux/`) to the player,
+   for example as a zip file. The game data is a separate `.pck` file next to
+   the program, and the game does not start without it.
+
+Notes:
+
+- `builds/` is never committed: git ignores everything in it except the
+  placeholder files. Keep the builds you want to share somewhere else too.
+- The presets leave `tests/` out of the exported game.
+- A Mac build is not set up. It needs its own preset (**Add...** in the export
+  window) and signing, which is a topic of its own.
+- The Windows program gets its icon from `icon.svg` by itself. You do not need
+  an `.ico` file.
+
+**What the export check on GitHub proves, and what it does not.** Step 4 of
+the engine test packs the game data with a preset and starts the game from
+that pack. That catches the most common export problem: a file the game needs
+but the export leaves out. It does not build the `.exe`, because that needs the
+export templates, and it does not test on Windows or on a Mac. So after an
+important change, export once yourself and start the build.
+
+## Protecting the main branch (recommended once)
+
+Right now the repository's default branch is the branch the AI sessions work
+on, and nothing stops a commit with a red check from landing there. That is
+fine while the project is being set up. Once the game work starts, it is
+worth having a stable branch that only receives work that passed every check.
+This is your choice; nothing here sets it up for you.
+
+1. On GitHub, create a branch named `main` from the current state (the branch
+   menu on the repository's front page: type `main` and choose **Create
+   branch**).
+2. Open **Settings > General** and set the default branch to `main`.
+3. Open **Settings > Branches** (on some accounts it is under **Settings >
+   Rules > Rulesets**) and add a rule for `main` that requires a pull request
+   and requires these status checks to pass: "Project checks (structure,
+   names, links)" and "Godot engine (import, load every file, run, export)".
+   The code style job never fails, so it does not need to be required.
+
+From then on, work happens on other branches and reaches `main` only through
+a pull request whose checks are green. GitHub's menus change from time to
+time; if a name above differs, look for "branch protection" in GitHub's help.
 
 ## Troubleshooting
 
@@ -418,6 +550,21 @@ shows that `.import` file as changed. This is expected. Commit it.
   match the real file. Rename the files inside Godot, and change the paths to
   match exactly.
 
+### A data file is missing in the exported game
+
+- **Symptom:** a file loads fine when you press Play in Godot, but the
+  exported game cannot find it. On GitHub the engine job fails in step 4
+  ("Export check") with "The exported game printed ... error line(s)".
+- **Cause:** Godot only packs files it treats as resources. Plain `.txt` and
+  `.cfg` files are left out unless you ask for them, and so is the `.csv`
+  itself (Godot turns every `.csv` into a translation and packs only that).
+- **Fix:** use `.json` or `.tres` instead. This is why the health check does
+  not accept `.txt` / `.cfg` files in `data/`, and `.csv` files outside
+  `data/localization/` (PLACE001). If you really need a plain text file in the
+  game, open **Project > Export...**, select the preset, open the
+  **Resources** tab and add it to "Filters to export non-resource
+  files/folders".
+
 ### Missing .import files
 
 - **Symptom:** the health check shows `INFO [SIDE002]`. Or, after downloading
@@ -474,8 +621,9 @@ To avoid this: do not edit the same scene in two places at the same time.
 
 - **Symptom:** a script shows the error `Class "Player" hides a global script
   class.` The health check reports `CLASS001` and names both scripts.
-- **Cause:** two scripts contain the same `class_name` line. Usually a script
-  was copied and the copy still has the old class name.
+- **Cause:** two scripts contain the same `class_name` line, or a `class_name`
+  has the same name as an autoload. Usually a script was copied and the copy
+  still has the old class name.
 - **Fix:** change the `class_name` in one of the two scripts, or delete the
   script that is an accidental copy.
 
@@ -498,24 +646,12 @@ Upgrading Godot on purpose is fine, but do it as its own step: change
 `.godot-version`, open the project with the new version, run all checks,
 commit.
 
-### A data file is missing in the exported game
-
-- **Symptom:** a `.txt` or `.cfg` file loads fine when you press Play in
-  Godot, but the exported game cannot find it.
-- **Cause:** Godot only packs files it treats as resources. Plain text files
-  are left out unless you ask for them.
-- **Fix:** use `.json` or `.tres` instead. This is why the health check does
-  not accept `.txt` / `.cfg` files in `data/` (PLACE001). If you really need a
-  plain text file in the game, open **Project > Export...**, select the
-  preset, open the **Resources** tab and add it to "Filters to export
-  non-resource files/folders".
-
 ### Script error: has no static type
 
 - **Symptom:** a script will not run. The error ends with "(Warning treated as
   error.)", for example `Variable "speed" has no static type.`
-- **Cause:** the strict typing setting. A variable, parameter or function has
-  no type.
+- **Cause:** the strict typing setting. A variable, parameter, function or
+  loop variable has no type.
 - **Fix:** add the type. See [Strict script typing](#strict-script-typing).
 
 ### The health check says CANNOT RUN
