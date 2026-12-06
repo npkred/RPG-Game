@@ -57,8 +57,8 @@ func _take_all() -> void:
 	await _show_room(FIELDS, &"West", Vector2(260, 190), "04_fields")
 	GameState.give_item(Items.BOW)
 	await _show_room(FIELDS, &"West", Vector2(500, 190), "05_fields_crystals")
-	await _show_room(CAVE, &"Top", Vector2(72, 64), "06_cave_top")
-	await _show_room(CAVE, &"Top", Vector2(480, 352), "07_cave_bottom")
+	await _show_room(CAVE, &"Top", Vector2(72, 144), "06_cave_top")
+	await _show_room(CAVE, &"Top", Vector2(660, 480), "07_cave_bottom")
 	await _show_room(LAIR, &"West", Vector2(80, 130), "08_lair_boss")
 
 	_game.queue_free()

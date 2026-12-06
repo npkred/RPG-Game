@@ -39,4 +39,4 @@ shape = SubResource("RectangleShape2D_ToFields")
 y_sort_enabled = true
 
 [node name="HornedBrute" parent="Actors" instance=ExtResource("4_brute")]
-position = Vector2(264, 140)
+position = Vector2(264, 156)

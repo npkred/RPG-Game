@@ -4,10 +4,10 @@ extends Enemy
 ## Top-down rooms: wanders, and chases the hero who comes close.
 ## Side-view rooms: walks back and forth and turns at walls and ledges.
 
-@export var wander_speed: float = 25.0
-@export var chase_speed: float = 42.0
+@export var wander_speed: float = 40.0
+@export var chase_speed: float = 70.0
 ## The hero is chased once closer than this many pixels.
-@export var chase_distance: float = 90.0
+@export var chase_distance: float = 150.0
 
 var _wander_direction: Vector2 = Vector2.ZERO
 var _wander_timer: float = 0.0
@@ -45,7 +45,7 @@ func _patrol(delta: float) -> void:
 	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
 	if is_on_floor() and _turn_cooldown <= 0.0:
 		var room := Room.find_room(self)
-		var ahead := global_position + Vector2(_patrol_direction * 9.0, 4.0)
+		var ahead := global_position + Vector2(_patrol_direction * 18.0, 6.0)
 		var no_ground := room != null and not room.is_solid_at(ahead)
 		if is_on_wall() or no_ground:
 			_patrol_direction = -_patrol_direction

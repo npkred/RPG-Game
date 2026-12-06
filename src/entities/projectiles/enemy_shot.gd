@@ -2,7 +2,7 @@ class_name EnemyShot
 extends HarmfulArea
 ## A glowing orb fired by enemies. Flies straight and vanishes on walls.
 
-@export var speed: float = 70.0
+@export var speed: float = 100.0
 ## Seconds before the shot fades away on its own.
 @export var lifetime: float = 3.0
 

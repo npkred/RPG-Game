@@ -2,18 +2,21 @@
 
 [ext_resource type="Script" path="res://src/ui/menus/victory_screen.gd" id="1_script"]
 [ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player/player.png" id="3_hero"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/player/hero_frames.tres" id="3_hero"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/heart_container.png" id="4_heart"]
 
 [node name="VictoryScreen" type="Node2D"]
 script = ExtResource("1_script")
 
-[node name="Hero" type="Sprite2D" parent="."]
-position = Vector2(160, 64)
-texture = ExtResource("3_hero")
+[node name="Hero" type="AnimatedSprite2D" parent="."]
+position = Vector2(160, 99)
+sprite_frames = ExtResource("3_hero")
+animation = &"idle"
+autoplay = &"idle"
+offset = Vector2(0, -46)
 
 [node name="Heart" type="Sprite2D" parent="."]
-position = Vector2(160, 40)
+position = Vector2(160, 16)
 texture = ExtResource("4_heart")
 
 [node name="Text" type="Node2D" parent="."]

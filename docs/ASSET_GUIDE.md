@@ -332,39 +332,59 @@ may use them, and many ask to be named in the credits.
 
 ## 11. The art of the base game
 
-The base game uses two kinds of pictures: pieces cut out of your sprite sheet
-(kept whole in `raw_assets/sprites/beginner_sheet.png`), and placeholder
-pieces drawn for the project in the same colours. Replace any of them by
-saving a new picture over the old one, with the same name. Godot picks up the
-change by itself.
+The base game uses three kinds of pictures: pieces cut out of your first
+sprite sheet (kept whole in `raw_assets/sprites/beginner_sheet.png`), pieces
+from your updated sheet (kept whole in `raw_assets/sprites/updated_sheet.png`;
+the hero cut out of it and cleaned up is `raw_assets/sprites/hero_master.png`),
+and placeholder pieces drawn for the project in the same colours. Replace any
+of them by saving a new picture over the old one, with the same name. Godot
+picks up the change by itself.
 
 | Picture | From | Used for |
 |---|---|---|
-| `sprites/player/player.png` | your sheet | the hero |
-| `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheet | the four enemies |
-| `sprites/bosses/horned_brute.png` | your sheet | the boss (shown twice as big) |
+| `sprites/player/hero_idle.png`, `hero_run.png`, `hero_jump.png`, `hero_fall.png`, `hero_attack_side.png`, `hero_attack_up.png`, `hero_attack_down.png`, `hero_shoot.png` | your updated sheet: the blue-haired hero, posed frame by frame | the hero's animations (see below) |
+| `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your first sheet, enlarged to twice the size to match the hero | the four enemies |
+| `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
 | `sprites/weapons/sword.png`, `bow.png`, `arrow.png` | your sheet | the sword swing, the arrow |
 | `sprites/objects/chest.png`, `spikes.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheet | objects in the rooms |
-| `tilesets/...`: grey stone, mossy stone, alien brick, thorns, blue goo | your sheet | walls and hazards |
-| `tilesets/...`: grass, flowers, path, pink and blue corrupted ground, planks, cave background | placeholder | floors and platforms |
+| `tilesets/...`: grey stone, mossy stone, alien brick, thorns, blue goo | your first sheet | walls and hazards |
+| `tilesets/overworld/overworld_top.png`: grass, stone path, grass with a dirt edge | your updated sheet | village floors |
+| `tilesets/...`: flowers, pink and blue corrupted ground, planks, cave background | placeholder | floors and platforms |
 | `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder | objects in the rooms |
-| `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder | pickups, enemy shots, hit effect |
+| `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png` (twice the size), `sprites/effects/hit_spark.png` | placeholder | pickups, enemy shots, hit effect |
 | `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder | the HUD |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 
 **A picture with a different size.** Characters and objects stand on their
 feet: the node's position is the bottom middle of the picture, and the
 Sprite's **Offset** in the Inspector is minus half the picture's height (for
-example `(0, -14)` for the 28-pixel-tall hero). After changing the size of a
-picture, open its scene (for example `src/entities/player/player.tscn`),
-select the Sprite node, and set the Offset again. If the new picture is much
-bigger or smaller, also resize the CollisionShape2D nodes so they match.
+example `(0, -32)` for the 64-pixel-tall alien walker). After changing the
+size of a picture, open its scene (for example
+`src/entities/enemies/alien_walker.tscn`), select the Sprite node, and set the
+Offset again. If the new picture is much bigger or smaller, also resize the
+CollisionShape2D nodes so they match.
+
+**The hero's animations.** Each `hero_*.png` is a strip of frames side by
+side, every frame 120 x 96 pixels, facing right (the game mirrors them to face
+left). In every frame the hero's boots stand at pixel (60, 94), so the hero
+does not jump around when the animation changes. To redraw a frame, open the
+strip in a pixel-art editor (Aseprite, LibreSprite or Piskel, for example),
+draw inside that frame's 120 x 96 box, keep the boots at the same spot and
+save over the old file. The strips are collected in
+`sprites/player/hero_frames.tres`: double-click it in Godot and the
+**SpriteFrames** panel opens at the bottom. There you can change an
+animation's speed (FPS) and whether it loops, or add frames from a strip with
+the grid button (*Add frames from sprite sheet*: set Horizontal to the number
+of frames and Vertical to 1). The game asks for these animation names, so keep
+them: `idle`, `run`, `jump`, `fall`, `attack_side`, `attack_up`,
+`attack_down`, `shoot`. The hero is 73 pixels tall; the Sprite node in
+`src/entities/player/player.tscn` has the Offset `(0, -46)`.
 
 **The tile sheets.** Each tile is 16 x 16 pixels, in one row:
 
 | Sheet | Tiles, from left to right |
 |---|---|
-| `tilesets/overworld/overworld_top.png` | 0 grass, 1 grass with flowers, 2 dirt path, 3 mossy stone wall, 4 grey stone wall, 5 blue goo (blocks), 6 pink corrupted ground, 7 blue corrupted ground, 8 alien brick wall, 9 thorns (hurts) |
+| `tilesets/overworld/overworld_top.png` | 0 grass, 1 grass with flowers, 2 stone path, 3 mossy stone wall, 4 grey stone wall, 5 blue goo (blocks), 6 pink corrupted ground, 7 blue corrupted ground, 8 alien brick wall, 9 thorns (hurts), 10 to 18 grass with a dirt edge, a 3 x 3 square in reading order: 10 top-left, 11 top, 12 top-right, 13 left, 14 middle, 15 right, 16 bottom-left, 17 bottom, 18 bottom-right (the dirt is on the side the name says; put them around grass that meets a path) |
 | `tilesets/caves/cave_side.png` | 0 grey stone, 1 mossy stone, 2 alien brick (all three solid), 3 wooden plank (can be jumped through from below), 4 cave wall and 5 dark stone (background, no collision), 6 thorns and 7 blue goo (hurt) |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`

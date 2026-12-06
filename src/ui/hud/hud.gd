@@ -7,14 +7,15 @@ const MESSAGE_TIME := 4.0
 ## Seconds the room name stays on screen.
 const ROOM_NAME_TIME := 2.5
 ## Where the top edge of the message box sits: near the bottom of the screen,
-## or near the top while the hero stands low on the screen.
+## or just below the hearts while the hero stands low on the screen.
+## The box is 42 pixels tall and the hero 73, so the hero always fits beside it.
 const MESSAGE_BOX_LOW_Y := 132.0
-const MESSAGE_BOX_HIGH_Y := 38.0
+const MESSAGE_BOX_HIGH_Y := 26.0
 ## The box moves up once the hero's feet are lower than this on the screen ...
-const HERO_LOW_Y := 124.0
+const HERO_LOW_Y := 140.0
 ## ... and back down once they are higher than this. The gap between the two
 ## stops the box from jumping up and down while the hero walks.
-const HERO_HIGH_Y := 108.0
+const HERO_HIGH_Y := 132.0
 
 var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0

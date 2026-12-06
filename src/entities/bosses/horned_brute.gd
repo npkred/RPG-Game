@@ -14,8 +14,8 @@ const HEART_CONTAINER_SCENE: PackedScene = preload(
 
 ## A name that marks this boss as beaten in GameState.
 @export var boss_id: StringName = &"horned_brute"
-@export var walk_speed: float = 28.0
-@export var charge_speed: float = 150.0
+@export var walk_speed: float = 45.0
+@export var charge_speed: float = 230.0
 @export var walk_time: float = 2.0
 @export var wind_up_time: float = 0.6
 @export var max_charge_time: float = 1.4
@@ -45,7 +45,7 @@ func _move(delta: float) -> void:
 				_enter(State.WIND_UP)
 		State.WIND_UP:
 			velocity = Vector2.ZERO
-			_sprite.position.x = roundf(sin(_state_timer * 60.0))
+			_sprite.position.x = roundf(sin(_state_timer * 60.0) * 2.0)
 			if player != null:
 				_charge_direction = global_position.direction_to(player.global_position)
 			if _state_timer <= 0.0:
@@ -85,7 +85,7 @@ func _fire_ring() -> void:
 	for i: int in ring_shots:
 		var shot := SHOT_SCENE.instantiate() as EnemyShot
 		shot.direction = Vector2.from_angle(TAU * i / ring_shots)
-		shot.position = position + Vector2(0, -20)
+		shot.position = position + Vector2(0, -46)
 		get_parent().add_child(shot)
 
 

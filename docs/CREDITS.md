@@ -12,4 +12,5 @@ you sell, and many ask to be named in a particular way.
 | Asset (path in the project) | Made by | Licence | Where it came from |
 |---|---|---|---|
 | `raw_assets/sprites/beginner_sheet.png` and the pictures cut from it (listed in [ASSET_GUIDE.md](ASSET_GUIDE.md#11-the-art-of-the-base-game)) | Supplied by the project owner. If the sheet comes from someone else, put the author here | Fill in | Fill in |
+| `raw_assets/sprites/updated_sheet.png`, the hero cut from it (`raw_assets/sprites/hero_master.png`), the hero animations and the grass and path tiles made from it (also listed there) | Supplied by the project owner; the animation frames were posed from the drawing for this project. If the sheet comes from someone else, put the author here | Fill in | Fill in |
 | The placeholder pictures (also listed there) and the 5x7 pixel font | Drawn for this project | Part of this project | This repository |

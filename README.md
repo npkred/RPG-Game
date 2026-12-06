@@ -53,8 +53,9 @@ there so far:
    sword cannot break them. The cave in the north wall is the way forward.
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
    jump up through wooden planks), avoid the bats, the goo pit and the
-   thorns. The chest at the bottom right holds the bow. Climb back up and
-   leave through the doorway at the top left.
+   thorns. The chest at the bottom right, under the brick shelf, holds the
+   bow (drop through the gap at the shelf's right end). Climb back up the
+   planks and leave through the doorway at the top left.
 4. Back in the fields, shoot both crystals with arrows, then go east.
 5. **Alien Lair** (top-down). The Horned Brute walks at you, stamps, then
    charges. When it crashes into a wall it is dizzy for a moment: strike
@@ -68,6 +69,7 @@ the room with full hearts. Items, opened chests and broken crystals stay.
 | To change | Look in |
 |---|---|
 | The hero (speed, jump height, sword, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
+| The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the boss | `src/entities/enemies/`, `src/entities/bosses/` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Items and their messages | `src/core/items.gd` |
@@ -75,7 +77,8 @@ the room with full hearts. Items, opened chests and broken crystals stay.
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Title screen, HUD, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 
-The art is a mix of your sprite sheet (cut into single pictures) and
+The art is a mix of your two sprite sheets (cut into single pictures; the
+hero posed into animation frames, the monsters enlarged to match the hero) and
 placeholder pieces drawn in the same colours. Replace any picture by saving a
 new one over it with the same name and size;
 [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) lists
@@ -200,7 +203,7 @@ These were set up as sensible starting points. None of them is final.
 | Screen size the game is drawn at | 320 x 180 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
 | Tile size | 16 x 16 pixels (the tile sets and rooms use it) | Your art and TileSets. Decide before drawing many tiles |
 | The game's name | "RPG Game" (the title screen shows it) | Project Settings > Application > Config > Name |
-| The hero | The green hooded figure from your sprite sheet | Replace `assets/sprites/player/player.png` |
+| The hero | The blue-haired armoured hero from your updated sheet, animated (stand, run, jump, fall, sword, bow) | Redraw the frames in `assets/sprites/player/hero_*.png`, see [ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) |
 | Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |
 | Area folders | `overworld`, `dungeons`, `interiors`, `caves`; rooms named `_top` or `_side` | `tools/project_layout.json`, see "Renaming or removing a folder" in [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
 | Export presets | Windows and Linux | **Project > Export...** in Godot |

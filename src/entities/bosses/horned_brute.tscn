@@ -4,21 +4,20 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/bosses/horned_brute.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(30, 40)
+size = Vector2(48, 60)
 
 [node name="HornedBrute" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_script")
 max_health = 10
-knockback_speed = 30.0
+knockback_speed = 45.0
 heart_drop_chance = 0.0
 
 [node name="Sprite" type="Sprite2D" parent="."]
-scale = Vector2(2, 2)
 texture = ExtResource("2_tex")
-offset = Vector2(0, -16)
+offset = Vector2(0, -46.5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -20)
+position = Vector2(0, -30)
 shape = SubResource("RectangleShape2D_body")

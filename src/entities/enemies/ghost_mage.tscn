@@ -4,21 +4,21 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/ghost_mage.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(14, 26)
+size = Vector2(28, 52)
 
 [node name="GhostMage" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_script")
 max_health = 3
-knockback_speed = 60.0
+knockback_speed = 90.0
 heart_drop_chance = 0.5
 flying = true
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
-offset = Vector2(0, -16)
+offset = Vector2(0, -32)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -13)
+position = Vector2(0, -26)
 shape = SubResource("RectangleShape2D_body")

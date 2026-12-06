@@ -11,8 +11,8 @@ extends CharacterBody2D
 signal died(enemy: Enemy)
 
 ## Pull of gravity in side-view rooms (pixels per second, per second).
-const GRAVITY := 640.0
-const MAX_FALL_SPEED := 300.0
+const GRAVITY := 1100.0
+const MAX_FALL_SPEED := 520.0
 const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 
@@ -20,7 +20,7 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 ## Hearts the hero loses when touching this enemy.
 @export var contact_damage: int = 1
 ## How hard a hit pushes the enemy back. 0 = it does not move when hit.
-@export var knockback_speed: float = 140.0
+@export var knockback_speed: float = 200.0
 ## Chance (0 to 1) of leaving a small heart behind.
 @export_range(0.0, 1.0) var heart_drop_chance: float = 0.3
 ## On: ignores gravity in side-view rooms (bats, ghosts).
@@ -100,7 +100,7 @@ func die() -> void:
 	_on_death()
 	var parent := get_parent()
 	var poof := POOF_SCENE.instantiate() as Node2D
-	poof.position = position + Vector2(0, -8)
+	poof.position = position + Vector2(0, -24)
 	# Deferred: die() can run in the middle of a physics step, when new
 	# collision areas (the heart) must not be added yet.
 	parent.add_child.call_deferred(poof)

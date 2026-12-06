@@ -4,6 +4,9 @@ extends CharacterBody2D
 ## - top-down rooms: walks in eight directions and swings the sword in four;
 ## - side-view rooms: runs, jumps and falls, and swings left or right.
 ## Hearts and items are kept in GameState, so they survive room changes.
+## The pictures are animations in assets/sprites/player/hero_frames.tres:
+## idle, run, jump, fall, attack_side, attack_up, attack_down and shoot.
+## They face right; the hero mirrors them to face left.
 
 ## The sword was swung.
 signal attacked
@@ -16,14 +19,14 @@ const ARROW_SCENE: PackedScene = preload("res://src/entities/projectiles/arrow.t
 
 @export_group("Top-down rooms")
 ## Walking speed in pixels per second.
-@export var walk_speed: float = 80.0
+@export var walk_speed: float = 115.0
 
 @export_group("Side-view rooms")
-@export var run_speed: float = 90.0
+@export var run_speed: float = 130.0
 ## Starting speed of a jump. Higher = higher jumps.
-@export var jump_speed: float = 235.0
-@export var gravity: float = 640.0
-@export var max_fall_speed: float = 300.0
+@export var jump_speed: float = 430.0
+@export var gravity: float = 1100.0
+@export var max_fall_speed: float = 520.0
 ## A jump still works this many seconds after walking off a ledge.
 @export var coyote_time: float = 0.1
 ## A jump pressed this many seconds before landing still happens on landing.
@@ -35,9 +38,11 @@ const ARROW_SCENE: PackedScene = preload("res://src/entities/projectiles/arrow.t
 @export var attack_time: float = 0.22
 ## Seconds between two arrows.
 @export var shoot_cooldown: float = 0.35
+## Seconds the hero holds the bow out after a shot.
+@export var shoot_pose_time: float = 0.25
 ## Seconds the hero blinks and cannot be hurt after a hit.
 @export var invincible_time: float = 1.0
-@export var knockback_speed: float = 150.0
+@export var knockback_speed: float = 200.0
 @export var knockback_time: float = 0.15
 
 ## True in side-view rooms. The Game sets it before the hero enters a room.
@@ -55,16 +60,15 @@ var _knockback: Vector2 = Vector2.ZERO
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _jumping: bool = false
-var _walk_time: float = 0.0
+var _shoot_pose_timer: float = 0.0
 var _dead: bool = false
 var _hit_this_swing: Array[Node2D] = []
 
-@onready var _sprite: Sprite2D = $Sprite
+@onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _top_down_shape: CollisionShape2D = $TopDownShape
 @onready var _side_view_shape: CollisionShape2D = $SideViewShape
 @onready var _hurtbox: Area2D = $Hurtbox
 @onready var _sword_pivot: Node2D = $SwordPivot
-@onready var _sword_sprite: Sprite2D = $SwordPivot/SwordSprite
 @onready var _sword_hitbox: Area2D = $SwordPivot/SwordHitbox
 @onready var _camera: Camera2D = $Camera2D
 
@@ -78,8 +82,8 @@ func _ready() -> void:
 		facing = Vector2.RIGHT
 	else:
 		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	_sword_pivot.visible = false
 	_sword_hitbox.monitoring = false
+	_sprite.play(&"idle")
 	_camera.make_current()
 
 
@@ -125,11 +129,11 @@ func start_attack() -> void:
 	_attack_timer = attack_time
 	_hit_this_swing.clear()
 	_sword_pivot.rotation = facing.angle() + PI / 2.0
-	_sword_pivot.visible = true
 	_sword_hitbox.set_deferred(&"monitoring", true)
-	_sword_sprite.rotation = -1.2
-	var tween := create_tween()
-	tween.tween_property(_sword_sprite, ^"rotation", 1.2, attack_time * 0.7)
+	_shoot_pose_timer = 0.0
+	# stop() first, so a swing right after another one starts at frame 0.
+	_sprite.stop()
+	_sprite.play(_attack_animation())
 	attacked.emit()
 
 
@@ -138,11 +142,17 @@ func shoot_arrow() -> void:
 	_shoot_timer = shoot_cooldown
 	var arrow := ARROW_SCENE.instantiate() as Arrow
 	arrow.direction = facing
-	# Arrows fly at the height of the hero's body (lower in top-down rooms,
-	# where the hero's feet are what touches walls).
-	var height := 12.0 if side_view else 6.0
-	arrow.position = position + Vector2(0, -height) + facing * 6.0
+	if side_view:
+		# Side view: the arrow really flies at chest height.
+		arrow.position = position + Vector2(0, -44) + facing * 14.0
+	else:
+		# Top-down: it flies along the ground, where the walls are, and is
+		# drawn at chest height.
+		arrow.position = position + Vector2(0, -8) + facing * 14.0
+		arrow.visual_height = 34.0
 	get_parent().add_child(arrow)
+	if facing.x != 0.0:
+		_shoot_pose_timer = shoot_pose_time
 	arrow_shot.emit()
 
 
@@ -175,8 +185,11 @@ func die() -> void:
 	velocity = Vector2.ZERO
 	_end_attack()
 	_sprite.visible = true
+	_sprite.play(&"fall")
+	# Falls over backwards (around the feet) and fades away.
+	var backwards := -1.0 if facing.x >= 0.0 else 1.0
 	var tween := create_tween()
-	tween.tween_property(_sprite, ^"rotation", TAU * 2.0, 1.0)
+	tween.tween_property(_sprite, ^"rotation", backwards * PI / 2.0, 0.4)
 	tween.parallel().tween_property(_sprite, ^"modulate:a", 0.0, 1.0)
 
 
@@ -186,6 +199,7 @@ func _update_timers(delta: float) -> void:
 	_knockback_timer = maxf(_knockback_timer - delta, 0.0)
 	_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 	_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+	_shoot_pose_timer = maxf(_shoot_pose_timer - delta, 0.0)
 	if _attack_timer > 0.0:
 		_attack_timer -= delta
 		if _attack_timer <= 0.0:
@@ -271,7 +285,6 @@ func _hit_with_sword() -> void:
 
 func _end_attack() -> void:
 	_attack_timer = 0.0
-	_sword_pivot.visible = false
 	_sword_hitbox.set_deferred(&"monitoring", false)
 
 
@@ -284,7 +297,7 @@ func _check_hazards() -> void:
 	var feet := global_position + Vector2(0, -3)
 	var points: Array[Vector2] = [feet]
 	if side_view:
-		points.append(global_position + Vector2(0, -14))
+		points.append(global_position + Vector2(0, -24))
 	for point: Vector2 in points:
 		if room.is_hazard_at(point):
 			var source := point + Vector2(0, 8)
@@ -310,17 +323,35 @@ func _check_hurtbox() -> void:
 			return
 
 
-func _update_looks(delta: float) -> void:
+func _update_looks(_delta: float) -> void:
 	if facing.x != 0.0:
 		_sprite.flip_h = facing.x < 0.0
-	var walking := velocity.length() > 1.0 and (not side_view or is_on_floor())
-	if walking and _knockback_timer <= 0.0:
-		_walk_time += delta
-		_sprite.position.y = -roundf(absf(sin(_walk_time * 12.0)))
-	else:
-		_walk_time = 0.0
-		_sprite.position.y = 0.0
+	if _attack_timer <= 0.0:
+		_play(_movement_animation())
 	if _invincible_timer > 0.0:
 		_sprite.visible = fmod(_invincible_timer, 0.12) > 0.06
 	else:
 		_sprite.visible = true
+
+
+func _attack_animation() -> StringName:
+	if facing.y < 0.0:
+		return &"attack_up"
+	if facing.y > 0.0:
+		return &"attack_down"
+	return &"attack_side"
+
+
+func _movement_animation() -> StringName:
+	if _shoot_pose_timer > 0.0:
+		return &"shoot"
+	if side_view and not is_on_floor():
+		return &"jump" if velocity.y < 0.0 else &"fall"
+	if velocity.length() > 1.0 and _knockback_timer <= 0.0:
+		return &"run"
+	return &"idle"
+
+
+func _play(animation_name: StringName) -> void:
+	if _sprite.animation != animation_name or not _sprite.is_playing():
+		_sprite.play(animation_name)
