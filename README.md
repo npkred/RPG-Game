@@ -48,12 +48,14 @@ there so far:
 1. **Meadow Village** (top-down). The chest in the old stone ruins north of
    the start holds the sword. The road east leads out of the village.
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
-   that shoots orbs. Thorns hurt, blue goo blocks the way. A heart container
-   sits inside a ring of thorns. Two pink crystals block the road east; a
-   sword cannot break them. The cave in the north wall is the way forward.
+   that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
+   through. A heart container sits inside a ring of lava. Two pink crystals
+   block the road east; a sword cannot break them. The cave in the north wall
+   is the way forward.
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
-   jump up through wooden planks), avoid the bats, the goo pit and the
-   thorns. The chest at the bottom right, under the brick shelf, holds the
+   jump up through wooden planks), avoid the bats, the grey metal spikes on
+   the brick shelf and the lava pit in the floor (the pool of water is safe).
+   The chest at the bottom right, under the brick shelf, holds the
    bow (drop through the gap at the shelf's right end). Climb back up the
    planks and leave through the doorway at the top left.
 4. Back in the fields, shoot both crystals with arrows, then go east.

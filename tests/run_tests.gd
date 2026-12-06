@@ -1,6 +1,6 @@
 extends Node
 ## Plays the real game without a window and checks the main features: moving,
-## chests, the sword, the bow, room exits, hazards, water, cave platforming, the boss,
+## chests, the sword, the bow, room exits, lava, spikes, water, cave platforming, the boss,
 ## game over, pausing, and that every room is wired up correctly.
 ##
 ## Run it with tools/godot_tests.sh (GitHub runs it after every push).
@@ -49,13 +49,14 @@ func _run_all() -> void:
 		test_exit_leads_to_the_next_room,
 		test_messages_stay_in_their_room,
 		test_message_box_never_hides_the_hero,
-		test_thorns_hurt_in_top_down_rooms,
-		test_water_stops_the_hero,
+		test_lava_hurts_in_top_down_rooms,
+		test_hero_wades_through_water,
 		test_crystal_needs_arrows,
 		test_cave_has_gravity_and_jumping,
 		test_planks_can_be_jumped_through,
 		test_cave_chest_gives_the_bow,
-		test_goo_hurts_in_side_view_rooms,
+		test_lava_hurts_in_side_view_rooms,
+		test_spikes_hurt,
 		test_pause_stops_the_world,
 		test_game_over_restarts_the_room,
 		test_beating_the_boss_reaches_victory,
@@ -232,29 +233,41 @@ func test_message_box_never_hides_the_hero() -> void:
 	_check(moved_down, "high on the screen again, the message box moves back down")
 
 
-func test_thorns_hurt_in_top_down_rooms() -> void:
+func test_lava_hurts_in_top_down_rooms() -> void:
 	await _start_game(FIELDS, &"West")
 	_remove_enemies()
+	# On the ring of lava around the heart container.
 	game.player.position = Vector2(5.5 * T, 5.75 * T)
 	await _frames(3)
 	_check(
-		GameState.health == 2, "stepping on thorns costs a heart (hearts: %d)" % GameState.health
+		GameState.health == 2, "stepping into lava costs a heart (hearts: %d)" % GameState.health
 	)
 	_check(game.player.is_invincible(), "the hero blinks (cannot be hurt) right after a hit")
 
 
-func test_water_stops_the_hero() -> void:
+func test_hero_wades_through_water() -> void:
 	await _start_game(VILLAGE, &"Start")
 	_remove_enemies()
-	# Above the pond (its top row of water is tile row 15).
+	# Above the pond (its water fills tile rows 15 to 19).
 	game.player.position = Vector2(17.5 * T, 13.75 * T)
 	await _frames(1)
 	Input.action_press(&"move_down")
-	await _frames(40)
+	await _frames(50)
 	Input.action_release(&"move_down")
 	var y := game.player.position.y
-	_check(y > 15 * T - 8, "the hero walks down to the shore (feet at y = %.1f)" % y)
-	_check(y < 15 * T + 12, "the water stops the hero at the shore (feet at y = %.1f)" % y)
+	_check(y > 16 * T, "the hero walks into the pond (feet at y = %.1f)" % y)
+	_check(GameState.health == 3, "the pond does not hurt (hearts: %d)" % GameState.health)
+	await _stop_game()
+	# Side view: the hero drops into the pool of water in the cave floor
+	# (tiles 8 to 10 of row 20) and stands on its bottom, unhurt.
+	await _start_game(CAVE, &"Top")
+	_remove_enemies()
+	game.player.position = Vector2(9.5 * T, 19 * T)
+	await _wait_until(func() -> bool: return game.player.is_on_floor(), 60)
+	await _frames(30)
+	y = game.player.position.y
+	_check(absf(y - 21 * T) < 1.5, "the hero stands on the bottom of the pool (y = %.1f)" % y)
+	_check(GameState.health == 3, "the cave pool does not hurt (hearts: %d)" % GameState.health)
 
 
 func test_crystal_needs_arrows() -> void:
@@ -326,12 +339,29 @@ func test_cave_chest_gives_the_bow() -> void:
 	_check(GameState.has_item(Items.BOW), "the cave chest gives the bow")
 
 
-func test_goo_hurts_in_side_view_rooms() -> void:
+func test_lava_hurts_in_side_view_rooms() -> void:
 	await _start_game(CAVE, &"Top")
 	_remove_enemies()
-	game.player.position = Vector2(9.5 * T, 19 * T)
+	# Drop into the lava pit in the cave floor (tiles 32 and 33 of row 20).
+	game.player.position = Vector2(33 * T, 19 * T)
 	var hurt := await _wait_until(func() -> bool: return GameState.health < 3, 120)
-	_check(hurt, "falling into alien goo costs a heart")
+	_check(hurt, "falling into lava costs a heart")
+
+
+func test_spikes_hurt() -> void:
+	await _start_game(CAVE, &"Top")
+	_remove_enemies()
+	var spikes := _find_actor("Spikes") as HarmfulArea
+	_check(spikes != null, "the cave has metal spikes")
+	if spikes == null:
+		return
+	# On the brick shelf, a little left of the spikes, then walk into them.
+	game.player.position = spikes.position + Vector2(-48, 0)
+	await _wait_until(func() -> bool: return game.player.is_on_floor(), 60)
+	Input.action_press(&"move_right")
+	var hurt := await _wait_until(func() -> bool: return GameState.health < 3, 120)
+	Input.action_release(&"move_right")
+	_check(hurt, "walking into metal spikes costs a heart")
 
 
 func test_pause_stops_the_world() -> void:

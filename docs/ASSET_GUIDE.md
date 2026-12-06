@@ -352,9 +352,11 @@ you like.
 | `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
 | `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` and `bow.png` are kept but not used: the hero's frames show his sword and bow |
-| `sprites/objects/chest.png`, `spikes.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
-| `tilesets/...`: grey stone, mossy stone, alien brick, thorns | your first sheet, twice the size | walls and hazards |
-| `tilesets/...`: blue goo, grass, stone path, grass with a dirt edge, water with a dirt or grass shore | your updated sheet, twice the size | goo, village floors, ponds |
+| `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
+| `sprites/objects/spikes.png` | drawn for the game in grey steel (your first sheet had red spikes), so it never looks like lava | metal spike traps |
+| `tilesets/...`: grey stone, mossy stone, alien brick | your first sheet, twice the size | walls |
+| `tilesets/...`: lava | your water tile's swirls recoloured orange and yellow, with dark crust; the side-view one has a bright surface on top | lava (hurts) |
+| `tilesets/...`: water, grass, stone path, grass with a dirt edge, water with a dirt or grass shore | your updated sheet, twice the size | water, village floors, ponds |
 | `tilesets/...`: flowers, pink and blue corrupted ground, planks, cave background | placeholder, twice the size | floors and platforms |
 | `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder, twice the size | objects in the rooms |
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
@@ -393,8 +395,8 @@ every tile inside its square.
 
 | Sheet | Layout |
 |---|---|
-| `tilesets/overworld/overworld_top.png` (320 x 128, a grid of 10 x 4 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, blue goo (blocks), pink corrupted ground, blue corrupted ground, alien brick wall, thorns (hurt). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The water part blocks the hero, the shore does not |
-| `tilesets/caves/cave_side.png` (256 x 32, one row) | grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), thorns and blue goo (hurt) |
+| `tilesets/overworld/overworld_top.png` (320 x 128, a grid of 10 x 4 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts |
+| `tilesets/caves/cave_side.png` (256 x 32, one row) | grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), lava (hurts), water (safe: the hero sinks to the bottom of a pool and walks on) |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`
 file with the same name). Open it in Godot to change it: double-click the

@@ -60,7 +60,7 @@ func get_bounds() -> Rect2:
 	return Rect2(Vector2(used.position) * tile_size, Vector2(used.size) * tile_size)
 
 
-## True when the tile at this point hurts (thorns, alien goo...).
+## True when the tile at this point hurts (lava...).
 ## Tiles hurt when their "hazard" custom data is on in the tile set.
 func is_hazard_at(world_position: Vector2) -> bool:
 	var data := _tile_data_at(world_position)
