@@ -4,9 +4,11 @@ An original 2D pixel-art game that mixes top-down action-adventure with
 side-scrolling exploration. It is built with the Godot engine, version 4.7.2,
 and written in GDScript.
 
-Right now the project is an organized, empty shell: every kind of game file
-has a folder made for it, and automatic checks catch the mistakes that usually
-break a Godot project. The game itself comes next.
+A medieval kingdom has been overrun by aliens, and their blue and pink
+corruption is spreading over the land. The project now holds a small playable
+base game: four rooms, two items to find, five kinds of enemies and a boss.
+Every kind of game file has a folder made for it, and automatic checks catch
+the mistakes that usually break a Godot project.
 
 ## Open the project
 
@@ -15,8 +17,8 @@ break a Godot project. The game itself comes next.
    Take the standard version for your system, not the ".NET" one.
 2. Start Godot. In the Project Manager click **Import**, choose the file
    `project.godot` in this folder, and confirm with **Import**.
-3. Press F5 (Cmd+B on a Mac) to run the project. A window that says
-   "Project setup OK" means everything works.
+3. Press F5 (Cmd+B on a Mac) to run the game. The title screen appears;
+   press Enter to start.
 
 Why exactly 4.7.2? The version is written in the file `.godot-version`, and
 the automatic checks on GitHub test the project with exactly that version. A
@@ -30,6 +32,55 @@ The first time you open the project, Godot creates a hidden `.godot` folder
 The helper files belong to the project and get committed. The `.godot` folder
 never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 
+## How to play
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | WASD or the arrow keys | D-pad or left stick |
+| Jump (side-view rooms only) | Space or Z | A |
+| Swing the sword | J or X | X |
+| Shoot an arrow | K or C | B |
+| Pause | Esc or P | Start |
+
+The sword and the bow have to be found first. A short walkthrough of what is
+there so far:
+
+1. **Meadow Village** (top-down). The chest in the old stone ruins north of
+   the start holds the sword. The road east leads out of the village.
+2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
+   that shoots orbs. Thorns hurt, blue goo blocks the way. A heart container
+   sits inside a ring of thorns. Two pink crystals block the road east; a
+   sword cannot break them. The cave in the north wall is the way forward.
+3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
+   jump up through wooden planks), avoid the bats, the goo pit and the
+   thorns. The chest at the bottom right holds the bow. Climb back up and
+   leave through the doorway at the top left.
+4. Back in the fields, shoot both crystals with arrows, then go east.
+5. **Alien Lair** (top-down). The Horned Brute walks at you, stamps, then
+   charges. When it crashes into a wall it is dizzy for a moment: strike
+   then. Beat it to reach the victory screen.
+
+Losing every heart shows GAME OVER, and you start again at the entrance of
+the room with full hearts. Items, opened chests and broken crystals stay.
+
+### Where things are in the project
+
+| To change | Look in |
+|---|---|
+| The hero (speed, jump height, sword, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
+| Enemies and the boss | `src/entities/enemies/`, `src/entities/bosses/` |
+| Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Items and their messages | `src/core/items.gd` |
+| Hearts at the start, saved progress during a game | `src/autoload/game_state.gd` |
+| The room a new game starts in | `src/autoload/room_manager.gd` |
+| Title screen, HUD, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+
+The art is a mix of your sprite sheet (cut into single pictures) and
+placeholder pieces drawn in the same colours. Replace any picture by saving a
+new one over it with the same name and size;
+[docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) lists
+them.
+
 ## Folder map
 
 | Folder | What lives there | Used by Godot? |
@@ -37,7 +88,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | `assets/` | Finished, game-ready media: sprites, tilesets, backgrounds, UI art, audio, video, icon and store art, fonts, shaders | yes |
 | `src/` | Everything built inside Godot: scenes (`.tscn`) with their scripts (`.gd`) next to them | yes |
 | `data/` | Game data: item, ability and enemy definitions, dialogue, translations | yes |
-| `tests/` | Reserved for automated tests of game scripts (no test runner is set up yet) | yes |
+| `tests/` | Automated game tests: they play the game without a window and check that it works | yes |
 | `addons/` | Third-party Godot plugins | yes |
 | `raw_assets/` | Editable working files (Aseprite, Photoshop, Krita, audio projects) | no, ignored |
 | `docs/` | Documentation | no, ignored |
@@ -123,7 +174,11 @@ repository.
 |---|---|
 | Project checks (structure, names, links) | The same health and folder checks as on your PC |
 | Code style (tidiness only, cannot break the game) | Never red; at most a yellow warning |
-| Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game and tests an export |
+| Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game, tests an export, and runs the game tests (it plays the game and checks walking, chests, sword, bow, exits, hazards, the cave, the boss and game over) |
+
+The Godot check also takes pictures of the title screen and every room. Open
+the run in the **Actions** tab and download **screenshots** under
+"Artifacts" to look at the game without opening Godot.
 
 What to do when one is red:
 [docs/BUILD_SAFETY.md](docs/BUILD_SAFETY.md#automatic-checks-on-github-ci).
@@ -143,7 +198,9 @@ These were set up as sensible starting points. None of them is final.
 | Choice | Starting point | Where to change it |
 |---|---|---|
 | Screen size the game is drawn at | 320 x 180 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
-| Tile size | 16 x 16 pixels (a suggestion; nothing checks it) | Your art and TileSets. Decide before drawing many tiles |
+| Tile size | 16 x 16 pixels (the tile sets and rooms use it) | Your art and TileSets. Decide before drawing many tiles |
+| The game's name | "RPG Game" (the title screen shows it) | Project Settings > Application > Config > Name |
+| The hero | The green hooded figure from your sprite sheet | Replace `assets/sprites/player/player.png` |
 | Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |
 | Area folders | `overworld`, `dungeons`, `interiors`, `caves`; rooms named `_top` or `_side` | `tools/project_layout.json`, see "Renaming or removing a folder" in [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
 | Export presets | Windows and Linux | **Project > Export...** in Godot |

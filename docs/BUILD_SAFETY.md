@@ -11,6 +11,7 @@ what to do when something breaks anyway.
 - [The pre-commit hook](#the-pre-commit-hook)
 - [All checks at once: check_all.sh](#all-checks-at-once-check_allsh)
 - [The real engine test: godot_check.sh](#the-real-engine-test-godot_checksh)
+- [The game tests: godot_tests.sh](#the-game-tests-godot_testssh)
 - [Automatic checks on GitHub (CI)](#automatic-checks-on-github-ci)
 - [Exporting the game (making the playable build)](#exporting-the-game-making-the-playable-build)
 - [Protecting the main branch (recommended once)](#protecting-the-main-branch-recommended-once)
@@ -38,6 +39,7 @@ for Windows.
 | Pre-commit hook (`.githooks/pre-commit`) | Every commit | Committing a project that has errors |
 | `tools/check_all.sh` | On demand | Forgetting one of the checks |
 | `tools/godot_check.sh` | On GitHub, or on your PC | Errors only the real engine finds, including in the exported game |
+| `tools/godot_tests.sh` | On GitHub, or on your PC | A game feature that stopped working: walking, chests, items, exits, hazards, the boss |
 | Export presets (`export_presets.cfg`) | When you export, and on GitHub | Building the game with the wrong settings |
 | CI (`.github/workflows/ci.yml`) | Every push | Anything that slipped past the checks on your PC |
 
@@ -343,7 +345,7 @@ minute without Godot.
 | 2 | `tools/scaffold.py --check` | Python 3 is not installed |
 | 3 | `tools/validate_project.py` | Python 3 is not installed |
 | 4 | `gdformat --check` and `gdlint` on `src/` and `tests/` | gdtoolkit is not installed, or there are no scripts yet |
-| 5 | `tools/godot_check.sh` (the real engine test) | No Godot program is found |
+| 5 | `tools/godot_check.sh` (the real engine test), then `tools/godot_tests.sh` (the game tests) | No Godot program is found |
 
 A failure in step 1 means the check tools themselves are broken, not your
 game. A failure in step 4 is only untidiness, unless it names a syntax error.
@@ -406,6 +408,72 @@ a file the exported game would miss, and so on) and checks that every one is
 caught, while the healthy version passes. GitHub runs it after the engine
 test.
 
+## The game tests: godot_tests.sh
+
+The engine test proves that every file loads. The game tests go further: they
+**play the game** without a window and check that it still works.
+`tools/godot_tests.sh` starts `tests/run_tests.tscn`, whose script
+`tests/run_tests.gd` holds the tests. Each test starts a room, moves the hero
+by pressing the same buttons a player would, and checks the result:
+
+| Test checks that ... |
+|---|
+| every room exit leads to a room and an entry that exist |
+| the title screen and the victory screen load |
+| a new game starts in the village with 3 hearts and no sword |
+| the hero walks and turns in top-down rooms |
+| the village chest opens and gives the sword |
+| one sword hit defeats a weak enemy |
+| the east exit of the village leads to the fields |
+| a message stays in its room and the message box never hides the hero |
+| thorns hurt in top-down rooms, goo hurts in side-view rooms |
+| a sword cannot break the crystals, arrows can |
+| the cave has gravity, the hero can jump, and jumps up through planks |
+| the cave chest gives the bow |
+| pausing stops the world |
+| losing every heart shows GAME OVER and restarts the room |
+| beating the boss reaches the victory screen |
+
+Reading the output: one line per test, `PASS` or `FAIL`. Under a `FAIL` line
+each `-` line names one thing that did not happen. Example:
+
+```text
+  FAIL  test_chest_gives_the_sword
+        - walking into the chest opens it
+RESULT: FAIL - 15 passed, 1 failed. Each FAIL line above says what did not work.
+```
+
+That means the game itself changed: here the chest no longer opens when the
+hero walks into it. Think about what you changed last (the chest scene, its
+collision shapes, the hero's collision layer ...). If you changed the game on
+purpose, for example moved the chest, the test has to change with it: ask
+Claude to update `tests/run_tests.gd`.
+
+The game tests also fail when Godot prints an engine error line while they
+run (`ERROR:`, `SCRIPT ERROR:`); those lines are shown under "The game printed
+engine errors".
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every test passed |
+| 1 | At least one test failed, or Godot printed an error |
+| 2 | The tests could not run, usually because no Godot program was found |
+
+It runs on GitHub after every push, and as part of step 5 of `check_all.sh`.
+On your own PC it finds Godot the same way as the engine test:
+
+```text
+GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
+```
+
+`bash tools/godot_tests.sh --help` lists the other settings.
+
+**Screenshots.** After the tests, GitHub starts the game once more in a
+virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
+title screen, every room and the victory screen. Open the run on the
+**Actions** tab and download **screenshots** under "Artifacts" to look at the
+game without opening Godot. This step never turns the check red.
+
 ## Automatic checks on GitHub (CI)
 
 `.github/workflows/ci.yml` makes GitHub run the checks on its own computers
@@ -416,7 +484,7 @@ be started by hand.
 |---|---|---|
 | Project checks (structure, names, links) | The tools' own tests, the folder check (`scaffold.py --check`) and the health check | A health-check or folder error, or the check tools themselves are broken. The errors are listed with the same "what" and "fix" text as on your PC |
 | Code style (tidiness only, cannot break the game) | `gdformat --check` and `gdlint` | Never. Style findings show as yellow warnings titled "Code style". Tidy up when you have time |
-| Godot engine (import, load every file, run, export) | Downloads exactly the Godot version named in `.godot-version`, runs `tools/godot_check.sh` in strict mode, then its self-test | The real engine found a problem: a script that does not load, a missing file, an error while the game runs, or a problem in the exported game |
+| Godot engine (import, load every file, run, export) | Downloads exactly the Godot version named in `.godot-version`, runs `tools/godot_check.sh` in strict mode, the game tests (`tools/godot_tests.sh`), the engine check's self-test, and takes the screenshots | The real engine found a problem: a script that does not load, a missing file, an error while the game runs, a problem in the exported game, or a game test that failed ([reading a failed game test](#the-game-tests-godot_testssh)) |
 
 Where to see the results:
 
@@ -429,6 +497,8 @@ Where to see the results:
 4. When the engine job fails or is stopped, Godot's log files are attached to
    the run as a downloadable artifact named `godot-check-logs` on the summary
    page.
+5. The pictures of the title screen and every room are attached to every
+   run as an artifact named `screenshots`.
 
 A red cross does not damage anything. It means: fix the reported problem and
 push again.

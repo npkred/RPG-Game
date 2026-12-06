@@ -9,8 +9,10 @@
 #   godot     the real Godot engine (exact version from the file .godot-version)
 #             imports the project, loads every script / scene / resource,
 #             starts the game for a moment, exports it and starts the exported
-#             game (tools/godot_check.sh). It then proves that this check
-#             really catches broken files (tools/godot_check_selftest.sh).
+#             game (tools/godot_check.sh). Then the game tests play the game
+#             (tools/godot_tests.sh), the self-test proves that the engine
+#             check really catches broken files (tools/godot_check_selftest.sh),
+#             and screenshots of every room are saved as an artifact.
 #
 # The same checks run on your own computer with:  tools/check_all.sh
 name: CI
@@ -182,6 +184,19 @@ jobs:
           export GODOT="${HOME}/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64"
           bash tools/godot_check.sh
 
+      # Godot plays the game without a window (tests/run_tests.gd): walking,
+      # chests, sword, bow, room exits, hazards, the cave, the boss, game over.
+      # A red step here means a game feature stopped working; its log says
+      # which test failed and what it expected.
+      - name: Game tests (tools/godot_tests.sh)
+        env:
+          GODOT_VERSION: ${{ steps.version.outputs.version }}
+          GODOT_TESTS_LOG_DIR: ${{ runner.temp }}/godot-check-logs/game-tests
+          GODOT_TESTS_TIMEOUT: "480"
+        run: |
+          export GODOT="${HOME}/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64"
+          bash tools/godot_tests.sh
+
       # A check that can never fail protects nothing. This step builds tiny
       # throwaway projects that are broken on purpose (bad script, missing
       # file, broken image, a file missing from the export, ...) and requires
@@ -195,6 +210,37 @@ jobs:
         run: |
           export GODOT="${HOME}/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64"
           bash tools/godot_check_selftest.sh
+
+      # Pictures of the title screen and every room, taken in a virtual screen,
+      # so the game can be looked at without opening it. Download them from
+      # the run's page under "Artifacts" -> "screenshots". This step never
+      # turns the check red, even when it cannot take the pictures.
+      - name: Take screenshots of every room (only to look at, never fails)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GODOT_VERSION: ${{ steps.version.outputs.version }}
+          SHOTS_DIR: ${{ runner.temp }}/screenshots
+        run: |
+          godot="${HOME}/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64"
+          mkdir -p "$SHOTS_DIR"
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -q && sudo apt-get install -y -q xvfb
+          fi
+          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$godot" --path . \
+            --rendering-driver opengl3 --audio-driver Dummy \
+            res://tests/take_screenshots.tscn -- --out="$SHOTS_DIR"
+          ls -l "$SHOTS_DIR"
+
+      - name: Upload the screenshots
+        if: ${{ always() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Also when the job was stopped (time limit): the logs are then the
       # only way to see where Godot got stuck.

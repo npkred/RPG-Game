@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/main/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/hud.tscn" id="2_hud"]
+
+[node name="Game" type="Node"]
+process_mode = 3
+script = ExtResource("1_game")
+
+[node name="World" type="Node2D" parent="."]
+process_mode = 1
+
+[node name="Hud" parent="." instance=ExtResource("2_hud")]

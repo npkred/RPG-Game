@@ -186,7 +186,7 @@
 
     {
       "path": "tests",
-      "purpose": "Reserved for automated tests of game scripts. No test runner is set up yet, so nothing in here runs on its own.",
+      "purpose": "Automated game tests. run_tests.tscn plays the game without a window and checks that it works (tools/godot_tests.sh runs it, GitHub too).",
       "allow": ["script", "scene", "resource", "data"]
     },
 

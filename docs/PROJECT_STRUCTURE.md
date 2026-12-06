@@ -104,7 +104,7 @@ instead, for example `py -3 tools/scaffold.py`.
 |   |   |-- dialogue/         Dialogue box and text display.
 |   |   `-- map/              World-map and minimap screens.
 |   `-- effects/              Visual-effect scenes (particles, explosions, screen flashes).
-|-- tests/                    Reserved for automated tests of game scripts.
+|-- tests/                    Automated game tests. run_tests.tscn plays the game without a window and checks that it works (tools/godot_tests.sh runs it, GitHub too).
 |-- raw_assets/               Editable working files (Aseprite, Photoshop, Krita, audio projects).
 |   |-- sprites/              Working files for sprites.
 |   |-- tilesets/             Working files for tile sheets.
@@ -221,7 +221,7 @@ come from other people and must keep the names they were shipped with.
 
 | Folder | What goes here | Allowed file types | Example file names |
 |---|---|---|---|
-| `tests/` | Reserved for automated tests of game scripts. No test runner is set up yet, so nothing in here runs on its own. | `.gd .tscn .tres .json` | - |
+| `tests/` | Automated game tests. run_tests.tscn plays the game without a window and checks that it works (tools/godot_tests.sh runs it, GitHub too). | `.gd .tscn .tres .json` | - |
 
 ### raw_assets/
 

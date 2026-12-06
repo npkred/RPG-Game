@@ -97,7 +97,9 @@ style|GDScript style (gdlint)
 godot|Read the Godot version from .godot-version
 godot|Download Godot (only when it is not in the cache)
 godot|Godot engine checks (tools/godot_check.sh)
+godot|Game tests (tools/godot_tests.sh)
 godot|Prove the engine check catches broken files (self-test)
+godot|Take screenshots of every room (only to look at, never fails)
 EOF
 sed 's/|[^|]*$//' "$STEP_LIST" >"$WORK/steps_found.txt"
 check "the steps that run a script are the expected ones, in this order" \
@@ -299,6 +301,13 @@ engine_step GODOT_CHECK_STRICT=1
 expect "... so a single engine error line of the game fails the step" 1 \
     'counted as failures because GODOT_CHECK_STRICT=1' '^RESULT: FAIL'
 check "... and leaves the logs for the upload step" [ -f "$WORK/godot logs/3_smoke_run.log" ]
+
+check "the game tests step starts tools/godot_tests.sh" \
+    has "$(step_script godot "Game tests (tools/godot_tests.sh)")" \
+    '^bash tools/godot_tests\.sh$'
+step_text godot "Take screenshots of every room (only to look at, never fails)" >"$WORK/step.txt"
+expect_file "the screenshot step can never fail the check" "$WORK/step.txt" \
+    '^        continue-on-error: true$'
 
 check "the self-test step starts tools/godot_check_selftest.sh" \
     has "$(step_script godot "Prove the engine check catches broken files (self-test)")" \

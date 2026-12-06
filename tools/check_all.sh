@@ -345,6 +345,7 @@ gdscript_step() {
 
 godot_step() {
     local number=5 title="Godot engine (import, load every file, run, export)" status=0
+    local tests_status=0
     step_title "$number" "$title"
     if ! godot_is_available; then
         echo "      Godot was not found (no GODOT variable, no \"godot\" or \"godot4\" on PATH)."
@@ -356,10 +357,18 @@ godot_step() {
     # Not captured: this step takes a while and prints its own progress.
     bash tools/godot_check.sh 2>&1 | sed 's/^/      /'
     status=${PIPESTATUS[0]}
-    if [ "$status" -eq 0 ]; then
-        record PASS "$number" "$title"
-    elif [ "$status" -eq 2 ]; then
+    if [ "$status" -eq 2 ]; then
         record FAIL "$number" "$title" "Godot could not be started"
+        return
+    fi
+    # Then the game tests: Godot plays the game and checks that it works.
+    echo ""
+    bash tools/godot_tests.sh 2>&1 | sed 's/^/      /'
+    tests_status=${PIPESTATUS[0]}
+    if [ "$status" -eq 0 ] && [ "$tests_status" -eq 0 ]; then
+        record PASS "$number" "$title"
+    elif [ "$status" -eq 0 ]; then
+        record FAIL "$number" "$title" "a game test failed"
     else
         record FAIL "$number" "$title"
     fi

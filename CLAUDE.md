@@ -22,7 +22,7 @@ Run `bash tools/setup_dev.sh` once per session (a fresh clone has the git hook s
 - `tools/project_layout.json` is the single source of truth for folders, naming and allowed file types. Read it before placing a file.
 - `assets/`: finished media only (images, audio, video, fonts, shaders and their `.tres`), always in a sub-folder. No scripts, no scenes.
 - `src/`: scenes (`.tscn`) with their scripts (`.gd`) side by side. No media. A room scene says its view at the end of its name: `_top` or `_side` (`cave_01_shaft_side.tscn`).
-- `data/`: `.tres` and `.json`. `.csv` / `.po` only in `data/localization/`. `tests/`: test scripts, scenes and data (no runner yet). `addons/`: third-party plugins, never hand-edit.
+- `data/`: `.tres` and `.json`. `.csv` / `.po` only in `data/localization/`. `tests/`: test scripts, scenes and data; `tests/run_tests.tscn` holds the game tests (run by `tools/godot_tests.sh`). `addons/`: third-party plugins, never hand-edit.
 - `raw_assets/`, `docs/`, `tools/`, `builds/` are hidden from Godot by `.gdignore`. Never delete a `.gdignore` and never add one elsewhere.
 - New folder: add an entry to `folders[]` in `tools/project_layout.json` (its parent must be listed), run `python3 tools/scaffold.py`, commit the JSON, the new `.gitkeep` and the regenerated `docs/PROJECT_STRUCTURE.md`. Never hand-edit `docs/PROJECT_STRUCTURE.md`. A plain sub-folder below a layout folder needs no entry, except directly inside `assets/`.
 - Licence / credit files (`license.txt`, `ofl.txt`, `credits.md` ...) stay next to the asset they cover; list third-party assets in `docs/CREDITS.md`.
@@ -42,7 +42,7 @@ Run `bash tools/setup_dev.sh` once per session (a fresh clone has the git hook s
 5. `gdformat src tests` fixes formatting. `gdlint src tests` must report no problems.
 6. After editing anything in `tools/` or `.githooks/`, also run `bash tools/tests/shell/run_all.sh` and the unit tests (check_all step 1 does both).
 
-CI (`.github/workflows/ci.yml`) reruns these checks on every push. Its job "Godot engine (import, load every file, run, export)" runs `tools/godot_check.sh` in strict mode with the pinned Godot build (import, load and build every file, run the main scene, export a pack and run it), then `tools/godot_check_selftest.sh`. Without a local Godot that step is SKIPPED, so read the CI result after pushing (`gh api repos/<owner>/<repo>/actions/runs`).
+CI (`.github/workflows/ci.yml`) reruns these checks on every push. Its job "Godot engine (import, load every file, run, export)" runs `tools/godot_check.sh` in strict mode with the pinned Godot build (import, load and build every file, run the main scene, export a pack and run it), then the game tests (`tools/godot_tests.sh`, which plays `tests/run_tests.tscn` and fails on any FAIL line or engine error), then `tools/godot_check_selftest.sh`, then takes screenshots of every room (artifact `screenshots`, never fails). When gameplay changes on purpose, update `tests/run_tests.gd` with it. Without a local Godot that step is SKIPPED, so read the CI result after pushing (`gh api repos/<owner>/<repo>/actions/runs`).
 
 ## Moving or renaming from the command line
 

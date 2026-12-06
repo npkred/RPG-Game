@@ -16,7 +16,8 @@ SAY="$WORK/engine_says"
 install_fake fake_godot.sh godot "$WORK/fake engine"
 mkdir -p "$PROJ/tools/tests/shell" "$PROJ/src/main" "$PROJ/tests" "$SAY"
 cp "$REPO_ROOT/tools/check_all.sh" "$REPO_ROOT/tools/godot_check.sh" "$REPO_ROOT/tools/godot_check_runner.gd" \
-    "$PROJ/tools/"
+    "$REPO_ROOT/tools/godot_tests.sh" "$PROJ/tools/"
+printf '[gd_scene format=3]\n' >"$PROJ/tests/run_tests.tscn"
 printf 'config_version=5\n' >"$PROJ/project.godot"
 printf '4.7.2-stable\n' >"$PROJ/.godot-version"
 printf 'extends Node\n' >"$PROJ/src/main/main.gd"
@@ -97,6 +98,15 @@ run_all_checks GODOT="$ENGINE" -- --require-all
 expect "with Godot every step runs, and --require-all is satisfied" 0 \
     '^      \[4/4\] Export check' '^      RESULT: PASS - Godot imported the project' \
     '^  => PASS +5\. Godot engine' '^RESULT: PASS - all 5 steps passed\.$' '!SKIPPED'
+expect "... and step 5 also runs the game tests" 0 \
+    '^      Game tests \(tools/godot_tests\.sh\)$' '^      RESULT: PASS - 1 passed, 0 failed\.$'
+
+printf '%s\n' '  FAIL  test_chest_gives_the_sword' '        - walking into the chest opens it' \
+    'GAME TESTS: 0 passed, 1 failed' >"$SAY/tests.log"
+run_all_checks GODOT="$ENGINE"
+expect "a failing game test fails step 5 and says which test" 1 \
+    'walking into the chest opens it' '^  => FAIL +5\. Godot engine .* - a game test failed$'
+rm "$SAY/tests.log"
 
 cat >"$SAY/smoke.log" <<'EOF'
 SCRIPT ERROR: Invalid call. Nonexistent function 'explode' in base 'Node'.

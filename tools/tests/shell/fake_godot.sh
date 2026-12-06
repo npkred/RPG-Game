@@ -19,6 +19,7 @@
 #     smoke     --quit-after <frames>                (the main scene)
 #     export    --export-pack <preset> <pack file>
 #     packrun   --main-pack <pack file>              (the exported game)
+#     tests     res://tests/run_tests.tscn           (tools/godot_tests.sh)
 # =============================================================================
 set -u
 
@@ -37,6 +38,7 @@ for argument in "$@"; do
         --script) step="load" ;;
         --export-pack) step="export" ;;
         --main-pack) step="packrun" ;;
+        res://tests/run_tests.tscn) step="tests" ;;
     esac
     if [ "$previous" = "--script" ]; then
         script="$argument"
@@ -90,6 +92,12 @@ else
         load)
             echo "GODOT_CHECK: loading every script, scene and resource of the project ..."
             echo "GODOT_CHECK_DONE: scripts=1 scenes=1 resources=0 failed=0"
+            ;;
+        tests)
+            echo "Godot Engine v${version} - https://godotengine.org"
+            echo "Game tests (tests/run_tests.tscn)"
+            echo "  PASS  test_example"
+            echo "GAME TESTS: 1 passed, 0 failed"
             ;;
         *)
             echo "Godot Engine v${version} - https://godotengine.org"

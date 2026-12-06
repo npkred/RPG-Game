@@ -1,0 +1,53 @@
+class_name AlienWalker
+extends Enemy
+## A clawed alien on foot.
+## Top-down rooms: wanders, and chases the hero who comes close.
+## Side-view rooms: walks back and forth and turns at walls and ledges.
+
+@export var wander_speed: float = 25.0
+@export var chase_speed: float = 42.0
+## The hero is chased once closer than this many pixels.
+@export var chase_distance: float = 90.0
+
+var _wander_direction: Vector2 = Vector2.ZERO
+var _wander_timer: float = 0.0
+var _patrol_direction: float = -1.0
+var _turn_cooldown: float = 0.0
+
+
+func _move(delta: float) -> void:
+	if side_view:
+		_patrol(delta)
+	else:
+		_roam(delta)
+	move_and_slide()
+	if velocity.x != 0.0:
+		_sprite.flip_h = velocity.x > 0.0
+
+
+func _roam(delta: float) -> void:
+	var player := find_player()
+	if player != null and global_position.distance_to(player.global_position) < chase_distance:
+		velocity = global_position.direction_to(player.global_position) * chase_speed
+		return
+	_wander_timer -= delta
+	if _wander_timer <= 0.0:
+		_wander_timer = randf_range(1.0, 2.5)
+		if randf() < 0.7:
+			_wander_direction = Vector2.from_angle(randf() * TAU)
+		else:
+			_wander_direction = Vector2.ZERO
+	velocity = _wander_direction * wander_speed
+
+
+func _patrol(delta: float) -> void:
+	_turn_cooldown = maxf(_turn_cooldown - delta, 0.0)
+	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
+	if is_on_floor() and _turn_cooldown <= 0.0:
+		var room := Room.find_room(self)
+		var ahead := global_position + Vector2(_patrol_direction * 9.0, 4.0)
+		var no_ground := room != null and not room.is_solid_at(ahead)
+		if is_on_wall() or no_ground:
+			_patrol_direction = -_patrol_direction
+			_turn_cooldown = 0.3
+	velocity.x = _patrol_direction * wander_speed
