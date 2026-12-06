@@ -29,7 +29,7 @@ without surprises.
    place, and says how to fix it.
 
 On Windows, if the command `python3` is not found, type `py -3` (or `python`)
-instead, for example `py -3 tools\scaffold.py`.
+instead, for example `py -3 tools/scaffold.py`.
 
 ## Folder tree
 

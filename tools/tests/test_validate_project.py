@@ -1140,7 +1140,7 @@ class StructureTests(ProjectCase):
         self.remove("assets/sprites/player")
         item = self.assertFires("STRUCT003", "assets/sprites/player", severity="warning")
         self.assertIn("python3 tools/scaffold.py", item.fix)
-        self.assertIn("py -3 tools\\scaffold.py", item.fix)  # the form that works on Windows
+        self.assertIn("py -3 tools/scaffold.py", item.fix)  # the form that works on Windows
         # the other way out: the folder was removed on purpose
         self.assertIn("tools/project_layout.json", item.fix)
         self.assertIn("Renaming or removing a folder", item.fix)
@@ -1373,7 +1373,7 @@ class PlacementTests(ProjectCase):
             self.assertIn('add an entry for "assets/portraits" with an "allow" list', item.fix)
             self.assertIn("tools/project_layout.json", item.fix)
             self.assertIn("python3 tools/scaffold.py", item.fix)
-            self.assertIn("py -3 tools\\scaffold.py", item.fix)
+            self.assertIn("py -3 tools/scaffold.py", item.fix)
             self.assertIn('"How to add a new folder" in docs/PROJECT_STRUCTURE.md', item.fix)
             self.assertIn("assets/sprites/", item.fix)  # the other way out: a folder that exists already
         # listing the folder does not help a kind of file the game cannot use at all
@@ -2335,6 +2335,18 @@ class UidTests(ProjectCase):
         item = self.assertFires("UID001", "src/world/caves/cave_01.tscn")
         self.assertIn("src/world/caves/cave_02.tscn", item.what)
         self.assertEqual(len(self.found("UID001")), 1)
+
+    def test_uid001_never_guesses_which_file_is_the_copy(self):
+        """Sorting puts "player - Copy.tscn" (a typical file-manager copy) before the original: the
+        advice must not name either file as the one to change, or the original would lose its ID."""
+        header = '[gd_scene format=3 uid="uid://dup0copy00000"]\n'
+        self.write("src/entities/player/player.tscn", header)
+        self.write("src/entities/player/player - Copy.tscn", header)
+        item = self.found("UID001")[0]
+        self.assertIn("the copy (the one made last)", item.fix)
+        self.assertIn("Leave the original alone", item.fix)
+        self.assertNotIn("player.tscn", item.fix)
+        self.assertNotIn("player - Copy.tscn", item.fix)
 
     def test_uid001_fires_across_sidecar_kinds(self):
         self.write("src/core/a.gd", "extends Node\n")

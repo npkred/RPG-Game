@@ -34,7 +34,7 @@ for Windows.
 | `.gdignore` in `raw_assets/`, `docs/`, `tools/`, `builds/` | Always | Godot importing and exporting files that are not part of the game |
 | Health check (`tools/validate_project.py`) | On demand, on commit, on GitHub | Wrong names, misplaced files, broken links, damaged files |
 | Folder builder (`tools/scaffold.py`) | On demand, on GitHub | Missing folders, an out-of-date folder guide |
-| gdformat and gdlint | On demand, on commit and on GitHub as notes only | Untidy script code (never blocks anything) |
+| gdformat and gdlint | On commit and on GitHub as notes only; step 4 of `tools/check_all.sh` | Untidy script code (never stops a commit or turns GitHub red) |
 | Pre-commit hook (`.githooks/pre-commit`) | Every commit | Committing a project that has errors |
 | `tools/check_all.sh` | On demand | Forgetting one of the checks |
 | `tools/godot_check.sh` | On GitHub, or on your PC | Errors only the real engine finds, including in the exported game |
@@ -126,7 +126,7 @@ INFO [SIDE002] 3 files, for example assets/sprites/player/Player Walk.png
     what: File has no Godot sidecar (.import / .uid helper file) yet. Nothing is broken.
     fix:  Open the project in the Godot editor once, then commit the new .import / .uid ...
 
-Summary: 2 errors, 0 warnings, 3 info - checked 113 files in 85 folders.
+Summary: 2 errors, 0 warnings, 3 info - checked 114 files in 85 folders.
 RESULT: FAIL - fix the 2 errors listed above, then run this check again.
 ```
 
@@ -187,7 +187,7 @@ rest are only counted. Fix those and run the check again.
 | CLASS001 | error | Two scripts declare the same `class_name`, or a `class_name` has the same name as an autoload. | See [Duplicate class_name](#duplicate-class_name). |
 | CLASS002 | warning | A `class_name` is not PascalCase (`StateMachine`). | Rename the class and update the places that use it. |
 | PROJ001 | error | `project.godot` is missing or has no main scene, or its main scene, an autoload or the icon points at a missing file, at a `uid://` no file has, or into a folder Godot ignores. | In Godot open **Project > Project Settings...** and pick an existing file. |
-| PROJ002 | warning | The project was last saved by a Godot version other than the one in `.godot-version`. | See [Project opened with the wrong Godot version](#project-opened-with-the-wrong-godot-version). |
+| PROJ002 | warning | The project was last saved by a different Godot line (for example 4.8) than the one in `.godot-version`. A different 4.7.x patch release leaves no trace in the project and is not detected. | See [Project opened with the wrong Godot version](#project-opened-with-the-wrong-godot-version). |
 | GIT001 | error | The `.godot` folder, or a file inside `builds/`, is tracked by git. | Run the `git rm --cached` command the message shows, then commit. Nothing is deleted from your disk. |
 
 Where the checks look: naming and placement are checked in the folders Godot
@@ -248,7 +248,7 @@ WARNING missing folder: assets/sprites/bosses/
 To put it back, run this command from the project folder, then commit the result:
 
     python3 tools/scaffold.py
-    (on Windows:  py -3 tools\scaffold.py)
+    (on Windows:  py -3 tools/scaffold.py)
 ```
 
 How to add, rename or remove a folder, how to allow a new kind of file, and
@@ -270,8 +270,10 @@ break the game.
 | gdlint | Reports style remarks: naming, order of declarations and more | `gdlint src tests` |
 
 - `tools/setup_dev.sh` (Windows: `tools\setup_dev.bat`) installs them.
-- When gdformat reports a file, run `gdformat src tests` and it tidies the
-  file itself.
+- When gdformat reports a file, run the command that `tools/check_all.sh`
+  prints after "How to fix:" and it tidies the file itself. Usually that is
+  `gdformat src tests`; when the setup made a `.venv` folder it is a longer
+  command that starts the formatter from there.
 - gdlint's settings are in `.gdlintrc`. The rule about unused function
   arguments is switched off there, because the starting text the Godot editor
   writes for a new script has one.
@@ -294,9 +296,9 @@ A git hook is a small script git runs by itself. This one,
    commit (the commit holds the older version), and when new files in the game
    folders are not part of the commit.
 
-The last line says how it went:
+The line that starts with `OK` or `COMMIT STOPPED` says how it went:
 
-| Last line | Meaning |
+| Line | Meaning |
 |---|---|
 | `OK - project check passed.` | Committed |
 | `OK - project check passed (with tidiness notes, see above).` | Committed; the notes are optional tidying |
@@ -350,7 +352,7 @@ game. A failure in step 4 is only untidiness, unless it names a syntax error.
 |---|---|
 | `RESULT: PASS - all 5 steps passed.` | Everything was checked and is fine |
 | `RESULT: PASS - 4 passed, 0 failed, 1 skipped ...` | Fine, but the skipped step was **not** checked on this computer. GitHub runs it |
-| `RESULT: FAIL - ...` | Scroll up: each failed step says what is wrong and how to fix it |
+| `RESULT: FAIL - ...` | Scroll up: each failed step says what is wrong and how to fix it. If step 4 is the only failure and names no syntax error, it is only tidiness: committing is fine |
 | `RESULT: NOT CHECKED - ...` | Not a single step could run (for example, neither Python nor Godot is installed). Exit code 1 |
 
 With `bash tools/check_all.sh --require-all` a step skipped because a program

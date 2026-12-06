@@ -169,7 +169,7 @@ RENAME_IN_GODOT = (
 )
 MOVE_IN_GODOT = "Drag it there inside the Godot editor's FileSystem dock so that links to it are updated."
 # How to run the folder tool; "python3" is often missing on Windows, "py -3" is its usual name there.
-RUN_SCAFFOLD = "python3 tools/scaffold.py   (on Windows: py -3 tools\\scaffold.py)"
+RUN_SCAFFOLD = "python3 tools/scaffold.py   (on Windows: py -3 tools/scaffold.py)"
 STRUCTURE_GUIDE = "docs/PROJECT_STRUCTURE.md"
 
 UID_RE = re.compile(r"^uid://[a-z0-9]+$")
@@ -2107,17 +2107,17 @@ def check_duplicate_uids(project):
         if len(sources) < 2:
             continue
         names = sorted(sources)
-        declared_in = sorted(set(sources[name] for name in names[1:]))
         yield finding(
             "UID001",
             names[0],
             "The ID %s is used by %s different files: %s. This happens when a file is copied outside the "
             "Godot editor; Godot can then load the wrong one."
             % (uid, len(names), " and ".join('"%s"' % name for name in names)),
-            'Give the copy a fresh ID. If "%s" is a scene or resource (.tscn / .tres), open it in a text '
-            "editor and delete the part  uid=\"%s\"  from its first line; otherwise delete that helper file. "
-            "Then open the project in Godot, which creates a new ID. (Next time, duplicate files inside the "
-            "Godot editor.)" % (declared_in[0], uid),
+            "Decide which of these files is the copy (the one made last) and give only the copy a fresh ID: "
+            "if it is a scene or resource (.tscn / .tres), open it in a text editor and delete the part  "
+            'uid="%s"  from its first line; otherwise delete the copy\'s .uid / .import helper file. Leave the '
+            "original alone, or the scenes that use it would load the copy instead. Then open the project in "
+            "Godot, which creates a new ID. (Next time, duplicate files inside the Godot editor.)" % uid,
         )
 
 

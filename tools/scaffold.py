@@ -62,7 +62,7 @@ DOC_REL = DOC_DIR + "/" + DOC_NAME
 GITKEEP = ".gitkeep"
 GDIGNORE = ".gdignore"
 BASE_COMMAND = "python3 tools/scaffold.py"
-WINDOWS_COMMAND = "py -3 tools\\scaffold.py"
+WINDOWS_COMMAND = "py -3 tools/scaffold.py"
 SUPPORTED_SCHEMA_VERSION = 1
 
 EXIT_OK = 0

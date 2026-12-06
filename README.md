@@ -147,7 +147,7 @@ These were set up as sensible starting points. None of them is final.
 | Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |
 | Area folders | `overworld`, `dungeons`, `interiors`, `caves`; rooms named `_top` or `_side` | `tools/project_layout.json`, see "Renaming or removing a folder" in [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
 | Export presets | Windows and Linux | **Project > Export...** in Godot |
-| Script style rules | gdlint defaults, unused arguments allowed; notes only, never blocking | `.gdlintrc` |
+| Script style rules | gdlint defaults, unused arguments allowed; never stops a commit or turns GitHub red | `.gdlintrc` |
 
 ## More documentation
 

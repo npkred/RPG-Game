@@ -31,7 +31,7 @@ import scaffold  # noqa: E402  (needs the sys.path line above)
 DOC = "docs/PROJECT_STRUCTURE.md"
 LAYOUT = "tools/project_layout.json"
 POSIX_COMMAND = "python3 tools/scaffold.py"
-WINDOWS_COMMAND = "py -3 tools\\scaffold.py"
+WINDOWS_COMMAND = "py -3 tools/scaffold.py"
 
 LEAF_FOLDERS = [
     "addons",

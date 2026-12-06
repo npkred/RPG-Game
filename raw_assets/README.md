@@ -2,7 +2,9 @@
 
 Editable working files: the originals you draw and compose in. Godot ignores
 this folder completely, so nothing in here is imported or shipped with the
-game. Any file type and any file name is fine.
+game. Any file type is fine, and the lowercase naming rule does not apply
+here. Names Windows cannot store (such as `aux.psd`, or a name with `?`) and
+two names that differ only in capital letters are still rejected.
 
 **Goes here:**
 
