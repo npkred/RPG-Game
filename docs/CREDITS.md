@@ -11,4 +11,5 @@ you sell, and many ask to be named in a particular way.
 
 | Asset (path in the project) | Made by | Licence | Where it came from |
 |---|---|---|---|
-| `assets/fonts/example_font.ttf` (example row, delete it) | Author name | SIL Open Font License 1.1 | https://example.com/font-page |
+| `raw_assets/sprites/beginner_sheet.png` and the pictures cut from it (listed in [ASSET_GUIDE.md](ASSET_GUIDE.md#11-the-art-of-the-base-game)) | Supplied by the project owner. If the sheet comes from someone else, put the author here | Fill in | Fill in |
+| The placeholder pictures (also listed there) and the 5x7 pixel font | Drawn for this project | Part of this project | This repository |

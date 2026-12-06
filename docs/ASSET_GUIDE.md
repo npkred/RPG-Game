@@ -17,6 +17,8 @@ Contents:
 8. [raw_assets/ versus assets/](#8-raw_assets-versus-assets)
 9. [Data files](#9-data-files)
 10. [Art, sound and fonts made by someone else](#10-art-sound-and-fonts-made-by-someone-else)
+11. [The art of the base game](#11-the-art-of-the-base-game)
+12. [How a room is built](#12-how-a-room-is-built)
 
 ## 1. Where does my file go?
 
@@ -327,3 +329,83 @@ may use them, and many ask to be named in the credits.
 3. Add a line to [CREDITS.md](CREDITS.md): what the asset is, who made it,
    the licence and where you got it. That list is what you copy into the
    game's credits screen later.
+
+## 11. The art of the base game
+
+The base game uses two kinds of pictures: pieces cut out of your sprite sheet
+(kept whole in `raw_assets/sprites/beginner_sheet.png`), and placeholder
+pieces drawn for the project in the same colours. Replace any of them by
+saving a new picture over the old one, with the same name. Godot picks up the
+change by itself.
+
+| Picture | From | Used for |
+|---|---|---|
+| `sprites/player/player.png` | your sheet | the hero |
+| `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheet | the four enemies |
+| `sprites/bosses/horned_brute.png` | your sheet | the boss (shown twice as big) |
+| `sprites/weapons/sword.png`, `bow.png`, `arrow.png` | your sheet | the sword swing, the arrow |
+| `sprites/objects/chest.png`, `spikes.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheet | objects in the rooms |
+| `tilesets/...`: grey stone, mossy stone, alien brick, thorns, blue goo | your sheet | walls and hazards |
+| `tilesets/...`: grass, flowers, path, pink and blue corrupted ground, planks, cave background | placeholder | floors and platforms |
+| `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder | objects in the rooms |
+| `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder | pickups, enemy shots, hit effect |
+| `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder | the HUD |
+| `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
+
+**A picture with a different size.** Characters and objects stand on their
+feet: the node's position is the bottom middle of the picture, and the
+Sprite's **Offset** in the Inspector is minus half the picture's height (for
+example `(0, -14)` for the 28-pixel-tall hero). After changing the size of a
+picture, open its scene (for example `src/entities/player/player.tscn`),
+select the Sprite node, and set the Offset again. If the new picture is much
+bigger or smaller, also resize the CollisionShape2D nodes so they match.
+
+**The tile sheets.** Each tile is 16 x 16 pixels, in one row:
+
+| Sheet | Tiles, from left to right |
+|---|---|
+| `tilesets/overworld/overworld_top.png` | 0 grass, 1 grass with flowers, 2 dirt path, 3 mossy stone wall, 4 grey stone wall, 5 blue goo (blocks), 6 pink corrupted ground, 7 blue corrupted ground, 8 alien brick wall, 9 thorns (hurts) |
+| `tilesets/caves/cave_side.png` | 0 grey stone, 1 mossy stone, 2 alien brick (all three solid), 3 wooden plank (can be jumped through from below), 4 cave wall and 5 dark stone (background, no collision), 6 thorns and 7 blue goo (hurt) |
+
+What each tile does is stored in the tile set next to the sheet (the `.tres`
+file with the same name). Open it in Godot to change it: double-click the
+`.tres`, then use the **TileSet** panel at the bottom. **Physics** is the
+collision shape (walls, floors, planks; a plank's shape is marked *one way*).
+**Custom Data > hazard** marks tiles that hurt the hero. To add a tile, make
+the sheet 16 pixels wider, draw the tile, and add it in the TileSet panel.
+
+**The font.** `pixel_font_5x7.png` holds the characters from space to `_` in
+the order of the ASCII table, 16 per row, each in a 6 x 8 cell. Small letters
+are shown as capitals. Redraw a character in its cell to change it.
+
+## 12. How a room is built
+
+Every room is one scene in `src/world/` whose top node uses
+`src/world/room.gd`. Its file name ends in `_top` for a top-down room or
+`_side` for a side-view room (with gravity and jumping). Inside:
+
+| Node | What it is |
+|---|---|
+| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color** |
+| `Background` | only in side-view rooms: a TileMapLayer with tiles far behind, no collision |
+| `Tiles` | the TileMapLayer you paint walls, floors and hazards on. The camera stays inside the painted area |
+| `Entries` | one Marker2D per way in, named in PascalCase (`Start`, `West`, `Cave`). The hero appears there, standing on that point |
+| `Exits` | one Area2D per way out, using `src/world/room_exit.gd`, with a rectangle CollisionShape2D over the way out. **Target Room** is the scene to go to, **Target Entry** the name of a Marker2D in that room |
+| `Actors` | enemies, chests, signs, trees, pickups. Drag scenes from `src/entities/` into it. It sorts by height, so the hero walks behind trees |
+
+Rules that keep rooms working:
+
+- Put each entry point at least two tiles away from the exits of its own
+  room, so the hero does not walk straight back out.
+- Chests (**Chest Id**), crystals (**Barrier Id**) and heart containers
+  (**Pickup Id**) each need a name no other one uses. GameState remembers
+  them by that name, so an opened chest stays open.
+- In side-view rooms, put enemies and chests on top of a floor tile.
+
+**A new room:** in the FileSystem dock, right-click a room of the same view
+and choose **Duplicate**, give it a name ending in `_top.tscn` or
+`_side.tscn` (for example `cave_02_lake_side.tscn`), change the Display Name, repaint the Tiles, and move the
+entries and exits. Then add an exit to it from an existing room, and an exit
+back. Finally add its path to the `ROOMS` list at the top of
+`tests/run_tests.gd`: the game tests then check that its entry points are not
+inside walls and that its exits lead to real rooms and entry points.

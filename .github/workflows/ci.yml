@@ -9,8 +9,10 @@
 #   godot     the real Godot engine (exact version from the file .godot-version)
 #             imports the project, loads every script / scene / resource,
 #             starts the game for a moment, exports it and starts the exported
-#             game (tools/godot_check.sh). It then proves that this check
-#             really catches broken files (tools/godot_check_selftest.sh).
+#             game (tools/godot_check.sh). Then the game tests play the game
+#             (tools/godot_tests.sh), the self-test proves that the engine
+#             check really catches broken files (tools/godot_check_selftest.sh),
+#             and screenshots of every room are saved as an artifact.
 #
 # The same checks run on your own computer with:  tools/check_all.sh
 name: CI

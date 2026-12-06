@@ -159,9 +159,13 @@ func test_chest_gives_the_sword() -> void:
 	_check(chest != null and not chest.opened, "the village has a closed chest")
 	if chest == null:
 		return
-	game.player.position = chest.position + Vector2(0, 14)
-	await _frames(5)
-	_check(chest.opened, "walking into the chest opens it")
+	# Start just below the chest and walk up into it, as a player would.
+	game.player.position = chest.position + Vector2(0, 24)
+	await _frames(1)
+	Input.action_press(&"move_up")
+	var opened := await _wait_until(func() -> bool: return chest.opened, 60)
+	Input.action_release(&"move_up")
+	_check(opened, "walking into the chest opens it")
 	_check(GameState.has_item(Items.SWORD), "the village chest gives the sword")
 	_check(game.get_hud().current_message().contains("SWORD"), "a message names the sword")
 
@@ -177,7 +181,10 @@ func test_sword_defeats_an_enemy() -> void:
 	game.player.facing = Vector2.RIGHT
 	await _frames(1)
 	game.player.start_attack()
-	var gone := await _wait_until(func() -> bool: return not is_instance_valid(walker), 60)
+	# Wait on the enemy's id number, not the enemy itself: a lambda that holds
+	# a node prints an engine error once that node is freed.
+	var walker_id := walker.get_instance_id()
+	var gone := await _wait_until(func() -> bool: return not is_instance_id_valid(walker_id), 60)
 	_check(gone, "one sword hit defeats an enemy with one heart")
 
 
