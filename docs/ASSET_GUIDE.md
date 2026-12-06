@@ -351,14 +351,15 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
 | `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
-| `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` and `bow.png` are kept but not used: the hero's frames show his sword and bow |
+| `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` (the crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show his sword and bow |
 | `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
 | `sprites/objects/spikes.png` | drawn for the game in grey steel (your first sheet had red spikes), so it never looks like lava | metal spike traps |
 | `tilesets/overworld/overworld_top.png`, `tilesets/caves/cave_side.png` | redrawn for the game at full 32-pixel detail from your tiles (same colours and the same layout as before) | every floor, wall, pond and decoration outdoors and in the cave |
 | `tilesets/interiors/interior_top.png` | drawn for the game at 32 pixels in your browns | floors, walls and furniture inside houses |
 | `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder, twice the size | objects in the rooms |
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
-| `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
+| `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
+| `ui/icons/icon_sword.png` (10 x 10) | drawn for the game: the crystal blade | the sword in the HUD and above the chest that holds it |
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
 | `ui/icons/cursor_crosshair.png` (13 x 13) | drawn for the game | the mouse pointer; the game draws it as big as its pixels on your screen, with the middle pixel as the point that aims |
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
@@ -391,7 +392,11 @@ them: `idle_down`, `idle_up`, `idle_side`, `walk_down`, `walk_up`,
 `walk_side`, `attack_down`, `attack_up`, `attack_side`, `shoot_down`,
 `shoot_up`, `shoot_side`, `jump_side`, `fall_side`. `_down` shows the hero's
 front (walking towards the screen), `_up` his back, `_side` his right side.
-Swings and shots play once; the others loop. The light blue water line over
+Swings and shots play once; the others loop. The sword in the swing frames is
+the crystal blade (pale cyan, gold crossguard, a cyan gem in the pommel); the
+crescent of light that follows a swing is drawn by
+`src/effects/sword_slash.gd` (code, not a picture), whose colours and size can be
+changed in its exported settings. The light blue water line over
 his legs while he wades is a shader (`assets/shaders/wading.gdshader`), not
 part of the pictures. The hero is 73 pixels tall; the Sprite node in
 `src/entities/player/player.tscn` has the Offset `(0, -46)`.
