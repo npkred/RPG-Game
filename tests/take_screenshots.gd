@@ -1,7 +1,8 @@
 extends Node
-## Takes pictures of the title screen, every room and the victory screen, to
-## look at the game without opening it. GitHub runs it after every push and
-## offers the pictures as a download called "screenshots" on the run's page.
+## Takes pictures of the title screen, the Controls menu, every room and the
+## victory screen, to look at the game without opening it. GitHub runs it after
+## every push and offers the pictures as a download called "screenshots" on the
+## run's page.
 ##
 ## Needs a real window (it does not work with --headless). Usage:
 ##   godot --path . res://tests/take_screenshots.tscn -- --out=/some/folder
@@ -34,6 +35,9 @@ func _take_all() -> void:
 	add_child(title)
 	await _frames(20)
 	await _save("01_title")
+	title.call(&"open_controls_menu")
+	await _frames(5)
+	await _save("02_controls_menu")
 	title.queue_free()
 
 	GameState.new_game()
@@ -46,7 +50,7 @@ func _take_all() -> void:
 	_game.show_victory_screen = false
 	add_child(_game)
 	await _frames(30)
-	await _save("02_village_start")
+	await _save("03_village_start")
 
 	GameState.give_item(Items.SWORD)
 	_game.player.position = Vector2(600, 400)
@@ -54,24 +58,24 @@ func _take_all() -> void:
 	await _frames(10)
 	_game.player.start_attack()
 	await _frames(4)
-	await _save("03_village_sword")
+	await _save("04_village_sword")
 
-	await _show_room(FIELDS, &"West", Vector2(520, 380), "04_fields")
+	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)
-	await _show_room(FIELDS, &"West", Vector2(1000, 380), "05_fields_crystals")
-	await _show_room(CAVE, &"Top", Vector2(112, 192), "06_cave_top")
-	await _show_room(CAVE, &"Top", Vector2(1200, 640), "07_cave_bottom")
-	await _show_room(LAIR, &"West", Vector2(160, 260), "08_lair_boss")
+	await _show_room(FIELDS, &"West", Vector2(1000, 380), "06_fields_crystals")
+	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
+	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
+	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)
-	await _show_room(COTTAGE, &"Door", Vector2(208, 200), "09_cottage")
-	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "10_storehouse")
+	await _show_room(COTTAGE, &"Door", Vector2(208, 200), "10_cottage")
+	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "11_storehouse")
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()
 	add_child(victory)
 	await _frames(10)
-	await _save("11_victory")
+	await _save("12_victory")
 	print("Screenshots saved in " + ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 

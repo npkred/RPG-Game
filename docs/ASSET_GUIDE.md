@@ -360,6 +360,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
 | `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
+| `ui/icons/cursor_crosshair.png` (13 x 13) | drawn for the game | the mouse pointer; the game draws it as big as its pixels on your screen, with the middle pixel as the point that aims |
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
 | `sprites/items/coin.png` | drawn for the game: 4 frames of 12 x 12 side by side (a spinning coin) | coins dropped by enemies |
 | `sprites/objects/padlock.png` | drawn for the game | the lock on a locked house door |

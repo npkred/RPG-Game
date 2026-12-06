@@ -7,6 +7,11 @@ extends CharacterBody2D
 ## through water. Hearts and items are kept in GameState, so they survive room
 ## changes.
 ##
+## Mouse: a click on the sword or bow button aims at the mouse pointer (the
+## sword in the nearest of four directions, arrows in one of eight). Keys and
+## gamepad buttons use the direction the hero faces. In top-down rooms the jump
+## button dashes. Walking into the corner of a wall slides the hero around it.
+##
 ## The pictures are animations in assets/sprites/player/hero_frames.tres, one
 ## set per direction: idle_down, idle_up, idle_side, walk_down, walk_up,
 ## walk_side, attack_down, attack_up, attack_side, shoot_down, shoot_up,
@@ -29,21 +34,28 @@ const NO_WATER_LINE := 100000.0
 ## In top-down rooms the water reaches this far up the hero (pixels above the
 ## feet).
 const WADING_DEPTH := 10.0
+## Walking into a wall corner that overlaps the hero by up to this many pixels
+## slides him past it.
+const CORNER_SLIDE := 9
+## How fast that slide is, in pixels per second.
+const CORNER_SLIDE_SPEED := 150.0
+## The middle of the hero's body, from his feet. Aiming starts here.
+const BODY_CENTRE := Vector2(0, -30)
 
 @export_group("Top-down rooms")
 ## Walking speed in pixels per second.
 @export var walk_speed: float = 150.0
 ## How fast the hero gets up to speed, and how fast he stops (pixels per
 ## second, per second). Lower = more slippery.
-@export var acceleration: float = 1400.0
-@export var friction: float = 1800.0
+@export var acceleration: float = 2600.0
+@export var friction: float = 3200.0
 
 @export_group("Side-view rooms")
 @export var run_speed: float = 160.0
-@export var ground_acceleration: float = 1800.0
-@export var ground_friction: float = 2200.0
-@export var air_acceleration: float = 1200.0
-@export var air_friction: float = 700.0
+@export var ground_acceleration: float = 2800.0
+@export var ground_friction: float = 3400.0
+@export var air_acceleration: float = 1800.0
+@export var air_friction: float = 1000.0
 ## Starting speed of a jump. Higher = higher jumps.
 @export var jump_speed: float = 480.0
 @export var gravity: float = 1100.0
@@ -75,10 +87,12 @@ const WADING_DEPTH := 10.0
 ## How long one sword swing lasts, in seconds.
 @export var attack_time: float = 0.22
 ## A small step forward at the start of a swing (top-down rooms).
-@export var attack_lunge_speed: float = 120.0
+@export var attack_lunge_speed: float = 80.0
+## Walking speed while swinging, as a part of the normal speed (top-down).
+@export_range(0.0, 1.0) var attack_move_factor: float = 0.55
 ## Seconds the whole game freezes when the sword hits something. Makes hits
 ## feel solid. 0 = off.
-@export var hit_stop_time: float = 0.05
+@export var hit_stop_time: float = 0.035
 ## Seconds between two arrows.
 @export var shoot_cooldown: float = 0.35
 ## Seconds the hero holds the bow out after a shot.
@@ -122,6 +136,8 @@ var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
 var _shake_timer: float = 0.0
 var _squash_tween: Tween = null
+# True when the last sword or bow press came from a mouse button.
+var _aim_with_mouse: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _top_down_shape: CollisionShape2D = $TopDownShape
@@ -151,6 +167,11 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"attack") or event.is_action_pressed(&"shoot"):
+		_aim_with_mouse = event is InputEventMouseButton
+
+
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
@@ -167,6 +188,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if side_view and is_on_floor() and not was_on_floor:
 		_on_landed(fall_speed)
+	_slide_around_corners(delta)
 	_handle_buttons()
 	_hit_with_sword()
 	_check_hazards()
@@ -237,22 +259,43 @@ func start_attack() -> void:
 	attacked.emit()
 
 
-## Shoots an arrow in the facing direction (needs the bow item).
-func shoot_arrow() -> void:
+## Shoots an arrow (needs the bow item): in the facing direction, or in
+## direction when one is given.
+func shoot_arrow(direction: Vector2 = Vector2.ZERO) -> void:
 	_shoot_timer = shoot_cooldown
+	var aim := facing if direction == Vector2.ZERO else direction.normalized()
 	var arrow := ARROW_SCENE.instantiate() as Arrow
-	arrow.direction = facing
+	arrow.direction = aim
 	if side_view:
 		# Side view: the arrow really flies at chest height.
-		arrow.position = position + Vector2(0, -44) + facing * 14.0
+		arrow.position = position + Vector2(0, -44) + aim * 14.0
 	else:
 		# Top-down: it flies along the ground, where the walls are, and is
 		# drawn at chest height.
-		arrow.position = position + Vector2(0, -8) + facing * 14.0
+		arrow.position = position + Vector2(0, -8) + aim * 14.0
 		arrow.visual_height = 34.0
 	get_parent().add_child(arrow)
 	_shoot_pose_timer = shoot_pose_time
 	arrow_shot.emit()
+
+
+## Swings the sword towards a point in the room (mouse aiming): in top-down
+## rooms in the nearest of the four directions, in side-view rooms left or
+## right.
+func attack_towards(target: Vector2) -> void:
+	_face_towards(target)
+	start_attack()
+
+
+## Shoots an arrow towards a point in the room (mouse aiming), in the nearest
+## of eight directions.
+func shoot_towards(target: Vector2) -> void:
+	var aim := target - (global_position + BODY_CENTRE)
+	if aim.length() < 1.0:
+		aim = facing
+	aim = Vector2.RIGHT.rotated(snappedf(aim.angle(), PI / 4.0))
+	_face_towards(target)
+	shoot_arrow(aim.round())
 
 
 ## A quick burst of speed in the direction held (or the facing direction).
@@ -356,7 +399,7 @@ func _top_down_movement(delta: float) -> void:
 	var direction := _input_vector()
 	var top_speed := walk_speed * _speed_factor()
 	if _attack_timer > 0.0:
-		top_speed *= 0.25
+		top_speed *= attack_move_factor
 	else:
 		_update_facing(direction)
 	var rate := acceleration if direction != Vector2.ZERO else friction
@@ -446,7 +489,11 @@ func _update_facing(direction: Vector2) -> void:
 func _handle_buttons() -> void:
 	if not input_enabled or _knockback_timer > 0.0:
 		return
-	if Input.is_action_just_pressed(&"dash") and _can_dash():
+	# In top-down rooms there is nothing to jump on, so jump dashes too.
+	var dash_pressed := Input.is_action_just_pressed(&"dash")
+	if not side_view and Input.is_action_just_pressed(&"jump"):
+		dash_pressed = true
+	if dash_pressed and _can_dash():
 		start_dash()
 		return
 	if _dash_timer > 0.0:
@@ -458,10 +505,66 @@ func _handle_buttons() -> void:
 			_attack_queued = true
 		return
 	if Input.is_action_just_pressed(&"attack") and GameState.has_item(Items.SWORD):
-		start_attack()
+		if _aim_with_mouse:
+			attack_towards(get_global_mouse_position())
+		else:
+			start_attack()
 	elif Input.is_action_just_pressed(&"shoot") and GameState.has_item(Items.BOW):
 		if _shoot_timer <= 0.0:
-			shoot_arrow()
+			if _aim_with_mouse:
+				shoot_towards(get_global_mouse_position())
+			else:
+				shoot_arrow()
+
+
+func _face_towards(target: Vector2) -> void:
+	var aim := target - (global_position + BODY_CENTRE)
+	if side_view:
+		if absf(aim.x) > 0.5:
+			facing = Vector2(signf(aim.x), 0.0)
+	elif aim.length() > 0.5:
+		if absf(aim.x) >= absf(aim.y):
+			facing = Vector2(signf(aim.x), 0.0)
+		else:
+			facing = Vector2(0.0, signf(aim.y))
+
+
+# Corner correction: when the hero walks (or jumps) into the corner of a wall
+# that only overlaps him by a few pixels, he slides past it instead of
+# getting stuck. Top-down: for straight left/right/up/down walking. Side view:
+# for jumps that hit the edge of a ceiling, and jumps that just miss a ledge.
+func _slide_around_corners(delta: float) -> void:
+	if get_slide_collision_count() == 0 or _knockback_timer > 0.0:
+		return
+	var push := Vector2.ZERO
+	if side_view:
+		if velocity.y < 0.0 and is_on_ceiling():
+			push = Vector2.UP
+		elif not is_on_floor() and is_on_wall() and _input_vector().x != 0.0:
+			push = Vector2(signf(_input_vector().x), 0.0)
+	else:
+		var direction := _input_vector()
+		if absf(direction.x) < 0.2 and direction.y != 0.0:
+			push = Vector2(0.0, signf(direction.y))
+		elif absf(direction.y) < 0.2 and direction.x != 0.0:
+			push = Vector2(signf(direction.x), 0.0)
+	if push == Vector2.ZERO or not test_move(global_transform, push * 2.0):
+		return
+	# Side view walls: only step up over a ledge, never down.
+	var sideways := Vector2(absf(push.y), absf(push.x))
+	var signs: Array[float] = [-1.0, 1.0]
+	if side_view and push.y == 0.0:
+		signs = [-1.0]
+	for amount: int in range(1, CORNER_SLIDE + 1):
+		for side: float in signs:
+			var offset := sideways * side * amount
+			if test_move(global_transform, offset):
+				continue
+			if test_move(global_transform.translated(offset), push * 2.0):
+				continue
+			var step := minf(float(amount), CORNER_SLIDE_SPEED * delta)
+			global_position += sideways * side * step
+			return
 
 
 func _can_dash() -> bool:

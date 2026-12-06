@@ -1,8 +1,9 @@
 extends Node
 ## Plays the real game without a window and checks the main features: moving,
-## dashing, chests and their items, the shop, potions, the sword, the bow, room
-## exits, house doors and locks, lava, spikes, water, cave platforming, the
-## boss, game over, pausing, and that every room is wired up correctly.
+## dashing, sliding around corners, mouse aiming, chests and their items, the
+## shop, potions, the sword, the bow, room exits, house doors and locks, lava,
+## spikes, water, cave platforming, the boss, game over, pausing, the Controls
+## menu, and that every room is wired up correctly.
 ##
 ## Run it with tools/godot_tests.sh (GitHub runs it after every push).
 ## Each test prints PASS or FAIL. The last line sums up; the exit code is 0
@@ -27,6 +28,8 @@ const ACTIONS := [
 const TIMEOUT_FRAMES := 600
 ## Size of one tile in pixels. Positions below are written in tiles.
 const T := 32
+## Device number of the keyboard, for made-up key presses.
+const KEYBOARD := 16
 
 var game: Game = null
 var _passed: int = 0
@@ -42,13 +45,16 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	print("Game tests (tests/run_tests.tscn)")
+	# The starting buttons, even if the player changed theirs (their saved
+	# choices in user://controls.cfg stay as they are).
+	InputMap.load_from_project_settings()
 	var tests: Array[Callable] = [
 		test_rooms_are_wired_correctly,
-		test_title_and_victory_screens_load,
+		test_menus_and_screens_load,
 		test_new_game_starts_in_the_village,
 		test_hero_walks_in_top_down_rooms,
 		test_chests_give_items,
-		test_sword_defeats_an_enemy,
+		test_sword_and_mouse_aiming,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
 		test_message_box_never_hides_the_hero,
@@ -121,13 +127,16 @@ func test_rooms_are_wired_correctly() -> void:
 		room.free()
 
 
-func test_title_and_victory_screens_load() -> void:
+func test_menus_and_screens_load() -> void:
 	var title := (load(TITLE_SCENE) as PackedScene).instantiate()
 	add_child(title)
 	await _frames(2)
 	var title_text := title.get_node(^"Title") as PixelText
 	var project_name := str(ProjectSettings.get_setting("application/config/name"))
 	_check(title_text.text == project_name, "the title screen shows the project name")
+	var controls_text := (title.get_node(^"Controls") as PixelText).text
+	_check(controls_text.contains("LEFT CLICK"), "the title names the mouse buttons")
+	await _check_controls_menu(title.call(&"open_controls_menu") as ControlsMenu)
 	title.queue_free()
 	var victory := (load(VICTORY_SCENE) as PackedScene).instantiate()
 	add_child(victory)
@@ -186,6 +195,22 @@ func test_hero_walks_in_top_down_rooms() -> void:
 	var dashed := game.player.position.x - dash_start
 	_check(dashing, "pressing dash starts a dash")
 	_check(dashed > 50.0, "a dash covers ground quickly (moved %.1f px)" % dashed)
+	# In top-down rooms the jump button dashes too.
+	await _frames(40)
+	Input.action_press(&"jump")
+	dashing = await _wait_until(func() -> bool: return game.player.is_dashing(), 10)
+	Input.action_release(&"jump")
+	_check(dashing, "in top-down rooms, jump dashes")
+	# Corner sliding: walking up a little to the side of the gap into the old
+	# ruins slides the hero around the wall corner and through the gap.
+	await _frames(30)
+	game.player.position = Vector2(229, 288)
+	await _frames(1)
+	Input.action_press(&"move_up")
+	await _frames(40)
+	Input.action_release(&"move_up")
+	var y := game.player.position.y
+	_check(y < 245.0, "walking into a wall corner slides around it (y = %.1f)" % y)
 
 
 func test_chests_give_items() -> void:
@@ -229,7 +254,7 @@ func test_chests_give_items() -> void:
 	_check(GameState.coins == 5, "the potion costs 20 coins (coins: %d)" % GameState.coins)
 
 
-func test_sword_defeats_an_enemy() -> void:
+func test_sword_and_mouse_aiming() -> void:
 	await _start_game(VILLAGE, &"Start")
 	GameState.give_item(Items.SWORD)
 	var walker := WALKER_SCENE.instantiate() as AlienWalker
@@ -245,6 +270,31 @@ func test_sword_defeats_an_enemy() -> void:
 	var walker_id := walker.get_instance_id()
 	var gone := await _wait_until(func() -> bool: return not is_instance_id_valid(walker_id), 60)
 	_check(gone, "one sword hit defeats an enemy with one heart")
+	# Mouse aiming: a click swings towards the mouse pointer, here at an enemy
+	# on the left of the hero, who faces right.
+	await _frames(20)
+	walker = WALKER_SCENE.instantiate() as AlienWalker
+	walker.max_health = 1
+	walker.heart_drop_chance = 0.0
+	walker.position = game.player.position + Vector2(-18, 0)
+	game.room.add_actor(walker)
+	await _frames(1)
+	game.player.attack_towards(walker.global_position + Vector2(0, -20))
+	_check(game.player.facing == Vector2.LEFT, "a swing aimed to the left faces left")
+	walker_id = walker.get_instance_id()
+	gone = await _wait_until(func() -> bool: return not is_instance_id_valid(walker_id), 60)
+	_check(gone, "a swing aimed at an enemy defeats it")
+	# The bow aims in eight directions: up and to the right here.
+	GameState.give_item(Items.BOW)
+	game.player.shoot_towards(game.player.global_position + Vector2(100, -130))
+	var arrow: Arrow = null
+	for node: Node in game.player.get_parent().get_children():
+		if node is Arrow:
+			arrow = node as Arrow
+	_check(arrow != null, "a shot aimed with the mouse fires an arrow")
+	if arrow != null:
+		var aim := arrow.direction
+		_check(aim.x > 0.6 and aim.y < -0.6, "the arrow flies up and right (%s)" % aim)
 
 
 func test_exits_and_doors_lead_to_other_rooms() -> void:
@@ -462,6 +512,10 @@ func test_pause_stops_the_world() -> void:
 	game.toggle_pause()
 	_check(get_tree().paused, "pausing pauses the game")
 	_check(game.get_hud().current_big_text() == "PAUSED", "PAUSED is shown")
+	var menu := game.open_controls_menu()
+	_check(menu != null, "the Controls menu opens while paused")
+	menu.close()
+	await _frames(1)
 	var before := game.player.position
 	Input.action_press(&"move_right")
 	await _frames(10)
@@ -580,6 +634,52 @@ func _check_exit(path: String, room_exit: RoomExit, entries: Array[Node]) -> voi
 	for marker: Node in entries:
 		var spot := (marker as Node2D).position
 		_check(not zone.has_point(spot), "%s is too close to entry %s" % [label, marker.name])
+
+
+# Changes buttons in the Controls menu, the way a player would, then puts
+# everything back.
+func _check_controls_menu(menu: ControlsMenu) -> void:
+	var saved := ConfigFile.new()
+	var had_saved_file := saved.load(Controls.SAVE_PATH) == OK
+	await _frames(1)
+	_check(menu.row_text(&"attack").contains("LEFT CLICK"), "the menu lists the sword buttons")
+	# Down to the SWORD row, Enter, then the new key.
+	for _i: int in Controls.ACTIONS.find(&"attack"):
+		_press_key(KEY_DOWN)
+	_press_key(KEY_ENTER)
+	_press_key(KEY_Q)
+	_check(menu.row_text(&"attack").contains("Q"), "Enter, then Q, makes Q a sword button")
+	_check(Controls.describe(&"attack", 3).contains("Q"), "the new button works for the sword")
+	var taken := Controls.rebind(&"jump", 1, _key(KEY_Q))
+	_check(taken == &"attack", "a button given to another action is taken away")
+	_check(not Controls.describe(&"attack", 3).contains("Q"), "the sword lost that button")
+	_check(FileAccess.file_exists(Controls.SAVE_PATH), "changed buttons are saved")
+	_press_key(KEY_R)
+	_check(Controls.describe(&"jump") == "SPACE OR Z", "R puts every button back")
+	_check(not FileAccess.file_exists(Controls.SAVE_PATH), "R removes the saved buttons")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(menu), "Esc closes the Controls menu")
+	if had_saved_file:
+		saved.save(Controls.SAVE_PATH)
+
+
+func _key(code: Key) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.physical_keycode = code
+	key.device = KEYBOARD
+	key.pressed = true
+	return key
+
+
+# A key press and release, sent to the game as if typed.
+func _press_key(code: Key) -> void:
+	var key := _key(code)
+	get_viewport().push_input(key)
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	get_viewport().push_input(release)
 
 
 func _check_door(path: String, house: House) -> void:

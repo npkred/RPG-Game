@@ -59,7 +59,7 @@ item_id = &"sword"
 
 [node name="HintSign" parent="Actors" instance=ExtResource("5_sign")]
 position = Vector2(256, 424)
-message = "WELCOME, HERO! MOVE WITH WASD\nOR THE ARROW KEYS. A CHEST WAITS\nIN THE OLD RUINS TO THE NORTH."
+message = "WELCOME, HERO! MOVE WITH {move}.\nA CHEST WAITS IN THE OLD RUINS\nTO THE NORTH."
 
 [node name="HintSign2" parent="Actors" instance=ExtResource("5_sign")]
 position = Vector2(1136, 350)

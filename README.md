@@ -34,14 +34,34 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 
 ## How to play
 
-| Action | Keyboard | Gamepad |
+| Action | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Move | WASD or the arrow keys | D-pad or left stick |
-| Jump (side-view rooms only) | Space or Z | A |
+| Jump (side-view rooms; in top-down rooms it dashes) | Space or Z | A |
 | Dash (a quick dodge; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
-| Swing the sword | J or X | X |
-| Shoot an arrow | K or C | B |
+| Swing the sword | Left click, J or X | X |
+| Shoot an arrow | Right click, K or C | B |
 | Pause | Esc or P | Start |
+| Controls menu (on the title screen and while paused) | C | |
+| Full screen on or off | F11 or Alt+Enter | |
+
+With the mouse, the sword swings towards the crosshair (in the nearest of the
+four directions; left or right in side-view rooms) and arrows fly towards it
+(in one of eight directions). Keys and gamepad buttons use the direction the
+hero faces. Walking into the corner of a wall slides the hero around it, and a
+jump that clips the edge of a ceiling or just misses a ledge is nudged past
+it.
+
+**Changing the buttons:** press C on the title screen or in the pause menu.
+Choose a box with the arrow keys or the mouse, press Enter (or click), then
+press the new key or mouse button. Each action can have three. Delete clears a
+box, R puts every button back as it was at the start, Esc goes back. Your
+choices are saved on your computer (in Godot's `user://` folder, file
+`controls.cfg`) and kept for the next game, and so is full screen
+(`settings.cfg`). The starting buttons are the Input Map in Project Settings.
+Signs and item messages always name your own buttons: in a sign's message,
+write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
+in the buttons.
 
 The sword and the bow have to be found first. A short walkthrough of what is
 there so far:
@@ -86,9 +106,11 @@ hearts. Items, coins, opened chests and doors, and broken crystals stay.
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `heart_container`) and Amount |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
 | Items and their messages | `src/core/items.gd` |
+| Button names, changing buttons, saving them | `src/core/controls.gd` |
+| Full screen, crosshair pointer | `src/autoload/settings.gd` |
 | Hearts at the start, coins, keys, potions, saved progress during a game | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
-| Title screen, HUD, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| Title screen, HUD, Controls menu, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the
 hero posed into animation frames, the monsters enlarged to match the hero) and

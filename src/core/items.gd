@@ -57,9 +57,11 @@ static func icon(item_id: StringName) -> Texture2D:
 static func found_message(item_id: StringName, amount: int = 1) -> String:
 	match item_id:
 		SWORD:
-			return "YOU FOUND A SWORD!\nPRESS J OR X TO SWING IT."
+			return Controls.fill_in("YOU FOUND A SWORD!\nPRESS {attack} TO SWING IT.")
 		BOW:
-			return "YOU FOUND A BOW!\nPRESS K OR C TO SHOOT.\nARROWS SHATTER CRYSTALS."
+			return Controls.fill_in(
+				"YOU FOUND A BOW!\nPRESS {shoot} TO SHOOT.\nARROWS SHATTER CRYSTALS."
+			)
 		COINS:
 			return "YOU FOUND %d COINS!" % amount
 		KEY:

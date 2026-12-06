@@ -9,6 +9,7 @@ signal room_loaded(room: Room)
 signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
+const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
 ## Seconds the screen takes to go dark (and bright again) between rooms.
 const FADE_TIME := 0.15
@@ -30,6 +31,7 @@ var player: Player = null
 var _changing_room: bool = false
 var _game_over_running: bool = false
 var _victory_running: bool = false
+var _controls_menu: ControlsMenu = null
 
 @onready var _world: Node2D = $World
 @onready var _hud: Hud = $Hud
@@ -46,17 +48,30 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _controls_menu != null:
+		return
 	if event.is_action_pressed(&"pause") and not _changing_room:
 		toggle_pause()
+	elif get_tree().paused and Controls.opens_menu(event):
+		open_controls_menu()
 
 
 func toggle_pause() -> void:
 	var tree := get_tree()
 	tree.paused = not tree.paused
 	if tree.paused:
-		_hud.show_big_text("PAUSED")
+		_show_pause_text()
 	else:
 		_hud.hide_big_text()
+
+
+## Opens the Controls menu (while the game is paused).
+func open_controls_menu() -> ControlsMenu:
+	if _controls_menu == null:
+		_controls_menu = CONTROLS_MENU.instantiate() as ControlsMenu
+		_controls_menu.closed.connect(_on_controls_menu_closed)
+		add_child(_controls_menu)
+	return _controls_menu
 
 
 ## Replaces the current room at once. Most code should call
@@ -95,6 +110,18 @@ func get_hud() -> Hud:
 ## True while a room change, game over or victory is still playing out.
 func is_busy() -> bool:
 	return _changing_room or _game_over_running or _victory_running
+
+
+func _show_pause_text() -> void:
+	var resume := Controls.describe(&"pause", 1)
+	_hud.show_big_text("PAUSED", "C: CONTROLS   %s: RESUME" % resume)
+
+
+func _on_controls_menu_closed() -> void:
+	_controls_menu = null
+	_hud.refresh_key_labels()
+	if get_tree().paused:
+		_show_pause_text()
 
 
 func _on_room_change_requested(room_path: String, entry_name: StringName) -> void:

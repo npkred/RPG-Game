@@ -50,7 +50,7 @@ y_sort_enabled = true
 
 [node name="HintSign" parent="Actors" instance=ExtResource("4_sign")]
 position = Vector2(136, 192)
-message = "JUMP WITH SPACE OR Z. HOLD IT\nLONGER TO JUMP HIGHER. YOU CAN\nJUMP UP THROUGH WOODEN PLANKS."
+message = "JUMP WITH {jump}. HOLD IT\nLONGER TO JUMP HIGHER. YOU CAN\nJUMP UP THROUGH WOODEN PLANKS."
 
 [node name="Chest" parent="Actors" instance=ExtResource("5_chest")]
 position = Vector2(1136, 640)

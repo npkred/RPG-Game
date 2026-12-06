@@ -12,6 +12,10 @@ const SLOT_SIZE := Vector2(14, 14)
 const SWORD_SLOT := Vector2(284, 3)
 const BOW_SLOT := Vector2(302, 3)
 
+# The item pictures, kept here: a picture loaded only for one draw call is
+# freed before the screen is drawn, and then shows as a white box.
+var _icons: Dictionary[StringName, Texture2D] = {}
+
 
 func _draw() -> void:
 	for i: int in GameState.max_health:
@@ -28,4 +32,6 @@ func _draw_slot(corner: Vector2, item_id: StringName) -> void:
 	draw_rect(box, Color(0, 0, 0, 0.6))
 	draw_rect(box, Color(1, 1, 1, 0.5), false, 1.0)
 	if GameState.has_item(item_id):
-		draw_texture(Items.icon(item_id), corner + Vector2(2, 2))
+		if not _icons.has(item_id):
+			_icons[item_id] = Items.icon(item_id)
+		draw_texture(_icons[item_id], corner + Vector2(2, 2))

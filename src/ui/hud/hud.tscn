@@ -47,14 +47,16 @@ script = ExtResource("3_text")
 text = "0"
 
 [node name="SwordKey" type="Node2D" parent="."]
-position = Vector2(289, 19)
+position = Vector2(290, 24)
 script = ExtResource("3_text")
-text = "J"
+text = "LMB"
+centered = true
 
 [node name="BowKey" type="Node2D" parent="."]
-position = Vector2(307, 19)
+position = Vector2(310, 24)
 script = ExtResource("3_text")
-text = "K"
+text = "RMB"
+centered = true
 
 [node name="RoomName" type="Node2D" parent="."]
 position = Vector2(160, 30)
@@ -81,6 +83,13 @@ position = Vector2(160, 86)
 script = ExtResource("3_text")
 text = "BIG TEXT"
 centered = true
+
+[node name="BigHint" type="Node2D" parent="."]
+position = Vector2(160, 102)
+script = ExtResource("3_text")
+text = "HINT"
+centered = true
+color = Color(0.85, 0.85, 0.95, 1)
 
 [node name="Fade" type="ColorRect" parent="."]
 layout_mode = 3
