@@ -1,6 +1,6 @@
 extends Node
 ## Plays the real game without a window and checks the main features: moving,
-## chests, the sword, the bow, room exits, hazards, cave platforming, the boss,
+## chests, the sword, the bow, room exits, hazards, water, cave platforming, the boss,
 ## game over, pausing, and that every room is wired up correctly.
 ##
 ## Run it with tools/godot_tests.sh (GitHub runs it after every push).
@@ -48,6 +48,7 @@ func _run_all() -> void:
 		test_messages_stay_in_their_room,
 		test_message_box_never_hides_the_hero,
 		test_thorns_hurt_in_top_down_rooms,
+		test_water_stops_the_hero,
 		test_crystal_needs_arrows,
 		test_cave_has_gravity_and_jumping,
 		test_planks_can_be_jumped_through,
@@ -238,6 +239,20 @@ func test_thorns_hurt_in_top_down_rooms() -> void:
 		GameState.health == 2, "stepping on thorns costs a heart (hearts: %d)" % GameState.health
 	)
 	_check(game.player.is_invincible(), "the hero blinks (cannot be hurt) right after a hit")
+
+
+func test_water_stops_the_hero() -> void:
+	await _start_game(VILLAGE, &"Start")
+	_remove_enemies()
+	# Two tiles above the pond (its top row of water is tile row 15).
+	game.player.position = Vector2(17 * 16 + 8, 13 * 16 + 12)
+	await _frames(1)
+	Input.action_press(&"move_down")
+	await _frames(40)
+	Input.action_release(&"move_down")
+	var y := game.player.position.y
+	_check(y > 15 * 16 - 4, "the hero walks down to the shore (feet at y = %.1f)" % y)
+	_check(y < 15 * 16 + 6, "the water stops the hero at the shore (feet at y = %.1f)" % y)
 
 
 func test_crystal_needs_arrows() -> void:

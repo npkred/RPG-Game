@@ -427,6 +427,7 @@ by pressing the same buttons a player would, and checks the result:
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
 | thorns hurt in top-down rooms, goo hurts in side-view rooms |
+| water stops the hero at the shore |
 | a sword cannot break the crystals, arrows can |
 | the cave has gravity, the hero can jump, and jumps up through planks |
 | the cave chest gives the bow |

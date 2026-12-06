@@ -343,12 +343,12 @@ picks up the change by itself.
 | Picture | From | Used for |
 |---|---|---|
 | `sprites/player/hero_idle.png`, `hero_run.png`, `hero_jump.png`, `hero_fall.png`, `hero_attack_side.png`, `hero_attack_up.png`, `hero_attack_down.png`, `hero_shoot.png` | your updated sheet: the blue-haired hero, posed frame by frame | the hero's animations (see below) |
-| `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your first sheet, enlarged to twice the size to match the hero | the four enemies |
+| `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
 | `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
 | `sprites/weapons/sword.png`, `bow.png`, `arrow.png` | your sheet | the sword swing, the arrow |
-| `sprites/objects/chest.png`, `spikes.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheet | objects in the rooms |
-| `tilesets/...`: grey stone, mossy stone, alien brick, thorns, blue goo | your first sheet | walls and hazards |
-| `tilesets/overworld/overworld_top.png`: grass, stone path, grass with a dirt edge | your updated sheet | village floors |
+| `sprites/objects/chest.png`, `spikes.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one) | objects in the rooms |
+| `tilesets/...`: grey stone, mossy stone, alien brick, thorns | your first sheet | walls and hazards |
+| `tilesets/...`: blue goo, grass, stone path, grass with a dirt edge, water with a dirt or grass shore | your updated sheet | goo, village floors, ponds |
 | `tilesets/...`: flowers, pink and blue corrupted ground, planks, cave background | placeholder | floors and platforms |
 | `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder | objects in the rooms |
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png` (twice the size), `sprites/effects/hit_spark.png` | placeholder | pickups, enemy shots, hit effect |
@@ -384,7 +384,7 @@ them: `idle`, `run`, `jump`, `fall`, `attack_side`, `attack_up`,
 
 | Sheet | Tiles, from left to right |
 |---|---|
-| `tilesets/overworld/overworld_top.png` | 0 grass, 1 grass with flowers, 2 stone path, 3 mossy stone wall, 4 grey stone wall, 5 blue goo (blocks), 6 pink corrupted ground, 7 blue corrupted ground, 8 alien brick wall, 9 thorns (hurts), 10 to 18 grass with a dirt edge, a 3 x 3 square in reading order: 10 top-left, 11 top, 12 top-right, 13 left, 14 middle, 15 right, 16 bottom-left, 17 bottom, 18 bottom-right (the dirt is on the side the name says; put them around grass that meets a path) |
+| `tilesets/overworld/overworld_top.png` | 0 grass, 1 grass with flowers, 2 stone path, 3 mossy stone wall, 4 grey stone wall, 5 blue goo (blocks), 6 pink corrupted ground, 7 blue corrupted ground, 8 alien brick wall, 9 thorns (hurts), 10 to 18 grass with a dirt edge, a 3 x 3 square in reading order: 10 top-left, 11 top, 12 top-right, 13 left, 14 middle, 15 right, 16 bottom-left, 17 bottom, 18 bottom-right (the dirt is on the side the name says; put them around grass that meets a path), 19 to 27 water with a dirt shore and 28 to 36 water with a grass shore, each a 3 x 3 square in the same order (the water part blocks the hero, the shore does not) |
 | `tilesets/caves/cave_side.png` | 0 grey stone, 1 mossy stone, 2 alien brick (all three solid), 3 wooden plank (can be jumped through from below), 4 cave wall and 5 dark stone (background, no collision), 6 thorns and 7 blue goo (hurt) |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`
