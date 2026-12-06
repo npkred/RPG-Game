@@ -157,6 +157,16 @@ func test_hero_walks_in_top_down_rooms() -> void:
 	await _frames(10)
 	Input.action_release(&"move_up")
 	_check(game.player.facing == Vector2.UP, "the hero faces up after walking up")
+	# Bushes (like the other solid decoration tiles) stop the hero. This one
+	# stands left of the pond, in tile (13, 16).
+	game.player.position = Vector2(12.2 * T, 16.6 * T)
+	await _frames(1)
+	Input.action_press(&"move_right")
+	await _frames(30)
+	Input.action_release(&"move_right")
+	var x := game.player.position.x
+	_check(x > 12.2 * T + 8, "the hero walks up to the bush (x = %.1f)" % x)
+	_check(x < 13 * T - 2, "the bush stops the hero (x = %.1f)" % x)
 
 
 func test_chest_gives_the_sword() -> void:

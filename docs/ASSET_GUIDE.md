@@ -357,6 +357,7 @@ you like.
 | `tilesets/...`: grey stone, mossy stone, alien brick | your first sheet, twice the size | walls |
 | `tilesets/...`: lava | your water tile's swirls recoloured orange and yellow, with dark crust; the side-view one has a bright surface on top | lava (hurts) |
 | `tilesets/...`: water, grass, stone path, grass with a dirt edge, water with a dirt or grass shore | your updated sheet, twice the size | water, village floors, ponds |
+| `tilesets/...`: the extra rows (bushes, fences, bridges, farm field, crates, alien plates and pods; cave crystals, earth, metal grate, torches, stalactites and more) | drawn for the game at 16 pixels with colours from your tiles, then doubled | decorations in every room |
 | `tilesets/...`: flowers, pink and blue corrupted ground, planks, cave background | placeholder, twice the size | floors and platforms |
 | `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder, twice the size | objects in the rooms |
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
@@ -391,12 +392,14 @@ them: `idle`, `run`, `jump`, `fall`, `attack_side`, `attack_up`,
 **The tile sheets.** Each tile is 32 x 32 pixels. Right now they are your
 16-pixel tiles with every pixel doubled, ready to be redrawn with more detail
 in Aseprite or another pixel editor: turn on a 32 x 32 grid there and keep
-every tile inside its square.
+every tile inside its square. The lower rows (overworld rows 5 and 6, cave
+rows 2 and 3) are extra tiles drawn for the game in the same style and only
+with colours from your tiles; redraw them too if you like.
 
 | Sheet | Layout |
 |---|---|
-| `tilesets/overworld/overworld_top.png` (320 x 128, a grid of 10 x 4 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts |
-| `tilesets/caves/cave_side.png` (256 x 32, one row) | grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), lava (hurts), water (safe: the hero sinks to the bottom of a pool and walks on) |
+| `tilesets/overworld/overworld_top.png` (320 x 192, a grid of 10 x 6 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts. Row 5: dirt, tall grass, bush, rock, tree stump, wooden fence (left-right), wooden fence (up-down), fence post, wooden bridge (left-right), wooden bridge (up-down). Row 6: lily pads, red and yellow flowers, wooden floor, stone floor, farm field, crate, alien floor plate, alien vent, alien crystals, alien pod. Solid (the hero cannot walk through): bush, rock, stump, the fences, crate, alien crystals, alien pod |
+| `tilesets/caves/cave_side.png` (256 x 96, a grid of 8 x 3 tiles) | Row 1: grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), lava with its surface (hurts), water (safe: the hero sinks to the bottom of a pool and walks on). Row 2: stone with moss on top, stone with crystals, earth, earth with grass on top (all four solid), metal grate (can be jumped through from below, like the plank), crate (solid), water surface (the top of a pool: safe), deep lava without a surface (hurts). Row 3, background pictures for the Background layer (no collision): stalactites, stalagmites, glowing crystals, mushrooms, torch, wooden beam (up-down), wooden beam (left-right), alien symbol |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`
 file with the same name). Open it in Godot to change it: double-click the
