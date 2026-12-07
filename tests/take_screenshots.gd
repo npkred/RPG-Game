@@ -1,6 +1,6 @@
 extends Node
 ## Takes pictures of the title screen, the Controls menu, every room, the
-## pause menu, the map, a conversation, a bomb, the portal, the final boss and
+## pause menu, the map, the QUESTS page, a conversation, a bomb, the portal, the final boss and
 ## the victory screen, to look at the game without opening it. GitHub runs it
 ## after every push and offers the pictures as a download called
 ## "screenshots" on the run's page.
@@ -88,6 +88,9 @@ func _take_all() -> void:
 	# Under the brick shelf: the spider over the bow chest drops on the hero.
 	await _show_room(CAVE, &"Top", Vector2(1110, 640), "39_cave_spider")
 	await _show_map("08b_map_early")
+	GameState.set_flag(&"goat_asked")
+	GameState.set_flag(&"shell_asked")
+	await _show_map("40_journal", true)
 	await _show_room(SHRINE, &"North", Vector2(352, 190), "38_shrine")
 	# The puzzle solved: every stone in its socket and the seal gone.
 	for id: StringName in [&"west", &"east", &"gate"]:
@@ -168,6 +171,7 @@ func _take_all() -> void:
 	await get_tree().create_timer(0.4).timeout
 	await _save("32_overmind_eye")
 	await _show_map("34_world_map")
+	await _show_map("40b_journal_late", true)
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()
@@ -189,11 +193,15 @@ func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: 
 		await _save(file_name)
 
 
-# Opens the map from the pause menu, takes a picture, and goes back.
-func _show_map(file_name: String) -> void:
+# Opens the map (or the QUESTS page) from the pause menu, takes a picture,
+# and goes back.
+func _show_map(file_name: String, journal: bool = false) -> void:
 	_game.toggle_pause()
 	await _frames(3)
-	_game.get_pause_menu().open_map()
+	if journal:
+		_game.get_pause_menu().open_journal()
+	else:
+		_game.get_pause_menu().open_map()
 	await _frames(5)
 	await _save(file_name)
 	_game.toggle_pause()

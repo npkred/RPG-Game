@@ -3,13 +3,33 @@ extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls, energy gates, pieces of heart and push-block puzzles set up. Used
-## by tests/run_tests.gd.
+## walls, energy gates, pieces of heart and push-block puzzles set up, and
+## that every id data/world/journal.json names can happen. Used by
+## tests/run_tests.gd.
+
+## The properties that name a flag the game sets once something happened.
+const FLAG_PROPERTIES: Array[StringName] = [
+	&"chest_id",
+	&"barrier_id",
+	&"gate_id",
+	&"wall_id",
+	&"socket_id",
+	&"block_id",
+	&"pickup_id",
+	&"sold_id",
+	&"door_id",
+	&"sets_flag",
+	&"item_flag",
+	&"gift_id",
+	&"boss_id"
+]
 
 ## What is wrong, one line each. Empty when every room checked is fine.
 var failures: Array[String] = []
 ## The Pickup Id of every piece of heart in the rooms checked so far.
 var heart_pieces: Array[StringName] = []
+## Every flag something in the rooms checked so far can set, visits included.
+var flags: Dictionary[StringName, bool] = {}
 
 
 func check_room(path: String) -> void:
@@ -33,8 +53,10 @@ func check_room(path: String) -> void:
 		_check(room_exit != null, "%s: %s under Exits must use room_exit.gd" % [path, node.name])
 		if room_exit != null:
 			_check_exit(path, room_exit, entries)
+	flags[WorldMap.visited_flag(path)] = true
 	var actors := room.get_node(^"Actors").get_children()
 	for node: Node in actors:
+		_note_flags(node)
 		_check_actor(path, node, tiles, entries)
 		_check_puzzle_piece(path, node, tiles)
 		_check_quest_item(path, node, tiles)
@@ -42,6 +64,60 @@ func check_room(path: String) -> void:
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
 	room.free()
+
+
+## Checks data/world/journal.json against the rooms checked: every id it
+## names is an item or a flag something sets, every text fits, and it counts
+## every piece of heart there is.
+func check_journal() -> void:
+	var known := flags.duplicate()
+	var items := (load("res://src/core/items.gd") as Script).get_script_constant_map()
+	for value: Variant in items.values():
+		if value is StringName:
+			known[value] = true
+	var data := Journal.load_data()
+	var quests: Array = data.get("quests", [])
+	_check(not quests.is_empty(), "journal.json: has quests")
+	for quest: Dictionary in quests:
+		var what := "journal.json: quest %s" % quest.get("id", "?")
+		_check(str(quest.get("title", "")) != "", what + " has a title")
+		_check_journal_text(what, str(quest.get("done", "")))
+		var ids: Array = [quest.get("known_if", "")]
+		var steps: Array = quest.get("steps", [])
+		_check(not steps.is_empty(), what + " has steps")
+		for step: Dictionary in steps:
+			_check_journal_text(what, str(step.get("text", "")))
+			var until: Variant = step.get("until", "")
+			_check(str(until) != "" and str(until) != "[]", what + ": every step has an until")
+			if until is Array:
+				ids.append_array(until)
+			else:
+				ids.append(until)
+		for id: Variant in ids:
+			var flag := StringName(str(id))
+			_check(flag == &"" or known.has(flag), "%s: nothing sets %s" % [what, flag])
+	for id: Variant in data.get("secrets", []):
+		_check(known.has(StringName(str(id))), "journal.json: no room has the secret %s" % id)
+	var listed: Array[StringName] = []
+	for id: Variant in data.get("heart_pieces", []):
+		listed.append(StringName(str(id)))
+	var placed := heart_pieces.duplicate()
+	listed.sort()
+	placed.sort()
+	_check(listed == placed, "journal.json: heart_pieces lists every piece of heart in the rooms")
+
+
+func _check_journal_text(what: String, text: String) -> void:
+	_check(text != "", what + ": every step and done has a text")
+	var lines := Journal.wrap(text).count("\n") + 1
+	_check(lines <= 2, "%s: the text fits in two lines: %s" % [what, text])
+
+
+func _note_flags(node: Node) -> void:
+	for property: StringName in FLAG_PROPERTIES:
+		var value: Variant = node.get(property)
+		if value is StringName and value != &"":
+			flags[value] = true
 
 
 # Stones and sockets stand on the tile grid, clear of walls, with ids.

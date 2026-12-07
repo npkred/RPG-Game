@@ -24,6 +24,7 @@ Contents:
 15. [Bombs and cracked walls](#15-bombs-and-cracked-walls)
 16. [Portals and energy gates](#16-portals-and-energy-gates)
 17. [Push-block puzzles](#17-push-block-puzzles)
+18. [The quest journal](#18-the-quest-journal)
 
 ## 1. Where does my file go?
 
@@ -55,6 +56,7 @@ Contents:
 | Item, ability or enemy numbers (stats) | `data/items/`, `data/abilities/`, `data/enemies/` | `.tres` |
 | Dialogue or story text | `data/dialogue/` | `.json` |
 | The map in the pause menu | `data/world/world_map.json` | `.json` |
+| The quests in the pause menu, the secrets and pieces of heart counted | `data/world/journal.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
 | A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
 | Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
@@ -480,7 +482,8 @@ Rules that keep rooms working:
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
-  tests count them).
+  tests count them), and add each Pickup Id to `heart_pieces` in
+  `data/world/journal.json` (section 18).
 - In side-view rooms, put enemies and chests on top of a floor tile.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
@@ -630,7 +633,9 @@ broken), and a **Picture**: `cracked_cliff.png` for the beach cliff,
 or your own. The wall takes the size of its
 picture. Put it over a gap in the wall tiles, with whatever it hides behind
 it: on the beach, the cave mouth picture and the exit to the Sea Grotto.
-**Rubble Color** is the colour of the stones that fly off.
+**Rubble Color** is the colour of the stones that fly off. If the wall hides
+a secret place, add its Wall Id to `secrets` in `data/world/journal.json`
+(section 18), so the QUESTS page and the victory screen count it.
 
 The game tests check that every cracked wall has a Wall Id and a picture.
 
@@ -700,3 +705,41 @@ has three stones and three sockets. The game tests check that every stone
 and socket has an id and stands on the tile grid clear of walls, that no
 room has more sockets than stones, and they push a stone by walking into it,
 stop one at a pillar, drop one into a socket and break the seal.
+
+## 18. The quest journal
+
+The **QUESTS** page of the pause menu lists the main quest and every side
+quest the hero has heard of, each with what to do next; finished quests move
+to the end with an `[X]`. It reads `data/world/journal.json`; open it in a
+text editor (or in Godot, which shows `.json` files as text).
+
+Each quest under `quests` has an `id`, a `title` in capitals, a `known_if`,
+a list of `steps` and a `done` text:
+
+- `known_if` says when the quest shows up: an item id (`sword`, `bow` ...)
+  or a flag. Leave it empty (`""`) to show the quest from the start. A
+  villager's **Sets Flag** is the usual way: Farmer Bram sets `goat_asked`
+  when you talk to him.
+- Each step has an `until` and a `text`. The page shows the text of the
+  first step whose `until` has not happened yet. `until` is an item id or a
+  flag, or a list of them in square brackets (`["fields_crystal_top",
+  "fields_crystal_bottom"]`): the step is done once all of them have
+  happened.
+- `done` is shown once every step is done.
+
+A flag is the **id** of something that happened: a chest's Chest Id, a
+crystal's Barrier Id, a gate's Gate Id, a cracked wall's Wall Id, a boss's
+Boss Id, a socket's Socket Id, a villager's Sets Flag or Gift Id, a quest
+item's Item Flag, or `visited_` plus a room's file name without `.tscn`
+(`visited_shrine_top`). Keep each text short: it must fit in two lines of 46
+letters.
+
+`secrets` lists the ids counted as SECRETS on the QUESTS page and on the
+victory screen (cracked walls that hide places, and the shrine's seal), and
+`heart_pieces` the Pickup Id of every piece of heart. Add a new secret or
+piece of heart there too.
+
+The game tests check that every id in the file is an item or a flag that
+something in the rooms sets, that every text fits, and that `heart_pieces`
+lists every piece of heart in the rooms. They also check that a quest shows
+up once heard of, moves on step by step and moves to the end when done.

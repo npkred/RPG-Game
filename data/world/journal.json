@@ -1,0 +1,53 @@
+{
+	"_help": "The QUESTS page of the pause menu. Each quest is shown once its known_if has happened (empty: from the start) or any of its steps is done. It shows the text of the first step whose until has not happened yet, and done once every step is done. known_if and until name an item id (sword, bow ...) or a flag: the id of a chest, crystal, gate, cracked wall, boss, socket or gift, a villager's Sets Flag, a quest item's Item Flag, or visited_ and the room's file name. until can also be a list: done once all of them have happened. Keep each text short: it must fit in two lines of 46 letters. secrets and heart_pieces are the ids counted at the bottom of the page and on the victory screen. The game tests check every id.",
+	"quests": [
+		{
+			"id": "main",
+			"title": "SAVE THE KINGDOM",
+			"known_if": "",
+			"steps": [
+				{"until": "sword", "text": "FIND A WEAPON. ELDER WREN SAYS AN OLD BLADE RESTS IN THE STONE RUINS NORTH OF THE VILLAGE."},
+				{"until": "bow", "text": "PINK CRYSTALS BLOCK THE ROAD EAST. A BOW LIES DEEP IN THE CAVE NORTH OF THE FIELDS."},
+				{"until": ["fields_crystal_top", "fields_crystal_bottom"], "text": "SHOOT BOTH PINK CRYSTALS IN THE FIELDS WITH ARROWS TO OPEN THE ROAD EAST."},
+				{"until": "horned_brute", "text": "SOMETHING BIG GUARDS THE ALIEN LAIR EAST OF THE FIELDS. BEAT IT."},
+				{"until": "visited_dungeon_02_mothership_top", "text": "A PORTAL TORE OPEN IN THE LAIR. STEP THROUGH IT."},
+				{"until": "ship_gate", "text": "AN ENERGY GATE BARS THE WAY NORTH. BREAK THE TWO POWER CRYSTALS THAT FEED IT."},
+				{"until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."}
+			],
+			"done": "THE OVERMIND IS DESTROYED. THE KINGDOM IS SAFE AGAIN."
+		},
+		{
+			"id": "goat",
+			"title": "BRAM'S LOST GOAT",
+			"known_if": "goat_asked",
+			"steps": [
+				{"until": "goat_found", "text": "FARMER BRAM'S GOAT BESSIE RAN EAST INTO THE FIELDS. SHE WEARS A RED COLLAR WITH A BELL."},
+				{"until": "farmer_goat_reward", "text": "BESSIE TROTTED HOME TO THE VILLAGE. FARMER BRAM PROMISED A REWARD."}
+			],
+			"done": "BESSIE IS HOME AGAIN, AND BRAM PAID YOU 50 COINS."
+		},
+		{
+			"id": "shell",
+			"title": "NELL'S LUCKY SHELL",
+			"known_if": "shell_asked",
+			"steps": [
+				{"until": "beach_cliff_wall", "text": "OLD NELL'S PINK SHELL SLIPPED THROUGH A CRACK IN THE CLIFF ON SUNNY SHORE."},
+				{"until": "lucky_shell_found", "text": "THE CLIFF IS OPEN. LOOK FOR NELL'S PINK SHELL IN THE GROTTO BEHIND IT."},
+				{"until": "nell_shell_reward", "text": "YOU FOUND THE LUCKY SHELL. BRING IT BACK TO OLD NELL ON SUNNY SHORE."}
+			],
+			"done": "NELL HAS HER LUCKY SHELL BACK, AND YOU HAVE HER SEAWEED POTION."
+		},
+		{
+			"id": "shrine",
+			"title": "THE FORGOTTEN SHRINE",
+			"known_if": "visited_shrine_top",
+			"steps": [
+				{"until": "shrine_seal", "text": "AN OLD SEAL GUARDS THE SHRINE. PUSH EACH SANDSTONE BLOCK INTO A SOCKET IN THE FLOOR."},
+				{"until": "shrine_heart", "text": "THE SEAL IS BROKEN. OPEN THE CHEST BEHIND IT."}
+			],
+			"done": "THE SHRINE'S TREASURE, A HEART CONTAINER, IS YOURS."
+		}
+	],
+	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal"],
+	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece"]
+}

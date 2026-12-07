@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu: RESUME, MAP, the MUSIC and SOUNDS volumes, FULL SCREEN,
+## The pause menu: RESUME, MAP, QUESTS, the MUSIC and SOUNDS volumes, FULL SCREEN,
 ## CONTROLS and SAVE AND QUIT. The Game opens it when the pause button is pressed.
 ##
 ## Up/down or the mouse choose, Enter or a click picks, left/right change a
@@ -14,11 +14,13 @@ signal quit_requested
 
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 const WORLD_MAP: PackedScene = preload("res://src/ui/menus/world_map.tscn")
+const JOURNAL: PackedScene = preload("res://src/ui/menus/journal_menu.tscn")
 ## How much one press of left or right changes a volume.
 const VOLUME_STEP := 0.1
 
 var _controls_menu: ControlsMenu = null
 var _map: WorldMap = null
+var _journal: JournalMenu = null
 
 @onready var _choices: MenuList = $Menu
 
@@ -27,6 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_choices.add_item(&"resume", "RESUME")
 	_choices.add_item(&"map", "MAP")
+	_choices.add_item(&"quests", "QUESTS")
 	_choices.add_item(&"music", "MUSIC", "-")
 	_choices.add_item(&"sounds", "SOUNDS", "-")
 	_choices.add_item(&"fullscreen", "FULL SCREEN", "-")
@@ -38,7 +41,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _controls_menu != null or _map != null:
+	if _controls_menu != null or _map != null or _journal != null:
 		return
 	# F11 / Alt+Enter still switch full screen (the Settings autoload).
 	if event.is_action_pressed(&"toggle_fullscreen"):
@@ -77,6 +80,15 @@ func open_map() -> WorldMap:
 	return _map
 
 
+## Opens the QUESTS page on top of this menu.
+func open_journal() -> JournalMenu:
+	if _journal == null:
+		_journal = JOURNAL.instantiate() as JournalMenu
+		_journal.closed.connect(_on_journal_closed)
+		add_child(_journal)
+	return _journal
+
+
 ## The list of choices (for the tests).
 func get_choices() -> MenuList:
 	return _choices
@@ -99,6 +111,8 @@ func _on_chosen(id: StringName) -> void:
 			_refresh_values()
 		&"map":
 			open_map()
+		&"quests":
+			open_journal()
 		&"controls":
 			open_controls_menu()
 		&"quit":
@@ -143,3 +157,7 @@ func _on_controls_menu_closed() -> void:
 
 func _on_map_closed() -> void:
 	_map = null
+
+
+func _on_journal_closed() -> void:
+	_journal = null

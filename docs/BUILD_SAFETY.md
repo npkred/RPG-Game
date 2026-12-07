@@ -419,7 +419,7 @@ by pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts; no enemy or pot starts inside a wall and every cave spider hangs from something; every quest item has an Item Flag and a message; every stone and socket of a push-block puzzle has an id and stands on the tile grid, and no room has more sockets than stones |
+| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts; no enemy or pot starts inside a wall and every cave spider hangs from something; every quest item has an Item Flag and a message; every id in `data/world/journal.json` is an item or a flag something in the rooms sets, every quest text fits in two lines, and its list of pieces of heart matches the rooms; every stone and socket of a push-block puzzle has an id and stands on the tile grid, and no room has more sockets than stones |
 | the title screen and the victory screen load and the victory screen shows the stats (time played reads 1:05 or 1:02:05); the title menu offers CONTINUE only when there is a saved game |
 | every sound effect loads, every room has music, and the volumes are applied and saved |
 | a new game starts in the village with 3 hearts and no sword, fireflies float over it, and entering a room saves the game; walking into the village's piece of heart counts it and its message says 1 OF 4; four pieces give one more heart |
@@ -434,7 +434,7 @@ by pressing the same buttons a player would, and checks the result:
 | a sword cannot break the crystals, arrows can; the bomb button sets a bomb down, its blast breaks the cracked beach cliff and hurts a hero standing too close, and the opening leads into the Sea Grotto, where walking over Old Nell's lucky shell picks it up; in the Forgotten Shrine walking into a stone pushes it a tile, a pillar stops it, a stone pushed onto a socket drops in for good and filling every socket breaks the old seal |
 | the cave has gravity, the hero can jump, and jumps up through planks; a cave spider drops when the hero walks under it and climbs back up its thread |
 | the cave chest gives the bow |
-| pausing stops the world and the clock for the time played; the pause menu changes the volume, opens the map (the village marked as here, a ? for the fields, the secret grotto hidden) and the Controls menu, and SAVE AND QUIT saves |
+| pausing stops the world and the clock for the time played; the pause menu changes the volume, opens the map (the village marked as here, a ? for the fields, the secret grotto hidden), the QUESTS page (a quest shows up once heard of, moves on step by step, goes to the end when done; the secrets are counted) and the Controls menu, and SAVE AND QUIT saves |
 | with one heart left the last heart blinks and beeps; losing every heart shows GAME OVER and restarts the room |
 | both bosses show a health bar; beating the Horned Brute opens the portal to the alien mothership; a sentry fires at a hero it can see, not through a wall, and three hits break it; the energy gate blocks the way until both power crystals are shattered; the Overmind's shield stops hits until its eye opens; beating it reaches the victory screen |
 
@@ -478,7 +478,7 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
 
 **Screenshots.** After the tests, GitHub starts the game once more in a
 virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
-title screen, every room, the pause menu, the map, a conversation, a bomb going off,
+title screen, every room, the pause menu, the map, the QUESTS page, a conversation, a bomb going off,
 a cave spider dropping, the portal, the mothership, an alien canister breaking, the Forgotten Shrine before and
 after its puzzle, the final boss and the victory
 screen. Open the run on the

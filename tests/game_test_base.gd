@@ -128,6 +128,51 @@ func _check_cave_spider(anchor: Vector2) -> void:
 	await _frames(1)
 
 
+# The QUESTS page follows the flags: quests appear once heard of, show their
+# next step, and go to the end ticked off once done. Puts the flags back.
+func _check_journal(pause_menu: PauseMenu) -> void:
+	var flags := GameState.flags.duplicate()
+	var items := GameState.items.duplicate()
+	var titles := _journal_texts("title")
+	_check(titles == ["SAVE THE KINGDOM"], "a new journal holds only the main quest")
+	_check(_journal_texts("text")[0].contains("WEAPON"), "the journal first asks for a weapon")
+	GameState.set_flag(&"goat_asked")
+	_check(_journal_texts("title").has("BRAM'S LOST GOAT"), "Bram's goat is in the journal")
+	GameState.set_flag(&"goat_found")
+	_check(_journal_texts("text")[1].contains("HOME"), "the goat quest moves on")
+	GameState.set_flag(&"farmer_goat_reward")
+	GameState.items[Items.SWORD] = true
+	GameState.items[Items.BOW] = true
+	GameState.set_flag(&"fields_crystal_top")
+	_check(_journal_texts("text")[0].contains("BOTH"), "one crystal is not enough")
+	GameState.set_flag(&"shrine_seal")
+	var last: Dictionary = Journal.entries().back()
+	_check(last["done"] == true, "a finished quest goes to the end of the journal")
+	_check(_journal_texts("title")[1] == "THE FORGOTTEN SHRINE", "a quest begun shows up")
+	_check(Journal.count("secrets") == Vector2i(1, 4), "the journal counts the secrets")
+	var lines := Journal.wrap("AAA BBB CCC", 7).split("\n")
+	_check(lines == PackedStringArray(["AAA BBB", "CCC"]), "journal text wraps at spaces")
+	var journal := pause_menu.open_journal()
+	await _frames(1)
+	_check(journal.shown_titles().size() == 3, "the QUESTS page shows the three quests")
+	var summary := (journal.get_node(^"Summary") as PixelText).text
+	_check(summary.contains("SECRETS 1 OF 4"), "the QUESTS page counts the secrets")
+	_press_key(KEY_DOWN)
+	_check(journal.shown_titles()[0] == "SAVE THE KINGDOM", "nothing to scroll on a short list")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(journal), "Esc closes the QUESTS page")
+	GameState.flags = flags
+	GameState.items = items
+
+
+func _journal_texts(key: String) -> Array[String]:
+	var texts: Array[String] = []
+	for entry: Dictionary in Journal.entries():
+		texts.append(str(entry[key]))
+	return texts
+
+
 # Old Nell's lucky shell lies in the grotto: walking over it picks it up.
 # Needs the grotto running.
 func _check_lucky_shell() -> void:

@@ -3,12 +3,6 @@ extends Node2D
 ## title screen.
 
 const TITLE_SCENE := "res://src/main/main.tscn"
-## The ids of the hidden places, counted as SECRETS: cracked walls, and the
-## old seal in the Forgotten Shrine.
-const SECRETS: Array[StringName] = [
-	&"beach_cliff_wall", &"grotto_wall", &"ship_secret_wall", &"shrine_seal"
-]
-
 var _age: float = 0.0
 var _leaving: bool = false
 
@@ -17,13 +11,11 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.06, 0.05, 0.1))
-	var found := 0
-	for id: StringName in SECRETS:
-		if GameState.has_flag(id):
-			found += 1
+	# The secrets are listed in data/world/journal.json.
+	var secrets := Journal.count("secrets")
 	_stats.text = (
 		"HEARTS %d   COINS %d   SECRETS %d OF %d\n%s"
-		% [GameState.max_health, GameState.coins, found, SECRETS.size(), PlayStats.summary()]
+		% [GameState.max_health, GameState.coins, secrets.x, secrets.y, PlayStats.summary()]
 	)
 
 

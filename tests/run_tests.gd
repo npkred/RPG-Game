@@ -116,6 +116,7 @@ func test_rooms_are_wired_correctly() -> void:
 	var checks := RoomChecks.new()
 	for path: String in ROOMS:
 		checks.check_room(path)
+	checks.check_journal()
 	_failures.append_array(checks.failures)
 	var pieces := checks.heart_pieces.size()
 	var whole := pieces > 0 and pieces % GameState.PIECES_PER_HEART == 0
@@ -773,8 +774,8 @@ func test_pause_stops_the_world() -> void:
 		settings = FileAccess.get_file_as_bytes(Sound.SAVE_PATH)
 	var volume := Sound.music_volume
 	Sound.set_music_volume(0.5)
-	_press_key(KEY_DOWN)
-	_press_key(KEY_DOWN)
+	for _i: int in 3:
+		_press_key(KEY_DOWN)
 	_press_key(KEY_RIGHT)
 	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
 	_check(choices.item_text(&"music").contains("60%"), "the menu shows the new volume")
@@ -793,6 +794,7 @@ func test_pause_stops_the_world() -> void:
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
 	_check(not is_instance_valid(world_map), "Esc closes the map")
+	await _check_journal(pause_menu)
 	_press_key(KEY_ENTER)
 	var controls := pause_menu.open_controls_menu()
 	_check(controls.get_parent() == pause_menu, "Enter opens the Controls menu")

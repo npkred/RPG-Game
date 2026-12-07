@@ -120,6 +120,7 @@ talk = PackedStringArray("THE FISH HAVE BEEN GLOWING EVER SINCE THAT THING CRASH
 gift_if = &"lucky_shell_found"
 gift_item = &"potion"
 gift_id = &"nell_shell_reward"
+sets_flag = &"shell_asked"
 later_if = &"beach_cliff_wall"
 later_talk = PackedStringArray("YOU BLEW A HOLE IN MY CLIFF! ...WELL? WHAT WAS IN THERE? TREASURE? EELS?", "IF YOU SEE A PINK SHELL IN THERE, IT IS MINE. I WOULD MAKE IT WORTH YOUR WHILE.")
 last_if = &"lucky_shell_found"

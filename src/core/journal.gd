@@ -1,0 +1,104 @@
+class_name Journal
+extends RefCounted
+## The quest journal: reads data/world/journal.json and works out which quests
+## the hero knows about, what to do next in each and which are done. Also
+## counts the secrets and pieces of heart found. Used by the QUESTS page of
+## the pause menu and by the victory screen.
+
+const DATA := "res://data/world/journal.json"
+## The text of a step is cut into lines this many letters long.
+const LINE_LENGTH := 46
+
+
+## The data from data/world/journal.json, or {} when it cannot be read.
+static func load_data() -> Dictionary:
+	var json := load(DATA) as JSON
+	if json == null or not json.data is Dictionary:
+		push_error("Journal: cannot read " + DATA)
+		return {}
+	return json.data as Dictionary
+
+
+## True once the hero has the item or the flag is set. "" counts as happened.
+static func has_happened(id: String) -> bool:
+	if id == "":
+		return true
+	return GameState.has_item(StringName(id)) or GameState.has_flag(StringName(id))
+
+
+## The quests the hero knows about, the unfinished ones first, each as
+## {"id", "title", "text", "done"}.
+static func entries() -> Array[Dictionary]:
+	var shown: Array[Dictionary] = []
+	var finished: Array[Dictionary] = []
+	for quest: Dictionary in load_data().get("quests", []):
+		var entry := entry_for(quest)
+		if entry.is_empty():
+			continue
+		if entry["done"]:
+			finished.append(entry)
+		else:
+			shown.append(entry)
+	shown.append_array(finished)
+	return shown
+
+
+## What the journal says about one quest of the data, or {} while the hero
+## does not know about it.
+static func entry_for(quest: Dictionary) -> Dictionary:
+	var known := has_happened(str(quest.get("known_if", "")))
+	var text := ""
+	for step: Dictionary in quest.get("steps", []):
+		if all_happened(step.get("until", "")):
+			known = true
+		elif text == "":
+			text = str(step.get("text", ""))
+	if not known:
+		return {}
+	var done := text == ""
+	if done:
+		text = str(quest.get("done", ""))
+	return {
+		"id": str(quest.get("id", "")),
+		"title": str(quest.get("title", "")),
+		"text": text,
+		"done": done,
+	}
+
+
+## True when the id, or every id of a list, has happened.
+static func all_happened(until: Variant) -> bool:
+	if until is Array:
+		for id: Variant in until:
+			if not has_happened(str(id)):
+				return false
+		return true
+	return has_happened(str(until))
+
+
+## How many of the ids listed under key ("secrets" or "heart_pieces") have
+## happened, and how many there are, as Vector2i(found, total).
+static func count(key: String) -> Vector2i:
+	var ids: Array = load_data().get(key, [])
+	var found := 0
+	for id: Variant in ids:
+		if has_happened(str(id)):
+			found += 1
+	return Vector2i(found, ids.size())
+
+
+## The text cut into lines of at most length letters, at the spaces.
+static func wrap(text: String, length: int = LINE_LENGTH) -> String:
+	var lines := PackedStringArray()
+	var line := ""
+	for word: String in text.split(" ", false):
+		if line == "":
+			line = word
+		elif line.length() + 1 + word.length() <= length:
+			line += " " + word
+		else:
+			lines.append(line)
+			line = word
+	if line != "":
+		lines.append(line)
+	return "\n".join(lines)
