@@ -9,7 +9,8 @@
 		{"id": "grotto", "name": "GROTTO", "x": 0, "y": 2, "room": "res://src/world/caves/cave_02_grotto_side.tscn", "secret": true},
 		{"id": "ship", "name": "MOTHERSHIP", "x": 2, "y": -1, "room": "res://src/world/dungeons/dungeon_02_mothership_top.tscn"},
 		{"id": "core", "name": "CORE", "x": 2, "y": -2, "room": "res://src/world/dungeons/dungeon_03_core_top.tscn"},
-		{"id": "shrine", "name": "SHRINE", "x": 1, "y": 1, "room": "res://src/world/overworld/shrine_top.tscn"}
+		{"id": "shrine", "name": "SHRINE", "x": 1, "y": 1, "room": "res://src/world/overworld/shrine_top.tscn"},
+		{"id": "woods", "name": "WOODS", "x": 0, "y": -1, "room": "res://src/world/overworld/woods_top.tscn"}
 	],
 	"inside": {
 		"res://src/world/interiors/house_01_cottage_top.tscn": "village",
@@ -22,6 +23,7 @@
 		{"a": "village", "b": "shore"},
 		{"a": "shore", "b": "grotto"},
 		{"a": "fields", "b": "shrine"},
+		{"a": "village", "b": "woods"},
 		{"a": "lair", "b": "ship", "portal": true},
 		{"a": "ship", "b": "core"}
 	]

@@ -419,14 +419,14 @@ by pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts; no enemy or pot starts inside a wall and every cave spider hangs from something; every quest item has an Item Flag and a message; every id in `data/world/journal.json` is an item or a flag something in the rooms sets, every quest text fits in two lines, and its list of pieces of heart matches the rooms; every stone and socket of a push-block puzzle has an id and stands on the tile grid, and no room has more sockets than stones |
+| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts; no enemy or pot starts inside a wall and every cave spider hangs from something; every quest item has an Item Flag and a message; a room with a Clear Flag has enemies; every id in `data/world/journal.json` is an item or a flag something in the rooms sets, every quest text fits in two lines, and its list of pieces of heart matches the rooms; every stone and socket of a push-block puzzle has an id and stands on the tile grid, and no room has more sockets than stones |
 | the title screen and the victory screen load and the victory screen shows the stats (time played reads 1:05 or 1:02:05); the title menu offers CONTINUE only when there is a saved game |
 | every sound effect loads, every room has music, and the volumes are applied and saved |
 | a new game starts in the village with 3 hearts and no sword, fireflies float over it, and entering a room saves the game; walking into the village's piece of heart counts it and its message says 1 OF 4; four pieces give one more heart |
 | the hero walks and turns in top-down rooms |
 | the village chest opens and gives the sword; the cottage chests give a key and coins; the shop sells a potion for 20 coins and the Golden Edge once for 50; what was found, the pieces of heart, the time played and the foes defeated are saved and CONTINUE brings them back |
 | one sword hit defeats a weak enemy and it is counted as a foe defeated; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts; a swing cuts tall grass in front of the hero and a spin cuts a bush beside him; an alien guard's shield stops a hit from the front but not one from behind or a bomb, and the guard turns towards the hero, slowly; one hit breaks a pot and it can leave a coin |
-| the east exit of the village leads to the fields |
+| the east exit of the village leads to the fields; the path north leads to the Whispering Woods, where a burrower cannot be hit and does not hurt while buried, comes up near the hero and spits, and a hit sends it back down; beating every creature there sets the room's Clear Flag, Rowan then hands over the steel arrowheads, and arrows hit twice as hard |
 | a message stays in its room and the message box never hides the hero |
 | talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; talking to Bessie the goat sends her home and Farmer Bram pays 50 coins, once; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |
 | lava hurts in top-down and side-view rooms, metal spikes hurt |
@@ -479,7 +479,7 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
 **Screenshots.** After the tests, GitHub starts the game once more in a
 virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
 title screen, every room, the pause menu, the map, the QUESTS page, a conversation, a bomb going off,
-a cave spider dropping, the portal, the mothership, an alien canister breaking, the Forgotten Shrine before and
+a cave spider dropping, the Whispering Woods and a burrower bursting out, the portal, the mothership, an alien canister breaking, the Forgotten Shrine before and
 after its puzzle, the final boss and the victory
 screen. Open the run on the
 **Actions** tab and download **screenshots** under "Artifacts" to look at the

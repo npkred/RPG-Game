@@ -18,6 +18,8 @@ extends RefCounted
 ##   gives one more heart. Hidden around the kingdom (heart_piece.tscn).
 ## - Sword upgrade (the Golden Edge, sold in the cottage): the sword and the
 ##   spin attack hit twice as hard.
+## - Bow upgrade (steel arrowheads, from the hunter in the Whispering Woods):
+##   arrows hit twice as hard.
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -28,6 +30,7 @@ const HEART_CONTAINER := &"heart_container"
 const BOMBS := &"bombs"
 const SWORD_UPGRADE := &"sword_upgrade"
 const HEART_PIECE := &"heart_piece"
+const BOW_UPGRADE := &"bow_upgrade"
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -40,6 +43,7 @@ const HEART_CONTAINER_ICON_PATH := "res://assets/ui/icons/icon_heart_container.p
 const BOMBS_ICON_PATH := "res://assets/ui/icons/icon_bombs.png"
 const SWORD_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_sword_upgrade.png"
 const HEART_PIECE_ICON_PATH := "res://assets/ui/icons/icon_heart_piece.png"
+const BOW_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_bow_upgrade.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -68,6 +72,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(SWORD_UPGRADE_ICON_PATH) as Texture2D
 		HEART_PIECE:
 			return load(HEART_PIECE_ICON_PATH) as Texture2D
+		BOW_UPGRADE:
+			return load(BOW_UPGRADE_ICON_PATH) as Texture2D
 	return null
 
 
@@ -95,6 +101,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return Controls.fill_in(text + "\nCRACKED WALLS CAN BE BLOWN UP.")
 		SWORD_UPGRADE:
 			return "THE GOLDEN EDGE! YOUR SWORD\nNOW HITS TWICE AS HARD."
+		BOW_UPGRADE:
+			return "STEEL ARROWHEADS! YOUR ARROWS\nNOW HIT TWICE AS HARD."
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:

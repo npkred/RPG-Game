@@ -55,6 +55,10 @@ func check_room(path: String) -> void:
 			_check_exit(path, room_exit, entries)
 	flags[WorldMap.visited_flag(path)] = true
 	var actors := room.get_node(^"Actors").get_children()
+	if room.clear_flag != &"":
+		flags[room.clear_flag] = true
+		var foes := actors.filter(func(n: Node) -> bool: return n is Enemy).size()
+		_check(foes > 0, path + ": has a Clear Flag but no enemies to beat")
 	for node: Node in actors:
 		_note_flags(node)
 		_check_actor(path, node, tiles, entries)

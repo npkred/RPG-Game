@@ -346,6 +346,8 @@ func shoot_arrow(direction: Vector2 = Vector2.ZERO) -> void:
 	var aim := facing if direction == Vector2.ZERO else direction.normalized()
 	var arrow := ARROW_SCENE.instantiate() as Arrow
 	arrow.direction = aim
+	if GameState.has_item(Items.BOW_UPGRADE):
+		arrow.damage *= 2
 	if side_view:
 		# Side view: the arrow really flies at chest height.
 		arrow.position = position + Vector2(0, -44) + aim * 14.0

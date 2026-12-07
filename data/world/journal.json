@@ -38,6 +38,16 @@
 			"done": "NELL HAS HER LUCKY SHELL BACK, AND YOU HAVE HER SEAWEED POTION."
 		},
 		{
+			"id": "hunt",
+			"title": "ROWAN'S HUNT",
+			"known_if": "woods_hunt_asked",
+			"steps": [
+				{"until": "woods_cleared", "text": "BURROWERS INFEST THE WHISPERING WOODS. BEAT EVERY CREATURE THERE IN ONE VISIT."},
+				{"until": "rowan_reward", "text": "THE WOODS ARE QUIET. TAKE THE NEWS BACK TO ROWAN'S CAMP."}
+			],
+			"done": "ROWAN GAVE YOU STEEL ARROWHEADS: YOUR ARROWS HIT TWICE AS HARD."
+		},
+		{
 			"id": "shrine",
 			"title": "THE FORGOTTEN SHRINE",
 			"known_if": "visited_shrine_top",

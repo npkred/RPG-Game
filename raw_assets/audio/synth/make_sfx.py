@@ -518,6 +518,18 @@ def low_health():
     return beep
 
 
+def burrow():
+    # Earth bursting open: a low, crumbly rush of dirt and a few pebbles.
+    n = n_of(0.32)
+    t = times(n, SR)
+    swell = np.clip(t / 0.04, 0, 1) * np.exp(-t / 0.1)
+    out = filtered_noise(n, SR, RNG, 80, 900) * swell
+    for _ in range(4):
+        pebble = noise(0.02, 1200, 3500) * exp_decay(n_of(0.02), SR, 0.006)
+        place(out, pebble * 0.35, n_of(RNG.uniform(0.04, 0.24)))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -564,6 +576,7 @@ SOUNDS = {
     "objects/block_push": block_push,
     "objects/block_lock": block_lock,
     "ui/low_health": low_health,
+    "enemies/burrow": burrow,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -588,6 +601,7 @@ LEVEL = {
     "objects/block_push": 0.6,
     "objects/block_lock": 0.8,
     "ui/low_health": 0.4,
+    "enemies/burrow": 0.7,
 }
 
 

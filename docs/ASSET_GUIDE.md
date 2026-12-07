@@ -385,6 +385,10 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/alien_guard.png` (2 frames of 54 x 64: two steps of its walk) | drawn for the game by `raw_assets/sprites/make_guard_art.py` | the alien guard. Its energy shield is drawn by `alien_guard.gd`, not a picture |
 | `sprites/objects/pot.png`, `alien_canister.png` (28 x 30) | drawn for the game by `raw_assets/sprites/make_pot_art.py` | a breakable clay pot, and the alien canister used on the mothership (a Pot with this Picture) |
 | `sprites/enemies/cave_spider.png` (2 frames of 32 x 28: two poses of its legs) | drawn for the game by `raw_assets/sprites/make_spider_art.py` | the cave spider. Its thread is drawn by `cave_spider.gd`; the top middle of the picture is where the thread is tied. Place a spider exactly at the underside of the tile it hangs from |
+| `sprites/objects/forest_oak.png` (80 x 112), `forest_pine.png` (64 x 112) | drawn for the game by `raw_assets/sprites/make_woods_art.py` | the trees of the Whispering Woods (`src/entities/objects/forest_tree.tscn`; its Picture picks one) |
+| `sprites/enemies/alien_burrower.png` (4 frames of 52 x 60: a dirt mound, the head poking out, up, spitting) | the same script | the alien burrower |
+| `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
+| `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
@@ -461,7 +465,7 @@ Every room is one scene in `src/world/` whose top node uses
 
 | Node | What it is |
 |---|---|
-| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS or SPARKS; NONE for nothing; drawn by `src/effects/ambience.gd`) |
+| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS or LEAVES; NONE for nothing; drawn by `src/effects/ambience.gd`), **Clear Flag** and **Clear Message** (see below) |
 | `Background` | only in side-view rooms: a TileMapLayer with tiles far behind, no collision |
 | `Tiles` | the TileMapLayer you paint walls, floors and hazards on. The camera stays inside the painted area |
 | `Entries` | one Marker2D per way in, named in PascalCase (`Start`, `West`, `Cave`). The hero appears there, standing on that point |
@@ -478,13 +482,21 @@ Rules that keep rooms working:
   by that name, so an opened chest stays open.
 - A chest's or shop item's **Item Id** is one of `sword`, `bow`, `coins`,
   `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`
-  (the Golden Edge: the sword hits twice as hard); **Amount** says how many
+  (the Golden Edge: the sword hits twice as hard), `bow_upgrade` (steel
+  arrowheads: arrows hit twice as hard); **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
   tests count them), and add each Pickup Id to `heart_pieces` in
   `data/world/journal.json` (section 18).
 - In side-view rooms, put enemies and chests on top of a floor tile.
+
+**Clearing a room.** Give a room's top node a **Clear Flag** (for example
+`woods_cleared`) and the game sets that flag once every enemy in the room has
+been beaten in one visit; **Clear Message** is shown then. Use the flag for a
+quest: as a villager's Gift If and Last If, or as an `until` in the journal
+(section 18). The Whispering Woods do this for Rowan the hunter. The game
+tests check that a room with a Clear Flag has enemies in it.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**
@@ -530,6 +542,7 @@ name.
 | `beach_theme.ogg` | Sunny Shore |
 | `house_theme.ogg` | Cozy Cottage, Old Storehouse |
 | `shrine_theme.ogg` | Forgotten Shrine |
+| `woods_theme.ogg` | Whispering Woods |
 | `victory_fanfare.ogg` | Once, when the final boss falls |
 
 **A room's music:** open the room, select its top node and drag a track from

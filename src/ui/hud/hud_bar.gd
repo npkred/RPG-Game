@@ -64,7 +64,8 @@ func _draw() -> void:
 			draw_texture_rect_region(HEART_FULL, Rect2(spot + part.position, part.size), part)
 	var golden := GameState.has_item(Items.SWORD) and GameState.has_item(Items.SWORD_UPGRADE)
 	_draw_slot(SWORD_SLOT, Items.SWORD_UPGRADE if golden else Items.SWORD)
-	_draw_slot(BOW_SLOT, Items.BOW)
+	var steel := GameState.has_item(Items.BOW) and GameState.has_item(Items.BOW_UPGRADE)
+	_draw_slot(BOW_SLOT, Items.BOW_UPGRADE if steel else Items.BOW)
 
 
 # Top-left corner of heart number i (counted from 0).

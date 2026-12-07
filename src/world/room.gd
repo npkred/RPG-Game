@@ -8,7 +8,8 @@ extends Node2D
 ## - "Actors": enemies, chests, signs, trees... The hero is added here too.
 ##   It sorts by height (Y Sort), so the hero can walk behind a tree.
 ## Set "Side View" for platformer rooms with gravity, leave it off for
-## top-down rooms. "Music" picks the room's music track.
+## top-down rooms. "Music" picks the room's music track. "Clear Flag" is set
+## once every enemy in the room is beaten (for quests).
 ## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
 ## with the sword: see cut_plants().
 
@@ -33,6 +34,11 @@ const PLANT_COIN_CHANCE := 0.08
 ## Small specks floating over the room: fireflies, spores, dust, embers or
 ## sparks (src/effects/ambience.gd). NONE: nothing.
 @export var ambience: Ambience.Kind = Ambience.Kind.NONE
+## Set once every enemy in the room has been beaten in one visit, for a quest
+## (a villager's Gift If, the journal). Empty: nothing happens.
+@export var clear_flag: StringName = &""
+## Shown the first time the room is cleared.
+@export var clear_message: String = ""
 
 @onready var tiles: TileMapLayer = $Tiles
 
@@ -46,6 +52,19 @@ func _ready() -> void:
 		specks.kind = ambience
 		specks.area = get_bounds()
 		add_child(specks)
+	if clear_flag != &"" and not GameState.has_flag(clear_flag):
+		for enemy: Enemy in enemies():
+			enemy.died.connect(_on_enemy_died)
+
+
+## The enemies in this room that are still alive.
+func enemies() -> Array[Enemy]:
+	var alive: Array[Enemy] = []
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy != null and enemy.is_alive() and is_ancestor_of(enemy):
+			alive.append(enemy)
+	return alive
 
 
 ## Returns the room that a node belongs to, or null.
@@ -140,6 +159,15 @@ func cut_plants(world_position: Vector2, radius: float) -> int:
 	if cut > 0:
 		Sound.play(&"grass_cut")
 	return cut
+
+
+func _on_enemy_died(_enemy: Enemy) -> void:
+	if GameState.has_flag(clear_flag) or not enemies().is_empty():
+		return
+	GameState.set_flag(clear_flag)
+	Sound.play(&"secret", 0.0)
+	if clear_message != "":
+		GameState.show_message(clear_message)
 
 
 func _after_plant_cut(spot: Vector2) -> void:

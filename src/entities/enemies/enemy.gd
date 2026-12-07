@@ -102,6 +102,11 @@ func is_harmful() -> bool:
 	return not _dead
 
 
+## False once the enemy has been beaten.
+func is_alive() -> bool:
+	return not _dead
+
+
 func die() -> void:
 	if _dead:
 		return

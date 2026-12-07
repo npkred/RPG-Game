@@ -24,8 +24,11 @@ const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
 const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
 const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 const SHRINE := "res://src/world/overworld/shrine_top.tscn"
+const WOODS := "res://src/world/overworld/woods_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
-const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH, GROTTO, SHIP, CORE, SHRINE]
+const ROOMS := [
+	VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH, GROTTO, SHIP, CORE, SHRINE, WOODS
+]
 const ACTIONS := [
 	&"move_left",
 	&"move_right",
@@ -492,6 +495,8 @@ func test_exits_and_doors_lead_to_other_rooms() -> void:
 		var y := game.player.position.y
 		_check(y > 8 * T, "the stairs lead down the cliff (y from %.1f to %.1f)" % [top, y])
 	Input.action_release(&"move_down")
+	await _stop_game()
+	await _check_woods(VILLAGE, WOODS)
 
 
 func test_messages_stay_in_their_room() -> void:

@@ -128,6 +128,59 @@ func _check_cave_spider(anchor: Vector2) -> void:
 	await _frames(1)
 
 
+# The Whispering Woods, through the path north of the village: a burrower
+# cannot be hit and does not hurt while buried, comes up near the hero and
+# spits; beating every creature sets the room's Clear Flag, and Rowan the
+# hunter then hands over the steel arrowheads.
+func _check_woods(village_path: String, woods_path: String) -> void:
+	await _start_game(village_path, &"Woods")
+	Input.action_press(&"move_up")
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == woods_path and not game.is_busy(), 200
+	)
+	Input.action_release(&"move_up")
+	_check(arrived, "the path north of the village leads to the woods")
+	if not arrived:
+		return
+	_lots_of_hearts()
+	var burrowers: Array[AlienBurrower] = []
+	for enemy: Enemy in game.room.enemies():
+		if enemy is AlienBurrower:
+			burrowers.append(enemy as AlienBurrower)
+	_check(burrowers.size() == 4, "four burrowers dig under the woods")
+	if burrowers.is_empty():
+		return
+	var worm := burrowers[0]
+	var buried := worm.state == AlienBurrower.State.BURIED
+	_check(buried and not worm.is_harmful(), "a buried burrower does not hurt")
+	worm.take_hit(5, worm.global_position + Vector2(10, 0), &"sword")
+	_check(worm.health == worm.max_health, "nothing can hit a buried burrower")
+	worm.global_position = game.player.global_position + Vector2(90, 0)
+	var up := await _wait_until(func() -> bool: return worm.state == AlienBurrower.State.UP, 240)
+	_check(up and worm.is_harmful(), "a burrower comes up near the hero")
+	var spat := await _wait_until(func() -> bool: return worm.shots_fired > 0, 120)
+	_check(spat, "a burrower spits at the hero")
+	worm.take_hit(1, game.player.global_position, &"sword")
+	_check(worm.health == worm.max_health - 1, "a burrower that is up can be hit")
+	_check(worm.state == AlienBurrower.State.SINKING, "a hit sends the burrower back down")
+	for enemy: Enemy in game.room.enemies():
+		enemy.die()
+	await _frames(2)
+	_check(GameState.has_flag(&"woods_cleared"), "beating every creature sets the Clear Flag")
+	_check(game.get_hud().current_message().contains("QUIET"), "a message says it is quiet")
+	var rowan := _find_actor("HunterRowan") as Villager
+	_check(rowan != null, "Rowan the hunter camps in the woods")
+	if rowan == null:
+		return
+	rowan.start_talking()
+	await _close_dialogue()
+	_check(GameState.has_item(Items.BOW_UPGRADE), "Rowan hands over the steel arrowheads")
+	GameState.give_item(Items.BOW, 1, false)
+	game.player.shoot_arrow(Vector2.LEFT)
+	var arrow := game.room.get_node(^"Actors").find_children("*", "Arrow", false, false)
+	_check(arrow.size() == 1 and (arrow[0] as Arrow).damage == 2, "steel arrows hit twice as hard")
+
+
 # The QUESTS page follows the flags: quests appear once heard of, show their
 # next step, and go to the end ticked off once done. Puts the flags back.
 func _check_journal(pause_menu: PauseMenu) -> void:

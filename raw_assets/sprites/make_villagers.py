@@ -7,6 +7,7 @@ with numpy and Pillow. From the project folder:
     python3 raw_assets/sprites/make_villagers.py assets/sprites/npcs
 """
 
+import math
 import sys
 
 import numpy as np
@@ -175,6 +176,14 @@ def person(spec, breathe):
             c.part(c.rect(hx, y(10) + b, hx + 1, arm_bottom + 4 + b), (150, 104, 60),
                    shading=False)
             c.pixels([(hx + 2, y(10) + b + i) for i in range(0, 14, 2)], (220, 220, 230))
+        elif held == "bow":
+            # A tall bow, its back bulging away from the body, and the string.
+            for i in range(y(14), y(52) + 1):
+                t = (i - y(14)) / max(1, y(52) - y(14))
+                bulge = int(round(math.sin(t * math.pi) * 4))
+                c.part(c.rect(hx + bulge, i + b, hx + bulge + 1, i + b), (128, 84, 46),
+                       shading=False, outline=False)
+                c.pixels([(hx - 1, i + b)], (226, 222, 210))
         # The hand over the pole.
         c.part(c.ellipse(hx + 0.5, arm_bottom + 1 + b, 2.6, 2.4), skin, shading=False)
 
@@ -292,6 +301,12 @@ VILLAGERS = {
         skin=(200, 140, 96), shirt=(60, 130, 160), sleeves=(60, 130, 160),
         legs=(90, 80, 60), shoes=(60, 50, 40), apron=(190, 160, 90), hat="bucket",
         hat_color=(206, 180, 110), hair=(40, 30, 30), hair_style="short", held="rod",
+        shoulders=22, waist=19,
+    ),
+    "hunter": dict(
+        skin=(214, 158, 116), shirt=(76, 112, 60), sleeves=(104, 76, 50),
+        legs=(92, 72, 52), shoes=(62, 44, 30), hat="hood", hat_color=(54, 94, 54),
+        belt=(130, 90, 52), hair=(110, 70, 40), hair_style="short", held="bow",
         shoulders=22, waist=19,
     ),
 }

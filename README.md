@@ -115,6 +115,14 @@ there so far:
    with a chest of coins on a high ledge and a heart container sealed behind
    cracked rock (one more bomb). Old Nell's lucky shell lies in there too,
    on a plank on the way up: bring it back to her for a potion.
+   A path north, past the ruins, leads to the **Whispering Woods** (top-down,
+   optional): a forest with a stream, Rowan the hunter's camp and a grove
+   the aliens spoiled, where a chest holds five bombs. Alien burrowers tunnel
+   under the ground there: a heap of dirt creeps towards you, then a worm
+   bursts out and spits. Nothing can hit it underground; strike it while it
+   is up, and a hit sends it back down. Beat every creature in the woods in
+   one visit and Rowan gives you steel arrowheads: your arrows hit twice as
+   hard.
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
@@ -187,10 +195,12 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The final boss (shield and eye times, attacks, health) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
 | The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
-| What floats over a room (fireflies, spores, dust, embers, sparks) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
+| What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`) and Amount |
+| A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
 | Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
 | Push-block puzzles (stones, sockets) | `src/entities/objects/push_block.tscn` and `block_socket.tscn`. See "Push-block puzzles" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#17-push-block-puzzles) |

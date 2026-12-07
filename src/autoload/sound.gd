@@ -33,6 +33,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"boss_charge": "res://assets/audio/sfx/enemies/boss_charge.wav",
 	&"orb_fire": "res://assets/audio/sfx/enemies/orb_fire.wav",
 	&"sentry_warn": "res://assets/audio/sfx/enemies/sentry_warn.wav",
+	&"burrow": "res://assets/audio/sfx/enemies/burrow.wav",
 	&"player_hurt": "res://assets/audio/sfx/player/player_hurt.wav",
 	&"jump": "res://assets/audio/sfx/player/jump.wav",
 	&"land": "res://assets/audio/sfx/player/land.wav",

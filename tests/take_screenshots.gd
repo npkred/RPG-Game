@@ -23,6 +23,7 @@ const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
 const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
 const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 const SHRINE := "res://src/world/overworld/shrine_top.tscn"
+const WOODS := "res://src/world/overworld/woods_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -83,6 +84,16 @@ func _take_all() -> void:
 	GameState.give_item(Items.BOW)
 	await _show_room(FIELDS, &"West", Vector2(1000, 380), "06_fields_crystals")
 	await _show_room(FIELDS, &"West", Vector2(190, 590), "36_lost_goat")
+	await _show_room(WOODS, &"South", Vector2(576, 560), "41_woods")
+	await _show_room(WOODS, &"South", Vector2(260, 300), "41b_woods_camp")
+	await _show_room(WOODS, &"South", Vector2(960, 330), "41c_woods_grove")
+	# A burrower bursting out of the ground next to the hero.
+	await _show_room(WOODS, &"South", Vector2(560, 330), "")
+	var worm := _game.room.get_node(^"Actors/AlienBurrower") as AlienBurrower
+	worm.position = _game.player.position + Vector2(70, 10)
+	worm.surface()
+	await get_tree().create_timer(1.0).timeout
+	await _save("41d_burrower")
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
 	# Under the brick shelf: the spider over the bow chest drops on the hero.

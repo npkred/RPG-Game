@@ -511,6 +511,44 @@ SONGS = {
             ["k.k.k...k.k.k...", "....s.......s.ss", "hhhhhhhhhhhhhhhh"],
         ],
     },
+    "woods_theme": {
+        # The Whispering Woods: a plucked tune over a flute, light and a little
+        # mysterious, with soft taps for footsteps in the leaves.
+        "bpm": 100,
+        "key": ("B", "minor"),
+        "lead": "pluck",
+        "harmony": "flute",
+        "bass": "boom",
+        "comp": "pluck_arp",
+        "reverb": (1.8, 0.22),
+        "sparkles": "bell",
+        "chords": [
+            "Bm", "G", "D", "A", "Bm", "G", "Em", "F#",
+            "G", "A", "D", "Bm", "Em", "G", "F#7", "F#",
+        ],
+        "melody": [
+            "F#5:1.5 D5:.5 B4:1 D5:1",
+            "G5:1.5 F#5:.5 E5:1 D5:1",
+            "F#5:1 A5:1 D6:1.5 C#6:.5",
+            "A5:3 r:1",
+            "B5:1.5 A5:.5 F#5:1 D5:1",
+            "G5:1 B5:1 D6:1 B5:1",
+            "E5:1 G5:1 B5:1.5 A5:.5",
+            "F#5:2 C#5:2",
+            "D5:1 G5:1 B5:1.5 A5:.5",
+            "A5:1 C#6:1 E6:1 C#6:1",
+            "D6:1.5 C#6:.5 A5:1 F#5:1",
+            "F#5:1 D5:1 B4:2",
+            "E5:1 G5:1 B5:1 E6:1",
+            "D6:1 B5:1 G5:2",
+            "F#5:1 A#5:1 C#6:1 E6:1",
+            "F#5:2 r:2",
+        ],
+        "drums": [
+            ["t.......t.......", "..c...c...c...c."],
+            ["t.....t.t.......", "..c...c...c...cc"],
+        ],
+    },
 }
 
 

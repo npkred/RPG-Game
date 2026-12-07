@@ -1,10 +1,10 @@
 class_name Ambience
 extends Node2D
 ## Small floating specks that make a room feel alive: fireflies, alien spores,
-## cave dust, embers or ship sparks. A Room adds one when its Ambience setting
+## cave dust, embers, ship sparks or falling leaves. A Room adds one when its Ambience setting
 ## is not NONE. Drawn over the room; nothing can touch them.
 
-enum Kind { NONE, FIREFLIES, SPORES, DUST, EMBERS, SPARKS }
+enum Kind { NONE, FIREFLIES, SPORES, DUST, EMBERS, SPARKS, LEAVES }
 
 ## One speck for every this many square pixels of the room.
 const AREA_PER_SPECK := 5000.0
@@ -49,6 +49,7 @@ func _draw() -> void:
 		var spot := _origins[i]
 		var colour := Color.WHITE
 		var glows := true
+		var size := Vector2(2, 2)
 		match kind:
 			Kind.FIREFLIES:
 				spot += Vector2(sin(_time * 0.5 * speed + phase) * 18.0, 0.0)
@@ -72,13 +73,21 @@ func _draw() -> void:
 				spot.x = area.position.x + fposmod(spot.x + _time * 12.0 * speed, area.size.x)
 				var twinkle := maxf(0.0, sin(_time * 3.0 * speed + phase))
 				colour = Color(0.45, 1.0, 1.0, twinkle)
+			Kind.LEAVES:
+				var flutter := sin(_time * 1.1 * speed + phase)
+				spot = _drift(spot, 11.0 * speed, flutter * 16.0)
+				var autumn := i % 3 == 0
+				colour = Color(0.93, 0.6, 0.24, 0.85) if autumn else Color(0.56, 0.84, 0.36, 0.85)
+				# A leaf turns as it falls: wide, then tall.
+				size = Vector2(3, 2) if flutter > 0.0 else Vector2(2, 3)
+				glows = false
 		if colour.a <= 0.02:
 			continue
 		var corner := spot.round()
 		if glows:
 			# A faint glow around a bright middle.
 			draw_rect(Rect2(corner - Vector2(1, 1), Vector2(4, 4)), Color(colour, colour.a * 0.3))
-		draw_rect(Rect2(corner, Vector2(2, 2)), colour)
+		draw_rect(Rect2(corner, size), colour)
 
 
 # Moves a speck down (fall > 0) or up (fall < 0) over time, wrapping around
