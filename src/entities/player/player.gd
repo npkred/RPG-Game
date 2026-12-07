@@ -55,7 +55,7 @@ const CUT_REACH := 24.0
 const CUT_RADIUS := 20.0
 
 @export_group("Top-down rooms")
-## Walking speed in pixels per second.
+## Walking speed in pixels per second (the wind boots make it faster).
 @export var walk_speed: float = 150.0
 ## How fast the hero gets up to speed, and how fast he stops (pixels per
 ## second, per second). Lower = more slippery.
@@ -411,7 +411,8 @@ func start_dash() -> void:
 		direction = facing
 	_dash_direction = direction.normalized()
 	_dash_timer = dash_time
-	_dash_cooldown_timer = dash_cooldown
+	var boots := GameState.has_item(Items.WIND_BOOTS)
+	_dash_cooldown_timer = dash_cooldown * (Items.WIND_BOOTS_DASH_COOLDOWN if boots else 1.0)
 	_trail_timer = 0.0
 	_end_attack()
 	_attack_queued = false
@@ -553,7 +554,8 @@ func _input_vector() -> Vector2:
 
 
 func _speed_factor() -> float:
-	return water_speed_factor if _wading else 1.0
+	var boots := Items.WIND_BOOTS_SPEED if GameState.has_item(Items.WIND_BOOTS) else 1.0
+	return (water_speed_factor if _wading else 1.0) * boots
 
 
 func _top_down_movement(delta: float) -> void:

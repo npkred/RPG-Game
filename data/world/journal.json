@@ -77,6 +77,22 @@
 			"done": "DORAN HAS HIS PICKAXE BACK, AND YOU WEAR HIS LUCKY CHARM."
 		},
 		{
+			"id": "hatchery",
+			"title": "THE ALIEN HATCHERY",
+			"known_if": "visited_dungeon_04_hatchery_top",
+			"steps": [
+				{
+					"until": "hatchery_cleared",
+					"text": "EGGS FILL THE HATCHERY EAST OF THE LAIR. SMASH EVERY EGG AND BEAT ITS BROOD."
+				},
+				{
+					"until": "hatchery_boots",
+					"text": "THE HATCHERY IS SILENT. OPEN THE CHEST IN ITS BACK CHAMBER."
+				}
+			],
+			"done": "THE HATCHERY IS DEAD, AND THE WIND BOOTS ARE YOURS."
+		},
+		{
 			"id": "shrine",
 			"title": "THE FORGOTTEN SHRINE",
 			"known_if": "visited_shrine_top",

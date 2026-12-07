@@ -24,6 +24,8 @@ extends RefCounted
 ##   faces glance off (src/entities/player/hero_shield.gd).
 ## - Lucky charm (from Doran the miner, for his lost pickaxe): defeated foes,
 ##   cut plants and broken pots leave hearts twice as often (src/core/loot.gd).
+## - Wind boots (in the back chamber of the Alien Hatchery): the hero walks
+##   faster and the dash is ready again sooner (src/entities/player/player.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -37,6 +39,11 @@ const HEART_PIECE := &"heart_piece"
 const BOW_UPGRADE := &"bow_upgrade"
 const SHIELD := &"shield"
 const LUCKY_CHARM := &"lucky_charm"
+const WIND_BOOTS := &"wind_boots"
+## With the wind boots the hero walks this much faster...
+const WIND_BOOTS_SPEED := 1.2
+## ...and the dash is ready again in this part of the usual time.
+const WIND_BOOTS_DASH_COOLDOWN := 0.5
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -52,6 +59,7 @@ const HEART_PIECE_ICON_PATH := "res://assets/ui/icons/icon_heart_piece.png"
 const BOW_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_bow_upgrade.png"
 const SHIELD_ICON_PATH := "res://assets/ui/icons/icon_shield.png"
 const LUCKY_CHARM_ICON_PATH := "res://assets/ui/icons/icon_lucky_charm.png"
+const WIND_BOOTS_ICON_PATH := "res://assets/ui/icons/icon_wind_boots.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -86,6 +94,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(SHIELD_ICON_PATH) as Texture2D
 		LUCKY_CHARM:
 			return load(LUCKY_CHARM_ICON_PATH) as Texture2D
+		WIND_BOOTS:
+			return load(WIND_BOOTS_ICON_PATH) as Texture2D
 	return null
 
 
@@ -119,6 +129,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "A SHIELD! SHOTS THAT FLY AT\nYOUR FRONT GLANCE OFF IT."
 		LUCKY_CHARM:
 			return "DORAN'S LUCKY CHARM! FOES NOW\nLEAVE HEARTS TWICE AS OFTEN."
+		WIND_BOOTS:
+			return "WIND BOOTS! YOU RUN FASTER, AND\nYOUR DASH IS READY SOONER."
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:

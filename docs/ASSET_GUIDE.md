@@ -398,6 +398,9 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/items/lucky_pickaxe.png` (20 x 18) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky pickaxe, a quest item in the Old Mine |
 | `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
 | `ui/icons/icon_lucky_charm.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky charm, in the HUD (left of the sword slot, after the shield) once he has given it |
+| `sprites/enemies/alien_egg.png` (3 frames of 36 x 44: resting, swelling, cracking open) | drawn for the game by `raw_assets/sprites/make_hatchery_art.py` | the alien eggs of the Hatchery. The throb while it swells and the goo splashes are done by `alien_egg.gd` |
+| `sprites/enemies/alien_hatchling.png` (2 frames of 28 x 22: two poses of its legs) | the same script | the hatchling that comes out of an egg |
+| `ui/icons/icon_wind_boots.png` (10 x 10) | the same script | the wind boots, in the HUD (left of the sword slot, after the shield and the charm) once found |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
@@ -493,7 +496,8 @@ Rules that keep rooms working:
   (the Golden Edge: the sword hits twice as hard), `bow_upgrade` (steel
   arrowheads: arrows hit twice as hard), `shield` (stops enemy shots that
   fly at the hero's front), `lucky_charm` (foes, plants and pots leave
-  hearts twice as often); **Amount** says how many
+  hearts twice as often), `wind_boots` (the hero runs faster and can dash
+  again sooner); **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
@@ -515,10 +519,13 @@ top edge) holds the hero for **Shake Time** seconds, then breaks and is back
 
 **Clearing a room.** Give a room's top node a **Clear Flag** (for example
 `woods_cleared`) and the game sets that flag once every enemy in the room has
-been beaten in one visit; **Clear Message** is shown then. Use the flag for a
-quest: as a villager's Gift If and Last If, or as an `until` in the journal
-(section 18). The Whispering Woods do this for Rowan the hunter. The game
-tests check that a room with a Clear Flag has enemies in it.
+been beaten in one visit; **Clear Message** is shown then. Creatures that turn
+up later, such as the hatchlings that come out of alien eggs, count too: the
+flag waits until they are beaten as well. Use the flag for a
+quest: as a villager's Gift If and Last If, as an `until` in the journal
+(section 18), or in an energy gate's Opened By. The Whispering Woods do this
+for Rowan the hunter, and the Alien Hatchery opens its back chamber this way.
+The game tests check that a room with a Clear Flag has enemies in it.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**
@@ -561,7 +568,7 @@ name.
 | `cave_theme.ogg` | Crystal Cave, Sea Grotto |
 | `mine_theme.ogg` | The Old Mine |
 | `boss_theme.ogg` | Alien Lair, the Hollow |
-| `mothership_theme.ogg` | Alien Mothership |
+| `mothership_theme.ogg` | Alien Mothership, Alien Hatchery |
 | `final_boss_theme.ogg` | The Core (the final boss) |
 | `beach_theme.ogg` | Sunny Shore |
 | `house_theme.ogg` | Cozy Cottage, Old Storehouse |
@@ -707,7 +714,11 @@ bottom middle. On the mothership the gate waits for `ship_crystal_west` and
 Forgotten Shrine is a gold gate with the label `OLD SEAL`. Turn **Announce**
 off for a gate that should open without a message of its own: the purple
 `ALIEN SEAL` in the Hollow waits for `burrower_queen`, and the queen's fall
-already says the seal breaks.
+already says the seal breaks. The red `ALIEN DOOR` on the east side of the
+Alien Lair waits for `horned_brute`, and the cyan `CHAMBER DOOR` in the Alien
+Hatchery for the room's Clear Flag, `hatchery_cleared`. A gate whose Opened By
+has all happened before the hero comes in (for example in a save from before
+the gate was added) is simply not there.
 
 **The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and

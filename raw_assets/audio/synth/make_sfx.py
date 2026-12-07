@@ -578,6 +578,19 @@ def waystone_travel():
     return out
 
 
+def egg_hatch():
+    # A leathery egg splitting: a wet crack, a squelch and a tiny chirp.
+    out = np.zeros(n_of(0.45))
+    crack = noise(0.05, 1500, 6000) * exp_decay(n_of(0.05), SR, 0.012)
+    place(out, crack * 0.6, 0)
+    squelch = filtered_noise(n_of(0.18), SR, RNG, 150, 900)
+    squelch *= np.sin(np.pi * np.clip(times(n_of(0.18), SR) / 0.18, 0, 1)) ** 0.6
+    place(out, squelch * 0.7, n_of(0.02))
+    chirp = tone("square", 1400, 2600, 0.09, duty=0.25) * exp_decay(n_of(0.09), SR, 0.04)
+    place(out, chirp * 0.25, n_of(0.22))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -628,6 +641,7 @@ SOUNDS = {
     "weapons/shield_block": shield_block,
     "objects/waystone_wake": waystone_wake,
     "objects/waystone_travel": waystone_travel,
+    "enemies/egg_hatch": egg_hatch,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -656,6 +670,7 @@ LEVEL = {
     "weapons/shield_block": 0.7,
     "objects/waystone_wake": 0.8,
     "objects/waystone_travel": 0.7,
+    "enemies/egg_hatch": 0.65,
 }
 
 

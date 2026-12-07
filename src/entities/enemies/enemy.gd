@@ -52,6 +52,7 @@ func _ready() -> void:
 	var room := Room.find_room(self)
 	if room != null:
 		side_view = room.side_view
+		room.track_enemy(self)
 	# Walkers in side-view rooms need floors; everything else floats freely.
 	if side_view and not flying:
 		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED

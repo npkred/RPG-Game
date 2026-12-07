@@ -163,7 +163,15 @@ there so far:
 4. Back in the fields, shoot both crystals with arrows, then go east.
 5. **Alien Lair** (top-down). The Horned Brute walks at you, stamps, then
    charges. When it crashes into a wall it is dizzy for a moment: strike
-   then. Beat it, and a portal tears open in the middle of the lair.
+   then. Beat it, and a portal tears open in the middle of the lair, and
+   the alien door on the lair's east side shuts down. Behind it is the
+   **Alien Hatchery** (top-down, optional): leathery eggs line the floor.
+   They never move and touching one does not hurt, but while you are near,
+   an egg swells, cracks and lets out a small hatchling that scuttles at you
+   in quick bursts. A few hits smash an egg; one hit beats a hatchling.
+   Smash every egg and beat every hatchling, and the door to the back
+   chamber opens on a chest with the **wind boots**: you run faster and
+   your dash is ready again sooner.
 6. **Alien Mothership** (top-down), through the portal. An energy gate
    blocks the way north to the core. Two power crystals feed it: one in a
    closet behind cracked bricks in the south-west (a bomb; the chest near the
@@ -217,7 +225,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
 | Lifts and rotten planks (side-view rooms) | `src/entities/objects/moving_platform.tscn` (select a MovingPlatform in its room: **Travel**, Trip Time, Wait Time) and `crumbling_platform.tscn` (Shake Time, Return Time). See "Lifts and rotten planks" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
@@ -230,6 +238,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
 | Items and their messages | `src/core/items.gd` |
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
+| The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
+| Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |

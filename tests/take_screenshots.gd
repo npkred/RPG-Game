@@ -27,6 +27,7 @@ const SHRINE := "res://src/world/overworld/shrine_top.tscn"
 const WOODS := "res://src/world/overworld/woods_top.tscn"
 const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
 const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
+const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -223,6 +224,20 @@ func _take_all() -> void:
 	GameState.set_flag(&"horned_brute")
 	GameState.set_flag(&"grotto_wall")
 	await _show_room(LAIR, &"Portal", Vector2(640, 330), "24_lair_portal")
+	# The alien hatchery east of the lair: eggs and a fresh hatchling, then the
+	# back chamber with the chest of the wind boots (and the boots in the HUD).
+	await _show_room(HATCHERY, &"West", Vector2(330, 250), "")
+	(_game.room.get_node(^"Actors/AlienEgg2") as AlienEgg).hatch()
+	await _frames(30)
+	await _save("47_hatchery")
+	GameState.set_flag(&"hatchery_cleared")
+	GameState.give_item(Items.WIND_BOOTS, 1, false)
+	await _show_room(HATCHERY, &"West", Vector2(23 * 32, 11 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.get_hud().hide_message()
+	await _frames(5)
+	await _save("47b_hatchery_chamber")
 	await _show_room(SHIP, &"Portal", Vector2(640, 680), "25_mothership_hall")
 	await _show_room(SHIP, &"Portal", Vector2(640, 440), "26_energy_gate")
 	await _show_room(SHIP, &"Portal", Vector2(1056, 330), "27_lava_crystal")

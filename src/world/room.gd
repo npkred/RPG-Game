@@ -52,9 +52,8 @@ func _ready() -> void:
 		specks.kind = ambience
 		specks.area = get_bounds()
 		add_child(specks)
-	if clear_flag != &"" and not GameState.has_flag(clear_flag):
-		for enemy: Enemy in enemies():
-			enemy.died.connect(_on_enemy_died)
+	for enemy: Enemy in enemies():
+		track_enemy(enemy)
 
 
 ## The enemies in this room that are still alive.
@@ -65,6 +64,16 @@ func enemies() -> Array[Enemy]:
 		if enemy != null and enemy.is_alive() and is_ancestor_of(enemy):
 			alive.append(enemy)
 	return alive
+
+
+## Counts an enemy towards the Clear Flag: the flag is set once the last one
+## is beaten. Every enemy calls this when it appears, so creatures that turn
+## up later (hatchlings, a queen's brood) count too.
+func track_enemy(enemy: Enemy) -> void:
+	if clear_flag == &"" or GameState.has_flag(clear_flag):
+		return
+	if not enemy.died.is_connected(_on_enemy_died):
+		enemy.died.connect(_on_enemy_died)
 
 
 ## Returns the room that a node belongs to, or null.

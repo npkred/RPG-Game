@@ -1,7 +1,7 @@
 class_name HudBar
 extends Node2D
-## Draws the hearts (top left) and the item slots (top right; the shield and
-## the lucky charm only once the hero has them). Pieces of heart found so far
+## Draws the hearts (top left) and the item slots (top right; the shield, the
+## lucky charm and the wind boots only once the hero has them). Pieces of heart found so far
 ## fill an empty heart after the last one, a quarter each.
 ## The Hud redraws it whenever hearts or items change. Down to the last heart
 ## (with at least three heart containers), that heart blinks and a soft
@@ -22,7 +22,7 @@ const SWORD_SLOT := Vector2(284, 3)
 const BOW_SLOT := Vector2(302, 3)
 ## Items that work by themselves get a slot left of the sword's once the hero
 ## has them, in this order from right to left.
-const PASSIVE_ITEMS: Array[StringName] = [Items.SHIELD, Items.LUCKY_CHARM]
+const PASSIVE_ITEMS: Array[StringName] = [Items.SHIELD, Items.LUCKY_CHARM, Items.WIND_BOOTS]
 const SLOT_STEP := 18.0
 ## The warning starts at this many hearts or fewer.
 const LOW_HEALTH := 1

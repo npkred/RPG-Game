@@ -342,6 +342,99 @@ func _check_doran(village_path: String, mine_path: String) -> void:
 	)
 
 
+# The alien hatchery east of the lair: its door opens once the horned brute is
+# beaten. Eggs never hurt, but let out hatchlings that run at the hero. The
+# room is cleared only when the eggs and every hatchling are gone, and then the
+# chamber door opens on the wind boots, which make the hero faster.
+func _check_hatchery(lair_path: String, hatchery_path: String) -> void:
+	await _start_game(lair_path, &"Hatchery")
+	_lots_of_hearts()
+	_remove_enemies()
+	var door := _find_actor("EnergyGate") as EnergyGate
+	_check(door != null and not door.is_open(), "an alien door shuts the lair's east side")
+	Input.action_press(&"move_right")
+	await _frames(40)
+	_check(game.room.scene_file_path == lair_path, "the closed door keeps the hero in the lair")
+	GameState.set_flag(&"horned_brute")
+	var opened := await _wait_until(func() -> bool: return door.is_open(), 30)
+	_check(opened, "the lair's east door opens once the brute is beaten")
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == hatchery_path and not game.is_busy(),
+		200
+	)
+	Input.action_release(&"move_right")
+	_check(arrived, "the way east of the lair leads to the hatchery")
+	if not arrived:
+		return
+	var start := game.player.global_position
+	game.player.velocity = Vector2.ZERO
+	await _frames(2)
+	var slow := await _walk_right(30)
+	var eggs: Array[AlienEgg] = []
+	for enemy: Enemy in game.room.enemies():
+		if enemy is AlienEgg:
+			eggs.append(enemy as AlienEgg)
+	_check(eggs.size() == 6, "six eggs fill the hatchery (%d)" % eggs.size())
+	if eggs.is_empty():
+		return
+	_check(not eggs[0].is_harmful(), "touching an egg does not hurt")
+	var worm := eggs[0].hatch()
+	_check(game.room.enemies().has(worm), "an egg lets out a hatchling")
+	var far := worm.global_position.distance_to(game.player.global_position)
+	await _frames(80)
+	var near := worm.global_position.distance_to(game.player.global_position)
+	_check(near < far - 20.0, "the hatchling runs at the hero (%.0f to %.0f)" % [far, near])
+	for _round: int in 2:
+		for enemy: Enemy in game.room.enemies():
+			if enemy != worm:
+				enemy.take_hit(99, game.player.global_position, &"sword")
+		await _frames(3)
+	var left := game.room.enemies()
+	_check(left.size() == 1 and left[0] == worm, "eggs can be smashed (%d left)" % left.size())
+	_check(
+		not GameState.has_flag(&"hatchery_cleared"), "a living hatchling keeps the room stirring"
+	)
+	worm.take_hit(99, game.player.global_position, &"sword")
+	var cleared := await _wait_until(func() -> bool: return GameState.has_flag(&"hatchery_cleared"))
+	_check(cleared, "the hatchery is cleared once the last hatchling falls")
+	await _frames(2)
+	_check(game.get_hud().current_message().contains("FALLS SILENT"), "a message says it is clear")
+	var gate := _find_actor("EnergyGate") as EnergyGate
+	_check(gate == null or gate.is_open(), "the chamber door opens")
+	var chest := _find_actor("Chest") as Chest
+	if chest == null:
+		_check(false, "a chest waits in the back chamber")
+		return
+	game.player.position = chest.position + Vector2(0, 24)
+	Input.action_press(&"move_up")
+	var got := await _wait_until(func() -> bool: return chest.opened, 60)
+	Input.action_release(&"move_up")
+	_check(got and GameState.has_item(Items.WIND_BOOTS), "the chest gives the wind boots")
+	_check(Items.icon(Items.WIND_BOOTS) != null, "the wind boots have an icon for the HUD")
+	game.player.global_position = start
+	game.player.velocity = Vector2.ZERO
+	await _frames(2)
+	var fast := await _walk_right(30)
+	_check(fast > slow * 1.1, "the wind boots make the hero faster (%.0f to %.0f)" % [slow, fast])
+	# A save from before the door was added: the brute is beaten, the door
+	# never opened. It must not shut the hero out.
+	await _stop_game()
+	GameState.flags.erase(&"lair_east_door")
+	await _start_game(lair_path, &"Hatchery", false)
+	await _frames(2)
+	_check(_find_actor("EnergyGate") == null, "a door whose brute fell earlier is not there")
+	_check(GameState.has_flag(&"lair_east_door"), "and it is remembered as open")
+
+
+# Walks right for a number of frames and returns how far the hero got.
+func _walk_right(count: int) -> float:
+	var from := game.player.global_position.x
+	Input.action_press(&"move_right")
+	await _frames(count)
+	Input.action_release(&"move_right")
+	return game.player.global_position.x - from
+
+
 # Waystones: walking up to one wakes it; the map then offers every awake
 # waystone, the arrow keys pick one and Enter travels there, to the entry in
 # front of it. No travel while a boss fights.

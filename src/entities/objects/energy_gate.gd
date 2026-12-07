@@ -33,11 +33,18 @@ func _ready() -> void:
 	if gate_id != &"" and GameState.has_flag(gate_id):
 		queue_free()
 		return
+	_done = count_done()
+	if not opened_by.is_empty() and _done >= opened_by.size():
+		# Everything it waits for happened before the hero came in (for
+		# example in a save from before this gate was added): no gate.
+		if gate_id != &"":
+			GameState.set_flag(gate_id)
+		queue_free()
+		return
 	var box := RectangleShape2D.new()
 	box.size = size
 	_shape.shape = box
 	_shape.position = Vector2(0, -size.y / 2.0)
-	_done = count_done()
 
 
 func _process(delta: float) -> void:
