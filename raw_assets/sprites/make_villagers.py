@@ -148,6 +148,13 @@ def person(spec, breathe):
         c.pixels([(CX - 1, y(27) + b), (CX, y(27) + b), (CX - 1, y(28) + b), (CX, y(28) + b)],
                  light(spec["armor"], 1.3))
 
+    if spec.get("stars"):
+        # Little gold stars stitched on the robe.
+        for sx, sy in ((-5, 34), (4, 50), (-7, 58), (6, 38), (-2, 66)):
+            px, py = CX + sx, y(sy) + b
+            c.pixels([(px, py), (px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1)],
+                     spec["stars"])
+
     # Arms with hands.
     arm_w = max(3, int(round(5 * s)))
     arm_bottom = y(spec.get("arm_length", 40))
@@ -192,6 +199,13 @@ def person(spec, breathe):
             c.part(c.rect(hx - 1, top_y + 3, hx + 2, top_y + 7), (255, 214, 90), shading=False,
                    outline=False)
             c.pixels([(hx, top_y + 4), (hx + 1, top_y + 4)], (255, 250, 210))
+        elif held == "orb":
+            # A crystal ball held up at the hand, glowing violet.
+            oy = arm_bottom - 4 + b
+            c.part(c.ellipse(hx + 0.5, oy, 4.6, 4.6), (150, 110, 230))
+            c.part(c.ellipse(hx + 0.5, oy, 2.6, 2.6), (200, 170, 255), shading=False,
+                   outline=False)
+            c.pixels([(hx - 1, oy - 2), (hx - 2, oy - 1)], (255, 255, 255))
         # The hand over the pole.
         c.part(c.ellipse(hx + 0.5, arm_bottom + 1 + b, 2.6, 2.4), skin, shading=False)
 
@@ -338,6 +352,13 @@ VILLAGERS = {
         legs=(214, 172, 48), shoes=(52, 60, 70), overalls=(226, 184, 52), hat="cap",
         hat_color=(46, 64, 116), hair=(186, 84, 46), hair_style="bun", blush=True,
         held="rod", shoulders=21, waist=18,
+    ),
+    "seer": dict(
+        skin=(226, 176, 132), shirt=(64, 52, 110), sleeves=(64, 52, 110),
+        legs=(50, 40, 80), shoes=(60, 40, 50), long_robe=True, hat="hood",
+        hat_color=(132, 40, 92), belt=(222, 184, 70), hair=(40, 30, 50),
+        hair_style="short", blush=True, held="orb", stars=(236, 200, 90), shoulders=20,
+        waist=17,
     ),
 }
 

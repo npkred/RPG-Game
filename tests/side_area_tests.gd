@@ -280,7 +280,7 @@ func _check_doran(village_path: String, mine_path: String) -> void:
 
 
 # The optional places off the main road, one after the other: the woods, the
-# hollow, the mine, Doran's quest, the hatchery and the crypt.
+# hollow, the mine, Doran's quest, the seer, the hatchery, the crypt and more.
 func _check_side_areas() -> void:
 	await _check_woods(VILLAGE, WOODS)
 	await _stop_game()
@@ -289,6 +289,8 @@ func _check_side_areas() -> void:
 	await _check_mine(MINE)
 	await _stop_game()
 	await _check_doran(VILLAGE, MINE)
+	await _stop_game()
+	await _check_seer(VILLAGE)
 	await _stop_game()
 	await _check_hatchery(LAIR, HATCHERY)
 	await _stop_game()

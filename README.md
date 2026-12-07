@@ -112,7 +112,11 @@ The sword and the bow have to be found first. A short walkthrough of what is
 there so far:
 
 1. **Meadow Village** (top-down). Six villagers live here; Elder Wren by
-   the ruins knows where to start. The chest in the old stone ruins north of
+   the ruins knows where to start. Orla the seer stands west of the pond:
+   for 10 coins her crystal ball tells you where the next secret or piece
+   of heart you have not found yet is hidden (easiest first). The first
+   talk is free, and a hint you paid for she repeats for free until you
+   find that thing. The chest in the old stone ruins north of
    the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
    potions, bombs, the Golden Edge (50 coins: your sword hits twice as
@@ -328,6 +332,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The dialogue box | `src/ui/dialogue/` |
 | The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Waystones (fast travel from the map) | `src/entities/objects/waystone.tscn`; see "Waystones" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#19-waystones) |

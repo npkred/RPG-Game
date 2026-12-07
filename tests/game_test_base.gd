@@ -207,6 +207,42 @@ func _check_alien_drone() -> void:
 	_check(not is_instance_valid(drone), "two hits beat a drone")
 
 
+# Orla the seer sells hints: the first talk is free, then each hint costs
+# coins, paid once; a found thing needs no hint, and once everything is found
+# her crystal shows nothing more.
+func _check_seer(village_path: String) -> void:
+	await _start_game(village_path, &"Start")
+	var seer := _find_actor("OrlaSeer") as FortuneTeller
+	_check(seer != null, "Orla the seer lives in the village")
+	if seer == null:
+		return
+	seer.start_talking()
+	await _close_dialogue()
+	_check(GameState.has_flag(seer.met_flag) and GameState.coins == 0, "the first talk is free")
+	var hint := FortuneTeller.next_hint()
+	_check(str(hint.get("id", "")) == "village_piece", "the seer's first hint is the easiest")
+	seer.start_talking()
+	await _close_dialogue()
+	_check(not GameState.has_flag(FortuneTeller.paid_flag(hint)), "without coins, no hint")
+	_check(seer.current_lines()[0].contains(str(seer.price)), "the seer names her price")
+	GameState.add_coins(25)
+	seer.start_talking()
+	await _close_dialogue()
+	var lines := seer.current_lines()
+	var told := lines[lines.size() - 1] == str(hint.get("text", ""))
+	_check(told and GameState.coins == 25 - seer.price, "for coins the seer tells the hint")
+	seer.start_talking()
+	await _close_dialogue()
+	_check(GameState.coins == 25 - seer.price, "asking again repeats the hint for free")
+	GameState.set_flag(&"village_piece")
+	var next := str(FortuneTeller.next_hint().get("id", ""))
+	_check(next != "village_piece" and next != "", "a thing found needs no hint")
+	for found: Variant in Journal.load_data().get("hints", []):
+		GameState.set_flag(StringName(str((found as Dictionary).get("id", ""))))
+	var empty := FortuneTeller.next_hint().is_empty()
+	_check(empty and seer.current_lines() == seer.done_talk, "all found: the crystal shows no more")
+
+
 # An alien skimmer flies to and fro, and never dives at a hero above it. Once
 # the hero is below it, it stops and aims (eye red), dives at the hero, climbs
 # back up and flies on. A hit while it aims sends it climbing, and two hits

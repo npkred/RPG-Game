@@ -241,6 +241,22 @@ func _take_all() -> void:
 	await _frames(2)
 	await _save("46_waystone")
 	await _show_map("46b_waystone_map")
+	# Orla the seer by the pond, telling a hint the hero paid for.
+	GameState.set_flag(&"seer_met")
+	GameState.add_coins(10)
+	var seer := _game.room.get_node(^"Actors/OrlaSeer") as FortuneTeller
+	_game.player.position = seer.position + Vector2(30, 6)
+	await _frames(5)
+	seer.start_talking()
+	await _frames(20)
+	# The whole first line, the next box, then the whole hint.
+	for _i: int in 3:
+		_game.get_dialogue_box().advance()
+		await _frames(4)
+	await _frames(16)
+	await _save("46c_seer")
+	_game.get_dialogue_box().queue_free()
+	get_tree().paused = false
 
 	# The cracked cliff on the beach: lit bomb, the blast, the cave mouth.
 	GameState.give_item(Items.BOMBS, 5, false)

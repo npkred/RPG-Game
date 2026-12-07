@@ -127,6 +127,27 @@ func check_journal() -> void:
 	listed.sort()
 	placed.sort()
 	_check(listed == placed, "journal.json: heart_pieces lists every piece of heart in the rooms")
+	_check_hints(data)
+
+
+# The seer's hints: exactly one for every secret and piece of heart, each
+# short enough for one dialogue box.
+func _check_hints(data: Dictionary) -> void:
+	var wanted: Array[String] = []
+	for key: String in ["secrets", "heart_pieces"]:
+		for id: Variant in data.get(key, []):
+			wanted.append(str(id))
+	var hinted: Array[String] = []
+	for hint: Variant in data.get("hints", []):
+		var id := str((hint as Dictionary).get("id", "")) if hint is Dictionary else ""
+		var text := str((hint as Dictionary).get("text", "")) if hint is Dictionary else ""
+		hinted.append(id)
+		var rows := Journal.wrap(text, DialogueBox.MAX_LETTERS).split("\n").size()
+		var fits := text != "" and rows <= DialogueBox.MAX_LINES
+		_check(fits, "journal.json: the hint for %s fits in one dialogue box" % id)
+	wanted.sort()
+	hinted.sort()
+	_check(hinted == wanted, "journal.json: one hint for every secret and piece of heart")
 
 
 # A trial gong has a Trial Id, waves that hold enemies, and doors that open

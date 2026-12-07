@@ -13,14 +13,15 @@
 [ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="11_heart_piece"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="12_pot"]
 [ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="13_villager"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/elder.png" id="14_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/guard.png" id="15_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/farmer.png" id="16_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/miner.png" id="17_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="18_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/baker.png" id="19_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/child.png" id="20_picture"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/village_theme.ogg" id="21_music"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/fortune_teller.tscn" id="14_seer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/elder.png" id="15_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/guard.png" id="16_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/farmer.png" id="17_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/miner.png" id="18_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="19_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/baker.png" id="20_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/child.png" id="21_picture"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/village_theme.ogg" id="22_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(32, 64)
@@ -38,7 +39,7 @@ size = Vector2(24, 18)
 script = ExtResource("1_room")
 display_name = "MEADOW VILLAGE"
 background_color = Color(0.08, 0.31, 0.16, 1)
-music = ExtResource("21_music")
+music = ExtResource("22_music")
 ambience = 1
 
 [node name="Tiles" type="TileMapLayer" parent="."]
@@ -232,7 +233,7 @@ later_if = &"sword"
 later_talk = PackedStringArray("THAT BLADE SUITS YOU. THE ALIENS CAME FROM THE EAST, PAST THE CORRUPTED FIELDS.", "PINK CRYSTALS BLOCK THE ROAD THERE. NO SWORD CAN BREAK THEM. SOMETHING SHOT FROM AFAR, PERHAPS...", "AND AN OLD TRICK: AFTER A SWING, KEEP HOLDING {attack}. LET GO WHEN YOU GLOW, AND THE BLADE SPINS ALL AROUND YOU.", "ONE MORE THING. SOUTH OF THE FIELDS STANDS A SHRINE OF THE OLD KINGS. ITS SEAL BREAKS FOR WHOEVER PUTS EVERY STONE IN ITS PLACE.")
 last_if = &"overmind"
 last_talk = PackedStringArray("THE SKY HAS CLOSED! YOU DESTROYED THE MIND BEHIND THE WHOLE INVASION.", "REST A WHILE, HERO. THE VILLAGE IS YOURS TO WANDER.")
-picture = ExtResource("14_picture")
+picture = ExtResource("15_picture")
 
 [node name="GuardOswin" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(1168, 440)
@@ -242,7 +243,7 @@ later_if = &"bow"
 later_talk = PackedStringArray("A BOW! NOW THOSE PINK CRYSTALS IN THE FIELDS HAVE A PROBLEM. SHOOT WITH {shoot}.", "WANT TO PROVE YOURSELF? EAST OF THE OLD SHRINE LIES THE PROVING RING. STRIKE ITS GONG ONLY WHEN YOU ARE READY TO FIGHT.")
 last_if = &"horned_brute"
 last_talk = PackedStringArray("THE BRUTE IS GONE! BUT THEY SAY A PORTAL OPENED IN ITS LAIR.", "WHATEVER SENT THOSE ALIENS IS ON THE OTHER SIDE. TAKE BOMBS AND POTIONS.")
-picture = ExtResource("15_picture")
+picture = ExtResource("16_picture")
 
 [node name="FarmerBram" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(1136, 504)
@@ -257,7 +258,7 @@ later_if = &"sword"
 later_talk = PackedStringArray("GIVE THAT TURNIP THIEF A GOOD WHACK FOR ME, WILL YOU?", "AND MY GOAT, BESSIE! SHE BOLTED EAST INTO THE CORRUPTED FIELDS WHEN THE SKY TORE OPEN. SHE WEARS A RED COLLAR WITH A BELL.", "IF YOU FIND HER, TELL HER TO COME HOME. I WILL MAKE IT WORTH YOUR WHILE!", "OH, AND SOMETHING SHINY IS STUCK BEHIND MY HAYSTACKS, AT THE END OF MY FENCE. A PIECE OF HEART, MY GRAN WOULD SAY. FIND FOUR AND YOUR HEART GROWS.")
 last_if = &"goat_found"
 last_talk = PackedStringArray("BESSIE! SHE CAME HOME ALL BY HERSELF, JINGLING AWAY. SHE SAYS YOU SENT HER.", "HERE, TAKE THESE 50 COINS. NO, I INSIST! THE COTTAGE SELLS A FINE GOLDEN EDGE FOR JUST THAT MUCH.", "SOMETHING SHINY IS STILL STUCK BEHIND MY HAYSTACKS, BY THE WAY. A PIECE OF HEART, MY GRAN WOULD SAY. FIND FOUR AND YOUR HEART GROWS.")
-picture = ExtResource("16_picture")
+picture = ExtResource("17_picture")
 
 [node name="DoranMiner" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(816, 280)
@@ -269,14 +270,17 @@ gift_id = &"doran_reward"
 sets_flag = &"doran_asked"
 last_if = &"pickaxe_found"
 last_talk = PackedStringArray("MY PICKAXE! STILL SHARP, AND THE BAND STILL SHINES. YOU ARE A WONDER.", "HERE, MY LUCKY CHARM. A GOLD NUGGET FROM MY FIRST DAY IN THE MINE.", "WEAR IT, AND THE LUCK RUBS OFF. BEATEN FOES LEAVE HEARTS FAR MORE OFTEN.", "ONE MORE THING: I HID MY SAVINGS IN A NOOK HIGH OVER THE FIRST LAVA PIT. THE HEAT RISES THERE LIKE A CHIMNEY. A BIRD COULD RIDE IT UP. NOT ME.")
-picture = ExtResource("17_picture")
+picture = ExtResource("18_picture")
+
+[node name="OrlaSeer" parent="Actors" instance=ExtResource("14_seer")]
+position = Vector2(272, 504)
 
 [node name="BessieHome" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(1072, 696)
 speaker_name = "BESSIE"
 talk = PackedStringArray("MEEEH! (BESSIE IS HAPPY TO BE HOME. SHE CHEWS ON YOUR SLEEVE.)")
 shown_if = &"goat_found"
-picture = ExtResource("18_picture")
+picture = ExtResource("19_picture")
 
 [node name="BakerMira" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(656, 344)
@@ -284,7 +288,7 @@ speaker_name = "MIRA THE BAKER"
 talk = PackedStringArray("FRESH BREAD! ...WELL, IT WAS FRESH BEFORE THE INVASION.", "THE COTTAGE BEHIND ME SELLS POTIONS. LOSE YOUR LAST HEART WITH ONE IN YOUR BAG, AND IT FILLS EVERY HEART AGAIN.", "THE STOREHOUSE NEXT DOOR IS LOCKED. THE KEY IS SOMEWHERE IN THE COTTAGE, I THINK.", "SEE THOSE OLD POTS BY THE CRATES? SMASH AWAY, NOBODY MINDS. FOLK HIDE COINS IN THEM.")
 later_if = &"village_storehouse_door"
 later_talk = PackedStringArray("YOU GOT INTO THE STOREHOUSE? I HOPE YOU LEFT MY FLOUR ALONE.", "THE OLD KING KEPT BOMBS IN THERE FOR BLASTING ROCK. SET ONE DOWN WITH {bomb}, THEN STEP WELL BACK!")
-picture = ExtResource("19_picture")
+picture = ExtResource("20_picture")
 
 [node name="Pip" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(720, 504)
@@ -292,4 +296,4 @@ speaker_name = "PIP"
 talk = PackedStringArray("I SAW A SHOOTING STAR CRASH ON THE BEACH! IT WAS GREEN AND IT WENT WHOOSH!", "MOM SAYS I CANNOT GO SOUTH ALONE. YOU CAN, THOUGH. THE PATH STARTS BY THE ROAD!", "AND SOMETIMES I HEAR A FUNNY BOING-BOING FROM THE OLD WELL BY DORAN. A ROPE STILL HANGS DOWN IT. WALK INTO THE WELL TO CLIMB DOWN!")
 later_if = &"beach_coins"
 later_talk = PackedStringArray("YOU WENT TO THE BEACH? WAS THE STAR STILL THERE? DID IT HAVE TENTACLES?", "DID YOU GO DOWN THE OLD WELL YET? WHAT GOES BOING-BOING DOWN THERE?")
-picture = ExtResource("20_picture")
+picture = ExtResource("21_picture")

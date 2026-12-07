@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/npcs/fortune_teller.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/seer.png" id="2_picture"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(22, 12)
+
+[node name="FortuneTeller" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+speaker_name = "ORLA THE SEER"
+picture = ExtResource("2_picture")
+talk = PackedStringArray("MY CRYSTAL CLEARS... I SEE IT NOW:")
+first_talk = PackedStringArray("WELCOME, WANDERER. I AM ORLA. MY CRYSTAL SEES WHAT IS HIDDEN: SECRET PLACES, AND PIECES OF HEART NOBODY HAS FOUND.", "ONE VISION COSTS {price} COINS. TALK TO ME AGAIN, AND IF YOUR PURSE CAN PAY, THE CRYSTAL WILL SHOW YOU.", "A VISION YOU PAID FOR I WILL REPEAT FOR FREE, UNTIL YOU FIND WHAT IT SHOWS.")
+poor_talk = PackedStringArray("THE CRYSTAL STAYS CLOUDY FOR AN EMPTY PURSE. COME BACK WITH {price} COINS.")
+done_talk = PackedStringArray("MY CRYSTAL SHOWS NOTHING MORE. YOU HAVE FOUND EVERY SECRET AND EVERY PIECE OF HEART IN THE KINGDOM!")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+hframes = 2
+offset = Vector2(0, -37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Prompt" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -88)
+script = ExtResource("3_text")
+centered = true
+color = Color(1, 0.99, 0.25, 1)

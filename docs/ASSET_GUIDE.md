@@ -407,6 +407,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/npcs/miner.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Doran the miner in the village, with his helmet lamp and lantern |
+| `sprites/npcs/seer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Orla the seer in the village, in a starry robe with a crystal ball |
 | `sprites/items/lucky_pickaxe.png` (20 x 18) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky pickaxe, a quest item in the Old Mine |
 | `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
 | `ui/icons/icon_lucky_charm.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky charm, in the HUD (left of the sword slot, after the shield) once he has given it |
@@ -731,6 +732,7 @@ bottom middle. The base game's villagers were drawn by
 | `miner.png` | Doran the miner (village) |
 | `angler.png` | Maren the angler, who gives the fishing rod (Sunny Shore) |
 | `goat.png` | Bessie, Farmer Bram's goat (Corrupted Fields, then back on the farm) |
+| `seer.png` | Orla the seer (village); her scene is `fortune_teller.tscn` |
 
 **Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
 FileSystem dock onto the Actors node, move it where they should stand (the
@@ -776,10 +778,20 @@ hands over a potion. **Picture** changes what it looks like (the shell is
 Mine works the same way: its Item Flag `pickaxe_found` is Doran's Last If
 and Gift If, and his gift is the `lucky_charm`.
 
+**Orla the seer** (`src/entities/npcs/fortune_teller.tscn`, a villager
+with a script of her own) sells hints. The first talk is free and says
+**First Talk**. After that, for **Price** coins she says **Talk** and then
+the hint for the first secret or piece of heart not found yet, from the
+`hints` list in `data/world/journal.json` (see "The quest journal"). A hint
+is paid for once: she repeats it for free until that thing is found. With
+too few coins she says **Poor Talk**, and once everything is found **Done
+Talk**. Write `{price}` in her lines for the price.
+
 The game tests check that every villager has a picture, has something to say
 and does not stand inside a wall, that every quest item has an Item Flag and
-a message, that the lucky shell can be picked up, and that Doran gives his
-lucky charm for his pickaxe.
+a message, that the lucky shell can be picked up, that Doran gives his
+lucky charm for his pickaxe, and that Orla's first talk is free, a hint
+costs her price once and she knows when everything is found.
 
 ## 15. Bombs and cracked walls
 
@@ -922,13 +934,18 @@ letters.
 victory screen (cracked walls that hide places, the shrine's seal, and
 hidden chests such as `mine_savings`), and
 `heart_pieces` the Pickup Id of every piece of heart. Add a new secret or
-piece of heart there too. The victory screen's COMPLETE percentage counts
+piece of heart there too, and a hint for it to `hints`: Orla the seer in the
+village sells these, the first one not found yet, so keep the list in the
+order a player finds things (easiest first). Each hint must fit in one
+dialogue box (four lines of 48 letters); write `{jump}`, `{attack}` ... to
+name the player's buttons. The victory screen's COMPLETE percentage counts
 every quest, every secret and every piece of heart in this file the same,
 so a new quest added here counts towards it at once.
 
 The game tests check that every id in the file is an item or a flag that
-something in the rooms sets, that every text fits, and that `heart_pieces`
-lists every piece of heart in the rooms. They also check that a quest shows
+something in the rooms sets, that every text fits, that `heart_pieces`
+lists every piece of heart in the rooms, and that `hints` holds exactly one
+hint for every secret and piece of heart. They also check that a quest shows
 up once heard of, moves on step by step and moves to the end when done.
 
 ## 19. Waystones
