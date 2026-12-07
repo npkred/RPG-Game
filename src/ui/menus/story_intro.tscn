@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menus/story_intro.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+
+[node name="StoryIntro" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Back" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.08, 1)
+
+[node name="Frame" type="ColorRect" parent="."]
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 624.0
+offset_bottom = 276.0
+mouse_filter = 2
+color = Color(0.28, 0.22, 0.38, 1)
+
+[node name="Picture" type="Sprite2D" parent="."]
+position = Vector2(320, 142)
+scale = Vector2(2, 2)
+
+[node name="Text" type="Node2D" parent="."]
+position = Vector2(320, 308)
+scale = Vector2(2, 2)
+script = ExtResource("2_text")
+centered = true
+color = Color(1, 0.95, 0.85, 1)
+
+[node name="More" type="Node2D" parent="."]
+position = Vector2(618, 330)
+scale = Vector2(2, 2)
+script = ExtResource("2_text")
+text = ">"
+centered = true
+color = Color(1, 0.99, 0.25, 1)
+
+[node name="Hint" type="Node2D" parent="."]
+position = Vector2(320, 350)
+script = ExtResource("2_text")
+centered = true
+color = Color(0.6, 0.6, 0.75, 1)

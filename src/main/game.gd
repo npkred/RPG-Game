@@ -1,7 +1,11 @@
 class_name Game
 extends Node
-## Runs one adventure: loads rooms, places the hero, pauses, and handles game
-## over and victory. The rooms themselves live in src/world/.
+## Runs one adventure: loads rooms, places the hero, pauses (src/ui/menus/
+## pause_menu.tscn), saves, and handles game over and victory. The rooms
+## themselves live in src/world/.
+##
+## The adventure is saved by itself (GameState.save_game()) each time a room
+## is entered and whenever the hero finds something.
 
 ## A room finished loading and the hero is in it.
 signal room_loaded(room: Room)
@@ -9,20 +13,42 @@ signal room_loaded(room: Room)
 signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
+const PAUSE_MENU: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
+const DIALOGUE_BOX: PackedScene = preload("res://src/ui/dialogue/dialogue_box.tscn")
+## A hero lower than this on the screen (pixels) gets the dialogue box at the
+## top, so it does not hide him.
+const DIALOGUE_TOP_FROM_Y := 236.0
 const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
+const TITLE_SCENE := "res://src/main/main.tscn"
+const VICTORY_MUSIC: AudioStream = preload("res://assets/audio/music/victory_fanfare.ogg")
 ## Seconds the screen takes to go dark (and bright again) between rooms.
 const FADE_TIME := 0.15
 ## Seconds GAME OVER stays on screen before the hero tries again.
 const GAME_OVER_TIME := 2.0
 ## Seconds between beating the final boss and the victory screen.
 const VICTORY_DELAY := 3.0
+## The boss whose defeat ends the adventure. Other bosses only open the way
+## on (the Horned Brute opens the portal to the mothership) or leave a
+## heart container (the Burrower Queen).
+const FINAL_BOSS := &"overmind"
+## What the screen says when one of the other bosses falls, by boss id.
+const BOSS_MESSAGES: Dictionary[StringName, String] = {
+	&"horned_brute":
+	(
+		"THE BRUTE FALLS... AND A PORTAL\nTEARS OPEN! WHATEVER SENT THE\n"
+		+ "INVADERS WAITS ON THE OTHER SIDE."
+	),
+	&"burrower_queen": "THE BURROWER QUEEN FALLS!\nHER SEAL ON THE OLD MINE\nCRUMBLES AWAY.",
+}
 
 ## Off: keep hearts, items and the current room from GameState and
-## RoomManager instead of starting a new game (used by the tests).
+## RoomManager instead of starting a new game (CONTINUE, and the tests).
 @export var start_new_game: bool = true
-## Off: stay in this scene after the final boss instead of opening the victory
-## screen (used by the tests).
-@export var show_victory_screen: bool = true
+## Off: stay in this scene after the final boss and after SAVE AND QUIT,
+## instead of opening the victory screen or the title screen (the tests).
+@export var change_scenes: bool = true
+## Off: never write the save file (the screenshot maker).
+@export var autosave: bool = true
 
 ## The room the hero is in, and the hero.
 var room: Room = null
@@ -30,6 +56,8 @@ var player: Player = null
 var _changing_room: bool = false
 var _game_over_running: bool = false
 var _victory_running: bool = false
+var _pause_menu: PauseMenu = null
+var _dialogue: DialogueBox = null
 
 @onready var _world: Node2D = $World
 @onready var _hud: Hud = $Hud
@@ -39,24 +67,64 @@ func _ready() -> void:
 	RoomManager.room_change_requested.connect(_on_room_change_requested)
 	GameState.player_died.connect(_on_player_died)
 	GameState.boss_defeated.connect(_on_boss_defeated)
+	GameState.potion_used.connect(_on_potion_used)
+	GameState.dialogue_requested.connect(_on_dialogue_requested)
 	if start_new_game:
 		GameState.new_game()
 		RoomManager.new_game()
+	# Connected after new_game(): starting over is not something to save.
+	GameState.item_obtained.connect(_on_progress.unbind(1))
+	GameState.counters_changed.connect(_on_progress)
 	load_room(RoomManager.current_room_path, RoomManager.current_entry)
 
 
+func _process(delta: float) -> void:
+	# The clock for the time played stops in the pause menu and after the end.
+	if _pause_menu == null and not _victory_running:
+		GameState.play_time += delta
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and not _changing_room:
+	if event.is_action_pressed(&"pause") and not get_tree().paused and not is_busy():
 		toggle_pause()
 
 
+## Opens the pause menu and stops the world, or closes it and goes on.
 func toggle_pause() -> void:
 	var tree := get_tree()
 	tree.paused = not tree.paused
+	Sound.play(&"pause", 0.0)
 	if tree.paused:
-		_hud.show_big_text("PAUSED")
+		_pause_menu = PAUSE_MENU.instantiate() as PauseMenu
+		_pause_menu.resumed.connect(_on_pause_menu_resumed)
+		_pause_menu.quit_requested.connect(save_and_quit)
+		add_child(_pause_menu)
 	else:
-		_hud.hide_big_text()
+		if _pause_menu != null:
+			_pause_menu.queue_free()
+			_pause_menu = null
+		_hud.refresh_key_labels()
+
+
+## The pause menu while the game is paused, or null.
+func get_pause_menu() -> PauseMenu:
+	return _pause_menu
+
+
+## The dialogue box while someone is talking, or null.
+func get_dialogue_box() -> DialogueBox:
+	return _dialogue
+
+
+## Saves, then goes back to the title screen.
+func save_and_quit() -> void:
+	_save()
+	if _pause_menu != null:
+		_pause_menu.queue_free()
+		_pause_menu = null
+	get_tree().paused = false
+	if change_scenes:
+		get_tree().change_scene_to_file(TITLE_SCENE)
 
 
 ## Replaces the current room at once. Most code should call
@@ -85,6 +153,11 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	room.add_actor(player)
 	player.set_camera_limits(room.get_bounds())
 	_hud.show_room_name(room.display_name)
+	# Remembered for the map in the pause menu.
+	GameState.set_flag(WorldMap.visited_flag(room_path))
+	if room.music != null:
+		Sound.play_music(room.music)
+	_save()
 	room_loaded.emit(room)
 
 
@@ -95,6 +168,46 @@ func get_hud() -> Hud:
 ## True while a room change, game over or victory is still playing out.
 func is_busy() -> bool:
 	return _changing_room or _game_over_running or _victory_running
+
+
+func _save() -> void:
+	# Never in the middle of a game over: the hearts are empty then.
+	if autosave and GameState.health > 0:
+		GameState.save_game()
+
+
+func _on_progress() -> void:
+	if room != null and not _changing_room:
+		_save()
+
+
+func _on_dialogue_requested(speaker: String, lines: PackedStringArray) -> void:
+	if _dialogue != null or lines.is_empty() or is_busy() or get_tree().paused:
+		return
+	_hud.hide_message()
+	get_tree().paused = true
+	_dialogue = DIALOGUE_BOX.instantiate() as DialogueBox
+	_dialogue.finished.connect(_on_dialogue_finished)
+	add_child(_dialogue)
+	var hero_y := 0.0
+	if player != null:
+		hero_y = player.get_global_transform_with_canvas().origin.y
+	_dialogue.open(speaker, lines, hero_y > DIALOGUE_TOP_FROM_Y)
+
+
+func _on_dialogue_finished() -> void:
+	_dialogue = null
+	# A moment later, so the button that closed the box does not also swing
+	# the sword (or start the talk again).
+	await get_tree().create_timer(0.1).timeout
+	if is_inside_tree() and _dialogue == null and _pause_menu == null:
+		get_tree().paused = false
+
+
+func _on_pause_menu_resumed() -> void:
+	_pause_menu = null
+	if get_tree().paused:
+		toggle_pause()
 
 
 func _on_room_change_requested(room_path: String, entry_name: StringName) -> void:
@@ -119,6 +232,8 @@ func _on_player_died() -> void:
 	_game_over_running = true
 	if player != null:
 		player.die()
+	Sound.stop_music(0.3)
+	Sound.play(&"game_over", 0.0)
 	_hud.show_big_text("GAME OVER")
 	await get_tree().create_timer(GAME_OVER_TIME).timeout
 	_hud.hide_big_text()
@@ -128,11 +243,24 @@ func _on_player_died() -> void:
 	_game_over_running = false
 
 
-func _on_boss_defeated(_boss_id: StringName) -> void:
+func _on_boss_defeated(boss_id: StringName) -> void:
+	if boss_id != FINAL_BOSS:
+		Sound.play(&"boss_roar", 0.0)
+		Sound.play(&"item_get", 0.0)
+		_hud.show_message(BOSS_MESSAGES.get(boss_id, "THE BOSS FALLS!"))
+		_save()
+		return
 	_victory_running = true
+	Sound.play(&"boss_roar", 0.0)
+	Sound.play_music(VICTORY_MUSIC, false)
+	_save()
 	await get_tree().create_timer(VICTORY_DELAY).timeout
 	await _hud.fade(1.0, 0.5).finished
 	_victory_running = false
 	victory_reached.emit()
-	if show_victory_screen:
+	if change_scenes:
 		get_tree().change_scene_to_file(VICTORY_SCENE)
+
+
+func _on_potion_used() -> void:
+	Sound.play(&"potion", 0.0)

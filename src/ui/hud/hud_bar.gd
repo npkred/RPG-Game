@@ -1,26 +1,98 @@
 class_name HudBar
 extends Node2D
-## Draws the hearts (top left) and the item slots (top right).
-## The Hud redraws it whenever hearts or items change.
+## Draws the hearts (top left) and the item slots (top right; the shield, the
+## lucky charm, the wind boots, the lantern, the quiver and the fishing rod
+## only once the hero has them).
+## Pieces of heart found so far fill an empty heart after the last one, a
+## quarter each.
+## The Hud redraws it whenever hearts or items change. Down to the last heart
+## (with at least three heart containers), that heart blinks and a soft
+## warning beeps now and then.
 
 const HEART_FULL: Texture2D = preload("res://assets/ui/hud/heart_full.png")
 const HEART_EMPTY: Texture2D = preload("res://assets/ui/hud/heart_empty.png")
 const HEART_SPACING := 8.0
 const HEARTS_PER_ROW := 10
+## The quarters of a heart picture that pieces of heart fill, in order: top
+## left, top right, bottom right, bottom left.
+const PIECE_PARTS: Array[Rect2] = [
+	Rect2(0, 0, 4, 4), Rect2(4, 0, 3, 4), Rect2(4, 4, 3, 3), Rect2(0, 4, 4, 3)
+]
 const SLOT_SIZE := Vector2(14, 14)
 ## Top-left corners of the sword slot and the bow slot.
 const SWORD_SLOT := Vector2(284, 3)
 const BOW_SLOT := Vector2(302, 3)
+## Items that work by themselves get a slot left of the sword's once the hero
+## has them, in this order from right to left.
+const PASSIVE_ITEMS: Array[StringName] = [
+	Items.SHIELD,
+	Items.LUCKY_CHARM,
+	Items.WIND_BOOTS,
+	Items.LANTERN,
+	Items.QUIVER,
+	Items.FISHING_ROD,
+	Items.FEATHER_CLOAK
+]
+const SLOT_STEP := 18.0
+## The warning starts at this many hearts or fewer.
+const LOW_HEALTH := 1
+## Seconds between two warning beeps, and for one blink of the heart.
+const BEEP_GAP := 2.5
+const BLINK_TIME := 0.6
+
+# The item pictures, kept here: a picture loaded only for one draw call is
+# freed before the screen is drawn, and then shows as a white box.
+var _icons: Dictionary[StringName, Texture2D] = {}
+var _warning_time: float = 0.0
+
+
+func _process(delta: float) -> void:
+	if not is_warning():
+		_warning_time = 0.0
+		return
+	# The first beep comes at once, then one every BEEP_GAP seconds, but not
+	# while the game is paused (menus, conversations).
+	if not get_tree().paused:
+		if is_zero_approx(_warning_time) or fmod(_warning_time, BEEP_GAP) < delta:
+			Sound.play(&"low_health", 0.0)
+		_warning_time += delta
+	queue_redraw()
+
+
+## True while the hearts are low enough for the blinking and the beeps.
+func is_warning() -> bool:
+	var health := GameState.health
+	return health > 0 and health <= LOW_HEALTH and GameState.max_health >= 3
 
 
 func _draw() -> void:
+	var dim := is_warning() and fmod(_warning_time, BLINK_TIME) > BLINK_TIME / 2.0
 	for i: int in GameState.max_health:
 		var texture := HEART_FULL if i < GameState.health else HEART_EMPTY
-		var row := floori(i / float(HEARTS_PER_ROW))
-		var column := i - row * HEARTS_PER_ROW
-		draw_texture(texture, Vector2(4.0 + column * HEART_SPACING, 4.0 + row * HEART_SPACING))
-	_draw_slot(SWORD_SLOT, Items.SWORD)
-	_draw_slot(BOW_SLOT, Items.BOW)
+		var faded := dim and i == GameState.health - 1
+		draw_texture(texture, _heart_spot(i), Color(1, 1, 1, 0.3) if faded else Color.WHITE)
+	if GameState.heart_pieces > 0:
+		var spot := _heart_spot(GameState.max_health)
+		draw_texture(HEART_EMPTY, spot)
+		for i: int in mini(GameState.heart_pieces, PIECE_PARTS.size()):
+			var part := PIECE_PARTS[i]
+			draw_texture_rect_region(HEART_FULL, Rect2(spot + part.position, part.size), part)
+	var golden := GameState.has_item(Items.SWORD) and GameState.has_item(Items.SWORD_UPGRADE)
+	_draw_slot(SWORD_SLOT, Items.SWORD_UPGRADE if golden else Items.SWORD)
+	var steel := GameState.has_item(Items.BOW) and GameState.has_item(Items.BOW_UPGRADE)
+	_draw_slot(BOW_SLOT, Items.BOW_UPGRADE if steel else Items.BOW)
+	var corner := SWORD_SLOT
+	for item_id: StringName in PASSIVE_ITEMS:
+		if GameState.has_item(item_id):
+			corner.x -= SLOT_STEP
+			_draw_slot(corner, item_id)
+
+
+# Top-left corner of heart number i (counted from 0).
+func _heart_spot(i: int) -> Vector2:
+	var row := floori(i / float(HEARTS_PER_ROW))
+	var column := i - row * HEARTS_PER_ROW
+	return Vector2(4.0 + column * HEART_SPACING, 4.0 + row * HEART_SPACING)
 
 
 func _draw_slot(corner: Vector2, item_id: StringName) -> void:
@@ -28,4 +100,6 @@ func _draw_slot(corner: Vector2, item_id: StringName) -> void:
 	draw_rect(box, Color(0, 0, 0, 0.6))
 	draw_rect(box, Color(1, 1, 1, 0.5), false, 1.0)
 	if GameState.has_item(item_id):
-		draw_texture(Items.icon(item_id), corner + Vector2(2, 2))
+		if not _icons.has(item_id):
+			_icons[item_id] = Items.icon(item_id)
+		draw_texture(_icons[item_id], corner + Vector2(2, 2))

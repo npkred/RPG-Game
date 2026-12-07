@@ -52,6 +52,8 @@ func open() -> void:
 	tween.tween_interval(1.0)
 	tween.tween_callback(_item_icon.hide)
 	tween.tween_property(_item_icon, ^"position:y", start_y, 0.0)
+	Sound.play(&"chest_open")
+	get_tree().create_timer(0.3).timeout.connect(Sound.play.bind(&"item_get", 0.0))
 	GameState.give_item(item_id, amount)
 
 

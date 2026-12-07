@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## The on-screen display: hearts, coins, keys, potions, items, room names,
+## The on-screen display: hearts, coins, keys, potions, bombs, items, room names,
 ## messages and fades.
 ## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the
 ## Hud node), so it fills the 640 x 360 screen with chunky, readable pixels.
@@ -29,10 +29,14 @@ var _message_at_top: bool = false
 @onready var _coin_count: PixelText = $Counters/CoinCount
 @onready var _key_count: PixelText = $Counters/KeyCount
 @onready var _potion_count: PixelText = $Counters/PotionCount
+@onready var _bomb_count: PixelText = $Counters/BombCount
 @onready var _room_name: PixelText = $RoomName
 @onready var _message_box: ColorRect = $MessageBox
 @onready var _message_text: PixelText = $MessageBox/Text
 @onready var _big_text: PixelText = $BigText
+@onready var _big_hint: PixelText = $BigHint
+@onready var _sword_key: PixelText = $SwordKey
+@onready var _bow_key: PixelText = $BowKey
 @onready var _fade: ColorRect = $Fade
 
 
@@ -45,7 +49,9 @@ func _ready() -> void:
 	_message_box.visible = false
 	_room_name.text = ""
 	_big_text.text = ""
+	_big_hint.text = ""
 	_fade.color.a = 0.0
+	refresh_key_labels()
 
 
 func _process(delta: float) -> void:
@@ -62,6 +68,8 @@ func _process(delta: float) -> void:
 
 
 func show_message(text: String) -> void:
+	if text != current_message():
+		Sound.play(&"text_blip", 0.0)
 	_message_text.text = text
 	_message_box.visible = true
 	_message_timer = MESSAGE_TIME
@@ -88,13 +96,23 @@ func show_room_name(room_name: String) -> void:
 	_room_name_timer = ROOM_NAME_TIME
 
 
-## Big text in the middle of the screen, such as GAME OVER or PAUSED.
-func show_big_text(text: String) -> void:
+## Big text in the middle of the screen, such as GAME OVER or PAUSED, with
+## an optional smaller line below it.
+func show_big_text(text: String, hint: String = "") -> void:
 	_big_text.text = text
+	_big_hint.text = hint
 
 
 func hide_big_text() -> void:
 	_big_text.text = ""
+	_big_hint.text = ""
+
+
+## Writes the sword and bow buttons under their slots (after the player
+## changed them in the Controls menu).
+func refresh_key_labels() -> void:
+	_sword_key.text = Controls.short_name(&"attack")
+	_bow_key.text = Controls.short_name(&"shoot")
 
 
 func current_big_text() -> String:
@@ -134,3 +152,4 @@ func _on_counters_changed() -> void:
 	_coin_count.text = str(GameState.coins)
 	_key_count.text = str(GameState.keys)
 	_potion_count.text = str(GameState.potions)
+	_bomb_count.text = str(GameState.bombs)

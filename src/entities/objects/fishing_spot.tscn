@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/fishing_spot.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/fishing_spot.png" id="2_picture"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_post"]
+size = Vector2(24, 10)
+
+[node name="FishingSpot" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+speaker_name = ""
+picture = ExtResource("2_picture")
+talk = PackedStringArray("FISH ARE JUMPING HERE. IF ONLY YOU HAD A ROD...")
+prompt_word = "FISH"
+faces_hero = false
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+hframes = 2
+offset = Vector2(0, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(4, -5)
+shape = SubResource("RectangleShape2D_post")
+
+[node name="Prompt" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -44)
+script = ExtResource("3_text")
+centered = true
+color = Color(1, 0.99, 0.25, 1)

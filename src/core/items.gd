@@ -4,14 +4,43 @@ extends RefCounted
 ##
 ## To add an item: add an id constant, then a line in each function below.
 ## Chests name the item they hold with the same id (for example &"bow"), and
-## an amount for items that are counted (coins, keys, potions).
+## an amount for items that are counted (coins, keys, potions, bombs).
 ##
 ## - Sword and bow: kept for good once found.
 ## - Coins: counted. Enemies drop them too.
 ## - Keys: counted. Each one opens one locked door.
 ## - Potions: counted. When the last heart is lost, a potion is drunk by itself
 ##   and fills every heart again.
+## - Bombs: counted. The bomb button sets one down; it blows up a moment later,
+##   hurting enemies (and the hero, if too close) and breaking cracked walls.
 ## - Heart container: one more heart, and all hearts filled.
+## - Piece of heart: counted (GameState.heart_pieces). Every fourth piece
+##   gives one more heart. Hidden around the kingdom (heart_piece.tscn).
+## - Sword upgrade (the Golden Edge, sold in the cottage): the sword and the
+##   spin attack hit twice as hard.
+## - Bow upgrade (steel arrowheads, from the hunter in the Whispering Woods):
+##   arrows hit twice as hard.
+## - Shield (sold in the cottage): enemy shots that fly at the side the hero
+##   faces glance off (src/entities/player/hero_shield.gd).
+## - Lucky charm (from Doran the miner, for his lost pickaxe): defeated foes,
+##   cut plants and broken pots leave hearts twice as often (src/core/loot.gd).
+## - Wind boots (in the back chamber of the Alien Hatchery): the hero walks
+##   faster and the dash is ready again sooner (src/entities/player/player.gd).
+## - Lantern (sold in the cottage): the hero sees much further in dark rooms
+##   (src/effects/darkness.gd) and can light old braziers by walking up to
+##   them (src/entities/objects/brazier.gd).
+## - Hunter's quiver (for winning Rowan's archery range in the Whispering
+##   Woods): the bow shoots three arrows at once, fanning out
+##   (src/entities/player/player.gd).
+## - Big bomb bag (at the bottom of the Old Well under the village): the hero
+##   can carry GameState.BAG_BOMBS bombs instead of GameState.MAX_BOMBS, and
+##   the bag comes with BOMB_BAG_FILL bombs in it.
+## - Fishing rod (from Maren the angler on the Sunny Shore): the sword button
+##   at a fishing spot starts the fishing mini-game
+##   (src/entities/objects/fishing_spot.gd).
+## - Feather cloak (on a ledge high on the Gull Cliffs): in side-view rooms,
+##   holding the jump button while falling glides; rising wind from alien
+##   vents carries a gliding hero up (src/entities/player/hero_glide.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -19,6 +48,26 @@ const COINS := &"coins"
 const KEY := &"key"
 const POTION := &"potion"
 const HEART_CONTAINER := &"heart_container"
+const BOMBS := &"bombs"
+const SWORD_UPGRADE := &"sword_upgrade"
+const HEART_PIECE := &"heart_piece"
+const BOW_UPGRADE := &"bow_upgrade"
+const SHIELD := &"shield"
+const LUCKY_CHARM := &"lucky_charm"
+const WIND_BOOTS := &"wind_boots"
+const LANTERN := &"lantern"
+const QUIVER := &"quiver"
+const BOMB_BAG := &"bomb_bag"
+const FISHING_ROD := &"fishing_rod"
+const FEATHER_CLOAK := &"feather_cloak"
+## With the wind boots the hero walks this much faster...
+const WIND_BOOTS_SPEED := 1.2
+## ...and the dash is ready again in this part of the usual time.
+const WIND_BOOTS_DASH_COOLDOWN := 0.5
+## With the quiver the two extra arrows fly off this far to each side (radians).
+const QUIVER_SPREAD := 0.2
+## Bombs that come in the big bomb bag.
+const BOMB_BAG_FILL := 10
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -28,11 +77,23 @@ const COINS_ICON_PATH := "res://assets/ui/icons/icon_coins.png"
 const KEY_ICON_PATH := "res://assets/ui/icons/icon_key.png"
 const POTION_ICON_PATH := "res://assets/ui/icons/icon_potion.png"
 const HEART_CONTAINER_ICON_PATH := "res://assets/ui/icons/icon_heart_container.png"
+const BOMBS_ICON_PATH := "res://assets/ui/icons/icon_bombs.png"
+const SWORD_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_sword_upgrade.png"
+const HEART_PIECE_ICON_PATH := "res://assets/ui/icons/icon_heart_piece.png"
+const BOW_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_bow_upgrade.png"
+const SHIELD_ICON_PATH := "res://assets/ui/icons/icon_shield.png"
+const LUCKY_CHARM_ICON_PATH := "res://assets/ui/icons/icon_lucky_charm.png"
+const WIND_BOOTS_ICON_PATH := "res://assets/ui/icons/icon_wind_boots.png"
+const LANTERN_ICON_PATH := "res://assets/ui/icons/icon_lantern.png"
+const QUIVER_ICON_PATH := "res://assets/ui/icons/icon_quiver.png"
+const BOMB_BAG_ICON_PATH := "res://assets/ui/icons/icon_bomb_bag.png"
+const FISHING_ROD_ICON_PATH := "res://assets/ui/icons/icon_fishing_rod.png"
+const FEATHER_CLOAK_ICON_PATH := "res://assets/ui/icons/icon_feather_cloak.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
 static func is_counted(item_id: StringName) -> bool:
-	return item_id in [COINS, KEY, POTION]
+	return item_id in [COINS, KEY, POTION, BOMBS]
 
 
 ## The small picture shown in the HUD and above an opened chest.
@@ -50,6 +111,30 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(POTION_ICON_PATH) as Texture2D
 		HEART_CONTAINER:
 			return load(HEART_CONTAINER_ICON_PATH) as Texture2D
+		BOMBS:
+			return load(BOMBS_ICON_PATH) as Texture2D
+		SWORD_UPGRADE:
+			return load(SWORD_UPGRADE_ICON_PATH) as Texture2D
+		HEART_PIECE:
+			return load(HEART_PIECE_ICON_PATH) as Texture2D
+		BOW_UPGRADE:
+			return load(BOW_UPGRADE_ICON_PATH) as Texture2D
+		SHIELD:
+			return load(SHIELD_ICON_PATH) as Texture2D
+		LUCKY_CHARM:
+			return load(LUCKY_CHARM_ICON_PATH) as Texture2D
+		WIND_BOOTS:
+			return load(WIND_BOOTS_ICON_PATH) as Texture2D
+		LANTERN:
+			return load(LANTERN_ICON_PATH) as Texture2D
+		QUIVER:
+			return load(QUIVER_ICON_PATH) as Texture2D
+		BOMB_BAG:
+			return load(BOMB_BAG_ICON_PATH) as Texture2D
+		FISHING_ROD:
+			return load(FISHING_ROD_ICON_PATH) as Texture2D
+		FEATHER_CLOAK:
+			return load(FEATHER_CLOAK_ICON_PATH) as Texture2D
 	return null
 
 
@@ -57,9 +142,11 @@ static func icon(item_id: StringName) -> Texture2D:
 static func found_message(item_id: StringName, amount: int = 1) -> String:
 	match item_id:
 		SWORD:
-			return "YOU FOUND A SWORD!\nPRESS J OR X TO SWING IT."
+			return Controls.fill_in("YOU FOUND A SWORD!\nPRESS {attack} TO SWING IT.")
 		BOW:
-			return "YOU FOUND A BOW!\nPRESS K OR C TO SHOOT.\nARROWS SHATTER CRYSTALS."
+			return Controls.fill_in(
+				"YOU FOUND A BOW!\nPRESS {shoot} TO SHOOT.\nARROWS SHATTER CRYSTALS."
+			)
 		COINS:
 			return "YOU FOUND %d COINS!" % amount
 		KEY:
@@ -68,4 +155,44 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "YOU FOUND A POTION!\nIT REFILLS YOUR HEARTS\nWHEN THE LAST ONE IS LOST."
 		HEART_CONTAINER:
 			return "YOU FOUND A HEART CONTAINER!\nONE MORE HEART FOR YOU."
+		BOMBS:
+			var text := (
+				"YOU FOUND %d BOMBS! PRESS {bomb}\nTO SET ONE DOWN, THEN STEP BACK." % amount
+			)
+			return Controls.fill_in(text + "\nCRACKED WALLS CAN BE BLOWN UP.")
+		SWORD_UPGRADE:
+			return "THE GOLDEN EDGE! YOUR SWORD\nNOW HITS TWICE AS HARD."
+		BOW_UPGRADE:
+			return "STEEL ARROWHEADS! YOUR ARROWS\nNOW HIT TWICE AS HARD."
+		SHIELD:
+			return "A SHIELD! SHOTS THAT FLY AT\nYOUR FRONT GLANCE OFF IT."
+		LUCKY_CHARM:
+			return "DORAN'S LUCKY CHARM! FOES NOW\nLEAVE HEARTS TWICE AS OFTEN."
+		WIND_BOOTS:
+			return "WIND BOOTS! YOU RUN FASTER, AND\nYOUR DASH IS READY SOONER."
+		LANTERN:
+			return "A LANTERN! YOU SEE FURTHER IN\nTHE DARK, AND IT CAN LIGHT\nOLD BRAZIERS."
+		QUIVER:
+			return "ROWAN'S QUIVER! YOUR BOW NOW\nSHOOTS THREE ARROWS AT ONCE."
+		BOMB_BAG:
+			return (
+				"THE BIG BOMB BAG! YOU CAN CARRY\n%d BOMBS NOW, AND IT HELD %d."
+				% [GameState.BAG_BOMBS, BOMB_BAG_FILL]
+			)
+		FISHING_ROD:
+			return Controls.fill_in(
+				"A FISHING ROD! STAND BY A FISHING\nSPOT AND PRESS {attack} TO FISH."
+			)
+		FEATHER_CLOAK:
+			return Controls.fill_in(
+				"A FEATHER CLOAK! HOLD {jump} WHILE\nFALLING TO GLIDE. RISING WIND\nCARRIES YOU UP."
+			)
+		HEART_PIECE:
+			# Called after the piece is counted: 0 means it completed a heart.
+			if GameState.heart_pieces == 0:
+				return "A PIECE OF HEART! THAT MAKES FOUR:\nYOUR LIFE GREW BY ONE HEART."
+			return (
+				"A PIECE OF HEART! (%d OF %d)\nFOUR PIECES MAKE ONE MORE HEART."
+				% [GameState.heart_pieces, GameState.PIECES_PER_HEART]
+			)
 	return "YOU FOUND SOMETHING!"

@@ -7,6 +7,11 @@ extends CharacterBody2D
 ## through water. Hearts and items are kept in GameState, so they survive room
 ## changes.
 ##
+## Mouse: a click on the sword or bow button aims at the mouse pointer (the
+## sword in the nearest of four directions, arrows in one of eight). Keys and
+## gamepad buttons use the direction the hero faces. In top-down rooms the jump
+## button dashes. Walking into the corner of a wall slides the hero around it.
+##
 ## The pictures are animations in assets/sprites/player/hero_frames.tres, one
 ## set per direction: idle_down, idle_up, idle_side, walk_down, walk_up,
 ## walk_side, attack_down, attack_up, attack_side, shoot_down, shoot_up,
@@ -17,6 +22,8 @@ extends CharacterBody2D
 signal attacked
 ## An arrow was shot.
 signal arrow_shot
+## A bomb was set down.
+signal bomb_placed
 ## The hero lost a heart.
 signal hurt
 ## The hero dashed.
@@ -24,26 +31,43 @@ signal dashed
 
 const ARROW_SCENE: PackedScene = preload("res://src/entities/projectiles/arrow.tscn")
 const SPARK_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
+const BOMB_SCENE: PackedScene = preload("res://src/entities/projectiles/bomb.tscn")
 ## The water line value that means "not in water" (see wading.gdshader).
 const NO_WATER_LINE := 100000.0
 ## In top-down rooms the water reaches this far up the hero (pixels above the
 ## feet).
 const WADING_DEPTH := 10.0
+## Walking into a wall corner that overlaps the hero by up to this many pixels
+## slides him past it.
+const CORNER_SLIDE := 11
+## How fast that slide is, in pixels per second.
+const CORNER_SLIDE_SPEED := 150.0
+## The middle of the hero's body, from his feet. Aiming starts here.
+const BODY_CENTRE := Vector2(0, -30)
+## Seconds the spin attack takes to go once round.
+const SPIN_TIME := 0.24
+## What the spin attack hits: objects (layer 1) and enemies (layer 3), like
+## the sword.
+const SPIN_MASK := 1 | 4
+## A swing cuts tall grass and bushes within CUT_RADIUS of a point this far
+## in front of the hero.
+const CUT_REACH := 24.0
+const CUT_RADIUS := 20.0
 
 @export_group("Top-down rooms")
-## Walking speed in pixels per second.
+## Walking speed in pixels per second (the wind boots make it faster).
 @export var walk_speed: float = 150.0
 ## How fast the hero gets up to speed, and how fast he stops (pixels per
 ## second, per second). Lower = more slippery.
-@export var acceleration: float = 1400.0
-@export var friction: float = 1800.0
+@export var acceleration: float = 2600.0
+@export var friction: float = 3200.0
 
 @export_group("Side-view rooms")
 @export var run_speed: float = 160.0
-@export var ground_acceleration: float = 1800.0
-@export var ground_friction: float = 2200.0
-@export var air_acceleration: float = 1200.0
-@export var air_friction: float = 700.0
+@export var ground_acceleration: float = 2800.0
+@export var ground_friction: float = 3400.0
+@export var air_acceleration: float = 1800.0
+@export var air_friction: float = 1000.0
 ## Starting speed of a jump. Higher = higher jumps.
 @export var jump_speed: float = 480.0
 @export var gravity: float = 1100.0
@@ -75,14 +99,24 @@ const WADING_DEPTH := 10.0
 ## How long one sword swing lasts, in seconds.
 @export var attack_time: float = 0.22
 ## A small step forward at the start of a swing (top-down rooms).
-@export var attack_lunge_speed: float = 120.0
+@export var attack_lunge_speed: float = 80.0
+## Walking speed while swinging, as a part of the normal speed (top-down).
+@export_range(0.0, 1.0) var attack_move_factor: float = 0.55
 ## Seconds the whole game freezes when the sword hits something. Makes hits
 ## feel solid. 0 = off.
-@export var hit_stop_time: float = 0.05
+@export var hit_stop_time: float = 0.035
+## Keep holding the sword button after a swing for this many seconds, then
+## let go: the hero spins the sword once round, hitting everything near him.
+@export var spin_charge_time: float = 0.6
+@export var spin_damage: int = 2
+## Reach of the spin attack, in pixels from the middle of the hero.
+@export var spin_radius: float = 52.0
 ## Seconds between two arrows.
 @export var shoot_cooldown: float = 0.35
 ## Seconds the hero holds the bow out after a shot.
 @export var shoot_pose_time: float = 0.25
+## Seconds between two bombs.
+@export var bomb_cooldown: float = 0.5
 ## Seconds the hero blinks and cannot be hurt after a hit.
 @export var invincible_time: float = 1.0
 @export var knockback_speed: float = 200.0
@@ -98,6 +132,7 @@ var facing: Vector2 = Vector2.DOWN
 var _attack_timer: float = 0.0
 var _attack_queued: bool = false
 var _shoot_timer: float = 0.0
+var _bomb_timer: float = 0.0
 var _invincible_timer: float = 0.0
 var _knockback_timer: float = 0.0
 var _knockback: Vector2 = Vector2.ZERO
@@ -107,6 +142,10 @@ var _jumping: bool = false
 var _shoot_pose_timer: float = 0.0
 var _dead: bool = false
 var _hit_this_swing: Array[Node2D] = []
+## Seconds the sword button has been held after a swing; below 0: not held.
+var _charge_timer: float = -1.0
+var _spin_timer: float = 0.0
+var _facing_before_spin: Vector2 = Vector2.DOWN
 # Top-down: the walking part of the velocity, and the extra push of a swing.
 var _walk_velocity: Vector2 = Vector2.ZERO
 var _lunge: Vector2 = Vector2.ZERO
@@ -122,6 +161,8 @@ var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
 var _shake_timer: float = 0.0
 var _squash_tween: Tween = null
+# True when the last sword or bow press came from a mouse button.
+var _aim_with_mouse: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _top_down_shape: CollisionShape2D = $TopDownShape
@@ -151,6 +192,11 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"attack") or event.is_action_pressed(&"shoot"):
+		_aim_with_mouse = event is InputEventMouseButton
+
+
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
@@ -167,6 +213,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if side_view and is_on_floor() and not was_on_floor:
 		_on_landed(fall_speed)
+	_slide_around_corners(delta)
 	_handle_buttons()
 	_hit_with_sword()
 	_check_hazards()
@@ -192,6 +239,58 @@ func is_attacking() -> bool:
 	return _attack_timer > 0.0
 
 
+## True while the sword button is held after a swing, charging a spin.
+func is_charging() -> bool:
+	return _charge_timer >= 0.0
+
+
+## True once the charge is full: letting go of the button spins the sword.
+func is_spin_ready() -> bool:
+	return _charge_timer >= spin_charge_time
+
+
+## Spins the sword once round, hitting everything within Spin Radius.
+func spin_attack() -> void:
+	_charge_timer = -1.0
+	_attack_timer = SPIN_TIME
+	_spin_timer = SPIN_TIME
+	_attack_queued = false
+	_facing_before_spin = facing
+	_shoot_pose_timer = 0.0
+	_sprite.stop()
+	_sprite.play(_animation_name(&"attack"))
+	for turn: float in [0.0, PI]:
+		var slash := SwordSlash.new()
+		slash.half_angle = PI * 0.55
+		slash.radius = spin_radius - 6.0
+		slash.thickness = 12.0
+		slash.sweep_time = SPIN_TIME * 0.8
+		slash.position = BODY_CENTRE
+		slash.rotation = facing.angle() + turn
+		_gild(slash)
+		add_child(slash)
+	_cut_plants(global_position + Vector2(0, -8), spin_radius)
+	var query := PhysicsShapeQueryParameters2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = spin_radius
+	query.shape = circle
+	query.transform = Transform2D(0.0, global_position + BODY_CENTRE)
+	query.collision_mask = SPIN_MASK
+	var hit: Array[Object] = []
+	for result: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, 32):
+		var thing: Object = result.get("collider")
+		if thing == null or thing in hit or not thing.has_method(&"take_hit"):
+			continue
+		hit.append(thing)
+		thing.call(&"take_hit", spin_damage * _damage_factor(), global_position, &"sword")
+		if thing is Node2D:
+			_on_sword_hit(thing as Node2D)
+	shake_camera(3.0, 0.2)
+	_squash(Vector2(1.15, 0.9))
+	Sound.play(&"sword_spin", 0.05)
+	attacked.emit()
+
+
 func is_invincible() -> bool:
 	return _invincible_timer > 0.0
 
@@ -209,8 +308,11 @@ func is_dead() -> bool:
 	return _dead
 
 
-## Shakes the screen for a moment. strength is in pixels.
+## Shakes the screen for a moment (unless SCREEN SHAKE is off in the pause
+## menu). strength is in pixels.
 func shake_camera(strength: float, duration: float) -> void:
+	if not Settings.screen_shake:
+		return
 	if strength >= _shake_strength * (_shake_timer / maxf(_shake_time, 0.001)):
 		_shake_strength = strength
 		_shake_time = duration
@@ -230,29 +332,81 @@ func start_attack() -> void:
 	var slash := SwordSlash.new()
 	slash.position = Vector2(0, -44) if side_view else Vector2(0, -26)
 	slash.rotation = facing.angle()
+	_gild(slash)
 	add_child(slash)
 	# stop() first, so a swing right after another one starts at frame 0.
 	_sprite.stop()
 	_sprite.play(_animation_name(&"attack"))
+	Sound.play(&"sword_swing", 0.08)
+	_cut_plants(global_position + Vector2(0, -8) + facing * CUT_REACH, CUT_RADIUS)
 	attacked.emit()
 
 
-## Shoots an arrow in the facing direction (needs the bow item).
-func shoot_arrow() -> void:
+## Shoots an arrow (needs the bow item): in the facing direction, or in
+## direction when one is given.
+func shoot_arrow(direction: Vector2 = Vector2.ZERO) -> void:
 	_shoot_timer = shoot_cooldown
+	var aim := facing if direction == Vector2.ZERO else direction.normalized()
+	_spawn_arrow(aim)
+	if GameState.has_item(Items.QUIVER):
+		# Rowan's quiver: two more arrows fan out to the sides.
+		_spawn_arrow(aim.rotated(Items.QUIVER_SPREAD))
+		_spawn_arrow(aim.rotated(-Items.QUIVER_SPREAD))
+	_shoot_pose_timer = shoot_pose_time
+	Sound.play(&"arrow_shoot")
+	arrow_shot.emit()
+
+
+func _spawn_arrow(aim: Vector2) -> void:
 	var arrow := ARROW_SCENE.instantiate() as Arrow
-	arrow.direction = facing
+	arrow.direction = aim
+	if GameState.has_item(Items.BOW_UPGRADE):
+		arrow.damage *= 2
 	if side_view:
 		# Side view: the arrow really flies at chest height.
-		arrow.position = position + Vector2(0, -44) + facing * 14.0
+		arrow.position = position + Vector2(0, -44) + aim * 14.0
 	else:
 		# Top-down: it flies along the ground, where the walls are, and is
 		# drawn at chest height.
-		arrow.position = position + Vector2(0, -8) + facing * 14.0
+		arrow.position = position + Vector2(0, -8) + aim * 14.0
 		arrow.visual_height = 34.0
 	get_parent().add_child(arrow)
-	_shoot_pose_timer = shoot_pose_time
-	arrow_shot.emit()
+
+
+## Sets a lit bomb down in front of the hero, using up one bomb. Returns the
+## bomb, or null when the hero has none left.
+func place_bomb() -> Bomb:
+	_bomb_timer = bomb_cooldown
+	if not GameState.use_bomb():
+		Sound.play(&"locked", 0.0)
+		GameState.show_message("YOU HAVE NO BOMBS.\nTHE COZY COTTAGE SELLS THEM.")
+		return null
+	var bomb := BOMB_SCENE.instantiate() as Bomb
+	bomb.side_view = side_view
+	var spot := _bomb_spot()
+	get_parent().add_child(bomb)
+	bomb.global_position = spot
+	bomb_placed.emit()
+	return bomb
+
+
+## Swings the sword towards a point in the room (mouse aiming): in top-down
+## rooms in the nearest of the four directions, in side-view rooms left or
+## right.
+func attack_towards(target: Vector2) -> void:
+	_face_towards(target)
+	start_attack()
+
+
+## Shoots an arrow towards a point in the room (mouse aiming), in the nearest
+## of eight directions.
+func shoot_towards(target: Vector2) -> void:
+	var aim := target - (global_position + BODY_CENTRE)
+	if aim.length() < 1.0:
+		aim = facing
+	aim = Vector2.RIGHT.rotated(snappedf(aim.angle(), PI / 4.0))
+	_face_towards(target)
+	shoot_arrow(aim.round())
 
 
 ## A quick burst of speed in the direction held (or the facing direction).
@@ -268,12 +422,15 @@ func start_dash() -> void:
 		direction = facing
 	_dash_direction = direction.normalized()
 	_dash_timer = dash_time
-	_dash_cooldown_timer = dash_cooldown
+	var boots := GameState.has_item(Items.WIND_BOOTS)
+	_dash_cooldown_timer = dash_cooldown * (Items.WIND_BOOTS_DASH_COOLDOWN if boots else 1.0)
 	_trail_timer = 0.0
 	_end_attack()
 	_attack_queued = false
+	_charge_timer = -1.0
 	_update_facing(_dash_direction)
 	_spawn_effect(_make_dust(5, 14.0), global_position)
+	Sound.play(&"dash")
 	dashed.emit()
 
 
@@ -298,6 +455,7 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	_walk_velocity = Vector2.ZERO
 	_lunge = Vector2.ZERO
 	shake_camera(4.0, 0.25)
+	Sound.play(&"player_hurt")
 	hurt.emit()
 	GameState.damage(amount)
 
@@ -320,6 +478,7 @@ func die() -> void:
 
 func _update_timers(delta: float) -> void:
 	_shoot_timer = maxf(_shoot_timer - delta, 0.0)
+	_bomb_timer = maxf(_bomb_timer - delta, 0.0)
 	_invincible_timer = maxf(_invincible_timer - delta, 0.0)
 	_knockback_timer = maxf(_knockback_timer - delta, 0.0)
 	_coyote_timer = maxf(_coyote_timer - delta, 0.0)
@@ -337,6 +496,66 @@ func _update_timers(delta: float) -> void:
 			_end_attack()
 			if _attack_queued and input_enabled:
 				start_attack()
+			elif _spin_timer <= 0.0 and input_enabled and Input.is_action_pressed(&"attack"):
+				_charge_timer = 0.0
+	_update_spin(delta)
+
+
+# Charging and spinning. Letting go of a full charge spins; letting go
+# early does nothing. During the spin the hero turns round once.
+func _update_spin(delta: float) -> void:
+	if _spin_timer > 0.0:
+		_spin_timer -= delta
+		if _spin_timer <= 0.0:
+			facing = _facing_before_spin
+			return
+		var quarter := mini(floori((1.0 - _spin_timer / SPIN_TIME) * 4.0), 3)
+		var turns: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.LEFT]
+		if side_view:
+			turns = [Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]
+		var start := maxi(turns.find(_facing_before_spin), 0)
+		var new_facing := turns[(start + quarter) % 4]
+		if new_facing != facing:
+			facing = new_facing
+			_sprite.stop()
+			_sprite.play(_animation_name(&"attack"))
+		return
+	if _charge_timer < 0.0:
+		return
+	if not input_enabled or _dead or _dash_timer > 0.0:
+		_charge_timer = -1.0
+		return
+	if Input.is_action_pressed(&"attack"):
+		var was_ready := is_spin_ready()
+		_charge_timer += delta
+		if is_spin_ready() and not was_ready:
+			Sound.play(&"spin_ready", 0.0)
+			var sparkle := SPARK_SCENE.instantiate() as Poof
+			sparkle.end_scale = 1.2
+			_spawn_effect(sparkle, global_position + BODY_CENTRE)
+		return
+	if is_spin_ready():
+		spin_attack()
+	_charge_timer = -1.0
+
+
+# 2 with the Golden Edge (bought in the cottage), otherwise 1.
+func _damage_factor() -> int:
+	return 2 if GameState.has_item(Items.SWORD_UPGRADE) else 1
+
+
+# With the Golden Edge, the sword's trail of light is gold instead of cyan.
+# Cuts tall grass and bushes around centre (see Room.cut_plants).
+func _cut_plants(centre: Vector2, radius: float) -> void:
+	var room := Room.find_room(self)
+	if room != null and not side_view:
+		room.cut_plants(centre, radius)
+
+
+func _gild(slash: SwordSlash) -> void:
+	if _damage_factor() > 1:
+		slash.glow_color = Color(1.0, 0.72, 0.2, 0.5)
+		slash.core_color = Color(1.0, 0.94, 0.6, 0.9)
 
 
 func _input_vector() -> Vector2:
@@ -346,7 +565,8 @@ func _input_vector() -> Vector2:
 
 
 func _speed_factor() -> float:
-	return water_speed_factor if _wading else 1.0
+	var boots := Items.WIND_BOOTS_SPEED if GameState.has_item(Items.WIND_BOOTS) else 1.0
+	return (water_speed_factor if _wading else 1.0) * boots
 
 
 func _top_down_movement(delta: float) -> void:
@@ -355,8 +575,8 @@ func _top_down_movement(delta: float) -> void:
 		return
 	var direction := _input_vector()
 	var top_speed := walk_speed * _speed_factor()
-	if _attack_timer > 0.0:
-		top_speed *= 0.25
+	if _attack_timer > 0.0 or is_charging():
+		top_speed *= attack_move_factor
 	else:
 		_update_facing(direction)
 	var rate := acceleration if direction != Vector2.ZERO else friction
@@ -386,7 +606,7 @@ func _side_view_movement(delta: float) -> void:
 			rate = ground_friction if on_floor else air_friction
 		var target := direction.x * run_speed * _speed_factor()
 		velocity.x = move_toward(velocity.x, target, rate * delta)
-		if direction.x != 0.0 and _attack_timer <= 0.0:
+		if direction.x != 0.0 and _attack_timer <= 0.0 and not is_charging():
 			facing = Vector2(signf(direction.x), 0.0)
 	var holding_jump := input_enabled and Input.is_action_pressed(&"jump")
 	var pull := gravity
@@ -402,6 +622,7 @@ func _side_view_movement(delta: float) -> void:
 		_jumping = true
 		_squash(Vector2(0.85, 1.15))
 		_spawn_effect(_make_dust(3, 8.0), global_position)
+		Sound.play(&"jump")
 	# Letting go of the jump button early makes a smaller jump.
 	if _jumping and velocity.y < 0.0 and not holding_jump:
 		velocity.y = maxf(velocity.y, -jump_speed * 0.35)
@@ -429,6 +650,7 @@ func _on_landed(fall_speed: float) -> void:
 	if fall_speed > 250.0:
 		_squash(Vector2(1.2, 0.82))
 		_spawn_effect(_make_dust(4, 12.0), global_position)
+		Sound.play(&"land")
 
 
 func _update_facing(direction: Vector2) -> void:
@@ -446,10 +668,14 @@ func _update_facing(direction: Vector2) -> void:
 func _handle_buttons() -> void:
 	if not input_enabled or _knockback_timer > 0.0:
 		return
-	if Input.is_action_just_pressed(&"dash") and _can_dash():
+	# In top-down rooms there is nothing to jump on, so jump dashes too.
+	var dash_pressed := Input.is_action_just_pressed(&"dash")
+	if not side_view and Input.is_action_just_pressed(&"jump"):
+		dash_pressed = true
+	if dash_pressed and _can_dash():
 		start_dash()
 		return
-	if _dash_timer > 0.0:
+	if _dash_timer > 0.0 or is_charging():
 		return
 	if _attack_timer > 0.0:
 		# A press in the second half of a swing starts the next swing at once.
@@ -457,11 +683,91 @@ func _handle_buttons() -> void:
 		if late and Input.is_action_just_pressed(&"attack"):
 			_attack_queued = true
 		return
+	if Input.is_action_just_pressed(&"bomb") and _bomb_timer <= 0.0:
+		place_bomb()
+		return
+	if Input.is_action_just_pressed(&"attack"):
+		# Next to a villager, the sword button talks.
+		var villager := Villager.next_to(self)
+		if villager != null:
+			villager.start_talking()
+			return
 	if Input.is_action_just_pressed(&"attack") and GameState.has_item(Items.SWORD):
-		start_attack()
+		if _aim_with_mouse:
+			attack_towards(get_global_mouse_position())
+		else:
+			start_attack()
 	elif Input.is_action_just_pressed(&"shoot") and GameState.has_item(Items.BOW):
 		if _shoot_timer <= 0.0:
-			shoot_arrow()
+			if _aim_with_mouse:
+				shoot_towards(get_global_mouse_position())
+			else:
+				shoot_arrow()
+
+
+# In front of the hero's feet, but never inside a wall.
+func _bomb_spot() -> Vector2:
+	var start := global_position + (Vector2(0, -10) if side_view else Vector2(0, -2))
+	var reach := Vector2(signf(facing.x) if facing.x != 0.0 else 1.0, 0.0) if side_view else facing
+	reach *= 18.0
+	var query := PhysicsRayQueryParameters2D.create(start, start + reach, 1)
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	var spot := start + reach
+	if not hit.is_empty():
+		spot = (hit["position"] as Vector2) - reach.normalized() * 8.0
+	if side_view:
+		spot.y = global_position.y - 2.0
+	return spot
+
+
+func _face_towards(target: Vector2) -> void:
+	var aim := target - (global_position + BODY_CENTRE)
+	if side_view:
+		if absf(aim.x) > 0.5:
+			facing = Vector2(signf(aim.x), 0.0)
+	elif aim.length() > 0.5:
+		if absf(aim.x) >= absf(aim.y):
+			facing = Vector2(signf(aim.x), 0.0)
+		else:
+			facing = Vector2(0.0, signf(aim.y))
+
+
+# Corner correction: when the hero walks (or jumps) into the corner of a wall
+# that only overlaps him by a few pixels, he slides past it instead of
+# getting stuck. Top-down: for straight left/right/up/down walking. Side view:
+# for jumps that hit the edge of a ceiling, and jumps that just miss a ledge.
+func _slide_around_corners(delta: float) -> void:
+	if get_slide_collision_count() == 0 or _knockback_timer > 0.0:
+		return
+	var push := Vector2.ZERO
+	if side_view:
+		if velocity.y < 0.0 and is_on_ceiling():
+			push = Vector2.UP
+		elif not is_on_floor() and is_on_wall() and _input_vector().x != 0.0:
+			push = Vector2(signf(_input_vector().x), 0.0)
+	else:
+		var direction := _input_vector()
+		if absf(direction.x) < 0.2 and direction.y != 0.0:
+			push = Vector2(0.0, signf(direction.y))
+		elif absf(direction.y) < 0.2 and direction.x != 0.0:
+			push = Vector2(signf(direction.x), 0.0)
+	if push == Vector2.ZERO or not test_move(global_transform, push * 2.0):
+		return
+	# Side view walls: only step up over a ledge, never down.
+	var sideways := Vector2(absf(push.y), absf(push.x))
+	var signs: Array[float] = [-1.0, 1.0]
+	if side_view and push.y == 0.0:
+		signs = [-1.0]
+	for amount: int in range(1, CORNER_SLIDE + 1):
+		for side: float in signs:
+			var offset := sideways * side * amount
+			if test_move(global_transform, offset):
+				continue
+			if test_move(global_transform.translated(offset), push * 2.0):
+				continue
+			var step := minf(float(amount), CORNER_SLIDE_SPEED * delta)
+			global_position += sideways * side * step
+			return
 
 
 func _can_dash() -> bool:
@@ -477,7 +783,7 @@ func _hit_with_sword() -> void:
 		if body in _hit_this_swing or not body.has_method(&"take_hit"):
 			continue
 		_hit_this_swing.append(body)
-		body.call(&"take_hit", sword_damage, global_position, &"sword")
+		body.call(&"take_hit", sword_damage * _damage_factor(), global_position, &"sword")
 		_on_sword_hit(body)
 
 
@@ -487,6 +793,7 @@ func _on_sword_hit(body: Node2D) -> void:
 	var chest := global_position + Vector2(0, -30)
 	_spawn_effect(spark, chest.lerp(body.global_position + Vector2(0, -20), 0.6))
 	shake_camera(2.0, 0.12)
+	Sound.play(&"sword_hit")
 	_hit_stop()
 
 
@@ -540,7 +847,7 @@ func _check_hurtbox() -> void:
 			return
 	for area: Area2D in _hurtbox.get_overlapping_areas():
 		var harmful := area as HarmfulArea
-		if harmful != null:
+		if harmful != null and not HeroShield.try_block(self, harmful):
 			take_damage(harmful.damage, harmful.global_position)
 			harmful.on_hit_player()
 			return
@@ -562,6 +869,7 @@ func _update_wading() -> void:
 	var now_wading := line != NO_WATER_LINE
 	if now_wading and not _wading:
 		_spawn_effect(Splash.new(), surface_spot)
+		Sound.play(&"splash")
 		_ripple_timer = 0.0
 	_wading = now_wading
 	var water_material := _sprite.material as ShaderMaterial
@@ -644,6 +952,15 @@ func _update_looks(_delta: float) -> void:
 		_sprite.visible = fmod(_invincible_timer, 0.12) > 0.06
 	else:
 		_sprite.visible = true
+	# Charging a spin: the hero glows brighter, then flashes when it is ready.
+	if is_spin_ready():
+		var flash := fmod(_charge_timer, 0.16) < 0.08
+		_sprite.self_modulate = Color(1.7, 1.7, 1.3) if flash else Color(1.2, 1.2, 1.4)
+	elif is_charging():
+		var glow := _charge_timer / spin_charge_time
+		_sprite.self_modulate = Color.WHITE.lerp(Color(1.25, 1.25, 1.5), glow)
+	else:
+		_sprite.self_modulate = Color.WHITE
 
 
 # "attack" -> "attack_up", "attack_down" or "attack_side" for the facing.

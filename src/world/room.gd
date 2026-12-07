@@ -8,10 +8,19 @@ extends Node2D
 ## - "Actors": enemies, chests, signs, trees... The hero is added here too.
 ##   It sorts by height (Y Sort), so the hero can walk behind a tree.
 ## Set "Side View" for platformer rooms with gravity, leave it off for
-## top-down rooms.
+## top-down rooms. "Music" picks the room's music track. "Clear Flag" is set
+## once every enemy in the room is beaten (for quests).
+## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
+## with the sword: see cut_plants().
 
 ## Pixels from the top of the highest water tile down to the drawn surface.
 const WATER_SURFACE_DROP := 6.0
+## The tile (atlas cell) a cut plant turns into: plain grass.
+const CUT_PLANT_TILE := Vector2i(0, 0)
+## Chances that a cut plant leaves a heart (only while a heart is missing)
+## or a coin.
+const PLANT_HEART_CHANCE := 0.1
+const PLANT_COIN_CHANCE := 0.08
 
 ## Shown at the top of the screen when the hero enters.
 @export var display_name: String = ""
@@ -19,6 +28,20 @@ const WATER_SURFACE_DROP := 6.0
 @export var side_view: bool = false
 ## The colour behind the tiles.
 @export var background_color: Color = Color(0.09, 0.08, 0.13)
+## The music played in this room (a track from assets/audio/music/). Empty:
+## the music that is playing goes on.
+@export var music: AudioStream = null
+## Small specks floating over the room: fireflies, spores, dust, embers,
+## sparks, leaves or wind (src/effects/ambience.gd). NONE: nothing.
+@export var ambience: Ambience.Kind = Ambience.Kind.NONE
+## On: the room is pitch dark except round the hero, lit braziers and other
+## lights (src/effects/darkness.gd). The lantern lets the hero see further.
+@export var dark: bool = false
+## Set once every enemy in the room has been beaten in one visit, for a quest
+## (a villager's Gift If, the journal). Empty: nothing happens.
+@export var clear_flag: StringName = &""
+## Shown the first time the room is cleared.
+@export var clear_message: String = ""
 
 @onready var tiles: TileMapLayer = $Tiles
 
@@ -26,6 +49,38 @@ const WATER_SURFACE_DROP := 6.0
 func _ready() -> void:
 	add_to_group(&"room")
 	RenderingServer.set_default_clear_color(background_color)
+	if ambience != Ambience.Kind.NONE:
+		var specks := Ambience.new()
+		specks.name = "Ambience"
+		specks.kind = ambience
+		specks.area = get_bounds()
+		add_child(specks)
+	if dark:
+		var shade := Darkness.new()
+		shade.name = "Darkness"
+		add_child(shade)
+	for enemy: Enemy in enemies():
+		track_enemy(enemy)
+
+
+## The enemies in this room that are still alive.
+func enemies() -> Array[Enemy]:
+	var alive: Array[Enemy] = []
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy != null and enemy.is_alive() and is_ancestor_of(enemy):
+			alive.append(enemy)
+	return alive
+
+
+## Counts an enemy towards the Clear Flag: the flag is set once the last one
+## is beaten. Every enemy calls this when it appears, so creatures that turn
+## up later (hatchlings, a queen's brood) count too.
+func track_enemy(enemy: Enemy) -> void:
+	if clear_flag == &"" or GameState.has_flag(clear_flag):
+		return
+	if not enemy.died.is_connected(_on_enemy_died):
+		enemy.died.connect(_on_enemy_died)
 
 
 ## Returns the room that a node belongs to, or null.
@@ -93,6 +148,60 @@ func water_surface_y(world_position: Vector2) -> float:
 func is_solid_at(world_position: Vector2) -> bool:
 	var data := _tile_data_at(world_position)
 	return data != null and data.get_collision_polygons_count(0) > 0
+
+
+## Cuts the plants (tiles with "cuttable" on) whose middle is within radius
+## of world_position: each turns into plain grass with a burst of leaves, and
+## sometimes leaves a heart or a coin. Returns how many were cut.
+func cut_plants(world_position: Vector2, radius: float) -> int:
+	if not tiles.tile_set.has_custom_data_layer_by_name("cuttable"):
+		return 0
+	var centre := tiles.to_local(world_position)
+	var reach := radius + tiles.tile_set.tile_size.x * 0.25
+	var first: Vector2i = tiles.local_to_map(centre - Vector2(reach, reach))
+	var last: Vector2i = tiles.local_to_map(centre + Vector2(reach, reach))
+	var cut := 0
+	for y: int in range(first.y, last.y + 1):
+		for x: int in range(first.x, last.x + 1):
+			var cell := Vector2i(x, y)
+			var middle := tiles.map_to_local(cell)
+			if middle.distance_to(centre) > reach:
+				continue
+			if not _tile_flag(tiles.get_cell_tile_data(cell), "cuttable"):
+				continue
+			tiles.set_cell(cell, tiles.get_cell_source_id(cell), CUT_PLANT_TILE)
+			_after_plant_cut(tiles.to_global(middle))
+			cut += 1
+	if cut > 0:
+		Sound.play(&"grass_cut")
+	return cut
+
+
+func _on_enemy_died(_enemy: Enemy) -> void:
+	if GameState.has_flag(clear_flag) or not enemies().is_empty():
+		return
+	GameState.set_flag(clear_flag)
+	Sound.play(&"secret", 0.0)
+	if clear_message != "":
+		GameState.show_message(clear_message)
+
+
+func _after_plant_cut(spot: Vector2) -> void:
+	var leaves := Debris.new()
+	leaves.color = Color(0.86, 1.0, 0.5)
+	leaves.pieces = 10
+	leaves.speed = 110.0
+	leaves.lifetime = 0.5
+	leaves.position = to_local(spot)
+	add_child(leaves)
+	var heart_chance := PLANT_HEART_CHANCE if GameState.health < GameState.max_health else 0.0
+	var actors := get_node_or_null(^"Actors")
+	Loot.drop(
+		actors if actors != null else self,
+		to_local(spot) + Vector2(0, 8),
+		heart_chance,
+		PLANT_COIN_CHANCE
+	)
 
 
 func _tile_data_at(world_position: Vector2) -> TileData:

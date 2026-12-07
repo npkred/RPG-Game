@@ -75,10 +75,12 @@ func _enter(new_state: State) -> void:
 			_state_timer = walk_time
 		State.WIND_UP:
 			_state_timer = wind_up_time
+			Sound.play(&"boss_charge", 0.0)
 		State.CHARGE:
 			_state_timer = max_charge_time
 		State.DIZZY:
 			_state_timer = dizzy_time
+			Sound.play(&"boss_stomp", 0.0)
 
 
 func _fire_ring() -> void:
@@ -87,6 +89,7 @@ func _fire_ring() -> void:
 		shot.direction = Vector2.from_angle(TAU * i / ring_shots)
 		shot.position = position + Vector2(0, -46)
 		get_parent().add_child(shot)
+	Sound.play(&"orb_fire", 0.0)
 
 
 func _on_death() -> void:

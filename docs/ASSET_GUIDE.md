@@ -19,6 +19,15 @@ Contents:
 10. [Art, sound and fonts made by someone else](#10-art-sound-and-fonts-made-by-someone-else)
 11. [The art of the base game](#11-the-art-of-the-base-game)
 12. [How a room is built](#12-how-a-room-is-built)
+13. [Sound and music](#13-sound-and-music)
+14. [Villagers](#14-villagers)
+15. [Bombs and cracked walls](#15-bombs-and-cracked-walls)
+16. [Portals and energy gates](#16-portals-and-energy-gates)
+17. [Push-block puzzles](#17-push-block-puzzles)
+18. [The quest journal](#18-the-quest-journal)
+19. [Waystones](#19-waystones)
+20. [The creature book](#20-the-creature-book)
+21. [The opening story](#21-the-opening-story)
 
 ## 1. Where does my file go?
 
@@ -49,6 +58,8 @@ Contents:
 | A shader, or a picture a shader uses (noise, palette) | `assets/shaders/` | `.gdshader`, PNG |
 | Item, ability or enemy numbers (stats) | `data/items/`, `data/abilities/`, `data/enemies/` | `.tres` |
 | Dialogue or story text | `data/dialogue/` | `.json` |
+| The map in the pause menu | `data/world/world_map.json` | `.json` |
+| The quests in the pause menu, the secrets and pieces of heart counted | `data/world/journal.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
 | A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
 | Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
@@ -122,9 +133,11 @@ Folder names follow the same rule.
 
 Notes:
 
-- **Music does not loop by itself.** Click the music file in the FileSystem
-  dock, open the **Import** dock, tick **Loop**, then click **Reimport**. For
-  a WAV file the option is called **Loop Mode**.
+- **Looping music.** A track picked as a room's **Music** (or played with
+  `Sound.play_music()`) loops by itself. A sound played any other way does
+  not: click the file in the FileSystem dock, open the **Import** dock, tick
+  **Loop**, then click **Reimport**. For a WAV file the option is called
+  **Loop Mode**.
 - **OGG must be "Ogg Vorbis".** Godot cannot import "Ogg Opus" files. When
   your audio program offers both, choose Vorbis.
 - **MP3 works too**, but prefer OGG. Use MP3 only when it is the only version
@@ -307,6 +320,10 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   check reports them as PLACE001). Godot leaves such files out of the exported
   game, so the game would work in the editor and then fail to find the file
   after export. Save the data as `.json` or `.tres` instead.
+- **What lives there now:** `data/world/journal.json` (the quest journal),
+  `data/world/bestiary.json` (the creature book), `data/world/world_map.json`
+  (the map), `data/dialogue/story_intro.json` (the opening story) and
+  `data/items/fish.json` (the fish of the fishing game).
 - **`.csv` files are imported as translation tables.** Godot does that with
   every `.csv` and leaves the file itself out of the exported game, so `.csv`
   is only accepted in `data/localization/`. For a table of numbers, use
@@ -351,18 +368,69 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
 | `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
-| `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` and `bow.png` are kept but not used: the hero's frames show his sword and bow |
+| `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` (the crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show his sword and bow |
 | `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
 | `sprites/objects/spikes.png` | drawn for the game in grey steel (your first sheet had red spikes), so it never looks like lava | metal spike traps |
 | `tilesets/overworld/overworld_top.png`, `tilesets/caves/cave_side.png` | redrawn for the game at full 32-pixel detail from your tiles (same colours and the same layout as before) | every floor, wall, pond and decoration outdoors and in the cave |
 | `tilesets/interiors/interior_top.png` | drawn for the game at 32 pixels in your browns | floors, walls and furniture inside houses |
 | `sprites/objects/chest_open.png`, `sign.png`, `crystal_barrier.png`, `cave_entrance.png` | placeholder, twice the size | objects in the rooms |
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
-| `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_sword.png`, `icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
+| `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
+| `ui/icons/icon_sword.png` (10 x 10) | drawn for the game: the crystal blade | the sword in the HUD and above the chest that holds it |
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
+| `sprites/items/heart_piece.png` (26 x 22), `ui/icons/icon_heart_piece.png` (10 x 10) | the top-left quarter of the heart container pictures, with the rest drawn faint, by `raw_assets/sprites/make_heart_piece_art.py` (run it again after redrawing a heart container) | a piece of heart lying in a room; the icon above a chest that holds one |
+| `ui/icons/icon_sword_upgrade.png` (10 x 10) | the sword icon with its blade turned gold by `raw_assets/sprites/make_upgrade_art.py` (run it again after redrawing the sword icon) | the Golden Edge on the cottage shop table, and in the HUD's sword slot once bought |
+| `ui/icons/cursor_crosshair.png` (13 x 13) | drawn for the game | the mouse pointer; the game draws it as big as its pixels on your screen, with the middle pixel as the point that aims |
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
 | `sprites/items/coin.png` | drawn for the game: 4 frames of 12 x 12 side by side (a spinning coin) | coins dropped by enemies |
 | `sprites/objects/padlock.png` | drawn for the game | the lock on a locked house door |
+| `sprites/weapons/bomb.png` (2 frames of 24 x 24), `sprites/effects/explosion.png` (6 frames of 96 x 96) | drawn for the game by `raw_assets/sprites/make_bomb_art.py` | a lit bomb (the second frame is its red blink) and its blast |
+| `sprites/objects/cracked_cliff.png` (64 x 32), `cracked_rock.png` (32 x 64), `cliff_cave_mouth.png` (64 x 32) | the same script, cut out of the tile sheets with cracks drawn on (run it again after redrawing the cliff or the cave stone) | cracked walls a bomb can break, and the cave mouth hidden behind the one on the beach |
+| `ui/hud/hud_bomb.png` (7 x 7), `ui/icons/icon_bombs.png` (10 x 10) | the same script | the bomb counter, and bombs on a shop table or above a chest |
+| `sprites/bosses/overmind.png` (2 frames of 128 x 128: eye shut, eye open) | drawn for the game by `raw_assets/sprites/make_act2_art.py` | the final boss. Its shield, the portal and the energy gate are drawn by their scripts, not pictures |
+| `sprites/enemies/alien_sentry.png` (2 frames of 32 x 40: watching, about to fire) | the same script | the alien sentry, a gun turret on the mothership |
+| `sprites/enemies/alien_drone.png` (3 frames of 36 x 28: two of hovering, then locked on and red) | drawn for the game by `raw_assets/sprites/make_drone_art.py` | the alien drone that circles and dives (fields, shore, mothership, Proving Ring) |
+| `sprites/enemies/alien_hopper.png` (3 frames of 40 x 32: sitting, crouched, leaping) | drawn for the game by `raw_assets/sprites/make_hopper_art.py` | the alien hopper that crouches and leaps (the caves, the Old Well, the shore). It faces left; the game mirrors it. Its shadow in top-down rooms is drawn by `alien_hopper.gd` |
+| `sprites/enemies/alien_guard.png` (2 frames of 54 x 64: two steps of its walk) | drawn for the game by `raw_assets/sprites/make_guard_art.py` | the alien guard. Its energy shield is drawn by `alien_guard.gd`, not a picture |
+| `sprites/objects/pot.png`, `alien_canister.png` (28 x 30) | drawn for the game by `raw_assets/sprites/make_pot_art.py` | a breakable clay pot, and the alien canister used on the mothership (a Pot with this Picture) |
+| `sprites/enemies/cave_spider.png` (2 frames of 32 x 28: two poses of its legs) | drawn for the game by `raw_assets/sprites/make_spider_art.py` | the cave spider. Its thread is drawn by `cave_spider.gd`; the top middle of the picture is where the thread is tied. Place a spider exactly at the underside of the tile it hangs from |
+| `sprites/objects/forest_oak.png` (80 x 112), `forest_pine.png` (64 x 112) | drawn for the game by `raw_assets/sprites/make_woods_art.py` | the trees of the Whispering Woods (`src/entities/objects/forest_tree.tscn`; its Picture picks one) |
+| `sprites/enemies/alien_burrower.png` (4 frames of 52 x 60: a dirt mound, the head poking out, up, spitting) | the same script | the alien burrower |
+| `sprites/objects/springboard.png` (3 frames of 32 x 32: at rest, pressed down, sprung up) | drawn for the game by `raw_assets/sprites/make_well_art.py` | the springboards of the Old Well; the foot is at the bottom middle |
+| `ui/icons/icon_bomb_bag.png` (10 x 10) | the same script | the big bomb bag, above its chest when opened |
+| `sprites/objects/mine_lift.png` (64 x 16), `crumbling_plank.png` (32 x 16) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | the lift and the rotten plank of the Old Mine; the top edge is where the hero stands |
+| `sprites/bosses/great_hopper.png` (6 frames of 96 x 72: sitting, crouched, leaping, then the same three angry, with red eyes) | drawn for the game by `raw_assets/sprites/make_hopper_art.py` | the Great Hopper, the boss of the Hopper Den. It faces left; the game mirrors it |
+| `sprites/weapons/ground_wave.png` (24 x 16) | the same script | the shockwave the Great Hopper's landing sends along the floor (`src/entities/projectiles/ground_wave.tscn`, an enemy shot) |
+| `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
+| `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
+| `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the cottage shop table, and in the HUD (left of the sword slot) once bought |
+| `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
+| `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
+| `sprites/npcs/miner.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Doran the miner in the village, with his helmet lamp and lantern |
+| `sprites/npcs/seer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Orla the seer in the village, in a starry robe with a crystal ball |
+| `sprites/items/lucky_pickaxe.png` (20 x 18) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky pickaxe, a quest item in the Old Mine |
+| `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
+| `ui/icons/icon_lucky_charm.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky charm, in the HUD (left of the sword slot, after the shield) once he has given it |
+| `sprites/enemies/alien_egg.png` (3 frames of 36 x 44: resting, swelling, cracking open) | drawn for the game by `raw_assets/sprites/make_hatchery_art.py` | the alien eggs of the Hatchery. The throb while it swells and the goo splashes are done by `alien_egg.gd` |
+| `sprites/enemies/alien_hatchling.png` (2 frames of 28 x 22: two poses of its legs) | the same script | the hatchling that comes out of an egg |
+| `ui/icons/icon_wind_boots.png` (10 x 10) | the same script | the wind boots, in the HUD (left of the sword slot, after the shield and the charm) once found |
+| `sprites/objects/brazier.png` (4 frames of 32 x 48: cold, then three frames of its flame) | drawn for the game by `raw_assets/sprites/make_crypt_art.py` | the old braziers of the Sunken Crypt. The pool of light round a lit one is drawn by `assets/shaders/darkness.gdshader`, not a picture |
+| `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the cottage shop table, and in the HUD once bought |
+| `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
+| `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
+| `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
+| `ui/menus/fishing_fish.png` (6 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp) | the same script | the catch shown in the fishing game, in the order of `data/items/fish.json` |
+| `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
+| `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
+| `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on the Sunny Shore |
+| `sprites/player/feather_cloak.png` (2 frames of 64 x 24: the wings a little up, then a little down) | drawn for the game by `raw_assets/sprites/make_cliffs_art.py` | the feather cloak spread behind the hero's shoulders while gliding (the `Glide/Cloak` node in `player.tscn`, drawn behind the hero) |
+| `sprites/objects/alien_vent.png` (48 x 16) | the same script | the alien vent an updraft rises from; its bottom edge sits on the floor. The rising streaks of wind are drawn by `src/entities/objects/updraft.gd` |
+| `ui/icons/icon_feather_cloak.png` (10 x 10) | the same script | the feather cloak, above its chest when opened and in the HUD once found |
+| `sprites/enemies/alien_skimmer.png` (3 frames of 48 x 32: wings up, wings down, then wings folded for a dive with its eye red) | drawn for the game by `raw_assets/sprites/make_skimmer_art.py` | the alien skimmer of the Gull Cliffs. The picture faces left; the game mirrors it |
+| `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
+| `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
+| `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
+| `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 
 **A picture with a different size.** Characters and objects stand on their
@@ -390,7 +458,11 @@ them: `idle_down`, `idle_up`, `idle_side`, `walk_down`, `walk_up`,
 `walk_side`, `attack_down`, `attack_up`, `attack_side`, `shoot_down`,
 `shoot_up`, `shoot_side`, `jump_side`, `fall_side`. `_down` shows the hero's
 front (walking towards the screen), `_up` his back, `_side` his right side.
-Swings and shots play once; the others loop. The light blue water line over
+Swings and shots play once; the others loop. The sword in the swing frames is
+the crystal blade (pale cyan, gold crossguard, a cyan gem in the pommel); the
+crescent of light that follows a swing is drawn by
+`src/effects/sword_slash.gd` (code, not a picture), whose colours and size can be
+changed in its exported settings. The light blue water line over
 his legs while he wades is a shader (`assets/shaders/wading.gdshader`), not
 part of the pictures. The hero is 73 pixels tall; the Sprite node in
 `src/entities/player/player.tscn` has the Offset `(0, -46)`.
@@ -403,15 +475,19 @@ redraw them.
 
 | Sheet | Layout |
 |---|---|
-| `tilesets/overworld/overworld_top.png` (320 x 192, a grid of 10 x 6 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts. Row 5: dirt, tall grass, bush, rock, tree stump, wooden fence (left-right), wooden fence (up-down), fence post, wooden bridge (left-right), wooden bridge (up-down). Row 6: lily pads, red and yellow flowers, wooden floor, stone floor, farm field, crate, alien floor plate, alien vent, alien crystals, alien pod. Solid (the hero cannot walk through): bush, rock, stump, the fences, crate, alien crystals, alien pod |
-| `tilesets/interiors/interior_top.png` (256 x 128, a grid of 8 x 4 tiles) | Row 1: wooden floor, wooden floor (other joints), stone floor, wall top (the dark beam along the side and bottom walls), wall, wall with a window, wall with a bookshelf, wall with a fireplace. Row 2: rug top-left, rug top, rug top-right, doormat, wall with a painting, wall with a shelf, wall with a clock, striped wall. Row 3: rug left, rug middle, rug right, bed (top half), table with a candle, chair, barrel, potted plant. Row 4: rug bottom-left, rug bottom, rug bottom-right, bed (bottom half), dresser, clay jars, crate, stool. Solid: the wall top, all walls, bed, table, barrel, plant, dresser, jars, crate |
-| `tilesets/caves/cave_side.png` (256 x 96, a grid of 8 x 3 tiles) | Row 1: grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), lava with its surface (hurts), water (safe: the hero sinks to the bottom of a pool and walks on). Row 2: stone with moss on top, stone with crystals, earth, earth with grass on top (all four solid), metal grate (can be jumped through from below, like the plank), crate (solid), water surface (the top of a pool: safe), deep lava without a surface (hurts). Row 3, background pictures for the Background layer (no collision): stalactites, stalagmites, glowing crystals, mushrooms, torch, wooden beam (up-down), wooden beam (left-right), alien symbol |
+| `tilesets/overworld/overworld_top.png` (320 x 288, a grid of 10 x 9 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts. Row 5: dirt, tall grass, bush, rock, tree stump, wooden fence (left-right), wooden fence (up-down), fence post, wooden bridge (left-right), wooden bridge (up-down). Row 6: lily pads, red and yellow flowers, wooden floor, stone floor, farm field, crate, alien floor plate, alien vent, alien crystals, alien pod. Rows 7 to 9, on the left: two more 3 x 3 squares laid out like the ones above, grass with a sand edge and water with a sand shore (a beach; safe to wade through). On the right, row 7: sand, sand with shells, stone stairs (walkable), rock cliff. Row 8: hedge, flower bed, well, haystack. Row 9: alien tentacle plant, broken alien machine, alien light pylon, cracked alien floor plate. Solid (the hero cannot walk through): bush, rock, stump, the fences, crate, alien crystals, alien pod, cliff, hedge, well, haystack, tentacle plant, alien machine, pylon |
+| `tilesets/interiors/interior_top.png` (256 x 192, a grid of 8 x 6 tiles) | Row 1: wooden floor, wooden floor (other joints), stone floor, wall top (the dark beam along the side and bottom walls), wall, wall with a window, wall with a bookshelf, wall with a fireplace. Row 2: rug top-left, rug top, rug top-right, doormat, wall with a painting, wall with a shelf, wall with a clock, striped wall. Row 3: rug left, rug middle, rug right, bed (top half), table with a candle, chair, barrel, potted plant. Row 4: rug bottom-left, rug bottom, rug bottom-right, bed (bottom half), dresser, clay jars, crate, stool. Row 5: iron stove, cauldron, bookcase, armour stand, wall with a weapon rack, wall with a banner, wall with a lit sconce, wall with a round shield. Row 6: table with bread and apples, sacks of grain, small round rug, candelabra, workbench, side table with flowers, stone floor with a drain, wooden floor with a trapdoor. Solid: the wall top, all walls, bed, table, barrel, plant, dresser, jars, crate, stove, cauldron, bookcase, armour stand, food table, sacks, candelabra, workbench, side table |
+| `tilesets/caves/cave_side.png` (256 x 160, a grid of 8 x 5 tiles) | Row 1: grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), lava with its surface (hurts), water (safe: the hero sinks to the bottom of a pool and walks on). Row 2: stone with moss on top, stone with crystals, earth, earth with grass on top (all four solid), metal grate (can be jumped through from below, like the plank), crate (solid), water surface (the top of a pool: safe), deep lava without a surface (hurts). Row 3, background pictures for the Background layer (no collision): stalactites, stalagmites, glowing crystals, mushrooms, torch, wooden beam (up-down), wooden beam (left-right), alien symbol. Row 4: cracked stone, dark basalt, castle bricks, castle bricks with ivy, stone with gold ore, ice (all six solid), wooden bridge and thin stone ledge (both can be jumped through from below, like the plank). Row 5, more background pictures (no collision): hanging chains, roots, waterfall, carved pillar, cobwebs, old bones, alien egg pods, alien wall panel |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`
 file with the same name). Open it in Godot to change it: double-click the
 `.tres`, then use the **TileSet** panel at the bottom. **Physics** is the
 collision shape (walls, floors, planks; a plank's shape is marked *one way*).
-**Custom Data > hazard** marks tiles that hurt the hero. To add a tile, draw
+**Custom Data > hazard** marks tiles that hurt the hero, **water** the tiles
+the hero wades through, and **cuttable** (overworld only: tall grass and
+bushes) the tiles a sword swing or spin attack cuts. A cut tile turns into the
+plain grass tile (`CUT_PLANT_TILE` in `src/world/room.gd`) and sometimes leaves
+a heart or a coin. To add a tile, draw
 it in an empty 32 x 32 square of the sheet (or make the sheet bigger by whole
 tiles), then add it in the TileSet panel. Do not move tiles that are already
 used: rooms find a tile by its square in the sheet.
@@ -428,7 +504,7 @@ Every room is one scene in `src/world/` whose top node uses
 
 | Node | What it is |
 |---|---|
-| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color** |
+| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS, LEAVES or WIND; NONE for nothing; drawn by `src/effects/ambience.gd`), **Dark** (see below), **Clear Flag** and **Clear Message** (see below) |
 | `Background` | only in side-view rooms: a TileMapLayer with tiles far behind, no collision |
 | `Tiles` | the TileMapLayer you paint walls, floors and hazards on. The camera stays inside the painted area |
 | `Entries` | one Marker2D per way in, named in PascalCase (`Start`, `West`, `Cave`). The hero appears there, standing on that point |
@@ -439,13 +515,134 @@ Rules that keep rooms working:
 
 - Put each entry point at least two tiles away from the exits of its own
   room, so the hero does not walk straight back out.
-- Chests (**Chest Id**), crystals (**Barrier Id**), heart containers
-  (**Pickup Id**), locked doors (**Door Id**) and one-time shop items
+- Chests (**Chest Id**), crystals (**Barrier Id**), heart containers and
+  pieces of heart (**Pickup Id**), locked doors (**Door Id**) and one-time shop items
   (**Sold Id**) each need a name no other one uses. GameState remembers them
   by that name, so an opened chest stays open.
-- A chest's **Item Id** is one of `sword`, `bow`, `coins`, `key`, `potion`,
-  `heart_container`; **Amount** says how many coins, keys or potions.
+- A chest's or shop item's **Item Id** is one of `sword`, `bow`, `coins`,
+  `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`
+  (the Golden Edge: the sword hits twice as hard), `bow_upgrade` (steel
+  arrowheads: arrows hit twice as hard), `shield` (stops enemy shots that
+  fly at the hero's front), `lucky_charm` (foes, plants and pots leave
+  hearts twice as often), `wind_boots` (the hero runs faster and can dash
+  again sooner), `lantern` (the hero sees further in dark rooms and can
+  light braziers), `quiver` (the bow shoots three arrows at once),
+  `bomb_bag` (the hero carries 40 bombs), `fishing_rod` (the sword button at
+  a fishing spot starts the fishing game), `feather_cloak` (in side-view
+  rooms, holding jump while falling glides, and updrafts carry the hero up);
+  **Amount** says how many
+  coins, keys, potions, bombs or pieces of heart.
+- Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
+  more heart, so keep their number in all rooms a multiple of four (the game
+  tests count them), and add each Pickup Id to `heart_pieces` in
+  `data/world/journal.json` (section 18).
 - In side-view rooms, put enemies and chests on top of a floor tile.
+
+**Lifts and rotten planks** (side-view rooms, under `Actors`). A **lift**
+(`src/entities/objects/moving_platform.tscn`) rides between where it is
+placed and that spot plus **Travel** (in pixels: `(192, 0)` is six tiles to
+the right, `(0, -320)` ten tiles up), taking **Trip Time** seconds each way
+and waiting **Wait Time** seconds at each end; **Start Offset** (0 to 1)
+sets lifts next to each other apart. In the editor a yellow line shows where
+it goes. Its position is the middle of its top edge, 64 pixels wide; the hero
+rides it and can jump up through it from below. A **rotten plank**
+(`crumbling_platform.tscn`, 32 pixels wide, position at the middle of its
+top edge) holds the hero for **Shake Time** seconds, then breaks and is back
+**Return Time** seconds later. The Old Mine uses both.
+
+**Springboards** (side-view rooms, under `Actors`). A springboard
+(`src/entities/objects/springboard.tscn`, position at the middle of its
+foot, on a floor or a plank) throws a hero who lands on it, or walks onto it,
+up into the air at **Bounce Speed** pixels per second; with the jump button
+held the throw is **Jump Boost** times as fast. At the standard settings a
+throw lifts the hero's feet about 6 tiles (enough for a plank 5 tiles up)
+and a held-jump throw about 8 (enough for 7 tiles up); a plain jump lifts
+them about 3. Put a plank above a springboard and the hero flies up through
+it and lands on top. The hero can jump through the board from below, like a
+plank. The game tests check that springboards are only in side-view rooms
+and stand on something. The Old Well uses five.
+
+**Updrafts** (side-view rooms, under `Actors`). An updraft
+(`src/entities/objects/updraft.tscn`) is warm wind rising from an alien vent.
+Its position is the vent, at the middle of the wind's bottom edge: put it on
+a floor. **Size** is the wind's width and how far up it reaches, in pixels
+(`(96, 672)` is three tiles wide and 21 tiles high); rising streaks show it
+in the game. A hero gliding with the `feather_cloak` (holding the jump
+button while falling) inside it is carried up at **Lift** pixels per second
+and hovers near its top; without the cloak, or without the jump button
+held, it does nothing. Gliding, the hero sinks about 3 tiles a second while
+moving about 5 tiles across, so a glide covers a gap about one and a half
+times as wide as the drop. How slowly a gliding hero sinks and how hard the
+wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`.
+Switch **Show Vent** off for wind that rises from the floor itself, and set
+**Streak Color** for the colour of the rising streaks: the Old Mine's
+"RisingHeat" over its first lava pit is an updraft with no vent and orange
+streaks (the lava has no collision, so the updraft stands on the basalt
+under it). The game tests check that updrafts, like springboards, are only
+in side-view rooms and stand on something. The Gull Cliffs use one, the
+Old Mine one and the Crystal Cave one (its "CaveVent", on the brick shelf).
+
+**Clearing a room.** Give a room's top node a **Clear Flag** (for example
+`woods_cleared`) and the game sets that flag once every enemy in the room has
+been beaten in one visit; **Clear Message** is shown then. Creatures that turn
+up later, such as the hatchlings that come out of alien eggs, count too: the
+flag waits until they are beaten as well. Use the flag for a
+quest: as a villager's Gift If and Last If, as an `until` in the journal
+(section 18), or in an energy gate's Opened By. The Whispering Woods do this
+for Rowan the hunter, and the Alien Hatchery opens its back chamber this way.
+The game tests check that a room with a Clear Flag has enemies in it.
+
+**Dark rooms and braziers.** Tick **Dark** on a room's top node and the room
+is pitch dark (`src/effects/darkness.gd` draws it with
+`assets/shaders/darkness.gdshader`): the hero sees a small circle round
+them, a much bigger and warmer one with the `lantern`. Wisps glow a little
+in the dark. A **brazier** (`src/entities/objects/brazier.tscn`, its
+position is the foot of its stand) needs a **Brazier Id** no other one uses;
+walking up to it with the lantern lights it for good, and a lit brazier
+lights up the dark round it (**Light Radius**). Give an energy gate the
+brazier ids in its Opened By, as the Sunken Crypt does for its seal.
+Anything else can give light too: put it in the group `lights` and give it
+a `light_radius` (see the top of `darkness.gd`). The game tests check that
+every brazier has an id of its own and stands clear of walls.
+
+**Trials: a gong and waves of foes.** The Proving Ring
+(`src/world/overworld/ring_top.tscn`) shows how. Put each wave's enemies
+under a plain Node2D of its own in `Actors` (turn on **Y Sort** for it), named
+for example `Wave1`, `Wave2`, `Wave3`. Put a **gong**
+(`src/entities/objects/trial_gong.tscn`, its position is the middle of its
+feet) in `Actors` and give it a **Trial Id** no other one uses; list the wave
+nodes under **Waves**, in the order they come, and the energy gates that shut
+while the trial is on under **Doors**. Give those gates the Trial Id in their
+Opened By, so they open once the trial is won; any other gate with the Trial
+Id in its Opened By (the one in front of the prize) opens then too. The waves
+and doors sleep, hidden, until the gong is struck; each wave comes once the
+one before it is beaten. The game tests check that a gong has a Trial Id,
+that every wave holds enemies, and that every door opens with the Trial Id.
+
+**Archery ranges.** Rowan's range in the Whispering Woods shows how. Put an
+**archery range** (`src/entities/objects/archery_range.tscn`) in `Actors`
+and give it a **Range Id** no other one uses; drag **targets**
+(`src/entities/objects/archery_target.tscn`, its position is the foot of
+its easel) onto the range node, wherever they should stand. Only arrows
+count on a target. The first hit starts the clock (**Time Limit**, in
+seconds, shown at the top of the screen); hit every target in time and the
+range is won for good, and the hero gets the **Reward Item** (an id from
+`src/core/items.gd`). When time runs out every target stands up again. The
+game tests check that a range has an id, targets clear of walls and a
+reward the game knows.
+
+**Fishing spots.** Maren's post on the Sunny Shore shows how. Put a
+**fishing spot** (`src/entities/objects/fishing_spot.tscn`) in `Actors` at
+the water's edge (its position is the foot of the post; the ripples hang
+below it, over the water). It works like a villager: next to it a hint says
+FISH, and the sword button opens the fishing game
+(`src/ui/fishing/fishing_game.tscn`) once the hero has the `fishing_rod`.
+Without the rod it shows its **Talk** lines instead (say there that a rod is
+needed). The fish, what each is worth, how often it bites and how hard it
+pulls are in `data/items/fish.json`. Every kind caught sets the flag
+`caught_` and its id (`caught_perch` ...), which villagers and the quest
+journal can use. The game tests check the whole game: the rod, a bite, a
+miss, landing a fish, a snapped line and the golden carp.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**
@@ -461,6 +658,364 @@ screen is shown in the middle with the Background Color around it.
 and choose **Duplicate**, give it a name ending in `_top.tscn` or
 `_side.tscn` (for example `cave_02_lake_side.tscn`), change the Display Name, repaint the Tiles, and move the
 entries and exits. Then add an exit to it from an existing room, and an exit
-back. Finally add its path to the `ROOMS` list at the top of
-`tests/run_tests.gd`: the game tests then check that its entry points are not
-inside walls and that its exits lead to real rooms and entry points.
+back. Put it on the map: open `data/world/world_map.json` in a text editor
+and add a place for it under `places` (an `id`, a short `name` in capitals,
+its grid position `x` to the right and `y` down, and its `room` path), plus a
+line under `paths` for each way to a neighbour (`"a"` and `"b"` are the two
+ids). The map has room for four columns and five rows (`y` from -2 to 2
+today); keep new places inside that, or the boxes run into the text under
+the map. A house or other room inside a place goes under `inside` instead, with
+the id of the place it is in. A place whose room has a waystone also gets
+`"waystone"` with the stone's Stone Id (section 19). Finally add its path to the `ROOMS` list at the
+top of `tests/game_test_base.gd`: the game tests then check that its entry points
+are not inside walls, that its exits lead to real rooms and entry points, that
+it has a Music track and that it is on the map.
+
+## 13. Sound and music
+
+Every sound and tune of the base game was made by the Python scripts in
+`raw_assets/audio/synth/` (its README says how to run them and how to change
+a tune). Replace any of them by saving your own file over it, with the same
+name.
+
+| Music (`assets/audio/music/`) | Plays in |
+|---|---|
+| `village_theme.ogg` | Title screen, Meadow Village |
+| `fields_theme.ogg` | Corrupted Fields |
+| `cave_theme.ogg` | Crystal Cave, Sea Grotto, Sunken Crypt, the Old Well |
+| `mine_theme.ogg` | The Old Mine |
+| `boss_theme.ogg` | Alien Lair, the Hollow, the Proving Ring |
+| `mothership_theme.ogg` | Alien Mothership, Alien Hatchery |
+| `final_boss_theme.ogg` | The Core (the final boss) |
+| `beach_theme.ogg` | Sunny Shore |
+| `house_theme.ogg` | Cozy Cottage, Old Storehouse |
+| `shrine_theme.ogg` | Forgotten Shrine |
+| `woods_theme.ogg` | Whispering Woods |
+| `victory_fanfare.ogg` | Once, when the final boss falls |
+
+**A room's music:** open the room, select its top node and drag a track from
+`assets/audio/music/` onto **Music** in the Inspector. Leave Music empty to
+keep the music of the room before. The title screen's track is the Music of
+the Main node in `src/main/main.tscn`.
+
+**Sound effects** live in the sub-folders of `assets/audio/sfx/` and are
+listed by name in `SOUNDS` at the top of `src/autoload/sound.gd`. A script
+plays one with a line like `Sound.play(&"coin")`. To add a sound, put the WAV
+file in the right sub-folder, add a line to `SOUNDS` (a short name and the
+file's path), and play it by that name. The game tests check that every sound
+in the list loads.
+
+**Volumes:** music and sound effects have separate volumes, kept on the
+player's computer in `user://settings.cfg` (section `[audio]`, `music` and
+`sounds`, from 0.0 to 1.0). While the game runs from the editor, the Audio
+panel at the bottom of the screen shows them as the buses "Music" and
+"Sounds".
+
+## 14. Villagers
+
+A villager is the scene `src/entities/npcs/villager.tscn` placed in a room
+(under its Actors node). Their pictures are in `assets/sprites/npcs/`: two
+48 x 80 pictures side by side (the second one breathing in), the feet at the
+bottom middle. The base game's villagers were drawn by
+`raw_assets/sprites/make_villagers.py`, Bessie the goat by
+`raw_assets/sprites/make_goat.py`.
+
+| Picture | Who |
+|---|---|
+| `elder.png` | Elder Wren (village) |
+| `guard.png` | Guard Oswin (village) |
+| `farmer.png` | Farmer Bram (village) |
+| `baker.png` | Baker Mira (village) |
+| `child.png` | Pip (village) |
+| `fisher.png` | Old Nell (Sunny Shore) |
+| `hunter.png` | Rowan the hunter (Whispering Woods) |
+| `miner.png` | Doran the miner (village) |
+| `angler.png` | Maren the angler, who gives the fishing rod (Sunny Shore) |
+| `goat.png` | Bessie, Farmer Bram's goat (Corrupted Fields, then back on the farm) |
+| `seer.png` | Orla the seer (village); her scene is `fortune_teller.tscn` |
+
+**Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
+FileSystem dock onto the Actors node, move it where they should stand (the
+node's position is their feet) and fill in the Inspector:
+
+- **Speaker Name:** shown in the dialogue box, in capitals.
+- **Picture:** drag a picture from `assets/sprites/npcs/` onto it.
+- **Talk:** one entry per box of text. A long entry is split over several
+  boxes by itself. Use capitals, digits and simple punctuation (the pixel
+  font has no small letters); `{attack}`, `{jump}`, `{shoot}`, `{dash}` and
+  `{move}` become the player's own buttons.
+- **Later If** and **Later Talk:** once the hero has the item named in Later
+  If (`sword`, `bow` ...) or once the chest, door or boss with that id is
+  done (`horned_brute`, `village_storehouse_door` ...), the villager says
+  Later Talk instead of Talk.
+- **Last If** and **Last Talk:** the same, and they win over Later Talk.
+- **Prompt Word:** the word in the hint above the head (TALK; the fishing
+  post says FISH). **Faces Hero:** turns the picture to look at the hero
+  standing near (off for things that are not people).
+
+**Small quests** use the **Quest** group in the Inspector. Bessie the goat is
+the example: Farmer Bram asks you to find her; talking to her in the fields
+sets a flag, she leaves, appears on the farm, and the farmer pays you.
+
+- **Sets Flag:** talking to this villager sets this flag (`goat_found`).
+  Other villagers can then use it in Later If, Last If, Shown If ...
+- **Shown If:** the villager is only in the room once this has happened
+  (Bessie on the farm). **Hidden If:** the villager leaves in a puff once this
+  has happened, after the conversation ends (Bessie in the fields).
+- **Gift If, Gift Item, Gift Amount, Gift Id:** once Gift If has happened,
+  the next conversation hands over the gift (an item id such as `coins` or
+  `potion`, and how many), only once. Gift Id is the name the game remembers
+  that by, so no chest or other gift may use it. The gift comes without a
+  message of its own: say what it is in the lines the villager speaks then.
+
+**Lost things** are quest items (`src/entities/pickups/quest_item.tscn`):
+walking over one picks it up, saves its **Item Flag** and shows its
+**Message**. Old Nell's lucky shell in the Sea Grotto is one: its Item Flag
+`lucky_shell_found` is Nell's Last If and Gift If, so she thanks you and
+hands over a potion. **Picture** changes what it looks like (the shell is
+`assets/sprites/items/lucky_shell.png`, drawn by
+`raw_assets/sprites/make_shell_art.py`). Doran's lucky pickaxe in the Old
+Mine works the same way: its Item Flag `pickaxe_found` is Doran's Last If
+and Gift If, and his gift is the `lucky_charm`.
+
+**Orla the seer** (`src/entities/npcs/fortune_teller.tscn`, a villager
+with a script of her own) sells hints. The first talk is free and says
+**First Talk**. After that, for **Price** coins she says **Talk** and then
+the hint for the first secret or piece of heart not found yet, from the
+`hints` list in `data/world/journal.json` (see "The quest journal"). A hint
+is paid for once: she repeats it for free until that thing is found. With
+too few coins she says **Poor Talk**, and once everything is found **Done
+Talk**. Write `{price}` in her lines for the price.
+
+The game tests check that every villager has a picture, has something to say
+and does not stand inside a wall, that every quest item has an Item Flag and
+a message, that the lucky shell can be picked up, that Doran gives his
+lucky charm for his pickaxe, and that Orla's first talk is free, a hint
+costs her price once and she knows when everything is found.
+
+## 15. Bombs and cracked walls
+
+Bombs are counted like potions (the number next to the bomb under the
+hearts). The bomb button (E or I, gamepad Y) sets one down in front of the
+hero; it blinks for a moment, then blows up. The blast hurts enemies and
+breaks cracked walls, and costs the hero a heart if he is still standing next
+to it. A sword or arrow only chips a cracked wall, with a hint that a blast
+could break it. Crystals ignore bombs: they still need arrows.
+
+How long the fuse burns, how far the blast reaches and how much it hurts are
+in the Inspector of `src/entities/projectiles/bomb.tscn` (Fuse Time, Blast
+Radius, Blast Damage, Self Damage).
+
+**Adding a cracked wall:** drag `src/entities/objects/cracked_wall.tscn` onto
+a room's Actors node. Its position is the bottom middle of the wall. In the
+Inspector give it a **Wall Id** no other chest, door or wall uses (so it stays
+broken), and a **Picture**: `cracked_cliff.png` for the beach cliff,
+`cracked_rock.png` for cave walls and the grey stone of the Sunken Crypt,
+`cracked_alien_wall.png` for alien bricks,
+or your own. The wall takes the size of its
+picture. Put it over a gap in the wall tiles, with whatever it hides behind
+it: on the beach, the cave mouth picture and the exit to the Sea Grotto.
+**Rubble Color** is the colour of the stones that fly off. If the wall hides
+a secret place, add its Wall Id to `secrets` in `data/world/journal.json`
+(section 18), so the QUESTS page and the victory screen count it.
+
+The game tests check that every cracked wall has a Wall Id and a picture.
+
+## 16. Portals and energy gates
+
+**A portal** (`src/entities/objects/portal.tscn`) is a room exit with a
+swirl drawn on it: walking into it takes the hero to **Target Room**, to the
+entry point named in **Target Entry**, like any exit. With **Appears After**
+set to the id of a boss, chest, door or wall (for example `horned_brute`),
+it stays hidden until that has happened, then opens with a flash. Leave it
+empty for a portal that is always open. **Outer Color** and **Inner Color**
+change the swirl. Drag it onto a room's Actors node; its position is the
+ground in the middle of the swirl. Put the target room's entry point at
+least two tiles away from that room's own exits and portals, so the hero
+does not bounce straight back.
+
+**An energy gate** (`src/entities/objects/energy_gate.tscn`) blocks a
+doorway until everything in **Opened By** has happened. Opened By is a list
+of ids: crystals (their Barrier Id), chests, doors, walls or bosses. Each
+time one more is done the gate tells the hero how many are left. Give it a
+**Gate Id** no other thing uses, so it stays open. **Size** is the size of
+the field (64 x 32 fills a doorway two tiles wide); its position is the
+bottom middle. On the mothership the gate waits for `ship_crystal_west` and
+`ship_crystal_east`, the two power crystals. **Color** changes the field,
+**Label** is what the messages call it ("THE ENERGY GATE FLICKERS") and
+**Hint** is what the hero is told when hitting it; the old seal in the
+Forgotten Shrine is a gold gate with the label `OLD SEAL`. Turn **Announce**
+off for a gate that should open without a message of its own: the purple
+`ALIEN SEAL` in the Hollow waits for `burrower_queen`, and the queen's fall
+already says the seal breaks. The red `ALIEN DOOR` on the east side of the
+Alien Lair waits for `horned_brute`, and the cyan `CHAMBER DOOR` in the Alien
+Hatchery for the room's Clear Flag, `hatchery_cleared`. The `CRYPT SEAL` in
+the Sunken Crypt waits for its four braziers (`crypt_brazier_nw`, `_ne`,
+`_sw` and `_se`). In the Proving Ring the orange `ARENA GATE` in the
+doorway and the gold `PRIZE GATE` in the north wall both wait for the
+trial's id, `ring_trial`; the gong keeps the arena gate away until the
+trial starts (section 12, "Trials"). A gate whose Opened By
+has all happened before the hero comes in (for example in a save from before
+the gate was added) is simply not there.
+
+**The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
+In the Inspector: Shield Time and Open Time (seconds the shield stays up and
+the eye stays open), Attack Gap, Shot Speed, Max Wisps and, under Enemy, Max
+Health and Boss Name (the name over its health bar at the top of the screen;
+any enemy with a Boss Name gets that bar). Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
+victory screen; any other boss only opens the way on (the Horned Brute opens
+the portal) or leaves a heart container (the Burrower Queen in the Hollow).
+What the screen says when one of them falls is in `BOSS_MESSAGES` in
+`src/main/game.gd`, by the boss's **Boss Id**.
+
+The game tests check that every portal leads to a room and an entry point
+that exist and that every energy gate has a Gate Id and an Opened By list,
+and they play the whole ending: the brute, the portal, the gate and the
+Overmind.
+
+## 17. Push-block puzzles
+
+**A stone** (`src/entities/objects/push_block.tscn`) is a block the hero
+pushes in top-down rooms: walking into it for a quarter of a second slides it
+one tile the other way, unless a wall, water, lava, an object or an enemy is
+in the way. Put its position in the **middle** of a tile (for example
+`(208, 208)` for the tile in column 6, row 6) and give it a **Block Id** no
+other thing uses.
+
+**A socket** (`src/entities/objects/block_socket.tscn`) is a hole in the
+floor. A stone pushed onto it drops in and stays there for good: the
+socket's **Socket Id** and the stone's Block Id are saved as done. Put its
+position at the **top middle** of a tile (`(208, 192)` for the same tile):
+its picture hangs below that point, so the hero and the stones are always
+drawn over it.
+
+To make a puzzle, add stones and sockets to the room's Actors node, then an
+energy gate (section 16) with every Socket Id in its Opened By list. Stones
+that are not in a socket go back to where they started each time the hero
+enters the room, so a stone pushed into a corner is never a dead end: leave
+and come back. Say so on a sign. **Push Delay** (how long the hero must push)
+and **Move Time** are in the Inspector.
+
+The puzzle in the Forgotten Shrine (`src/world/overworld/shrine_top.tscn`)
+has three stones and three sockets. The game tests check that every stone
+and socket has an id and stands on the tile grid clear of walls, that no
+room has more sockets than stones, and they push a stone by walking into it,
+stop one at a pillar, drop one into a socket and break the seal.
+
+## 18. The quest journal
+
+The **QUESTS** page of the pause menu lists the main quest and every side
+quest the hero has heard of, each with what to do next; finished quests move
+to the end with an `[X]`. It reads `data/world/journal.json`; open it in a
+text editor (or in Godot, which shows `.json` files as text).
+
+Each quest under `quests` has an `id`, a `title` in capitals, a `known_if`,
+a list of `steps` and a `done` text:
+
+- `known_if` says when the quest shows up: an item id (`sword`, `bow` ...)
+  or a flag. Leave it empty (`""`) to show the quest from the start. A
+  villager's **Sets Flag** is the usual way: Farmer Bram sets `goat_asked`
+  when you talk to him.
+- Each step has an `until` and a `text`. The page shows the text of the
+  first step whose `until` has not happened yet. `until` is an item id or a
+  flag, or a list of them in square brackets (`["fields_crystal_top",
+  "fields_crystal_bottom"]`): the step is done once all of them have
+  happened.
+- A step's `where` is the `id` of a place in `data/world/world_map.json`
+  (`village`, `cave`, `shore` ...) where that step happens. The map in the
+  pause menu marks it: a gold diamond for the main quest, a small dot for
+  the others. Leave it out for no mark. A room "inside" another place on
+  the map (the Old Well is inside `village`) uses that place.
+- `done` is shown once every step is done.
+
+A flag is the **id** of something that happened: a chest's Chest Id, a
+crystal's Barrier Id, a gate's Gate Id, a cracked wall's Wall Id, a boss's
+Boss Id, a socket's Socket Id, a villager's Sets Flag or Gift Id, a quest
+item's Item Flag, or `visited_` plus a room's file name without `.tscn`
+(`visited_shrine_top`). Keep each text short: it must fit in two lines of 46
+letters.
+
+`secrets` lists the ids counted as SECRETS on the QUESTS page and on the
+victory screen (cracked walls that hide places, the shrine's seal, and
+hidden chests such as `mine_savings`), and
+`heart_pieces` the Pickup Id of every piece of heart. Add a new secret or
+piece of heart there too, and a hint for it to `hints`: Orla the seer in the
+village sells these, the first one not found yet, so keep the list in the
+order a player finds things (easiest first). Each hint must fit in one
+dialogue box (four lines of 48 letters); write `{jump}`, `{attack}` ... to
+name the player's buttons. The victory screen's COMPLETE percentage counts
+every quest, every secret and every piece of heart in this file the same,
+so a new quest added here counts towards it at once.
+
+The game tests check that every id in the file is an item or a flag that
+something in the rooms sets, that every text fits, that `heart_pieces`
+lists every piece of heart in the rooms, and that `hints` holds exactly one
+hint for every secret and piece of heart. They also check that a quest shows
+up once heard of, moves on step by step and moves to the end when done.
+
+## 19. Waystones
+
+A waystone (`src/entities/objects/waystone.tscn`) is an old standing stone
+the hero wakes by walking up to it. Once awake, the map in the pause menu
+marks its place, and picking it there (arrow keys and Enter, or a click)
+sends the hero to it from anywhere, except while a boss is fighting in the
+room. The base game has one in the village, the fields, on the shore, in the
+woods and in the Hollow.
+
+**Adding a waystone:** in Godot, open the room, drag `waystone.tscn` onto
+the Actors node and move it where it should stand (the node's position is
+its foot). Then:
+
+- Give it a **Stone Id** no other waystone uses, such as `mine`.
+- Add an entry point named `Waystone` under the room's `Entries` node, a
+  tile below the stone and one to the side (so the hero does not hide the
+  stone), clear of trees and walls: the hero arrives there.
+- In `data/world/world_map.json`, add `"waystone": "mine"` (its Stone Id) to
+  the place of that room.
+
+The game remembers an awake stone by the flag `waystone_` plus its Stone Id
+(`waystone_mine`). The game tests check that every waystone has an id of its
+own, stands clear of walls, has its `Waystone` entry (with nothing solid
+on it) and is listed for its
+place on the map, and that waking one and travelling by the map works.
+
+## 20. The creature book
+
+The **CREATURES** page of the pause menu has a box for every kind of enemy,
+listed in `data/world/bestiary.json` in the order shown (five boxes to a
+row). Each entry has:
+
+- `id`: the file name of the enemy's scene without `.tscn`
+  (`alien_walker`). The game counts every enemy beaten by this name, and
+  saves the counts with the adventure.
+- `name`: shown once the hero has beaten one.
+- `scene`: the enemy's scene. The page shows the picture of its `Sprite`
+  node, at half size (one real pixel per picture pixel); a picture too big
+  for its box (the largest bosses) is shown at a quarter.
+- `frame`: which frame of that picture to show (0 is the first; the
+  burrower's frame 2 shows it out of the ground).
+- `text`: a tip about it, at most two lines of 46 letters.
+
+**A new enemy:** add an entry for it. The game tests check that every scene
+in `src/entities/enemies/` and `src/entities/bosses/` is listed, that each
+entry's `id` matches its scene's file name and has a picture, and that every
+tip fits.
+
+## 21. The opening story
+
+After NEW GAME the game tells a short story before the first room
+(`src/ui/menus/story_intro.tscn`). Its pages are in
+`data/dialogue/story_intro.json`, a list of `pages` shown in order. Each page
+has:
+
+- `picture`: a `res://` path to a PNG of exactly 300 x 130 pixels. The game
+  shows it twice as big, so one pixel of the picture is a 2 x 2 block on the
+  screen, the same size as a pixel of the menu text. Put new pictures in
+  `assets/ui/menus/`.
+- `text`: the story under the picture. The game breaks it into lines by
+  itself, between words: it must fit in three lines of 48 letters (about
+  140 letters).
+
+To change the story, edit the text; to add a page, add an entry. The game
+tests check that every picture loads and has the right size, and that every
+text fits.

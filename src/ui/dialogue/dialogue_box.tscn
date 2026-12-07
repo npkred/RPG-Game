@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="1_box"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+
+[node name="DialogueBox" type="CanvasLayer"]
+process_mode = 3
+layer = 8
+scale = Vector2(2, 2)
+script = ExtResource("1_box")
+
+[node name="Box" type="Node2D" parent="."]
+
+[node name="Border" type="ColorRect" parent="Box"]
+offset_left = 6.0
+offset_top = 122.0
+offset_right = 314.0
+offset_bottom = 174.0
+mouse_filter = 2
+color = Color(0.96, 0.56, 0.82, 1)
+
+[node name="Inner" type="ColorRect" parent="Box"]
+offset_left = 7.0
+offset_top = 123.0
+offset_right = 313.0
+offset_bottom = 173.0
+mouse_filter = 2
+color = Color(0.08, 0.05, 0.14, 0.96)
+
+[node name="NameBack" type="ColorRect" parent="Box"]
+offset_left = 12.0
+offset_top = 114.0
+offset_right = 60.0
+offset_bottom = 125.0
+mouse_filter = 2
+color = Color(0.45, 0.2, 0.5, 1)
+
+[node name="Name" type="Node2D" parent="Box"]
+position = Vector2(16, 116)
+script = ExtResource("2_text")
+color = Color(1, 0.82, 0.93, 1)
+
+[node name="Text" type="Node2D" parent="Box"]
+position = Vector2(14, 129)
+script = ExtResource("2_text")
+
+[node name="More" type="Node2D" parent="Box"]
+position = Vector2(302, 164)
+script = ExtResource("2_text")
+text = ">"
+color = Color(1, 0.99, 0.25, 1)

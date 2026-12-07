@@ -1,7 +1,9 @@
 extends Node
-## Takes pictures of the title screen, every room and the victory screen, to
-## look at the game without opening it. GitHub runs it after every push and
-## offers the pictures as a download called "screenshots" on the run's page.
+## Takes pictures of the title screen, the Controls menu, every room, the
+## pause menu, the map, the QUESTS page, a conversation, a bomb, the portal, the final boss and
+## the victory screen, to look at the game without opening it. GitHub runs it
+## after every push and offers the pictures as a download called
+## "screenshots" on the run's page.
 ##
 ## Needs a real window (it does not work with --headless). Usage:
 ##   godot --path . res://tests/take_screenshots.tscn -- --out=/some/folder
@@ -10,12 +12,28 @@ extends Node
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const TITLE_SCENE: PackedScene = preload("res://src/main/main.tscn")
 const VICTORY_SCENE: PackedScene = preload("res://src/ui/menus/victory_screen.tscn")
+const STORY_SCENE: PackedScene = preload("res://src/ui/menus/story_intro.tscn")
+const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 const VILLAGE := "res://src/world/overworld/village_top.tscn"
 const FIELDS := "res://src/world/overworld/fields_top.tscn"
 const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
 const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
 const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
 const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
+const BEACH := "res://src/world/overworld/beach_top.tscn"
+const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
+const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
+const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
+const SHRINE := "res://src/world/overworld/shrine_top.tscn"
+const WOODS := "res://src/world/overworld/woods_top.tscn"
+const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
+const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
+const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
+const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
+const RING := "res://src/world/overworld/ring_top.tscn"
+const WELL := "res://src/world/caves/cave_04_well_side.tscn"
+const DEN := "res://src/world/caves/cave_05_den_side.tscn"
+const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -34,7 +52,18 @@ func _take_all() -> void:
 	add_child(title)
 	await _frames(20)
 	await _save("01_title")
+	title.call(&"open_controls_menu")
+	await _frames(5)
+	await _save("02_controls_menu")
 	title.queue_free()
+	var story := STORY_SCENE.instantiate() as StoryIntro
+	add_child(story)
+	# Long enough for the picture to fade in.
+	await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
+	story.advance()
+	await _frames(5)
+	await _save("02b_story")
+	story.queue_free()
 
 	GameState.new_game()
 	GameState.max_health = 6
@@ -43,10 +72,11 @@ func _take_all() -> void:
 	RoomManager.current_entry = &"Start"
 	_game = GAME_SCENE.instantiate() as Game
 	_game.start_new_game = false
-	_game.show_victory_screen = false
+	_game.change_scenes = false
+	_game.autosave = false
 	add_child(_game)
 	await _frames(30)
-	await _save("02_village_start")
+	await _save("03_village_start")
 
 	GameState.give_item(Items.SWORD)
 	_game.player.position = Vector2(600, 400)
@@ -54,34 +84,405 @@ func _take_all() -> void:
 	await _frames(10)
 	_game.player.start_attack()
 	await _frames(4)
-	await _save("03_village_sword")
+	await _save("04_village_sword")
+	await _frames(20)
+	_game.player.spin_attack()
+	await get_tree().create_timer(0.1).timeout
+	await _save("04b_spin_attack")
+	# Cutting the patch of tall grass south-west of the start.
+	await _frames(20)
+	_game.player.position = Vector2(290, 496)
+	_game.player.facing = Vector2.DOWN
+	await _frames(10)
+	_game.player.start_attack()
+	await _frames(4)
+	await _save("04c_grass_cut")
 
-	await _show_room(FIELDS, &"West", Vector2(520, 380), "04_fields")
+	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)
-	await _show_room(FIELDS, &"West", Vector2(1000, 380), "05_fields_crystals")
-	await _show_room(CAVE, &"Top", Vector2(112, 192), "06_cave_top")
-	await _show_room(CAVE, &"Top", Vector2(1200, 640), "07_cave_bottom")
-	await _show_room(LAIR, &"West", Vector2(160, 260), "08_lair_boss")
+	await _show_room(FIELDS, &"West", Vector2(1000, 380), "06_fields_crystals")
+	await _show_room(FIELDS, &"West", Vector2(190, 590), "36_lost_goat")
+	await _show_room(WOODS, &"South", Vector2(576, 560), "41_woods")
+	await _show_room(WOODS, &"South", Vector2(260, 300), "41b_woods_camp")
+	await _show_room(WOODS, &"South", Vector2(960, 330), "41c_woods_grove")
+	# Rowan's archery range: two targets hit, and the clock running.
+	await _show_room(WOODS, &"South", Vector2(200, 330), "")
+	var archery := _game.room.get_node(^"Actors/ArcheryRange") as ArcheryRange
+	for target: ArcheryTarget in archery.targets().slice(0, 2):
+		target.take_hit(1, target.position, &"arrow")
+	await get_tree().create_timer(4.5).timeout
+	await _save("51_archery")
+	archery.time_left = 0.0
+	# A burrower bursting out of the ground next to the hero.
+	await _show_room(WOODS, &"South", Vector2(560, 330), "")
+	var worm := _game.room.get_node(^"Actors/AlienBurrower") as AlienBurrower
+	worm.position = _game.player.position + Vector2(70, 10)
+	worm.surface()
+	await get_tree().create_timer(1.0).timeout
+	await _save("41d_burrower")
+	# The hollow, and the Burrower Queen out of the ground, spitting a fan.
+	await _show_room(HOLLOW, &"South", Vector2(384, 400), "42_hollow")
+	await _show_room(HOLLOW, &"South", Vector2(18 * 32, 7 * 32), "42c_hollow_seal")
+	await _show_room(HOLLOW, &"South", Vector2(384, 400), "")
+	var queen := _game.room.get_node(^"Actors/BurrowerQueen") as BurrowerQueen
+	queen.position = _game.player.position + Vector2(130, -10)
+	queen.surface()
+	for _i: int in 300:
+		if queen.fans_fired > 0:
+			break
+		await get_tree().physics_frame
+	for _i: int in 8:
+		await get_tree().physics_frame
+	await _save("42b_burrower_queen")
+	# The old mine: the lift over the lava, the ledge up the shaft, and rotten
+	# planks breaking behind the hero.
+	await _show_room(MINE, &"West", Vector2(9 * 32, 16 * 32), "44_mine")
+	await _show_room(MINE, &"West", Vector2(29 * 32 + 8, 6 * 32), "44b_mine_ledge")
+	await _show_room(MINE, &"West", Vector2(27 * 32 + 16, 14 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	# Off the first plank just as it breaks, before falling into the lava.
+	await get_tree().create_timer(0.5).timeout
+	_game.player.position = Vector2(30 * 32 + 16, 14 * 32)
+	await get_tree().create_timer(0.32).timeout
+	await _save("44c_mine_planks")
+	# Doran's lucky pickaxe on the floor at the far end of the mine.
+	await _show_room(MINE, &"West", Vector2(37 * 32 + 16, 16 * 32), "45_mine_pickaxe")
+	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
+	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
+	# Under the brick shelf: the spider over the bow chest drops on the hero.
+	await _show_room(CAVE, &"Top", Vector2(1110, 640), "39_cave_spider")
+	await _show_map("08b_map_early")
+	GameState.set_flag(&"goat_asked")
+	GameState.set_flag(&"shell_asked")
+	await _show_map("40_journal", true)
+	await _show_room(SHRINE, &"North", Vector2(352, 190), "38_shrine")
+	# The puzzle solved: every stone in its socket and the seal gone.
+	for id: StringName in [&"west", &"east", &"gate"]:
+		GameState.set_flag(StringName("shrine_socket_" + id))
+	for id: StringName in [&"west", &"east", &"middle"]:
+		GameState.set_flag(StringName("shrine_block_" + id))
+	GameState.set_flag(&"shrine_seal")
+	await _show_room(SHRINE, &"North", Vector2(352, 360), "38b_shrine_solved")
+	# The Sunken Crypt under the shrine: pitch dark without the lantern; with
+	# it the hero sees much further, and a lit brazier and wisps light the dark.
+	await _show_room(CRYPT, &"Shrine", Vector2(12 * 32 + 16, 4 * 32), "48_crypt_dark")
+	GameState.give_item(Items.LANTERN, 1, false)
+	GameState.set_flag(&"crypt_brazier_nw")
+	await _show_room(CRYPT, &"Shrine", Vector2(6 * 32, 4 * 32 + 8), "48b_crypt_lantern")
+	# The cracked stone at the east end of the sanctum, in the lantern light.
+	GameState.set_flag(&"crypt_seal")
+	await _show_room(CRYPT, &"Shrine", Vector2(16 * 32, 15 * 32 + 24), "48c_crypt_tomb")
+	# The Proving Ring east of the shrine: the gong in a ring of sand. Once it
+	# is struck the doorway shuts, and here the second wave of foes is out.
+	await _show_room(RING, &"West", Vector2(14 * 32, 8 * 32), "50_ring")
+	var gong := _game.room.get_node(^"Actors/TrialGong") as TrialGong
+	gong.take_hit(1, gong.position, &"sword")
+	while gong.foes_left() == 0:
+		await _frames(1)
+	for enemy: Enemy in _game.room.enemies():
+		if _game.room.get_node(^"Actors/Wave1").is_ancestor_of(enemy):
+			enemy.die()
+	while gong.wave_index < 1 or gong.foes_left() == 0:
+		await _frames(1)
+	_game.player.position = Vector2(14 * 32, 10 * 32)
+	await _frames(30)
+	await _save("50b_ring_trial")
+	await _show_room(WELL, &"Top", Vector2(10 * 32 + 16, 8 * 32), "52_well")
+	# A springboard at the bottom of the well throwing the hero up.
+	await _show_room(WELL, &"Top", Vector2(2 * 32 + 16, 28 * 32), "")
+	_game.player.position = Vector2(4 * 32 + 16, 28 * 32 - 40)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(12)
+	await _save("52b_well_spring")
+	# The cracked wall at the foot of the well, and the Great Hopper behind it.
+	await _show_room(WELL, &"Top", Vector2(3 * 32 + 16, 28 * 32), "52c_well_cracked_wall")
+	await _show_den()
+	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)
-	await _show_room(COTTAGE, &"Door", Vector2(208, 200), "09_cottage")
-	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "10_storehouse")
+	await _show_room(COTTAGE, &"Door", Vector2(150, 150), "10_cottage")
+	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "11_storehouse")
+	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
+	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
+	await _show_fishing()
+	await _show_cliffs()
+	# Two pieces of heart found: half a heart after the last one in the HUD.
+	GameState.heart_pieces = 2
+	await _show_room(VILLAGE, &"East", Vector2(1150, 470), "35_heart_piece")
+	_game.toggle_pause()
+	await _frames(5)
+	await _save("15_pause_menu")
+	_game.toggle_pause()
+	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
+	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager
+	_game.player.position = elder.position + Vector2(26, 22)
+	await _frames(5)
+	elder.start_talking()
+	await _frames(20)
+	# Show the whole first line at once.
+	_game.get_dialogue_box().advance()
+	await _frames(20)
+	await _save("17_dialogue")
+	_game.get_dialogue_box().queue_free()
+	get_tree().paused = false
+	# Doran the miner by the well, and the shield and his lucky charm in the HUD.
+	GameState.give_item(Items.SHIELD, 1, false)
+	GameState.give_item(Items.LUCKY_CHARM, 1, false)
+	await _show_room(VILLAGE, &"Start", Vector2(27 * 32 + 8, 9 * 32 + 8), "")
+	_game.get_hud().hide_message()
+	await _frames(2)
+	await _save("45b_doran")
+	# A waystone awake by the village road, and the map offering travel.
+	for id: StringName in [&"village", &"fields", &"woods"]:
+		GameState.set_flag(Waystone.flag_of(id))
+	await _show_room(VILLAGE, &"Start", Vector2(13 * 32, 15 * 32 + 20), "")
+	_game.get_hud().hide_message()
+	await _frames(2)
+	await _save("46_waystone")
+	await _show_map("46b_waystone_map")
+	# Orla the seer by the pond, telling a hint the hero paid for.
+	GameState.set_flag(&"seer_met")
+	GameState.add_coins(10)
+	var seer := _game.room.get_node(^"Actors/OrlaSeer") as FortuneTeller
+	_game.player.position = seer.position + Vector2(30, 6)
+	await _frames(5)
+	seer.start_talking()
+	await _frames(20)
+	# The whole first line, the next box, then the whole hint.
+	for _i: int in 3:
+		_game.get_dialogue_box().advance()
+		await _frames(4)
+	await _frames(16)
+	await _save("46c_seer")
+	_game.get_dialogue_box().queue_free()
+	get_tree().paused = false
+
+	# The cracked cliff on the beach: lit bomb, the blast, the cave mouth.
+	GameState.give_item(Items.BOMBS, 5, false)
+	await _show_room(BEACH, &"North", Vector2(16 * 32 + 70, 7 * 32 + 40), "18_cracked_cliff")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.player.position = Vector2(16 * 32, 7 * 32 + 30)
+	_game.player.facing = Vector2.UP
+	await _frames(2)
+	var bomb := _game.player.place_bomb()
+	_game.player.position += Vector2(90, 40)
+	_game.player.facing = Vector2.LEFT
+	# Seconds, not frames: the bomb's fuse counts real time.
+	await get_tree().create_timer(bomb.fuse_time - 0.3).timeout
+	await _save("19_lit_bomb")
+	await get_tree().create_timer(0.38).timeout
+	await _save("20_bomb_blast")
+	await get_tree().create_timer(1.0).timeout
+	await _save("21_cave_mouth")
+	await _show_room(GROTTO, &"Beach", Vector2(160, 384), "22_sea_grotto")
+	await _show_room(GROTTO, &"Beach", Vector2(600, 384), "23_grotto_wall")
+	# The shield stopping a shot that flies at the hero's front.
+	GameState.give_item(Items.SHIELD, 1, false)
+	await _show_room(VILLAGE, &"Start", Vector2(520, 420), "")
+	_game.player.facing = Vector2.RIGHT
+	var shot := SHOT_SCENE.instantiate() as EnemyShot
+	shot.direction = Vector2.LEFT
+	shot.position = _game.player.position + Vector2(90, -20)
+	_game.room.add_actor(shot)
+	var shot_id := shot.get_instance_id()
+	for _i: int in 120:
+		if not is_instance_id_valid(shot_id):
+			break
+		await get_tree().physics_frame
+	await _frames(2)
+	await _save("43_shield_block")
+
+	# Act 2: the portal in the lair, the alien mothership and the Overmind.
+	GameState.set_flag(&"horned_brute")
+	GameState.set_flag(&"grotto_wall")
+	await _show_room(LAIR, &"Portal", Vector2(640, 330), "24_lair_portal")
+	# The alien hatchery east of the lair: eggs and a fresh hatchling, then the
+	# back chamber with the chest of the wind boots (and the boots in the HUD).
+	await _show_room(HATCHERY, &"West", Vector2(330, 250), "")
+	(_game.room.get_node(^"Actors/AlienEgg2") as AlienEgg).hatch()
+	await _frames(30)
+	await _save("47_hatchery")
+	GameState.set_flag(&"hatchery_cleared")
+	GameState.give_item(Items.WIND_BOOTS, 1, false)
+	await _show_room(HATCHERY, &"West", Vector2(23 * 32, 11 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.get_hud().hide_message()
+	await _frames(5)
+	await _save("47b_hatchery_chamber")
+	await _show_room(SHIP, &"Portal", Vector2(640, 680), "25_mothership_hall")
+	await _show_room(SHIP, &"Portal", Vector2(640, 440), "26_energy_gate")
+	await _show_room(SHIP, &"Portal", Vector2(1056, 330), "27_lava_crystal")
+	await _show_room(SHIP, &"Portal", Vector2(250, 640), "28_closet_wall")
+	# A sword swing breaking the alien canister in the south-east corner.
+	await _show_room(SHIP, &"Portal", Vector2(1160, 792), "37_canister")
+	_game.player.facing = Vector2.RIGHT
+	_game.player.start_attack()
+	await _frames(4)
+	await _save("37b_canister_break")
+	GameState.set_flag(&"ship_gate")
+	await _show_room(SHIP, &"Core", Vector2(640, 200), "29_antechamber")
+	await _show_room(CORE, &"South", Vector2(320, 330), "30_overmind_shield")
+	await get_tree().create_timer(1.6).timeout
+	await _save("31_overmind_attacks")
+	var overmind := _game.room.get_node(^"Actors/Overmind") as Overmind
+	overmind.open_eye()
+	await get_tree().create_timer(0.4).timeout
+	await _save("32_overmind_eye")
+	await _show_map("34_world_map")
+	await _show_map("40b_journal_late", true)
+	# The CREATURES page with a few kinds beaten, the alien guard picked.
+	for kind: StringName in [&"alien_walker", &"wisp", &"ghost_mage", &"alien_guard"]:
+		GameState.defeated[kind] = 3
+	GameState.defeated[&"horned_brute"] = 1
+	_game.toggle_pause()
+	await _frames(3)
+	_game.get_pause_menu().open_bestiary().pick(6)
+	await _frames(5)
+	await _save("49_creatures")
+	_game.toggle_pause()
+	await _frames(3)
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()
 	add_child(victory)
 	await _frames(10)
-	await _save("11_victory")
+	await _save("14_victory")
 	print("Screenshots saved in " + ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
 
 
+# Shows a room with the hero at spot and takes a picture (none when
+# file_name is empty).
 func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: String) -> void:
 	GameState.restore_full_health()
 	_game.load_room(room_path, entry)
 	_game.player.position = spot
 	await _frames(40)
+	if file_name != "":
+		await _save(file_name)
+
+
+# The Hopper Den: the Great Hopper's shockwaves after a landing, then the boss
+# angry and its brood. The hero's hearts are filled while waiting (counted in
+# physics frames: the game's own clock).
+func _show_den() -> void:
+	# Far from the doorway, so a knock does not send the hero out.
+	await _show_room(DEN, &"Well", Vector2(5 * 32 + 16, 10 * 32), "")
+	var boss := _game.room.get_node(^"Actors/GreatHopper") as GreatHopper
+	boss.contact_damage = 0
+	for _i: int in 300:
+		if not is_instance_valid(boss) or boss.waves_sent > 0:
+			break
+		GameState.restore_full_health()
+		await get_tree().physics_frame
+	for _i: int in 12:
+		GameState.restore_full_health()
+		await get_tree().physics_frame
+	await _save("53_den_boss")
+	if not is_instance_valid(boss):
+		return
+	for _i: int in 6:
+		boss.take_hit(1, boss.global_position, &"sword")
+	# Until it has called its brood, and half a second more.
+	var left := 30
+	for _i: int in 630:
+		if not is_instance_valid(boss) or left <= 0:
+			break
+		if boss.brood_called > 0:
+			left -= 1
+		GameState.restore_full_health()
+		await get_tree().physics_frame
+	await _save("53b_den_angry")
+
+
+# Fishing on the Sunny Shore: Maren and her fishing post, then the fishing
+# game while the golden carp is reeled in, and the carp landed.
+func _show_fishing() -> void:
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _show_room(BEACH, &"North", Vector2(11 * 32 + 16, 14 * 32 + 20), "54_fishing_spot")
+	var spot := _game.room.get_node(^"Actors/FishingSpot") as FishingSpot
+	spot.start_talking()
+	await _frames(10)
+	var fishing := spot.get_game()
+	if fishing == null:
+		return
+	fishing.time_left = 0.0
+	await _frames(3)
+	fishing.fish = FishingGame.load_fish()[5]
+	fishing.press()
+	fishing.pulls = 2
+	fishing.marker = maxf(fishing.zone_start - 0.2, 0.0)
+	await _frames(6)
+	await _save("54b_fishing_reel")
+	fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
+	fishing.press()
+	await _frames(10)
+	await _save("54c_golden_carp")
+	fishing.stop()
+	await get_tree().create_timer(0.2).timeout
+
+
+# The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,
+# the hero gliding up in its wind with the feather cloak, the cliff top, and
+# the heat over the old mine's lava and the crystal cave's vent lifting the
+# hero too.
+func _show_cliffs() -> void:
+	await _show_room(BEACH, &"Cliffs", Vector2(3 * 32, 10 * 32), "55_beach_west_gap")
+	await _show_room(CLIFFS, &"Shore", Vector2(28 * 32, 22 * 32), "55b_gull_cliffs")
+	GameState.give_item(Items.FEATHER_CLOAK, 1, false)
+	await _show_room(CLIFFS, &"Shore", Vector2(17 * 32 + 16, 13 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.get_hud().hide_message()
+	_game.player.position = Vector2(17 * 32 + 16, 13 * 32)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	Input.action_press(&"jump")
+	await _frames(24)
+	await _save("55c_gliding_updraft")
+	Input.action_release(&"jump")
+	await _show_room(CLIFFS, &"Shore", Vector2(7 * 32, 8 * 32), "55d_cliff_top")
+	# With the cloak, heat from the old mine's first lava pit lifts the hero
+	# towards the nook in the rock.
+	await _show_room(MINE, &"West", Vector2(15 * 32, 9 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.player.position = Vector2(15 * 32, 9 * 32)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	Input.action_press(&"jump")
+	await _frames(30)
+	await _save("55e_mine_heat")
+	Input.action_release(&"jump")
+	# The alien vent on the Crystal Cave's brick shelf, and its piece of heart.
+	await _show_room(CAVE, &"Top", Vector2(34 * 32 + 16, 9 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.player.position = Vector2(34 * 32 + 16, 9 * 32)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	Input.action_press(&"jump")
+	await _frames(40)
+	await _save("55f_cave_vent")
+	Input.action_release(&"jump")
+
+
+# Opens the map (or the QUESTS page) from the pause menu, takes a picture,
+# and goes back.
+func _show_map(file_name: String, journal: bool = false) -> void:
+	_game.toggle_pause()
+	await _frames(3)
+	if journal:
+		_game.get_pause_menu().open_journal()
+	else:
+		_game.get_pause_menu().open_map()
+	await _frames(5)
 	await _save(file_name)
+	_game.toggle_pause()
+	await _frames(3)
 
 
 func _frames(count: int) -> void:

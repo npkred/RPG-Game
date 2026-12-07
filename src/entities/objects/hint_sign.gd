@@ -1,6 +1,8 @@
 class_name HintSign
 extends StaticBody2D
 ## A wooden sign. Shows its message when the hero walks up to it.
+## {move}, {jump}, {attack} and the other action names in braces are shown
+## as the player's buttons (see src/core/controls.gd).
 
 @export_multiline var message: String = "HELLO!"
 
@@ -13,4 +15,4 @@ func _ready() -> void:
 
 func _on_read_zone_body_entered(body: Node2D) -> void:
 	if body.is_in_group(&"player"):
-		GameState.show_message(message)
+		GameState.show_message(Controls.fill_in(message))

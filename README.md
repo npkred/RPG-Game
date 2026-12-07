@@ -6,7 +6,9 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-base game: four rooms, two items to find, five kinds of enemies and a boss.
+game: sixteen places and two houses to explore, many items to find, eleven
+kinds of enemies, a mini-boss and two bosses, from the village all the way to
+the alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
 
@@ -18,7 +20,9 @@ the mistakes that usually break a Godot project.
 2. Start Godot. In the Project Manager click **Import**, choose the file
    `project.godot` in this folder, and confirm with **Import**.
 3. Press F5 (Cmd+B on a Mac) to run the game. The title screen appears;
-   press Enter to start.
+   press Enter on NEW GAME to start. A short story is told first, in four
+   pictures: Enter (or the sword button) shows a page's text at once, then
+   turns the page, and Escape skips the rest.
 
 Why exactly 4.7.2? The version is written in the file `.godot-version`, and
 the automatic checks on GitHub test the project with exactly that version. A
@@ -34,61 +38,322 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 
 ## How to play
 
-| Action | Keyboard | Gamepad |
+| Action | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Move | WASD or the arrow keys | D-pad or left stick |
-| Jump (side-view rooms only) | Space or Z | A |
+| Jump (side-view rooms; in top-down rooms it dashes) | Space or Z | A |
 | Dash (a quick dodge; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
-| Swing the sword | J or X | X |
-| Shoot an arrow | K or C | B |
-| Pause | Esc or P | Start |
+| Swing the sword | Left click, J or X | X |
+| Spin attack: after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
+| Shoot an arrow | Right click, K or C | B |
+| Set down a bomb (once you have some) | E or I | Y |
+| Pause menu | Esc or P | Start |
+| Controls menu (on the title screen and in the pause menu) | C | |
+| Full screen on or off | F11 or Alt+Enter | |
+
+With the mouse, the sword swings towards the crosshair (in the nearest of the
+four directions; left or right in side-view rooms) and arrows fly towards it
+(in one of eight directions). Keys and gamepad buttons use the direction the
+hero faces. The sword (and the spin attack) also cuts tall grass and bushes;
+now and then a heart or a coin is hiding in them. Pots (and the glowing
+alien canisters on the mothership) break at any hit, from the sword, an arrow
+or a bomb, and often hold a heart or a coin; they are back when you return.
+Walking into the corner of a wall slides the hero around it, and a
+jump that clips the edge of a ceiling or just misses a ledge is nudged past
+it.
+
+**Menus:** the title screen offers CONTINUE (once there is a saved game),
+NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, MAP, QUESTS,
+CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE (switch it
+off if the shaking of bomb blasts and boss landings bothers you), CONTROLS and
+SAVE AND QUIT. The map shows every
+place you have been, the ways between them, a ? for a way you have not taken
+yet, a blinking frame round the place you are in, and the time played. A
+gold diamond marks the place where the main quest goes on, and a small dot
+each place where another quest you know of goes on.
+**Waystones**, old standing stones with a carved rune, stand in the village,
+the fields, on the shore, in the woods and in the Hollow: walk up to one to
+wake it. The map then marks every waystone you have woken; pick one with the
+arrow keys and press Enter (or click it) to travel there at once. There is no
+travelling while a boss is fighting you.
+QUESTS lists what to do next in the adventure and in every side quest you
+have heard of (finished ones last, ticked off), and counts the pieces of
+heart and secrets you have found. CREATURES is the creature book: a box for
+every kind of enemy. A kind you have not beaten yet is only a dark shape;
+once you beat one, the book shows its picture, its name, how many you have
+beaten and a tip about it. Pick a box with the arrow keys or a click.
+Choose with the arrow keys, W/S, the gamepad or the mouse; Enter or a click
+picks a line; left and right (or a click on the left or right half) change a
+volume.
+
+**Saving:** the game saves by itself each time you enter a room and whenever
+you find something, so CONTINUE puts you back at the last room entrance with
+everything you had, including the time played and the foes defeated. The save is the file `save_game.cfg` in Godot's `user://`
+folder; delete it to forget the adventure. NEW GAME over a saved game asks to
+be picked twice.
+
+**Changing the buttons:** choose CONTROLS (or press C) on the title screen or
+in the pause menu.
+Choose a box with the arrow keys or the mouse, press Enter (or click), then
+press the new key or mouse button. Each action can have three. Delete clears a
+box, R puts every button back as it was at the start, Esc goes back. Your
+choices are saved on your computer (in Godot's `user://` folder, file
+`controls.cfg`) and kept for the next game, and so are full screen and
+screen shake (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
+Signs and item messages always name your own buttons: in a sign's message,
+write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
+in the buttons.
+
+**Talking:** walk up to a villager until a hint appears above their head,
+then press the sword button (or left click). Press it again (or Enter, Space,
+a click) to show the rest of a line and go on. The world waits while you
+read. Villagers say new things as the adventure goes on, so talk to them again
+after finding something.
 
 The sword and the bow have to be found first. A short walkthrough of what is
 there so far:
 
-1. **Meadow Village** (top-down). The chest in the old stone ruins north of
+1. **Meadow Village** (top-down). Six villagers live here; Elder Wren by
+   the ruins knows where to start. Orla the seer stands west of the pond:
+   for 10 coins her crystal ball tells you where the next secret or piece
+   of heart you have not found yet is hidden (easiest first). The first
+   talk is free, and a hint you paid for she repeats for free until you
+   find that thing. The chest in the old stone ruins north of
    the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
-   potions are for sale (walk into one to buy it). The key opens the locked
-   right house, the **Old Storehouse**, where a heart container and a potion
-   wait. The road east leads out of the village.
-2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
-   that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
+   potions, bombs, the Golden Edge (50 coins: your sword hits twice as
+   hard, and its swing turns gold) and a shield (40 coins: enemy shots that
+   fly at your front glance off it, except while you swing the sword) are
+   for sale (walk into one to buy it). The key opens
+   the locked right house, the **Old Storehouse**, where a heart container, a
+   potion and five bombs wait. Walk into the old well by the road (Pip has
+   heard something in it) to climb down its rope into **the Old Well** (side
+   view, optional): a tall cistern with bats, a spider, an alien and a
+   hopper.
+   Springboards throw you high into the air, about five tiles; hold the jump
+   button as you land on one and it throws you higher still. That is the
+   only way up to the highest plank, where a chest holds the **big bomb
+   bag**: you can carry 40 bombs instead of 20, and 10 come with it. Jump up
+   into the shaft from the landing to climb back out. With the feather cloak
+   (from the Gull Cliffs), walk off the west end of the landing and glide
+   towards the west wall for a piece of heart. At the foot of the
+   well, on the left, a cracked wall croaks: blow it open with a bomb and
+   crawl through into the **Hopper Den**, where the **Great Hopper** lairs, a
+   huge red hopper with a crest of spikes. It crouches, then leaps high at
+   you; when it lands the room shakes and a shockwave runs along the floor
+   both ways: jump over it. Strike while it sits panting after a landing.
+   Once badly hurt its eyes turn red, it is quicker, and it calls small
+   hoppers down from the dark. An alien seal shuts the doorway behind you
+   until it falls. Beat it for a heart container. The road east leads out of the village, and a path south leads to
+   the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
+   sandy beach and a shallow sea you can wade in, the place where something
+   alien crashed (an alien guard keeps watch over the wreck), two chests (coins and a potion) and Old Nell, who saw it
+   land. A cracked part of the cliff, east of the stairs, can be blown open
+   with a bomb: behind it is the **Sea Grotto** (side view), a secret cave
+   with a chest of coins on a high ledge and a heart container sealed behind
+   cracked rock (one more bomb). Old Nell's lucky shell lies in there too,
+   on a plank on the way up: bring it back to her for a potion. A piece of
+   heart floats high in the air: only a glide with the feather cloak from
+   the ledge with the coin chest reaches it.
+   Maren the angler, Old Nell's granddaughter, fishes on the beach too and
+   gives you her spare **fishing rod**. Stand by the fishing post at the
+   water's edge and press the sword button to fish (the world waits while you
+   do): wait until the float is pulled under (pressing too soon scares the
+   fish), press to hook the fish, then press three times while the marker
+   running along the bar is in the green part (two misses snap the line).
+   Every fish is worth coins; the fish log counts the kinds you caught.
+   Catch a minnow, a perch, a silver eel and an alien guppy, and the
+   **golden carp** may bite: it pulls hard and is worth 100 coins. Esc puts
+   the rod away.
+   A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
+   optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
+   a wisp and alien skimmers: flat fliers that sweep to and fro and, when
+   you are below one, stop with a red eye and dive at you, then climb back
+   up (strike then). Ledges climb from the shore to a high outcrop where a
+   chest holds the **feather cloak**: in side-view rooms, hold the jump
+   button while falling and the cloak spreads, so you sink slowly and can
+   glide far. Warm wind rises from an alien vent on a rock in the sea;
+   glide into it and it carries you up. Ride it to the top, then glide over
+   to the tall west cliff, where a heart container waits. From the top of the
+   wind, a glide east over the sea reaches a piece of heart floating in the
+   sky.
+   A path north, past the ruins, leads to the **Whispering Woods** (top-down,
+   optional): a forest with a stream, Rowan the hunter's camp and a grove
+   the aliens spoiled, where a chest holds five bombs. Alien burrowers tunnel
+   under the ground there: a heap of dirt creeps towards you, then a worm
+   bursts out and spits. Nothing can hit it underground; strike it while it
+   is up, and a hit sends it back down. Beat every creature in the woods in
+   one visit and Rowan gives you steel arrowheads: your arrows hit twice as
+   hard. Eight straw targets stand round his camp: once you have the bow,
+   your first arrow in one starts a 40-second clock (shown at the top of the
+   screen). Hit all eight in time and Rowan's quiver is yours: the bow then
+   shoots three arrows at once, fanning out. If time runs out the targets
+   stand up again for another try. The trail goes on north to **the Hollow** (top-down, optional), where
+   the **Burrower Queen** nests: a mini-boss that tunnels like her brood but
+   stays up longer, spits fans of globs and, every other time she comes up,
+   calls small burrowers out of the ground. Hits do not send her down (only
+   a flurry of them). She leaves a heart container behind, and her alien
+   seal on the tunnel east of the Hollow breaks: it leads to **the Old
+   Mine** (side view, optional), where lifts ride over lava and up a shaft
+   and rotten planks break under you if you stand still. Two pieces of heart
+   wait there, with a chest of bombs and a chest of coins, and the lucky
+   pickaxe that Doran the miner (in the village, by the well) left behind:
+   bring it back to him for his lucky charm, and beaten foes, cut plants and
+   broken pots leave hearts twice as often. Doran also hid his savings in a
+   nook high over the first lava pit, where heat rises like a chimney: once
+   you have the feather cloak (from the Gull Cliffs), glide in the heat to
+   ride it up.
+2. **Corrupted Fields** (top-down). Aliens, floating wisps, a ghost mage
+   that shoots orbs, and alien drones: small flying saucers that circle you,
+   stop and turn red, then dive straight through where you stood (step
+   aside, then strike while they slow down). Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
    block the road east; a sword cannot break them. The cave in the north wall
-   is the way forward.
+   is the way forward. Farmer Bram's goat Bessie is hiding somewhere here:
+   find her and he pays you 50 coins. A path in the south wall leads to the
+   **Forgotten Shrine** (top-down, optional): push the three sandstone
+   blocks into the three sockets in the floor (walk into a block to push it
+   one tile) and the old seal in front of the sanctum breaks; the chest
+   behind it holds a heart container. A block stuck in a corner goes back to
+   where it started when you leave the shrine and come back. Stairs in the
+   corner of the sanctum lead down to the **Sunken Crypt** (top-down,
+   optional), which is pitch dark: you see only a little way round you, and
+   glowing wisps drift out of the dark. The cottage sells a **lantern** for
+   30 coins: with it you see much further, and walking up to one of the four
+   cold braziers in the crypt's corners lights it for good. Once all four
+   burn, the crypt seal breaks, and the chest behind it holds a heart
+   container. East of the shrine's garden lies **the Proving Ring**
+   (top-down, optional), an old arena of the kingdom's knights. Strike the
+   gong in the middle (sword, arrow or bomb) and the doorway shuts: three
+   waves of foes come one after another, and each wave appears once the one
+   before it is beaten. Beat the last foe and the trial is won for good: the
+   doorway opens, and so does the gate in front of the prize in the north
+   wall, a piece of heart. Falling or leaving before the end starts the
+   trial over.
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
-   jump up through wooden planks), avoid the bats, the grey metal spikes on
+   jump up through wooden planks), avoid the bats, the spiders that drop on
+   their threads when you walk under them (one hangs right over the chest),
+   the alien hopper (a squat purple alien that crouches low, then leaps at
+   you: strike it while it sits after landing; hoppers live in every cave
+   and one hops about the Sunny Shore), the grey metal spikes on
    the brick shelf and the lava pit in the floor (the pool of water is safe).
    The chest at the bottom right, under the brick shelf, holds the
    bow (drop through the gap at the shelf's right end). Climb back up the
-   planks and leave through the doorway at the top left.
+   planks and leave through the doorway at the top left. Later, with the
+   feather cloak, come back: an alien vent on the brick shelf blows wind
+   up to the roof, and from its top a glide to the left reaches a piece of
+   heart.
 4. Back in the fields, shoot both crystals with arrows, then go east.
 5. **Alien Lair** (top-down). The Horned Brute walks at you, stamps, then
    charges. When it crashes into a wall it is dizzy for a moment: strike
-   then. Beat it to reach the victory screen.
+   then. Beat it, and a portal tears open in the middle of the lair, and
+   the alien door on the lair's east side shuts down. Behind it is the
+   **Alien Hatchery** (top-down, optional): leathery eggs line the floor.
+   They never move and touching one does not hurt, but while you are near,
+   an egg swells, cracks and lets out a small hatchling that scuttles at you
+   in quick bursts. A few hits smash an egg; one hit beats a hatchling.
+   Smash every egg and beat every hatchling, and the door to the back
+   chamber opens on a chest with the **wind boots**: you run faster and
+   your dash is ready again sooner.
+6. **Alien Mothership** (top-down), through the portal. An energy gate
+   blocks the way north to the core. Two power crystals feed it: one in a
+   closet behind cracked bricks in the south-west (a bomb; the chest near the
+   portal holds five), the other on an island in a lava lake in the
+   north-east (arrows, from the walkway). Cracked bricks in the north-west
+   hide a heart container. Alien sentries guard the hall: they never move,
+   and their lens glows red just before they fire a burst of orbs. Three
+   hits break one; a wall keeps you out of their sight. Two alien guards
+   stand in front of the gate. Their energy shield stops sword hits and
+   arrows from the front, and they keep turning to face you, but slowly:
+   dash around one and strike it from the side or from behind, or use a
+   bomb (a blast goes round the shield). Close up, a guard bashes forward
+   with its shield. The portal at the bottom leads back to the lair.
+7. **The Core** (top-down). The Overmind, the mind behind the invasion, sits
+   in a glass dome behind a shield, firing rings and volleys of orbs and
+   calling up wisps. Every few seconds it tires: the shield drops and its
+   eye opens, marked by yellow corners. Strike it then, with the sword,
+   arrows or a bomb. Below half health it attacks faster. Destroy it to reach
+   the victory screen, which counts your hearts, coins, the quests you
+   finished, the secrets you found (the four cracked walls that hide
+   places, the shrine's seal, the big bomb bag in the Old Well and Doran's
+   savings in the Old Mine) and the
+   pieces of heart, says how much of
+   the adventure you completed (every quest, secret and piece of heart
+   counts the same), and shows how long you played and how many foes you
+   defeated.
 
-The numbers under the hearts count your coins, keys and potions. Enemies
-sometimes drop a coin. A potion is drunk by itself the moment you lose your
+**Pieces of heart:** sixteen are hidden around the kingdom (the villagers drop
+hints, thickets can be cut open, cracked stone can hide one, and four float
+where only a glide with the feather cloak gets you; Orla the seer sells hints
+too). Each one fills a quarter of an empty
+heart after your last heart in the HUD; every fourth gives you one more heart
+for good.
+
+The numbers under the hearts count your coins, keys, potions and bombs. A
+bomb blinks for a moment after you set it down, then blows up: it hurts
+enemies and breaks cracked walls, and it costs you a heart if you are still
+standing next to it. Enemies
+sometimes drop a coin. Down to your last heart, it blinks in the HUD and a
+soft double beep warns you every few seconds. A potion is drunk by itself the moment you lose your
 last heart and fills every heart again. Without a potion, losing every heart
 shows GAME OVER, and you start again at the entrance of the room with full
 hearts. Items, coins, opened chests and doors, and broken crystals stay.
+
+Every area has its own music, and everything the hero does makes a sound.
+The music and sound volumes are saved on your computer (`settings.cfg`).
 
 ### Where things are in the project
 
 | To change | Look in |
 |---|---|
-| The hero (speed, jump height, sword, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
+| The hero (speed, jump height, sword, spin attack, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
-| Enemies and the boss | `src/entities/enemies/`, `src/entities/bosses/` |
+| Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
+| The final boss (shield and eye times, attacks, health) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
+| The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
+| Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
+| What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `heart_container`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`, `quiver`, `bomb_bag`, `fishing_rod`, `feather_cloak`) and Amount |
+| A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
+| Updrafts and the feather cloak (side-view rooms) | `src/entities/objects/updraft.tscn`; select an Updraft in its room for its **Size** (the wind's width and height; the node sits at the vent, in the middle of the bottom edge), **Lift**, **Show Vent** (off: no vent, as for the heat over the Old Mine's lava) and **Streak Color**. How slowly a gliding hero sinks and how hard the wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`. See "Updrafts" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Springboards (side-view rooms) | `src/entities/objects/springboard.tscn`; select one in its room for **Bounce Speed** and **Jump Boost**. See "Springboards" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Lifts and rotten planks (side-view rooms) | `src/entities/objects/moving_platform.tscn` (select a MovingPlatform in its room: **Travel**, Trip Time, Wait Time) and `crumbling_platform.tscn` (Shake Time, Return Time). See "Lifts and rotten planks" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| The Burrower Queen (health, speed, how long she stays up, how many burrowers she calls) | `src/entities/bosses/burrower_queen.tscn`: the values are in the Inspector. What the screen says when a boss falls: `BOSS_MESSAGES` in `src/main/game.gd` |
+| Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
+| Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
+| Push-block puzzles (stones, sockets) | `src/entities/objects/push_block.tscn` and `block_socket.tscn`. See "Push-block puzzles" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#17-push-block-puzzles) |
+| Pots and alien canisters | `src/entities/objects/pot.tscn`. Select a Pot in its room to change its Picture, shard colour and the chances of a heart or a coin. Every heart and coin that enemies, plants and pots leave behind comes from `src/core/loot.gd` |
+| Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
 | Items and their messages | `src/core/items.gd` |
-| Hearts at the start, coins, keys, potions, saved progress during a game | `src/autoload/game_state.gd` |
+| The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
+| The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
+| Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
+| Fishing (the fish, what each is worth, how often it bites, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). How long a bite takes and how many good pulls land a fish: the constants at the top of `src/ui/fishing/fishing_game.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod) |
+| Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |
+| The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
+| Button names, changing buttons, saving them | `src/core/controls.gd` |
+| Full screen, crosshair pointer | `src/autoload/settings.gd` |
+| Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
+| Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
+| Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
-| Title screen, HUD, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| The dialogue box | `src/ui/dialogue/` |
+| The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Waystones (fast travel from the map) | `src/entities/objects/waystone.tscn`; see "Waystones" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#19-waystones) |
+| The creature book (names, tips, which picture is shown) | `data/world/bestiary.json`; see "The creature book" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#20-the-creature-book) |
+| The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
+| Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| Title screen, HUD, pause menu, Controls menu, map, QUESTS and CREATURES pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the
 hero posed into animation frames, the monsters enlarged to match the hero) and
@@ -190,9 +455,10 @@ repository.
 |---|---|
 | Project checks (structure, names, links) | The same health and folder checks as on your PC |
 | Code style (tidiness only, cannot break the game) | Never red; at most a yellow warning |
-| Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game, tests an export, and runs the game tests (it plays the game and checks walking, chests, sword, bow, exits, hazards, the cave, the boss and game over) |
+| Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game, tests an export, and runs the game tests (it plays the game and checks walking, chests, sword, bow, exits, hazards, the cave, every boss, the portal and game over) |
 
-The Godot check also takes pictures of the title screen and every room. Open
+The Godot check also takes pictures of the title screen, every room and the
+pause menu. Open
 the run in the **Actions** tab and download **screenshots** under
 "Artifacts" to look at the game without opening Godot.
 

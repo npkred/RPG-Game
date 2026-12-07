@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_coin.png" id="4_coin"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_key.png" id="5_key"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_potion.png" id="6_potion"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/hud_bomb.png" id="7_bomb"]
+[ext_resource type="Script" path="res://src/ui/hud/boss_bar.gd" id="8_boss_bar"]
 
 [node name="Hud" type="CanvasLayer"]
 scale = Vector2(2, 2)
@@ -46,15 +48,39 @@ position = Vector2(63, 0)
 script = ExtResource("3_text")
 text = "0"
 
-[node name="SwordKey" type="Node2D" parent="."]
-position = Vector2(289, 19)
+[node name="BombIcon" type="Sprite2D" parent="Counters"]
+position = Vector2(76, 0)
+texture = ExtResource("7_bomb")
+centered = false
+
+[node name="BombCount" type="Node2D" parent="Counters"]
+position = Vector2(85, 0)
 script = ExtResource("3_text")
-text = "J"
+text = "0"
+
+[node name="SwordKey" type="Node2D" parent="."]
+position = Vector2(290, 24)
+script = ExtResource("3_text")
+text = "LMB"
+centered = true
 
 [node name="BowKey" type="Node2D" parent="."]
-position = Vector2(307, 19)
+position = Vector2(310, 24)
 script = ExtResource("3_text")
-text = "K"
+text = "RMB"
+centered = true
+
+[node name="BossBar" type="Node2D" parent="."]
+visible = false
+position = Vector2(160, 0)
+script = ExtResource("8_boss_bar")
+
+[node name="Name" type="Node2D" parent="BossBar"]
+position = Vector2(0, 7)
+script = ExtResource("3_text")
+text = "BOSS"
+centered = true
+color = Color(1, 0.75, 0.8, 1)
 
 [node name="RoomName" type="Node2D" parent="."]
 position = Vector2(160, 30)
@@ -81,6 +107,13 @@ position = Vector2(160, 86)
 script = ExtResource("3_text")
 text = "BIG TEXT"
 centered = true
+
+[node name="BigHint" type="Node2D" parent="."]
+position = Vector2(160, 102)
+script = ExtResource("3_text")
+text = "HINT"
+centered = true
+color = Color(0.85, 0.85, 0.95, 1)
 
 [node name="Fade" type="ColorRect" parent="."]
 layout_mode = 3

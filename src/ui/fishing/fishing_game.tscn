@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/fishing/fishing_game.gd" id="1_game"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+[ext_resource type="Texture2D" path="res://assets/ui/menus/fishing_fish.png" id="3_fish"]
+
+[node name="FishingGame" type="CanvasLayer"]
+process_mode = 3
+layer = 8
+scale = Vector2(2, 2)
+script = ExtResource("1_game")
+
+[node name="Box" type="Node2D" parent="."]
+
+[node name="Border" type="ColorRect" parent="Box"]
+offset_left = 6.0
+offset_top = 112.0
+offset_right = 314.0
+offset_bottom = 174.0
+mouse_filter = 2
+color = Color(0.96, 0.56, 0.82, 1)
+
+[node name="Inner" type="ColorRect" parent="Box"]
+offset_left = 7.0
+offset_top = 113.0
+offset_right = 313.0
+offset_bottom = 173.0
+mouse_filter = 2
+color = Color(0.08, 0.05, 0.14, 0.96)
+
+[node name="NameBack" type="ColorRect" parent="Box"]
+offset_left = 12.0
+offset_top = 104.0
+offset_right = 62.0
+offset_bottom = 115.0
+mouse_filter = 2
+color = Color(0.45, 0.2, 0.5, 1)
+
+[node name="Name" type="Node2D" parent="Box"]
+position = Vector2(16, 106)
+script = ExtResource("2_text")
+text = "FISHING"
+color = Color(1, 0.82, 0.93, 1)
+
+[node name="LogBack" type="ColorRect" parent="Box"]
+offset_left = 214.0
+offset_top = 104.0
+offset_right = 310.0
+offset_bottom = 115.0
+mouse_filter = 2
+color = Color(0.2, 0.3, 0.5, 1)
+
+[node name="WindowFrame" type="ColorRect" parent="Box"]
+offset_left = 11.0
+offset_top = 117.0
+offset_right = 85.0
+offset_bottom = 169.0
+mouse_filter = 2
+color = Color(0.45, 0.2, 0.5, 1)
+
+[node name="Window" type="Node2D" parent="Box"]
+
+[node name="Fish" type="Sprite2D" parent="Box"]
+visible = false
+position = Vector2(48, 143)
+texture = ExtResource("3_fish")
+hframes = 6
+
+[node name="Log" type="Node2D" parent="Box"]
+position = Vector2(218, 106)
+script = ExtResource("2_text")
+color = Color(0.7, 0.86, 1, 1)
+
+[node name="Title" type="Node2D" parent="Box"]
+position = Vector2(92, 119)
+script = ExtResource("2_text")
+color = Color(1, 0.99, 0.25, 1)
+
+[node name="Info" type="Node2D" parent="Box"]
+position = Vector2(92, 131)
+script = ExtResource("2_text")
+
+[node name="Bar" type="Node2D" parent="Box"]
+visible = false
+position = Vector2(100, 151)
+
+[node name="Back" type="ColorRect" parent="Box/Bar"]
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 201.0
+offset_bottom = 7.0
+mouse_filter = 2
+color = Color(0.6, 0.6, 0.7, 1)
+
+[node name="Inside" type="ColorRect" parent="Box/Bar"]
+offset_right = 200.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(0.18, 0.14, 0.26, 1)
+
+[node name="Zone" type="ColorRect" parent="Box/Bar"]
+offset_right = 60.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(0.3, 0.86, 0.36, 1)
+
+[node name="Marker" type="ColorRect" parent="Box/Bar"]
+offset_top = -3.0
+offset_right = 2.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(1, 0.99, 0.25, 1)
+
+[node name="Hint" type="Node2D" parent="Box"]
+position = Vector2(92, 162)
+script = ExtResource("2_text")
+color = Color(0.75, 0.72, 0.85, 1)

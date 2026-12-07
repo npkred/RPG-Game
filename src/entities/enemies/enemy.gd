@@ -13,8 +13,6 @@ signal died(enemy: Enemy)
 ## Pull of gravity in side-view rooms (pixels per second, per second).
 const GRAVITY := 1100.0
 const MAX_FALL_SPEED := 520.0
-const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
-const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 
 @export var max_health: int = 2
@@ -30,6 +28,9 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 @export var coin_value: int = 1
 ## On: ignores gravity in side-view rooms (bats, ghosts).
 @export var flying: bool = false
+## Bosses only: the name over the health bar at the top of the screen. An
+## enemy with a Boss Name gets that bar; leave it empty for normal enemies.
+@export var boss_name: String = ""
 
 var health: int = 0
 ## True in side-view rooms. Read from the room when the enemy appears.
@@ -46,9 +47,12 @@ var _dead: bool = false
 func _ready() -> void:
 	health = max_health
 	add_to_group(&"enemies")
+	if boss_name != "":
+		add_to_group(&"bosses")
 	var room := Room.find_room(self)
 	if room != null:
 		side_view = room.side_view
+		room.track_enemy(self)
 	# Walkers in side-view rooms need floors; everything else floats freely.
 	if side_view and not flying:
 		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
@@ -90,6 +94,8 @@ func take_hit(damage: int, from_position: Vector2, kind: StringName) -> void:
 	_on_hit(kind)
 	if health <= 0:
 		die()
+	else:
+		Sound.play(&"enemy_hurt")
 
 
 ## False once the enemy is dying, so it cannot hurt the hero any more.
@@ -97,10 +103,18 @@ func is_harmful() -> bool:
 	return not _dead
 
 
+## False once the enemy has been beaten.
+func is_alive() -> bool:
+	return not _dead
+
+
 func die() -> void:
 	if _dead:
 		return
 	_dead = true
+	GameState.foes_defeated += 1
+	Bestiary.note_defeat(self)
+	Sound.play(&"enemy_die")
 	died.emit(self)
 	_on_death()
 	var parent := get_parent()
@@ -109,17 +123,7 @@ func die() -> void:
 	# Deferred: die() can run in the middle of a physics step, when new
 	# collision areas (the heart) must not be added yet.
 	parent.add_child.call_deferred(poof)
-	if randf() < heart_drop_chance:
-		var heart := HEART_SCENE.instantiate() as HeartPickup
-		heart.position = position + Vector2(0, -4)
-		heart.lifetime = 8.0
-		parent.add_child.call_deferred(heart)
-	elif randf() < coin_drop_chance:
-		var coin := COIN_SCENE.instantiate() as CoinPickup
-		coin.position = position + Vector2(0, -4)
-		coin.value = coin_value
-		coin.lifetime = 10.0
-		parent.add_child.call_deferred(coin)
+	Loot.drop(parent, position + Vector2(0, -4), heart_drop_chance, coin_drop_chance, coin_value)
 	queue_free()
 
 
