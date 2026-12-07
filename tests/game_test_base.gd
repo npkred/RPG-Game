@@ -1,0 +1,156 @@
+class_name GameTestBase
+extends Node
+## What the game tests in tests/run_tests.gd share: starting and stopping the
+## game, waiting, made-up key presses, recording what went wrong, and a few
+## longer checks. run_tests.gd extends this script.
+
+const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
+## Frames to wait at most for something to happen (60 frames = 1 second).
+const TIMEOUT_FRAMES := 600
+## Device number of the keyboard, for made-up key presses.
+const KEYBOARD := 16
+
+var game: Game = null
+var _failures: Array[String] = []
+var _victory_seen: bool = false
+
+# --- Helpers -------------------------------------------------------------
+
+
+## Starts the game in a given room. new_game: forget items and hearts first.
+func _start_game(room_path: String, entry: StringName, new_game: bool = true) -> void:
+	if new_game:
+		GameState.new_game()
+	RoomManager.current_room_path = room_path
+	RoomManager.current_entry = entry
+	game = GAME_SCENE.instantiate() as Game
+	game.start_new_game = false
+	game.change_scenes = false
+	add_child(game)
+	await _frames(2)
+
+
+func _stop_game() -> void:
+	await _wait_until(func() -> bool: return not game.is_busy(), 300)
+	game.queue_free()
+	game = null
+	await _frames(2)
+
+
+func _frames(count: int) -> void:
+	for _i: int in count:
+		await get_tree().physics_frame
+
+
+## Waits until condition returns true, for at most max_frames frames.
+## Returns whether it became true.
+func _wait_until(condition: Callable, max_frames: int = TIMEOUT_FRAMES) -> bool:
+	for _i: int in max_frames:
+		if condition.call():
+			return true
+		await get_tree().physics_frame
+	return bool(condition.call())
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+# Changes buttons in the Controls menu, the way a player would, then puts
+# everything back.
+func _check_controls_menu(menu: ControlsMenu) -> void:
+	var saved := ConfigFile.new()
+	var had_saved_file := saved.load(Controls.SAVE_PATH) == OK
+	await _frames(1)
+	_check(menu.row_text(&"attack").contains("LEFT CLICK"), "the menu lists the sword buttons")
+	# Down to the SWORD row, Enter, then the new key.
+	for _i: int in Controls.ACTIONS.find(&"attack"):
+		_press_key(KEY_DOWN)
+	_press_key(KEY_ENTER)
+	_press_key(KEY_Q)
+	_check(menu.row_text(&"attack").contains("Q"), "Enter, then Q, makes Q a sword button")
+	_check(Controls.describe(&"attack", 3).contains("Q"), "the new button works for the sword")
+	var taken := Controls.rebind(&"jump", 1, _key(KEY_Q))
+	_check(taken == &"attack", "a button given to another action is taken away")
+	_check(not Controls.describe(&"attack", 3).contains("Q"), "the sword lost that button")
+	_check(FileAccess.file_exists(Controls.SAVE_PATH), "changed buttons are saved")
+	_press_key(KEY_R)
+	_check(Controls.describe(&"jump") == "SPACE OR Z", "R puts every button back")
+	_check(not FileAccess.file_exists(Controls.SAVE_PATH), "R removes the saved buttons")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(menu), "Esc closes the Controls menu")
+	if had_saved_file:
+		saved.save(Controls.SAVE_PATH)
+
+
+# Every sound loads, and the volumes work and are saved. The player's own
+# settings file is put back afterwards.
+func _check_sounds() -> void:
+	for sound: StringName in Sound.SOUNDS:
+		_check(Sound.get_sound(sound) != null, "the sound %s loads" % sound)
+	Sound.play(&"coin")
+	var had_file := FileAccess.file_exists(Sound.SAVE_PATH)
+	var saved := FileAccess.get_file_as_bytes(Sound.SAVE_PATH) if had_file else PackedByteArray()
+	var music_before := Sound.music_volume
+	var sound_before := Sound.sound_volume
+	Sound.set_music_volume(0.3)
+	Sound.set_sound_volume(0.0)
+	var music_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Sound.MUSIC_BUS))
+	_check(is_equal_approx(music_db, linear_to_db(0.3)), "the music volume sets the Music bus")
+	var sounds_bus := AudioServer.get_bus_index(Sound.SOUNDS_BUS)
+	_check(AudioServer.is_bus_mute(sounds_bus), "sound volume 0 mutes the sound effects")
+	var file := ConfigFile.new()
+	file.load(Sound.SAVE_PATH)
+	var stored: Variant = file.get_value(Sound.SECTION, "music", 0.0)
+	_check(stored is float and is_equal_approx(stored as float, 0.3), "the music volume is saved")
+	Sound.set_music_volume(music_before)
+	Sound.set_sound_volume(sound_before)
+	_restore_file(Sound.SAVE_PATH, had_file, saved)
+
+
+# Puts a file back as it was: its old bytes, or no file when there was none.
+func _restore_file(path: String, existed: bool, contents: PackedByteArray) -> void:
+	if existed:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		file.store_buffer(contents)
+		file.close()
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
+func _key(code: Key) -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.physical_keycode = code
+	key.device = KEYBOARD
+	key.pressed = true
+	return key
+
+
+# A key press and release, sent to the game as if typed.
+func _press_key(code: Key) -> void:
+	var key := _key(code)
+	get_viewport().push_input(key)
+	var release := key.duplicate() as InputEventKey
+	release.pressed = false
+	get_viewport().push_input(release)
+
+
+func _find_actor(node_name: String) -> Node:
+	return game.room.get_node(^"Actors").find_child(node_name, false, false)
+
+
+func _remove_enemies() -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+
+
+func _lots_of_hearts() -> void:
+	GameState.max_health = 50
+	GameState.restore_full_health()
+
+
+func _on_victory_reached() -> void:
+	_victory_seen = true

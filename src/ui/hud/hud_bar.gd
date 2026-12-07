@@ -23,7 +23,8 @@ func _draw() -> void:
 		var row := floori(i / float(HEARTS_PER_ROW))
 		var column := i - row * HEARTS_PER_ROW
 		draw_texture(texture, Vector2(4.0 + column * HEART_SPACING, 4.0 + row * HEART_SPACING))
-	_draw_slot(SWORD_SLOT, Items.SWORD)
+	var golden := GameState.has_item(Items.SWORD) and GameState.has_item(Items.SWORD_UPGRADE)
+	_draw_slot(SWORD_SLOT, Items.SWORD_UPGRADE if golden else Items.SWORD)
 	_draw_slot(BOW_SLOT, Items.BOW)
 
 

@@ -1,4 +1,4 @@
-extends Node
+extends GameTestBase
 ## Plays the real game without a window and checks the main features: moving,
 ## dashing, sliding around corners, mouse aiming, chests and their items, the
 ## shop, potions, the sword, the bow, room exits, house doors and locks, lava,
@@ -10,7 +10,6 @@ extends Node
 ## Each test prints PASS or FAIL. The last line sums up; the exit code is 0
 ## only when every test passed.
 
-const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const WALKER_SCENE: PackedScene = preload("res://src/entities/enemies/alien_walker.tscn")
 const TITLE_SCENE := "res://src/main/main.tscn"
 const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
@@ -37,20 +36,13 @@ const ACTIONS := [
 	&"dash",
 	&"bomb",
 ]
-## Frames to wait at most for something to happen (60 frames = 1 second).
-const TIMEOUT_FRAMES := 600
 ## Size of one tile in pixels. Positions below are written in tiles.
 const T := 32
-## Device number of the keyboard, for made-up key presses.
-const KEYBOARD := 16
 ## The tests save into this file, never into the player's own save.
 const TEST_SAVE_PATH := "user://test_save_game.cfg"
 
-var game: Game = null
 var _passed: int = 0
 var _failed: int = 0
-var _failures: Array[String] = []
-var _victory_seen: bool = false
 
 
 func _ready() -> void:
@@ -273,6 +265,15 @@ func test_chests_give_items() -> void:
 	await _frames(3)
 	_check(GameState.potions == 1, "with 25 coins the hero buys a potion")
 	_check(GameState.coins == 5, "the potion costs 20 coins (coins: %d)" % GameState.coins)
+	# The Golden Edge is sold once, for 50 coins.
+	GameState.add_coins(50)
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		var item := node as ShopItem
+		if item != null and item.item_id == Items.SWORD_UPGRADE:
+			game.player.position = item.position + Vector2(0, 4)
+	await _frames(3)
+	_check(GameState.has_item(Items.SWORD_UPGRADE), "50 coins buy the Golden Edge")
+	_check(GameState.has_flag(&"cottage_golden_edge"), "the Golden Edge is sold only once")
 	# Everything found is saved: forget it all, then CONTINUE brings it back.
 	await _stop_game()
 	GameState.new_game()
@@ -280,6 +281,7 @@ func test_chests_give_items() -> void:
 	_check(GameState.load_game(), "the saved game loads")
 	_check(GameState.keys == 1, "the saved game remembers the key")
 	_check(GameState.potions == 1 and GameState.coins == 5, "it remembers coins and potions")
+	_check(GameState.has_item(Items.SWORD_UPGRADE), "it remembers the Golden Edge")
 	_check(GameState.has_flag(&"cottage_key"), "it remembers opened chests")
 	_check(RoomManager.current_room_path == COTTAGE, "it continues in the room saved last")
 	await _start_game(RoomManager.current_room_path, RoomManager.current_entry, false)
@@ -354,6 +356,20 @@ func test_sword_and_mouse_aiming() -> void:
 			left += 1
 	_check(left == 0, "the spin attack hits enemies on both sides (%d left)" % left)
 	_check(not game.player.is_charging(), "letting go ends the charge")
+	# With the Golden Edge one swing takes two hearts.
+	GameState.give_item(Items.SWORD_UPGRADE, 1, false)
+	await _frames(20)
+	var tough := WALKER_SCENE.instantiate() as AlienWalker
+	tough.max_health = 2
+	tough.heart_drop_chance = 0.0
+	tough.position = game.player.position + Vector2(18, 0)
+	game.room.add_actor(tough)
+	game.player.facing = Vector2.RIGHT
+	await _frames(1)
+	game.player.start_attack()
+	var tough_id := tough.get_instance_id()
+	gone = await _wait_until(func() -> bool: return not is_instance_id_valid(tough_id), 60)
+	_check(gone, "with the Golden Edge one swing takes two hearts")
 
 
 func test_exits_and_doors_lead_to_other_rooms() -> void:
@@ -854,145 +870,3 @@ func test_bosses_portal_and_ending() -> void:
 	_check(Sound.current_music() == Game.VICTORY_MUSIC, "the victory fanfare plays")
 	var won := await _wait_until(func() -> bool: return _victory_seen, 400)
 	_check(won, "beating the Overmind leads to the victory screen")
-
-
-# --- Helpers -------------------------------------------------------------
-
-
-## Starts the game in a given room. new_game: forget items and hearts first.
-func _start_game(room_path: String, entry: StringName, new_game: bool = true) -> void:
-	if new_game:
-		GameState.new_game()
-	RoomManager.current_room_path = room_path
-	RoomManager.current_entry = entry
-	game = GAME_SCENE.instantiate() as Game
-	game.start_new_game = false
-	game.change_scenes = false
-	add_child(game)
-	await _frames(2)
-
-
-func _stop_game() -> void:
-	await _wait_until(func() -> bool: return not game.is_busy(), 300)
-	game.queue_free()
-	game = null
-	await _frames(2)
-
-
-func _frames(count: int) -> void:
-	for _i: int in count:
-		await get_tree().physics_frame
-
-
-## Waits until condition returns true, for at most max_frames frames.
-## Returns whether it became true.
-func _wait_until(condition: Callable, max_frames: int = TIMEOUT_FRAMES) -> bool:
-	for _i: int in max_frames:
-		if condition.call():
-			return true
-		await get_tree().physics_frame
-	return bool(condition.call())
-
-
-func _check(ok: bool, what: String) -> void:
-	if not ok:
-		_failures.append(what)
-
-
-# Changes buttons in the Controls menu, the way a player would, then puts
-# everything back.
-func _check_controls_menu(menu: ControlsMenu) -> void:
-	var saved := ConfigFile.new()
-	var had_saved_file := saved.load(Controls.SAVE_PATH) == OK
-	await _frames(1)
-	_check(menu.row_text(&"attack").contains("LEFT CLICK"), "the menu lists the sword buttons")
-	# Down to the SWORD row, Enter, then the new key.
-	for _i: int in Controls.ACTIONS.find(&"attack"):
-		_press_key(KEY_DOWN)
-	_press_key(KEY_ENTER)
-	_press_key(KEY_Q)
-	_check(menu.row_text(&"attack").contains("Q"), "Enter, then Q, makes Q a sword button")
-	_check(Controls.describe(&"attack", 3).contains("Q"), "the new button works for the sword")
-	var taken := Controls.rebind(&"jump", 1, _key(KEY_Q))
-	_check(taken == &"attack", "a button given to another action is taken away")
-	_check(not Controls.describe(&"attack", 3).contains("Q"), "the sword lost that button")
-	_check(FileAccess.file_exists(Controls.SAVE_PATH), "changed buttons are saved")
-	_press_key(KEY_R)
-	_check(Controls.describe(&"jump") == "SPACE OR Z", "R puts every button back")
-	_check(not FileAccess.file_exists(Controls.SAVE_PATH), "R removes the saved buttons")
-	_press_key(KEY_ESCAPE)
-	await _frames(1)
-	_check(not is_instance_valid(menu), "Esc closes the Controls menu")
-	if had_saved_file:
-		saved.save(Controls.SAVE_PATH)
-
-
-# Every sound loads, and the volumes work and are saved. The player's own
-# settings file is put back afterwards.
-func _check_sounds() -> void:
-	for sound: StringName in Sound.SOUNDS:
-		_check(Sound.get_sound(sound) != null, "the sound %s loads" % sound)
-	Sound.play(&"coin")
-	var had_file := FileAccess.file_exists(Sound.SAVE_PATH)
-	var saved := FileAccess.get_file_as_bytes(Sound.SAVE_PATH) if had_file else PackedByteArray()
-	var music_before := Sound.music_volume
-	var sound_before := Sound.sound_volume
-	Sound.set_music_volume(0.3)
-	Sound.set_sound_volume(0.0)
-	var music_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Sound.MUSIC_BUS))
-	_check(is_equal_approx(music_db, linear_to_db(0.3)), "the music volume sets the Music bus")
-	var sounds_bus := AudioServer.get_bus_index(Sound.SOUNDS_BUS)
-	_check(AudioServer.is_bus_mute(sounds_bus), "sound volume 0 mutes the sound effects")
-	var file := ConfigFile.new()
-	file.load(Sound.SAVE_PATH)
-	var stored: Variant = file.get_value(Sound.SECTION, "music", 0.0)
-	_check(stored is float and is_equal_approx(stored as float, 0.3), "the music volume is saved")
-	Sound.set_music_volume(music_before)
-	Sound.set_sound_volume(sound_before)
-	_restore_file(Sound.SAVE_PATH, had_file, saved)
-
-
-# Puts a file back as it was: its old bytes, or no file when there was none.
-func _restore_file(path: String, existed: bool, contents: PackedByteArray) -> void:
-	if existed:
-		var file := FileAccess.open(path, FileAccess.WRITE)
-		file.store_buffer(contents)
-		file.close()
-	elif FileAccess.file_exists(path):
-		DirAccess.remove_absolute(path)
-
-
-func _key(code: Key) -> InputEventKey:
-	var key := InputEventKey.new()
-	key.keycode = code
-	key.physical_keycode = code
-	key.device = KEYBOARD
-	key.pressed = true
-	return key
-
-
-# A key press and release, sent to the game as if typed.
-func _press_key(code: Key) -> void:
-	var key := _key(code)
-	get_viewport().push_input(key)
-	var release := key.duplicate() as InputEventKey
-	release.pressed = false
-	get_viewport().push_input(release)
-
-
-func _find_actor(node_name: String) -> Node:
-	return game.room.get_node(^"Actors").find_child(node_name, false, false)
-
-
-func _remove_enemies() -> void:
-	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
-		enemy.queue_free()
-
-
-func _lots_of_hearts() -> void:
-	GameState.max_health = 50
-	GameState.restore_full_health()
-
-
-func _on_victory_reached() -> void:
-	_victory_seen = true

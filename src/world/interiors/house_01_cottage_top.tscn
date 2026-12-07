@@ -64,6 +64,12 @@ item_id = &"bombs"
 amount = 3
 price = 10
 
+[node name="ShopItem3" parent="Actors" instance=ExtResource("5_shop_item")]
+position = Vector2(224, 212)
+item_id = &"sword_upgrade"
+price = 50
+sold_id = &"cottage_golden_edge"
+
 [node name="HintSign" parent="Actors" instance=ExtResource("6_sign")]
 position = Vector2(368, 212)
-message = "A POTION: 20 COINS. 3 BOMBS: 10 COINS.\nWALK INTO ONE TO BUY IT. A POTION\nSAVES YOU WHEN YOUR HEARTS RUN OUT."
+message = "POTION 20, 3 BOMBS 10, GOLDEN EDGE 50.\nWALK INTO ONE TO BUY IT. THE GOLDEN\nEDGE MAKES YOUR SWORD HIT TWICE AS HARD."

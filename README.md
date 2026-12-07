@@ -95,7 +95,8 @@ there so far:
    the ruins knows where to start. The chest in the old stone ruins north of
    the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
-   potions and bombs are for sale (walk into one to buy it). The key opens
+   potions, bombs and the Golden Edge (50 coins: your sword hits twice as
+   hard, and its swing turns gold) are for sale (walk into one to buy it). The key opens
    the locked right house, the **Old Storehouse**, where a heart container, a
    potion and five bombs wait. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
@@ -161,7 +162,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `sword_upgrade`) and Amount |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |

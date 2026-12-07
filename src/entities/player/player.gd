@@ -263,6 +263,7 @@ func spin_attack() -> void:
 		slash.sweep_time = SPIN_TIME * 0.8
 		slash.position = BODY_CENTRE
 		slash.rotation = facing.angle() + turn
+		_gild(slash)
 		add_child(slash)
 	var query := PhysicsShapeQueryParameters2D.new()
 	var circle := CircleShape2D.new()
@@ -276,7 +277,7 @@ func spin_attack() -> void:
 		if thing == null or thing in hit or not thing.has_method(&"take_hit"):
 			continue
 		hit.append(thing)
-		thing.call(&"take_hit", spin_damage, global_position, &"sword")
+		thing.call(&"take_hit", spin_damage * _damage_factor(), global_position, &"sword")
 		if thing is Node2D:
 			_on_sword_hit(thing as Node2D)
 	shake_camera(3.0, 0.2)
@@ -323,6 +324,7 @@ func start_attack() -> void:
 	var slash := SwordSlash.new()
 	slash.position = Vector2(0, -44) if side_view else Vector2(0, -26)
 	slash.rotation = facing.angle()
+	_gild(slash)
 	add_child(slash)
 	# stop() first, so a swing right after another one starts at frame 0.
 	_sprite.stop()
@@ -515,6 +517,18 @@ func _update_spin(delta: float) -> void:
 	if is_spin_ready():
 		spin_attack()
 	_charge_timer = -1.0
+
+
+# 2 with the Golden Edge (bought in the cottage), otherwise 1.
+func _damage_factor() -> int:
+	return 2 if GameState.has_item(Items.SWORD_UPGRADE) else 1
+
+
+# With the Golden Edge, the sword's trail of light is gold instead of cyan.
+func _gild(slash: SwordSlash) -> void:
+	if _damage_factor() > 1:
+		slash.glow_color = Color(1.0, 0.72, 0.2, 0.5)
+		slash.core_color = Color(1.0, 0.94, 0.6, 0.9)
 
 
 func _input_vector() -> Vector2:
@@ -741,7 +755,7 @@ func _hit_with_sword() -> void:
 		if body in _hit_this_swing or not body.has_method(&"take_hit"):
 			continue
 		_hit_this_swing.append(body)
-		body.call(&"take_hit", sword_damage, global_position, &"sword")
+		body.call(&"take_hit", sword_damage * _damage_factor(), global_position, &"sword")
 		_on_sword_hit(body)
 
 

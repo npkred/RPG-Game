@@ -14,6 +14,8 @@ extends RefCounted
 ## - Bombs: counted. The bomb button sets one down; it blows up a moment later,
 ##   hurting enemies (and the hero, if too close) and breaking cracked walls.
 ## - Heart container: one more heart, and all hearts filled.
+## - Sword upgrade (the Golden Edge, sold in the cottage): the sword and the
+##   spin attack hit twice as hard.
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -22,6 +24,7 @@ const KEY := &"key"
 const POTION := &"potion"
 const HEART_CONTAINER := &"heart_container"
 const BOMBS := &"bombs"
+const SWORD_UPGRADE := &"sword_upgrade"
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -32,6 +35,7 @@ const KEY_ICON_PATH := "res://assets/ui/icons/icon_key.png"
 const POTION_ICON_PATH := "res://assets/ui/icons/icon_potion.png"
 const HEART_CONTAINER_ICON_PATH := "res://assets/ui/icons/icon_heart_container.png"
 const BOMBS_ICON_PATH := "res://assets/ui/icons/icon_bombs.png"
+const SWORD_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_sword_upgrade.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -56,6 +60,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(HEART_CONTAINER_ICON_PATH) as Texture2D
 		BOMBS:
 			return load(BOMBS_ICON_PATH) as Texture2D
+		SWORD_UPGRADE:
+			return load(SWORD_UPGRADE_ICON_PATH) as Texture2D
 	return null
 
 
@@ -81,4 +87,6 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 				"YOU FOUND %d BOMBS! PRESS {bomb}\nTO SET ONE DOWN, THEN STEP BACK." % amount
 			)
 			return Controls.fill_in(text + "\nCRACKED WALLS CAN BE BLOWN UP.")
+		SWORD_UPGRADE:
+			return "THE GOLDEN EDGE! YOUR SWORD\nNOW HITS TWICE AS HARD."
 	return "YOU FOUND SOMETHING!"

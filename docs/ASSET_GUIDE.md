@@ -368,6 +368,7 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
 | `ui/icons/icon_sword.png` (10 x 10) | drawn for the game: the crystal blade | the sword in the HUD and above the chest that holds it |
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
+| `ui/icons/icon_sword_upgrade.png` (10 x 10) | the sword icon with its blade turned gold by `raw_assets/sprites/make_upgrade_art.py` (run it again after redrawing the sword icon) | the Golden Edge on the cottage shop table, and in the HUD's sword slot once bought |
 | `ui/icons/cursor_crosshair.png` (13 x 13) | drawn for the game | the mouse pointer; the game draws it as big as its pixels on your screen, with the middle pixel as the point that aims |
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
 | `sprites/items/coin.png` | drawn for the game: 4 frames of 12 x 12 side by side (a spinning coin) | coins dropped by enemies |
@@ -462,8 +463,10 @@ Rules that keep rooms working:
   (**Pickup Id**), locked doors (**Door Id**) and one-time shop items
   (**Sold Id**) each need a name no other one uses. GameState remembers them
   by that name, so an opened chest stays open.
-- A chest's **Item Id** is one of `sword`, `bow`, `coins`, `key`, `potion`,
-  `heart_container`; **Amount** says how many coins, keys or potions.
+- A chest's or shop item's **Item Id** is one of `sword`, `bow`, `coins`,
+  `key`, `potion`, `bombs`, `heart_container`, `sword_upgrade` (the Golden
+  Edge: the sword hits twice as hard); **Amount** says how many coins, keys,
+  potions or bombs.
 - In side-view rooms, put enemies and chests on top of a floor tile.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its

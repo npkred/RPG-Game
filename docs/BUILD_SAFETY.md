@@ -414,7 +414,7 @@ The engine test proves that every file loads. The game tests go further: they
 **play the game** without a window and check that it still works.
 `tools/godot_tests.sh` starts `tests/run_tests.tscn`, whose script
 `tests/run_tests.gd` holds the tests (the checks of every room are in
-`tests/room_checks.gd`). Each test starts a room, moves the hero
+`tests/room_checks.gd`, and what the tests share in `tests/game_test_base.gd`). Each test starts a room, moves the hero
 by pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
@@ -424,8 +424,8 @@ by pressing the same buttons a player would, and checks the result:
 | every sound effect loads, every room has music, and the volumes are applied and saved |
 | a new game starts in the village with 3 hearts and no sword, and entering a room saves the game |
 | the hero walks and turns in top-down rooms |
-| the village chest opens and gives the sword; what was found is saved and CONTINUE brings it back |
-| one sword hit defeats a weak enemy; holding the sword button charges a spin attack that hits enemies on both sides |
+| the village chest opens and gives the sword; the cottage chests give a key and coins; the shop sells a potion for 20 coins and the Golden Edge once for 50; what was found is saved and CONTINUE brings it back |
+| one sword hit defeats a weak enemy; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
 | talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |

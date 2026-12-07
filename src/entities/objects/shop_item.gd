@@ -46,7 +46,12 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	GameState.give_item(item_id, amount, false)
 	Sound.play(&"purchase", 0.0)
-	GameState.show_message("THANK YOU! YOU PAID %d COINS." % price)
+	if Items.is_counted(item_id):
+		GameState.show_message("THANK YOU! YOU PAID %d COINS." % price)
+	else:
+		# Something kept for good: say what it does.
+		Sound.play(&"item_get", 0.0)
+		GameState.show_message("THANK YOU!\n" + Items.found_message(item_id, amount))
 	if sold_id != &"":
 		GameState.set_flag(sold_id)
 		queue_free()
