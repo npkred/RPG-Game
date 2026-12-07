@@ -132,7 +132,9 @@ there so far:
    button as you land on one and it throws you higher still. That is the
    only way up to the highest plank, where a chest holds the **big bomb
    bag**: you can carry 40 bombs instead of 20, and 10 come with it. Jump up
-   into the shaft from the landing to climb back out. At the foot of the
+   into the shaft from the landing to climb back out. With the feather cloak
+   (from the Gull Cliffs), walk off the west end of the landing and glide
+   towards the west wall for a piece of heart. At the foot of the
    well, on the left, a cracked wall croaks: blow it open with a bomb and
    crawl through into the **Hopper Den**, where the **Great Hopper** lairs, a
    huge red hopper with a crest of spikes. It crouches, then leaps high at
@@ -148,7 +150,9 @@ there so far:
    with a bomb: behind it is the **Sea Grotto** (side view), a secret cave
    with a chest of coins on a high ledge and a heart container sealed behind
    cracked rock (one more bomb). Old Nell's lucky shell lies in there too,
-   on a plank on the way up: bring it back to her for a potion.
+   on a plank on the way up: bring it back to her for a potion. A piece of
+   heart floats high in the air: only a glide with the feather cloak from
+   the ledge with the coin chest reaches it.
    Maren the angler, Old Nell's granddaughter, fishes on the beach too and
    gives you her spare **fishing rod**. Stand by the fishing post at the
    water's edge and press the sword button to fish (the world waits while you
@@ -168,7 +172,9 @@ there so far:
    button while falling and the cloak spreads, so you sink slowly and can
    glide far. Warm wind rises from an alien vent on a rock in the sea;
    glide into it and it carries you up. Ride it to the top, then glide over
-   to the tall west cliff, where a heart container waits.
+   to the tall west cliff, where a heart container waits. From the top of the
+   wind, a glide east over the sea reaches a piece of heart floating in the
+   sky.
    A path north, past the ruins, leads to the **Whispering Woods** (top-down,
    optional): a forest with a stream, Rowan the hunter's camp and a grove
    the aliens spoiled, where a chest holds five bombs. Alien burrowers tunnel
@@ -231,7 +237,10 @@ there so far:
    the brick shelf and the lava pit in the floor (the pool of water is safe).
    The chest at the bottom right, under the brick shelf, holds the
    bow (drop through the gap at the shelf's right end). Climb back up the
-   planks and leave through the doorway at the top left.
+   planks and leave through the doorway at the top left. Later, with the
+   feather cloak, come back: an alien vent on the brick shelf blows wind
+   up to the roof, and from its top a glide to the left reaches a piece of
+   heart.
 4. Back in the fields, shoot both crystals with arrows, then go east.
 5. **Alien Lair** (top-down). The Horned Brute walks at you, stamps, then
    charges. When it crashes into a wall it is dizzy for a moment: strike
@@ -271,8 +280,10 @@ there so far:
    counts the same), and shows how long you played and how many foes you
    defeated.
 
-**Pieces of heart:** twelve are hidden around the kingdom (the villagers drop
-hints, thickets can be cut open, and cracked stone can hide one). Each one fills a quarter of an empty
+**Pieces of heart:** sixteen are hidden around the kingdom (the villagers drop
+hints, thickets can be cut open, cracked stone can hide one, and four float
+where only a glide with the feather cloak gets you; Orla the seer sells hints
+too). Each one fills a quarter of an empty
 heart after your last heart in the HUD; every fourth gives you one more heart
 for good.
 

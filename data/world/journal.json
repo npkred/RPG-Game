@@ -173,7 +173,7 @@
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall", "mine_savings"],
-	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece", "woods_piece", "hollow_piece", "mine_lift_piece", "mine_alcove_piece", "ring_piece", "ring_nook_piece", "crypt_piece", "hatchery_piece"],
+	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece", "woods_piece", "hollow_piece", "mine_lift_piece", "mine_alcove_piece", "ring_piece", "ring_nook_piece", "crypt_piece", "hatchery_piece", "grotto_glide_piece", "well_corner_piece", "cave_vent_piece", "cliffs_sky_piece"],
 	"hints": [
 		{"id": "village_piece", "text": "BEHIND FARMER BRAM'S HAYSTACKS, AT THE END OF HIS FENCE IN THE VILLAGE, SOMETHING SHINES."},
 		{"id": "beach_cliff_wall", "text": "ON THE SUNNY SHORE, WAVES ROAR BEHIND THE CRACKED CLIFF EAST OF THE STAIRS. A BOMB WILL OPEN IT."},
@@ -192,6 +192,10 @@
 		{"id": "mine_alcove_piece", "text": "AT THE FAR END OF THE OLD MINE, ROTTEN PLANKS ZIG-ZAG UP TO AN ALCOVE. KEEP MOVING AND THEY HOLD."},
 		{"id": "crypt_piece", "text": "IN THE DARK OF THE SUNKEN CRYPT, CRACKED ROCK SEALS AN OLD TOMB. A BOMB WILL OPEN IT."},
 		{"id": "hatchery_piece", "text": "IN THE ALIEN HATCHERY, A CRACKED ALIEN WALL SEALS A POD CHAMBER. A BOMB WILL OPEN IT."},
+		{"id": "grotto_glide_piece", "text": "HIGH IN THE AIR OF THE SEA GROTTO, SOMETHING SHINES. GLIDE TO IT FROM THE LEDGE WITH THE COIN CHEST."},
+		{"id": "well_corner_piece", "text": "IN THE OLD WELL, WALK OFF THE WEST END OF THE HIGHEST PLANK, HOLD {jump} AND GLIDE TOWARDS THE WEST WALL."},
+		{"id": "cliffs_sky_piece", "text": "OVER THE SEA AT THE GULL CLIFFS, SOMETHING FLOATS IN THE SKY. RIDE THE WIND TO ITS TOP, THEN GLIDE EAST."},
+		{"id": "cave_vent_piece", "text": "AN ALIEN VENT BREATHES ON THE BRICK SHELF OF THE CRYSTAL CAVE. RIDE ITS WIND UP, THEN GLIDE LEFT."},
 		{"id": "mine_savings", "text": "HIGH OVER THE OLD MINE'S FIRST LAVA PIT, HEAT RISES LIKE A CHIMNEY. GLIDE IN IT, AND IT CARRIES YOU UP TO A NOOK."},
 		{"id": "ship_secret_wall", "text": "IN THE GREAT HALL OF THE ALIEN MOTHERSHIP, THE WEST END OF THE NORTH WALL IS CRACKED. A ROOM HIDES BEHIND IT."}
 	]

@@ -305,6 +305,8 @@ func _check_side_areas() -> void:
 	await _check_fishing(BEACH)
 	await _stop_game()
 	await _check_cliffs(BEACH, CLIFFS)
+	await _stop_game()
+	await _check_glide_pieces()
 
 
 # The alien hatchery east of the lair: its door opens once the horned brute is
@@ -884,19 +886,6 @@ func _check_cliffs(beach_path: String, cliffs_path: String) -> void:
 	await _check_glide_route(draft)
 
 
-# The hero drops from this spot (a few frames, so a jump press cannot start a
-# jump), then jump is held or not, and the hero falls (or rises) for some
-# frames; returns how far down they went then, in pixels.
-func _drop_from(spot: Vector2, frames: int, hold_jump: bool) -> float:
-	game.player.global_position = spot
-	game.player.velocity = Vector2.ZERO
-	await _frames(8)
-	_hold(&"jump", hold_jump)
-	var start := game.player.global_position.y
-	await _frames(frames)
-	return game.player.global_position.y - start
-
-
 # From the outcrop's edge: a jump and a glide into the wind, a ride up to its
 # top, and a glide onto the west cliff top with the heart container's chest.
 func _check_glide_route(draft: Updraft) -> void:
@@ -917,37 +906,3 @@ func _check_glide_route(draft: Updraft) -> void:
 	Input.action_release(&"move_left")
 	Input.action_release(&"jump")
 	_check(got, "the chest on the cliff top can be reached")
-
-
-# Keeps a gliding hero in the middle of the wind until they are near its top
-# (or a ceiling stops them); true if they got there. Lets go of left and right.
-func _ride_up(draft: Updraft) -> bool:
-	var top_y := draft.global_position.y - draft.size.y + 32.0
-	var last_y := INF
-	var still := 0
-	for _i: int in 400:
-		var y := game.player.global_position.y
-		if y < top_y or still >= 20:
-			break
-		still = still + 1 if absf(y - last_y) < 0.5 else 0
-		last_y = y
-		var x := game.player.global_position.x - draft.global_position.x
-		_hold(&"move_left", x > 8.0)
-		_hold(&"move_right", x < -8.0)
-		await _frames(1)
-	_hold(&"move_left", false)
-	_hold(&"move_right", false)
-	return game.player.global_position.y < top_y + 32.0
-
-
-# Where the hero is, a little above the feet (the middle of the body).
-func _hero_spot() -> Vector2:
-	return game.player.global_position + Vector2(0, -16)
-
-
-# Presses or lets go of an action.
-func _hold(action: StringName, down: bool) -> void:
-	if down:
-		Input.action_press(action)
-	else:
-		Input.action_release(action)

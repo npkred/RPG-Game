@@ -579,8 +579,8 @@ Switch **Show Vent** off for wind that rises from the floor itself, and set
 "RisingHeat" over its first lava pit is an updraft with no vent and orange
 streaks (the lava has no collision, so the updraft stands on the basalt
 under it). The game tests check that updrafts, like springboards, are only
-in side-view rooms and stand on something. The Gull Cliffs use one, and the
-Old Mine one.
+in side-view rooms and stand on something. The Gull Cliffs use one, the
+Old Mine one and the Crystal Cave one (its "CaveVent", on the brick shelf).
 
 **Clearing a room.** Give a room's top node a **Clear Flag** (for example
 `woods_cleared`) and the game sets that flag once every enemy in the room has

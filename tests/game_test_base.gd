@@ -243,6 +243,49 @@ func _check_seer(village_path: String) -> void:
 	_check(empty and seer.current_lines() == seer.done_talk, "all found: the crystal shows no more")
 
 
+# Four pieces of heart only a gliding hero reaches (feather cloak): a jump and
+# a glide from the Sea Grotto's high ledge, a step off the Old Well's top
+# plank and a glide, and a ride up a wind, then a glide, at the Gull Cliffs
+# and in the Crystal Cave.
+func _check_glide_pieces() -> void:
+	var tries: Array[Array] = [
+		[GROTTO, &"Beach", Vector2(18 * 32 + 8, 6 * 32 - 2), "", &"grotto_glide_piece"],
+		[WELL, &"Top", Vector2(8 * 32 + 12, 8 * 32 - 2), "", &"well_corner_piece"],
+		[CLIFFS, &"Shore", Vector2.ZERO, "Updraft", &"cliffs_sky_piece"],
+		[CAVE, &"Top", Vector2.ZERO, "CaveVent", &"cave_vent_piece"],
+	]
+	for i: int in tries.size():
+		var room := str(tries[i][0])
+		var piece := tries[i][4] as StringName
+		if i > 0:
+			await _stop_game()
+		await _start_game(room, tries[i][1] as StringName)
+		_lots_of_hearts()
+		_remove_enemies()
+		GameState.give_item(Items.FEATHER_CLOAK, 1, false)
+		var way := &"move_left"
+		var draft_name := str(tries[i][3])
+		var draft := _find_actor(draft_name) as Updraft if draft_name != "" else null
+		if draft != null:
+			await _drop_from(draft.global_position + Vector2(0, -6 * 32), 1, true)
+			await _ride_up(draft)
+			way = &"move_right" if room == CLIFFS else &"move_left"
+		else:
+			game.player.global_position = tries[i][2] as Vector2
+			game.player.velocity = Vector2.ZERO
+			await _frames(20)
+			Input.action_press(way)
+			if room == WELL:
+				# The shaft back up to the village is over the plank: walk off it.
+				await _wait_until(func() -> bool: return not game.player.is_on_floor(), 60)
+			Input.action_press(&"jump")
+		Input.action_press(way)
+		var got := await _wait_until(func() -> bool: return GameState.has_flag(piece), 300)
+		Input.action_release(way)
+		Input.action_release(&"jump")
+		_check(got, "%s: a glide reaches the piece of heart %s" % [room.get_file(), piece])
+
+
 # An alien skimmer flies to and fro, and never dives at a hero above it. Once
 # the hero is below it, it stops and aims (eye red), dives at the hero, climbs
 # back up and flies on. A hit while it aims sends it climbing, and two hits
@@ -705,6 +748,53 @@ func _press_key(code: Key) -> void:
 
 func _find_actor(node_name: String) -> Node:
 	return game.room.get_node(^"Actors").find_child(node_name, false, false)
+
+
+# The hero drops from this spot (a few frames, so a jump press cannot start a
+# jump), then jump is held or not, and the hero falls (or rises) for some
+# frames; returns how far down they went then, in pixels.
+func _drop_from(spot: Vector2, frames: int, hold_jump: bool) -> float:
+	game.player.global_position = spot
+	game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	_hold(&"jump", hold_jump)
+	var start := game.player.global_position.y
+	await _frames(frames)
+	return game.player.global_position.y - start
+
+
+# Keeps a gliding hero in the middle of the wind until they are near its top
+# (or a ceiling stops them); true if they got there. Lets go of left and right.
+func _ride_up(draft: Updraft) -> bool:
+	var top_y := draft.global_position.y - draft.size.y + 32.0
+	var last_y := INF
+	var still := 0
+	for _i: int in 400:
+		var y := game.player.global_position.y
+		if y < top_y or still >= 20:
+			break
+		still = still + 1 if absf(y - last_y) < 0.5 else 0
+		last_y = y
+		var x := game.player.global_position.x - draft.global_position.x
+		_hold(&"move_left", x > 8.0)
+		_hold(&"move_right", x < -8.0)
+		await _frames(1)
+	_hold(&"move_left", false)
+	_hold(&"move_right", false)
+	return game.player.global_position.y < top_y + 32.0
+
+
+# Where the hero is, a little above the feet (the middle of the body).
+func _hero_spot() -> Vector2:
+	return game.player.global_position + Vector2(0, -16)
+
+
+# Presses or lets go of an action.
+func _hold(action: StringName, down: bool) -> void:
+	if down:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
 
 
 # Presses Enter until the dialogue box has shown every line and closed.

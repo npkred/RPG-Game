@@ -427,7 +427,8 @@ func _show_fishing() -> void:
 
 # The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,
 # the hero gliding up in its wind with the feather cloak, the cliff top, and
-# the heat over the old mine's lava lifting the hero too.
+# the heat over the old mine's lava and the crystal cave's vent lifting the
+# hero too.
 func _show_cliffs() -> void:
 	await _show_room(BEACH, &"Cliffs", Vector2(3 * 32, 10 * 32), "55_beach_west_gap")
 	await _show_room(CLIFFS, &"Shore", Vector2(28 * 32, 22 * 32), "55b_gull_cliffs")
@@ -455,6 +456,17 @@ func _show_cliffs() -> void:
 	Input.action_press(&"jump")
 	await _frames(30)
 	await _save("55e_mine_heat")
+	Input.action_release(&"jump")
+	# The alien vent on the Crystal Cave's brick shelf, and its piece of heart.
+	await _show_room(CAVE, &"Top", Vector2(34 * 32 + 16, 9 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.player.position = Vector2(34 * 32 + 16, 9 * 32)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	Input.action_press(&"jump")
+	await _frames(40)
+	await _save("55f_cave_vent")
 	Input.action_release(&"jump")
 
 
