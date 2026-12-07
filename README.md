@@ -143,6 +143,16 @@ there so far:
    with a chest of coins on a high ledge and a heart container sealed behind
    cracked rock (one more bomb). Old Nell's lucky shell lies in there too,
    on a plank on the way up: bring it back to her for a potion.
+   Maren the angler, Old Nell's granddaughter, fishes on the beach too and
+   gives you her spare **fishing rod**. Stand by the fishing post at the
+   water's edge and press the sword button to fish (the world waits while you
+   do): wait until the float is pulled under (pressing too soon scares the
+   fish), press to hook the fish, then press three times while the marker
+   running along the bar is in the green part (two misses snap the line).
+   Every fish is worth coins; the fish log counts the kinds you caught.
+   Catch a minnow, a perch, a silver eel and an alien guppy, and the
+   **golden carp** may bite: it pulls hard and is worth 100 coins. Esc puts
+   the rod away.
    A path north, past the ruins, leads to the **Whispering Woods** (top-down,
    optional): a forest with a stream, Rowan the hunter's camp and a grove
    the aliens spoiled, where a chest holds five bombs. Alien burrowers tunnel
@@ -288,6 +298,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
 | The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
+| Fishing (the fish, what each is worth, how often it bites, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). How long a bite takes and how many good pulls land a fish: the constants at the top of `src/ui/fishing/fishing_game.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod) |
 | Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |

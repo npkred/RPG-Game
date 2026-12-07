@@ -36,6 +36,10 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 @export var later_talk: PackedStringArray = PackedStringArray()
 @export var last_if: StringName = &""
 @export var last_talk: PackedStringArray = PackedStringArray()
+## The word in the hint above the head (the button's name comes first).
+@export var prompt_word: String = "TALK"
+## Turns to look at the hero standing near.
+@export var faces_hero: bool = true
 @export_group("Quest")
 ## Talking to this villager sets this flag (for example &"goat_found").
 @export var sets_flag: StringName = &""
@@ -85,9 +89,10 @@ func _process(delta: float) -> void:
 	var near := hero != null and can_talk_with(hero)
 	_prompt.visible = near
 	if near:
-		_prompt.text = "%s: TALK" % Controls.describe_short(&"attack")
+		_prompt.text = "%s: %s" % [Controls.describe_short(&"attack"), prompt_word]
 		# Look towards the hero.
-		_sprite.flip_h = hero.global_position.x < global_position.x - 4.0
+		if faces_hero:
+			_sprite.flip_h = hero.global_position.x < global_position.x - 4.0
 
 
 ## True when the hero is close enough to talk.

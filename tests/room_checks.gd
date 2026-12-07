@@ -291,6 +291,10 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		_check_door(path, node as House)
 	if node is Portal:
 		_check_exit(path, node as Portal, entries)
+	if node is FishingSpot:
+		# Its fishing game remembers every kind of fish caught.
+		for fish: Dictionary in FishingGame.load_fish():
+			flags[StringName(FishingGame.CAUGHT_PREFIX + str(fish.get("id", "")))] = true
 	var villager := node as Villager
 	if villager != null:
 		var who := "%s: villager %s" % [path, villager.name]

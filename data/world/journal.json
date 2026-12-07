@@ -150,6 +150,16 @@
 				{"until": "great_hopper", "text": "A GREAT HOPPER LAIRS IN THE DEN BEHIND THE WELL. JUMP ITS SHOCKWAVES AND BEAT IT."}
 			],
 			"done": "THE GREAT HOPPER IS BEATEN. THE OLD WELL IS QUIET AGAIN."
+		},
+		{
+			"id": "carp",
+			"title": "THE GOLDEN CARP",
+			"known_if": "maren_asked",
+			"steps": [
+				{"until": ["caught_minnow", "caught_perch", "caught_silver_eel", "caught_alien_guppy"], "text": "CATCH A MINNOW, A PERCH, A SILVER EEL AND AN ALIEN GUPPY AT THE SHORE."},
+				{"until": "caught_golden_carp", "text": "NOW THE GOLDEN CARP MAY BITE AT MAREN'S FISHING POST. IT PULLS HARD."}
+			],
+			"done": "YOU CAUGHT THE GOLDEN CARP. MAREN CAN HARDLY BELIEVE IT."
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall"],

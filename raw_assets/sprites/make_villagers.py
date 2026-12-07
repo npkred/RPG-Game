@@ -333,6 +333,12 @@ VILLAGERS = {
         hat_color=(214, 170, 60), beard=(170, 160, 150), hair=(170, 160, 150),
         hair_style="bald", held="lantern", belt=(70, 50, 36), shoulders=24, waist=21,
     ),
+    "angler": dict(
+        skin=(232, 182, 138), shirt=(226, 228, 236), sleeves=(60, 84, 150),
+        legs=(214, 172, 48), shoes=(52, 60, 70), overalls=(226, 184, 52), hat="cap",
+        hat_color=(46, 64, 116), hair=(186, 84, 46), hair_style="bun", blush=True,
+        held="rod", shoulders=21, waist=18,
+    ),
 }
 
 

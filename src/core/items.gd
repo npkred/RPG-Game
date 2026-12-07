@@ -35,6 +35,9 @@ extends RefCounted
 ## - Big bomb bag (at the bottom of the Old Well under the village): the hero
 ##   can carry GameState.BAG_BOMBS bombs instead of GameState.MAX_BOMBS, and
 ##   the bag comes with BOMB_BAG_FILL bombs in it.
+## - Fishing rod (from Maren the angler on the Sunny Shore): the sword button
+##   at a fishing spot starts the fishing mini-game
+##   (src/entities/objects/fishing_spot.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -52,6 +55,7 @@ const WIND_BOOTS := &"wind_boots"
 const LANTERN := &"lantern"
 const QUIVER := &"quiver"
 const BOMB_BAG := &"bomb_bag"
+const FISHING_ROD := &"fishing_rod"
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
 ## ...and the dash is ready again in this part of the usual time.
@@ -79,6 +83,7 @@ const WIND_BOOTS_ICON_PATH := "res://assets/ui/icons/icon_wind_boots.png"
 const LANTERN_ICON_PATH := "res://assets/ui/icons/icon_lantern.png"
 const QUIVER_ICON_PATH := "res://assets/ui/icons/icon_quiver.png"
 const BOMB_BAG_ICON_PATH := "res://assets/ui/icons/icon_bomb_bag.png"
+const FISHING_ROD_ICON_PATH := "res://assets/ui/icons/icon_fishing_rod.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -121,6 +126,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(QUIVER_ICON_PATH) as Texture2D
 		BOMB_BAG:
 			return load(BOMB_BAG_ICON_PATH) as Texture2D
+		FISHING_ROD:
+			return load(FISHING_ROD_ICON_PATH) as Texture2D
 	return null
 
 
@@ -164,6 +171,10 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return (
 				"THE BIG BOMB BAG! YOU CAN CARRY\n%d BOMBS NOW, AND IT HELD %d."
 				% [GameState.BAG_BOMBS, BOMB_BAG_FILL]
+			)
+		FISHING_ROD:
+			return Controls.fill_in(
+				"A FISHING ROD! STAND BY A FISHING\nSPOT AND PRESS {attack} TO FISH."
 			)
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.

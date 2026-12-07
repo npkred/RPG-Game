@@ -204,6 +204,7 @@ func _take_all() -> void:
 	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "11_storehouse")
 	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
 	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
+	await _show_fishing()
 	# Two pieces of heart found: half a heart after the last one in the HUD.
 	GameState.heart_pieces = 2
 	await _show_room(VILLAGE, &"East", Vector2(1150, 470), "35_heart_piece")
@@ -377,6 +378,33 @@ func _show_den() -> void:
 		GameState.restore_full_health()
 		await get_tree().physics_frame
 	await _save("53b_den_angry")
+
+
+# Fishing on the Sunny Shore: Maren and her fishing post, then the fishing
+# game while the golden carp is reeled in, and the carp landed.
+func _show_fishing() -> void:
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _show_room(BEACH, &"North", Vector2(11 * 32 + 16, 14 * 32 + 20), "54_fishing_spot")
+	var spot := _game.room.get_node(^"Actors/FishingSpot") as FishingSpot
+	spot.start_talking()
+	await _frames(10)
+	var fishing := spot.get_game()
+	if fishing == null:
+		return
+	fishing.time_left = 0.0
+	await _frames(3)
+	fishing.fish = FishingGame.load_fish()[5]
+	fishing.press()
+	fishing.pulls = 2
+	fishing.marker = maxf(fishing.zone_start - 0.2, 0.0)
+	await _frames(6)
+	await _save("54b_fishing_reel")
+	fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
+	fishing.press()
+	await _frames(10)
+	await _save("54c_golden_carp")
+	fishing.stop()
+	await get_tree().create_timer(0.2).timeout
 
 
 # Opens the map (or the QUESTS page) from the pause menu, takes a picture,

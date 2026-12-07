@@ -678,6 +678,67 @@ def hop():
     return out
 
 
+def cast():
+    # A fishing line is cast: a thin whoosh as the rod swings, the reel
+    # whirring out, then a small plop as the float lands on the water.
+    out = np.zeros(n_of(0.6))
+    n = n_of(0.22)
+    t = times(n, SR)
+    swish = filtered_noise(n, SR, RNG, 1500, 7000) * np.sin(np.pi * t / 0.22) ** 2
+    place(out, swish * 0.35, 0)
+    whirr = np.zeros(n_of(0.25))
+    for i in range(14):
+        click = filtered_noise(n_of(0.008), SR, RNG, 2500, 8000) * exp_decay(n_of(0.008), SR, 0.002)
+        place(whirr, click * (1.0 - i / 16.0), n_of(i * 0.017))
+    place(out, whirr * 0.3, n_of(0.12))
+    plop = tone("sine", 900, 300, 0.09) * exp_decay(n_of(0.09), SR, 0.03)
+    drip = filtered_noise(n_of(0.12), SR, RNG, 500, 2500) * exp_decay(n_of(0.12), SR, 0.04)
+    place(out, plop * 0.5, n_of(0.42))
+    place(out, drip * 0.25, n_of(0.42))
+    return out
+
+
+def bite():
+    # A fish bites: the float is pulled under with two quick bloops.
+    out = np.zeros(n_of(0.35))
+    for i, f0 in enumerate((420, 560)):
+        n = n_of(0.08)
+        t = times(n, SR)
+        f = f0 * (1.0 + 1.2 * (t / 0.08))
+        phase = 2.0 * np.pi * np.cumsum(f) / SR
+        blob = np.sin(phase) * np.exp(-t / 0.03) * attack_ramp(n, SR, 0.003)
+        place(out, blob * 0.6, n_of(i * 0.11))
+    splash_bit = filtered_noise(n_of(0.1), SR, RNG, 800, 4000) * exp_decay(n_of(0.1), SR, 0.03)
+    place(out, splash_bit * 0.3, n_of(0.11))
+    return out
+
+
+def reel():
+    # One good pull on the line: the reel ratchets round in a few clicks.
+    out = np.zeros(n_of(0.18))
+    for i in range(5):
+        click = filtered_noise(n_of(0.012), SR, RNG, 1800, 6500) * exp_decay(n_of(0.012), SR, 0.003)
+        tick = tone("square", 1400 + 120 * i, 1400 + 120 * i, 0.01, duty=0.3)
+        tick *= exp_decay(n_of(0.01), SR, 0.003)
+        place(out, click * 0.6, n_of(i * 0.026))
+        place(out, tick * 0.15, n_of(i * 0.026))
+    return out
+
+
+def line_snap():
+    # The line snaps: a sharp twang that wobbles down, and the reel spins free.
+    n = n_of(0.5)
+    t = times(n, SR)
+    f = 900.0 * np.exp(-t / 0.25) + 180.0
+    f *= 1.0 + 0.04 * np.sin(2.0 * np.pi * 30.0 * t)
+    phase = 2.0 * np.pi * np.cumsum(f) / SR
+    twang = (np.sin(phase) + 0.4 * np.sin(2.0 * phase) + 0.2 * np.sin(3.0 * phase))
+    out = twang * np.exp(-t / 0.12) * attack_ramp(n, SR, 0.002)
+    snap = filtered_noise(n_of(0.03), SR, RNG, 2000, 9000) * exp_decay(n_of(0.03), SR, 0.006)
+    place(out, snap * 0.8, 0)
+    return out * 0.7
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -735,6 +796,10 @@ SOUNDS = {
     "objects/target_hit": target_hit,
     "objects/spring": spring,
     "enemies/hop": hop,
+    "objects/cast": cast,
+    "objects/bite": bite,
+    "objects/reel": reel,
+    "objects/line_snap": line_snap,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -770,6 +835,10 @@ LEVEL = {
     "objects/target_hit": 0.7,
     "objects/spring": 0.65,
     "enemies/hop": 0.5,
+    "objects/cast": 0.55,
+    "objects/bite": 0.6,
+    "objects/reel": 0.5,
+    "objects/line_snap": 0.6,
 }
 
 

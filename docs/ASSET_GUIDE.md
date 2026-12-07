@@ -320,6 +320,10 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   check reports them as PLACE001). Godot leaves such files out of the exported
   game, so the game would work in the editor and then fail to find the file
   after export. Save the data as `.json` or `.tres` instead.
+- **What lives there now:** `data/world/journal.json` (the quest journal),
+  `data/world/bestiary.json` (the creature book), `data/world/world_map.json`
+  (the map), `data/dialogue/story_intro.json` (the opening story) and
+  `data/items/fish.json` (the fish of the fishing game).
 - **`.csv` files are imported as translation tables.** Godot does that with
   every `.csv` and leaves the file itself out of the exported game, so `.csv`
   is only accepted in `data/localization/`. For a table of numbers, use
@@ -413,6 +417,11 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the cottage shop table, and in the HUD once bought |
 | `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
+| `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
+| `ui/menus/fishing_fish.png` (6 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp) | the same script | the catch shown in the fishing game, in the order of `data/items/fish.json` |
+| `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
+| `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
+| `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on the Sunny Shore |
 | `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
@@ -512,7 +521,8 @@ Rules that keep rooms working:
   fly at the hero's front), `lucky_charm` (foes, plants and pots leave
   hearts twice as often), `wind_boots` (the hero runs faster and can dash
   again sooner), `lantern` (the hero sees further in dark rooms and can
-  light braziers); **Amount** says how many
+  light braziers), `fishing_rod` (the sword button at a fishing spot starts
+  the fishing game); **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
@@ -592,6 +602,19 @@ range is won for good, and the hero gets the **Reward Item** (an id from
 `src/core/items.gd`). When time runs out every target stands up again. The
 game tests check that a range has an id, targets clear of walls and a
 reward the game knows.
+
+**Fishing spots.** Maren's post on the Sunny Shore shows how. Put a
+**fishing spot** (`src/entities/objects/fishing_spot.tscn`) in `Actors` at
+the water's edge (its position is the foot of the post; the ripples hang
+below it, over the water). It works like a villager: next to it a hint says
+FISH, and the sword button opens the fishing game
+(`src/ui/fishing/fishing_game.tscn`) once the hero has the `fishing_rod`.
+Without the rod it shows its **Talk** lines instead (say there that a rod is
+needed). The fish, what each is worth, how often it bites and how hard it
+pulls are in `data/items/fish.json`. Every kind caught sets the flag
+`caught_` and its id (`caught_perch` ...), which villagers and the quest
+journal can use. The game tests check the whole game: the rod, a bite, a
+miss, landing a fish, a snapped line and the golden carp.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**
@@ -679,6 +702,7 @@ bottom middle. The base game's villagers were drawn by
 | `fisher.png` | Old Nell (Sunny Shore) |
 | `hunter.png` | Rowan the hunter (Whispering Woods) |
 | `miner.png` | Doran the miner (village) |
+| `angler.png` | Maren the angler, who gives the fishing rod (Sunny Shore) |
 | `goat.png` | Bessie, Farmer Bram's goat (Corrupted Fields, then back on the farm) |
 
 **Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
@@ -696,6 +720,9 @@ node's position is their feet) and fill in the Inspector:
   done (`horned_brute`, `village_storehouse_door` ...), the villager says
   Later Talk instead of Talk.
 - **Last If** and **Last Talk:** the same, and they win over Later Talk.
+- **Prompt Word:** the word in the hint above the head (TALK; the fishing
+  post says FISH). **Faces Hero:** turns the picture to look at the hero
+  standing near (off for things that are not people).
 
 **Small quests** use the **Quest** group in the Inspector. Bessie the goat is
 the example: Farmer Bram asks you to find her; talking to her in the fields
