@@ -8,6 +8,10 @@ extends CanvasLayer
 ## get a glowing mark: the arrow keys pick one and Enter (or a click on it)
 ## travels there, unless a boss is fighting in the room.
 ##
+## A gold diamond marks the place where the main quest goes on, and a small
+## dot each place where another quest the hero knows about goes on (the
+## "where" of each step in data/world/journal.json).
+##
 ## The places, where they sit and the ways between them are in
 ## data/world/world_map.json. Put every new room there too: the game tests
 ## check that each room is on the map. Esc, the pause button or a click
@@ -34,6 +38,8 @@ const FRAME_COLOR := Color(1, 1, 1, 0.55)
 const HERE_FRAME_COLOR := Color(1.0, 0.99, 0.3)
 const NAME_COLOR := Color(0.9, 0.9, 1.0)
 const STONE_COLOR := Waystone.GLOW_COLOR
+const GOAL_COLOR := Color(1.0, 0.8, 0.2)
+const SIDE_GOAL_COLOR := Color(0.85, 0.85, 1.0)
 const TRAVEL_HELP := "ARROWS: PICK A WAYSTONE  ENTER: GO  ESC: BACK"
 const BOSS_HELP := "NO TRAVEL WHILE A BOSS FIGHTS  ESC: BACK"
 
@@ -48,6 +54,8 @@ var _age: float = 0.0
 ## travel is not possible now).
 var _targets: Array[String] = []
 var _selected: String = ""
+## Place id -> "main" or "side": the places marked as where a quest goes on.
+var _goal_marks: Dictionary[String, String] = {}
 
 @onready var _canvas: Node2D = $Canvas
 @onready var _summary: PixelText = $Summary
@@ -74,6 +82,7 @@ func _ready() -> void:
 		% [found, _places.size(), PlayStats.time_text(GameState.play_time)]
 	)
 	_find_targets()
+	_find_goal_marks()
 	_canvas.draw.connect(_draw_map)
 
 
@@ -153,6 +162,12 @@ func travel() -> void:
 
 
 ## True when the map shows the place as visited.
+## The places marked as where a quest goes on: place id -> "main" (the main
+## quest) or "side" (any other quest).
+func goal_marks() -> Dictionary[String, String]:
+	return _goal_marks.duplicate()
+
+
 func is_shown(place_id: String) -> bool:
 	return _shown.get(place_id, "") == "seen"
 
@@ -234,6 +249,17 @@ func _find_targets() -> void:
 
 
 # Picks the nearest waystone place in a direction on the map.
+# Only places on the map get a mark; the main quest wins over the others.
+func _find_goal_marks() -> void:
+	var goals := Journal.goals()
+	for quest: String in goals:
+		var id := goals[quest]
+		if not _shown.has(id):
+			continue
+		if quest == "main" or not _goal_marks.has(id):
+			_goal_marks[id] = "main" if quest == "main" else "side"
+
+
 func _move_selection(direction: Vector2) -> void:
 	var from := _cell_of(_selected)
 	var best := ""
@@ -310,6 +336,21 @@ func _draw_map() -> void:
 	# A small glowing stone on each place with an awake waystone, and a frame
 	# round the one picked for travel.
 	var pulse := 0.5 + 0.5 * sin(_age * 6.0)
+	for id: String in _goal_marks:
+		var spot := _centre_of(id) + Vector2(BOX.x / 2.0 - 5.0, 0.0)
+		if _goal_marks[id] == "main":
+			var size := 3.0 + pulse
+			var diamond := PackedVector2Array(
+				[
+					spot + Vector2(0, -size),
+					spot + Vector2(size, 0),
+					spot + Vector2(0, size),
+					spot + Vector2(-size, 0),
+				]
+			)
+			_canvas.draw_colored_polygon(diamond, GOAL_COLOR)
+		else:
+			_canvas.draw_rect(Rect2(spot - Vector2(1, 1), Vector2(2, 2)), SIDE_GOAL_COLOR)
 	for id: String in _targets:
 		var left := _centre_of(id) + Vector2(-BOX.x / 2.0 + 3.0, -3.0)
 		_canvas.draw_rect(Rect2(left, Vector2(3, 6)), STONE_COLOR)

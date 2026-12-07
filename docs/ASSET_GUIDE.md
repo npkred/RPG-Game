@@ -921,6 +921,11 @@ a list of `steps` and a `done` text:
   flag, or a list of them in square brackets (`["fields_crystal_top",
   "fields_crystal_bottom"]`): the step is done once all of them have
   happened.
+- A step's `where` is the `id` of a place in `data/world/world_map.json`
+  (`village`, `cave`, `shore` ...) where that step happens. The map in the
+  pause menu marks it: a gold diamond for the main quest, a small dot for
+  the others. Leave it out for no mark. A room "inside" another place on
+  the map (the Old Well is inside `village`) uses that place.
 - `done` is shown once every step is done.
 
 A flag is the **id** of something that happened: a chest's Chest Id, a

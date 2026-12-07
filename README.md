@@ -68,7 +68,9 @@ CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE (switch it
 off if the shaking of bomb blasts and boss landings bothers you), CONTROLS and
 SAVE AND QUIT. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
-yet, a blinking frame round the place you are in, and the time played.
+yet, a blinking frame round the place you are in, and the time played. A
+gold diamond marks the place where the main quest goes on, and a small dot
+each place where another quest you know of goes on.
 **Waystones**, old standing stones with a carved rune, stand in the village,
 the fields, on the shore, in the woods and in the Hollow: walk up to one to
 wake it. The map then marks every waystone you have woken; pick one with the

@@ -97,6 +97,9 @@ func check_journal() -> void:
 	for value: Variant in items.values():
 		if value is StringName:
 			known[value] = true
+	var places: Array[String] = []
+	for place: Dictionary in WorldMap.load_data().get("places", []):
+		places.append(str(place.get("id", "")))
 	var data := Journal.load_data()
 	var quests: Array = data.get("quests", [])
 	_check(not quests.is_empty(), "journal.json: has quests")
@@ -109,6 +112,8 @@ func check_journal() -> void:
 		_check(not steps.is_empty(), what + " has steps")
 		for step: Dictionary in steps:
 			_check_journal_text(what, str(step.get("text", "")))
+			var where := str(step.get("where", ""))
+			_check(where == "" or places.has(where), "%s: no place %s on the map" % [what, where])
 			var until: Variant = step.get("until", "")
 			_check(str(until) != "" and str(until) != "[]", what + ": every step has an until")
 			if until is Array:

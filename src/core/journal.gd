@@ -28,7 +28,7 @@ static func has_happened(id: String) -> bool:
 
 
 ## The quests the hero knows about, the unfinished ones first, each as
-## {"id", "title", "text", "done"}.
+## {"id", "title", "text", "done", "where"}.
 static func entries() -> Array[Dictionary]:
 	var shown: Array[Dictionary] = []
 	var finished: Array[Dictionary] = []
@@ -49,11 +49,13 @@ static func entries() -> Array[Dictionary]:
 static func entry_for(quest: Dictionary) -> Dictionary:
 	var known := has_happened(str(quest.get("known_if", "")))
 	var text := ""
+	var where := ""
 	for step: Dictionary in quest.get("steps", []):
 		if all_happened(step.get("until", "")):
 			known = true
 		elif text == "":
 			text = str(step.get("text", ""))
+			where = str(step.get("where", ""))
 	if not known:
 		return {}
 	var done := text == ""
@@ -64,7 +66,20 @@ static func entry_for(quest: Dictionary) -> Dictionary:
 		"title": str(quest.get("title", "")),
 		"text": text,
 		"done": done,
+		"where": where,
 	}
+
+
+## Where each quest the hero knows about goes on: the quest's id, then the id
+## of the place on the map (data/world/world_map.json) of its next step. Only
+## unfinished quests whose next step names a place.
+static func goals() -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = {}
+	for quest: Dictionary in load_data().get("quests", []):
+		var entry := entry_for(quest)
+		if not entry.is_empty() and str(entry["where"]) != "":
+			found[str(entry["id"])] = str(entry["where"])
+	return found
 
 
 ## True when the id, or every id of a list, has happened.

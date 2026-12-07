@@ -1,18 +1,18 @@
 {
-	"_help": "The QUESTS page of the pause menu. Each quest is shown once its known_if has happened (empty: from the start) or any of its steps is done. It shows the text of the first step whose until has not happened yet, and done once every step is done. known_if and until name an item id (sword, bow ...) or a flag: the id of a chest, crystal, gate, cracked wall, boss, socket or gift, a villager's Sets Flag, a quest item's Item Flag, or visited_ and the room's file name. until can also be a list: done once all of them have happened. Keep each text short: it must fit in two lines of 46 letters. secrets and heart_pieces are the ids counted at the bottom of the page and on the victory screen. hints are what Orla the seer (src/entities/npcs/fortune_teller.gd) sells, easiest first: one for every secret and piece of heart; write {jump}, {attack} ... to name buttons. The game tests check every id.",
+	"_help": "The QUESTS page of the pause menu. Each quest is shown once its known_if has happened (empty: from the start) or any of its steps is done. It shows the text of the first step whose until has not happened yet, and done once every step is done. known_if and until name an item id (sword, bow ...) or a flag: the id of a chest, crystal, gate, cracked wall, boss, socket or gift, a villager's Sets Flag, a quest item's Item Flag, or visited_ and the room's file name. until can also be a list: done once all of them have happened. Keep each text short: it must fit in two lines of 46 letters. where is the id of the place in data/world/world_map.json where that step happens: the map marks it (gold for the main quest, a dot for the others). secrets and heart_pieces are the ids counted at the bottom of the page and on the victory screen. hints are what Orla the seer (src/entities/npcs/fortune_teller.gd) sells, easiest first: one for every secret and piece of heart; write {jump}, {attack} ... to name buttons. The game tests check every id.",
 	"quests": [
 		{
 			"id": "main",
 			"title": "SAVE THE KINGDOM",
 			"known_if": "",
 			"steps": [
-				{"until": "sword", "text": "FIND A WEAPON. ELDER WREN SAYS AN OLD BLADE RESTS IN THE STONE RUINS NORTH OF THE VILLAGE."},
-				{"until": "bow", "text": "PINK CRYSTALS BLOCK THE ROAD EAST. A BOW LIES DEEP IN THE CAVE NORTH OF THE FIELDS."},
-				{"until": ["fields_crystal_top", "fields_crystal_bottom"], "text": "SHOOT BOTH PINK CRYSTALS IN THE FIELDS WITH ARROWS TO OPEN THE ROAD EAST."},
-				{"until": "horned_brute", "text": "SOMETHING BIG GUARDS THE ALIEN LAIR EAST OF THE FIELDS. BEAT IT."},
-				{"until": "visited_dungeon_02_mothership_top", "text": "A PORTAL TORE OPEN IN THE LAIR. STEP THROUGH IT."},
-				{"until": "ship_gate", "text": "AN ENERGY GATE BARS THE WAY NORTH. BREAK THE TWO POWER CRYSTALS THAT FEED IT."},
-				{"until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."}
+				{"where": "village", "until": "sword", "text": "FIND A WEAPON. ELDER WREN SAYS AN OLD BLADE RESTS IN THE STONE RUINS NORTH OF THE VILLAGE."},
+				{"where": "cave", "until": "bow", "text": "PINK CRYSTALS BLOCK THE ROAD EAST. A BOW LIES DEEP IN THE CAVE NORTH OF THE FIELDS."},
+				{"where": "fields", "until": ["fields_crystal_top", "fields_crystal_bottom"], "text": "SHOOT BOTH PINK CRYSTALS IN THE FIELDS WITH ARROWS TO OPEN THE ROAD EAST."},
+				{"where": "lair", "until": "horned_brute", "text": "SOMETHING BIG GUARDS THE ALIEN LAIR EAST OF THE FIELDS. BEAT IT."},
+				{"where": "lair", "until": "visited_dungeon_02_mothership_top", "text": "A PORTAL TORE OPEN IN THE LAIR. STEP THROUGH IT."},
+				{"where": "ship", "until": "ship_gate", "text": "AN ENERGY GATE BARS THE WAY NORTH. BREAK THE TWO POWER CRYSTALS THAT FEED IT."},
+				{"where": "core", "until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."}
 			],
 			"done": "THE OVERMIND IS DESTROYED. THE KINGDOM IS SAFE AGAIN."
 		},
@@ -21,8 +21,8 @@
 			"title": "BRAM'S LOST GOAT",
 			"known_if": "goat_asked",
 			"steps": [
-				{"until": "goat_found", "text": "FARMER BRAM'S GOAT BESSIE RAN EAST INTO THE FIELDS. SHE WEARS A RED COLLAR WITH A BELL."},
-				{"until": "farmer_goat_reward", "text": "BESSIE TROTTED HOME TO THE VILLAGE. FARMER BRAM PROMISED A REWARD."}
+				{"where": "fields", "until": "goat_found", "text": "FARMER BRAM'S GOAT BESSIE RAN EAST INTO THE FIELDS. SHE WEARS A RED COLLAR WITH A BELL."},
+				{"where": "village", "until": "farmer_goat_reward", "text": "BESSIE TROTTED HOME TO THE VILLAGE. FARMER BRAM PROMISED A REWARD."}
 			],
 			"done": "BESSIE IS HOME AGAIN, AND BRAM PAID YOU 50 COINS."
 		},
@@ -31,9 +31,9 @@
 			"title": "NELL'S LUCKY SHELL",
 			"known_if": "shell_asked",
 			"steps": [
-				{"until": "beach_cliff_wall", "text": "OLD NELL'S PINK SHELL SLIPPED THROUGH A CRACK IN THE CLIFF ON SUNNY SHORE."},
-				{"until": "lucky_shell_found", "text": "THE CLIFF IS OPEN. LOOK FOR NELL'S PINK SHELL IN THE GROTTO BEHIND IT."},
-				{"until": "nell_shell_reward", "text": "YOU FOUND THE LUCKY SHELL. BRING IT BACK TO OLD NELL ON SUNNY SHORE."}
+				{"where": "shore", "until": "beach_cliff_wall", "text": "OLD NELL'S PINK SHELL SLIPPED THROUGH A CRACK IN THE CLIFF ON SUNNY SHORE."},
+				{"where": "grotto", "until": "lucky_shell_found", "text": "THE CLIFF IS OPEN. LOOK FOR NELL'S PINK SHELL IN THE GROTTO BEHIND IT."},
+				{"where": "shore", "until": "nell_shell_reward", "text": "YOU FOUND THE LUCKY SHELL. BRING IT BACK TO OLD NELL ON SUNNY SHORE."}
 			],
 			"done": "NELL HAS HER LUCKY SHELL BACK, AND YOU HAVE HER SEAWEED POTION."
 		},
@@ -42,8 +42,8 @@
 			"title": "ROWAN'S HUNT",
 			"known_if": "woods_hunt_asked",
 			"steps": [
-				{"until": "woods_cleared", "text": "BURROWERS INFEST THE WHISPERING WOODS. BEAT EVERY CREATURE THERE IN ONE VISIT."},
-				{"until": "rowan_reward", "text": "THE WOODS ARE QUIET. TAKE THE NEWS BACK TO ROWAN'S CAMP."}
+				{"where": "woods", "until": "woods_cleared", "text": "BURROWERS INFEST THE WHISPERING WOODS. BEAT EVERY CREATURE THERE IN ONE VISIT."},
+				{"where": "woods", "until": "rowan_reward", "text": "THE WOODS ARE QUIET. TAKE THE NEWS BACK TO ROWAN'S CAMP."}
 			],
 			"done": "ROWAN GAVE YOU STEEL ARROWHEADS: YOUR ARROWS HIT TWICE AS HARD."
 		},
@@ -52,7 +52,7 @@
 			"title": "THE BURROWER QUEEN",
 			"known_if": "rowan_reward",
 			"steps": [
-				{"until": "burrower_queen", "text": "THE DIGGING COMES FROM THE HOLLOW NORTH OF THE WOODS. FIND THEIR QUEEN AND END HER."}
+				{"where": "hollow", "until": "burrower_queen", "text": "THE DIGGING COMES FROM THE HOLLOW NORTH OF THE WOODS. FIND THEIR QUEEN AND END HER."}
 			],
 			"done": "THE BURROWER QUEEN IS GONE. THE WOODS CAN REST AT LAST."
 		},
@@ -62,14 +62,17 @@
 			"known_if": "doran_asked",
 			"steps": [
 				{
+					"where": "hollow",
 					"until": "burrower_queen",
 					"text": "DORAN LEFT HIS PICKAXE IN THE OLD MINE. THE BURROWER QUEEN'S SEAL BARS THE WAY."
 				},
 				{
+					"where": "mine",
 					"until": "pickaxe_found",
 					"text": "DORAN, THE OLD MINER IN THE VILLAGE, LEFT HIS PICKAXE IN THE OLD MINE EAST OF THE HOLLOW."
 				},
 				{
+					"where": "village",
 					"until": "doran_reward",
 					"text": "YOU FOUND THE PICKAXE. BRING IT BACK TO DORAN IN THE VILLAGE."
 				}
@@ -82,14 +85,17 @@
 			"known_if": "visited_dungeon_05_crypt_top",
 			"steps": [
 				{
+					"where": "village",
 					"until": "lantern",
 					"text": "THE CRYPT UNDER THE SHRINE IS PITCH DARK. THE COTTAGE SELLS A LANTERN."
 				},
 				{
+					"where": "crypt",
 					"until": ["crypt_brazier_nw", "crypt_brazier_ne", "crypt_brazier_sw", "crypt_brazier_se"],
 					"text": "LIGHT THE FOUR OLD BRAZIERS IN THE CORNERS OF THE CRYPT TO BREAK ITS SEAL."
 				},
 				{
+					"where": "crypt",
 					"until": "crypt_heart",
 					"text": "THE CRYPT SEAL IS BROKEN. OPEN THE CHEST IN THE SANCTUM BEHIND IT."
 				}
@@ -102,10 +108,12 @@
 			"known_if": "visited_dungeon_04_hatchery_top",
 			"steps": [
 				{
+					"where": "hatchery",
 					"until": "hatchery_cleared",
 					"text": "EGGS FILL THE HATCHERY EAST OF THE LAIR. SMASH EVERY EGG AND BEAT ITS BROOD."
 				},
 				{
+					"where": "hatchery",
 					"until": "hatchery_boots",
 					"text": "THE HATCHERY IS SILENT. OPEN THE CHEST IN ITS BACK CHAMBER."
 				}
@@ -117,8 +125,8 @@
 			"title": "THE FORGOTTEN SHRINE",
 			"known_if": "visited_shrine_top",
 			"steps": [
-				{"until": "shrine_seal", "text": "AN OLD SEAL GUARDS THE SHRINE. PUSH EACH SANDSTONE BLOCK INTO A SOCKET IN THE FLOOR."},
-				{"until": "shrine_heart", "text": "THE SEAL IS BROKEN. OPEN THE CHEST BEHIND IT."}
+				{"where": "shrine", "until": "shrine_seal", "text": "AN OLD SEAL GUARDS THE SHRINE. PUSH EACH SANDSTONE BLOCK INTO A SOCKET IN THE FLOOR."},
+				{"where": "shrine", "until": "shrine_heart", "text": "THE SEAL IS BROKEN. OPEN THE CHEST BEHIND IT."}
 			],
 			"done": "THE SHRINE'S TREASURE, A HEART CONTAINER, IS YOURS."
 		},
@@ -127,8 +135,8 @@
 			"title": "THE PROVING RING",
 			"known_if": "visited_ring_top",
 			"steps": [
-				{"until": "ring_trial", "text": "STRIKE THE GONG IN THE PROVING RING, THEN BEAT ALL THREE WAVES OF FOES."},
-				{"until": "ring_piece", "text": "THE TRIAL IS WON! TAKE THE PRIZE BEHIND THE GATE IN THE NORTH WALL."}
+				{"where": "ring", "until": "ring_trial", "text": "STRIKE THE GONG IN THE PROVING RING, THEN BEAT ALL THREE WAVES OF FOES."},
+				{"where": "ring", "until": "ring_piece", "text": "THE TRIAL IS WON! TAKE THE PRIZE BEHIND THE GATE IN THE NORTH WALL."}
 			],
 			"done": "YOU WON THE TRIAL OF THE PROVING RING AND ITS PRIZE."
 		},
@@ -137,7 +145,7 @@
 			"title": "ROWAN'S ARCHERY RANGE",
 			"known_if": "woods_hunt_asked",
 			"steps": [
-				{"until": "woods_range", "text": "HIT ALL EIGHT TARGETS BY ROWAN'S CAMP WITH ARROWS WITHIN 40 SECONDS."}
+				{"where": "woods", "until": "woods_range", "text": "HIT ALL EIGHT TARGETS BY ROWAN'S CAMP WITH ARROWS WITHIN 40 SECONDS."}
 			],
 			"done": "ROWAN'S QUIVER IS YOURS: THREE ARROWS AT ONCE."
 		},
@@ -146,8 +154,8 @@
 			"title": "THE CROAKING WELL",
 			"known_if": "visited_cave_04_well_side",
 			"steps": [
-				{"until": "den_wall", "text": "A DEEP CROAKING COMES FROM BEHIND A CRACKED WALL AT THE FOOT OF THE OLD WELL."},
-				{"until": "great_hopper", "text": "A GREAT HOPPER LAIRS IN THE DEN BEHIND THE WELL. JUMP ITS SHOCKWAVES AND BEAT IT."}
+				{"where": "village", "until": "den_wall", "text": "A DEEP CROAKING COMES FROM BEHIND A CRACKED WALL AT THE FOOT OF THE OLD WELL."},
+				{"where": "village", "until": "great_hopper", "text": "A GREAT HOPPER LAIRS IN THE DEN BEHIND THE WELL. JUMP ITS SHOCKWAVES AND BEAT IT."}
 			],
 			"done": "THE GREAT HOPPER IS BEATEN. THE OLD WELL IS QUIET AGAIN."
 		},
@@ -156,8 +164,8 @@
 			"title": "THE GOLDEN CARP",
 			"known_if": "maren_asked",
 			"steps": [
-				{"until": ["caught_minnow", "caught_perch", "caught_silver_eel", "caught_alien_guppy"], "text": "CATCH A MINNOW, A PERCH, A SILVER EEL AND AN ALIEN GUPPY AT THE SHORE."},
-				{"until": "caught_golden_carp", "text": "NOW THE GOLDEN CARP MAY BITE AT MAREN'S FISHING POST. IT PULLS HARD."}
+				{"where": "shore", "until": ["caught_minnow", "caught_perch", "caught_silver_eel", "caught_alien_guppy"], "text": "CATCH A MINNOW, A PERCH, A SILVER EEL AND AN ALIEN GUPPY AT THE SHORE."},
+				{"where": "shore", "until": "caught_golden_carp", "text": "NOW THE GOLDEN CARP MAY BITE AT MAREN'S FISHING POST. IT PULLS HARD."}
 			],
 			"done": "YOU CAUGHT THE GOLDEN CARP. MAREN CAN HARDLY BELIEVE IT."
 		},
@@ -166,8 +174,8 @@
 			"title": "THE GULL CLIFFS",
 			"known_if": "visited_gull_cliffs_side",
 			"steps": [
-				{"until": "feather_cloak", "text": "CLIMB THE LEDGES ABOVE THE SHORE TO THE GULLS' NEST ON THE HIGH OUTCROP."},
-				{"until": "cliffs_heart", "text": "GLIDE INTO THE WIND OVER THE ALIEN VENT, RIDE IT UP, THEN GLIDE ONTO THE WEST CLIFF TOP."}
+				{"where": "shore", "until": "feather_cloak", "text": "CLIMB THE LEDGES ABOVE THE SHORE TO THE GULLS' NEST ON THE HIGH OUTCROP."},
+				{"where": "shore", "until": "cliffs_heart", "text": "GLIDE INTO THE WIND OVER THE ALIEN VENT, RIDE IT UP, THEN GLIDE ONTO THE WEST CLIFF TOP."}
 			],
 			"done": "YOU RODE THE WIND TO THE TOP OF THE GULL CLIFFS."
 		}

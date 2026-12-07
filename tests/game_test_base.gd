@@ -538,8 +538,10 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	var titles := _journal_texts("title")
 	_check(titles == ["SAVE THE KINGDOM"], "a new journal holds only the main quest")
 	_check(_journal_texts("text")[0].contains("WEAPON"), "the journal first asks for a weapon")
+	_check(Journal.goals() == {"main": "village"}, "the main quest goes on in the village")
 	GameState.set_flag(&"goat_asked")
 	_check(_journal_texts("title").has("BRAM'S LOST GOAT"), "Bram's goat is in the journal")
+	_check(Journal.goals().get("goat", "") == "fields", "Bram's goat is in the fields")
 	GameState.set_flag(&"goat_found")
 	_check(_journal_texts("text")[1].contains("HOME"), "the goat quest moves on")
 	GameState.set_flag(&"farmer_goat_reward")
@@ -547,6 +549,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	GameState.items[Items.BOW] = true
 	GameState.set_flag(&"fields_crystal_top")
 	_check(_journal_texts("text")[0].contains("BOTH"), "one crystal is not enough")
+	_check(Journal.goals().get("main", "") == "fields", "the crystals are in the fields")
 	GameState.set_flag(&"shrine_seal")
 	var last: Dictionary = Journal.entries().back()
 	_check(last["done"] == true, "a finished quest goes to the end of the journal")

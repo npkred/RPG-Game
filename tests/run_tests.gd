@@ -796,6 +796,7 @@ func test_pause_stops_the_world() -> void:
 	# The map shows the village, where the hero is, and a ? for the fields.
 	var world_map := pause_menu.open_map()
 	_check(world_map.current_place() == "village", "the map marks the village as here")
+	_check(world_map.goal_marks() == {"village": "main"}, "the map marks the main quest's place")
 	_check(world_map.is_shown("village"), "the map shows the village as visited")
 	_check(world_map.is_unknown("fields"), "the map shows a ? for the fields")
 	_check(not world_map.is_unknown("grotto"), "the map keeps the secret grotto hidden")
