@@ -3,7 +3,8 @@ extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls, energy gates and pieces of heart set up. Used by tests/run_tests.gd.
+## walls, energy gates, pieces of heart and push-block puzzles set up. Used
+## by tests/run_tests.gd.
 
 ## What is wrong, one line each. Empty when every room checked is fine.
 var failures: Array[String] = []
@@ -32,9 +33,34 @@ func check_room(path: String) -> void:
 		_check(room_exit != null, "%s: %s under Exits must use room_exit.gd" % [path, node.name])
 		if room_exit != null:
 			_check_exit(path, room_exit, entries)
-	for node: Node in room.get_node(^"Actors").get_children():
+	var actors := room.get_node(^"Actors").get_children()
+	for node: Node in actors:
 		_check_actor(path, node, tiles, entries)
+		_check_puzzle_piece(path, node, tiles)
+	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
+	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
+	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
 	room.free()
+
+
+# Stones and sockets stand on the tile grid, clear of walls, with ids.
+func _check_puzzle_piece(path: String, node: Node, tiles: TileMapLayer) -> void:
+	var block := node as PushBlock
+	if block != null:
+		var what := "%s: stone %s" % [path, block.name]
+		_check(block.block_id != &"", what + " has a Block Id")
+		_check(_on_grid(block.position - Vector2(16, 16)), what + " stands in the middle of a tile")
+		_check(not is_solid(tiles, block.position), what + " is inside a wall")
+	var socket := node as BlockSocket
+	if socket != null:
+		var what := "%s: socket %s" % [path, socket.name]
+		_check(socket.socket_id != &"", what + " has a Socket Id")
+		_check(_on_grid(socket.position - Vector2(16, 0)), what + " sits at the top of a tile")
+		_check(not is_solid(tiles, socket.position + Vector2(0, 16)), what + " is inside a wall")
+
+
+static func _on_grid(point: Vector2) -> bool:
+	return is_zero_approx(fposmod(point.x, 32.0)) and is_zero_approx(fposmod(point.y, 32.0))
 
 
 ## True when the tile under point (in room pixels) has a collision shape.

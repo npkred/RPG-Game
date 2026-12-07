@@ -22,6 +22,7 @@ const BEACH := "res://src/world/overworld/beach_top.tscn"
 const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
 const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
 const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
+const SHRINE := "res://src/world/overworld/shrine_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -85,6 +86,14 @@ func _take_all() -> void:
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
 	await _show_map("08b_map_early")
+	await _show_room(SHRINE, &"North", Vector2(352, 190), "38_shrine")
+	# The puzzle solved: every stone in its socket and the seal gone.
+	for id: StringName in [&"west", &"east", &"gate"]:
+		GameState.set_flag(StringName("shrine_socket_" + id))
+	for id: StringName in [&"west", &"east", &"middle"]:
+		GameState.set_flag(StringName("shrine_block_" + id))
+	GameState.set_flag(&"shrine_seal")
+	await _show_room(SHRINE, &"North", Vector2(352, 360), "38b_shrine_solved")
 	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)

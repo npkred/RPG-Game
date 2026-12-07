@@ -14,10 +14,10 @@ signal closed
 
 const MAP_DATA := "res://data/world/world_map.json"
 ## Distance between two places on the map, and the size of a box.
-const CELL := Vector2(84, 30)
+const CELL := Vector2(84, 26)
 const BOX := Vector2(68, 16)
 ## The middle of the map is drawn here.
-const MAP_CENTRE := Vector2(160, 88)
+const MAP_CENTRE := Vector2(160, 86)
 const BOX_COLOR := Color(0.18, 0.12, 0.3)
 const HERE_COLOR := Color(0.5, 0.2, 0.45)
 const UNKNOWN_COLOR := Color(0.1, 0.08, 0.16)

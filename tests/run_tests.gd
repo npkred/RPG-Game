@@ -23,8 +23,9 @@ const BEACH := "res://src/world/overworld/beach_top.tscn"
 const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
 const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
 const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
+const SHRINE := "res://src/world/overworld/shrine_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
-const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH, GROTTO, SHIP, CORE]
+const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH, GROTTO, SHIP, CORE, SHRINE]
 const ACTIONS := [
 	&"move_left",
 	&"move_right",
@@ -681,6 +682,7 @@ func test_crystals_and_cracked_walls() -> void:
 	if inside:
 		var rock := _find_actor("CrackedWall") as CrackedWall
 		_check(rock != null and rock.picture != null, "the grotto hides its treasure behind rock")
+	await _check_shrine_puzzle(SHRINE)
 
 
 func test_cave_has_gravity_and_jumping() -> void:

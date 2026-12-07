@@ -482,6 +482,35 @@ def pot_break():
     return out
 
 
+def block_push():
+    # A heavy stone block grinding over stone: low rumbling noise that
+    # swells and fades, with a few gritty ticks.
+    n = n_of(0.3)
+    t = times(n, SR)
+    swell = np.sin(np.pi * np.clip(t / 0.3, 0, 1)) ** 0.7
+    rumble = filtered_noise(n, SR, RNG, 60, 500) * swell
+    grit = filtered_noise(n, SR, RNG, 1500, 4000) * swell * 0.25
+    out = rumble * 0.8 + grit
+    for _ in range(5):
+        tick = noise(0.015, 2000, 6000) * exp_decay(n_of(0.015), SR, 0.004)
+        place(out, tick * 0.3, n_of(RNG.uniform(0.03, 0.25)))
+    return out
+
+
+def block_lock():
+    # The block drops into its socket: a deep thud, then a soft rising chime.
+    out = np.zeros(n_of(0.7))
+    thud = tone("sine", 140, 55, 0.18) * exp_decay(n_of(0.18), SR, 0.05)
+    place(out, thud * 0.9, 0)
+    dust = noise(0.1, 200, 1500) * exp_decay(n_of(0.1), SR, 0.03)
+    place(out, dust * 0.4, 0)
+    for i, name in enumerate(("E5", "B5")):
+        n = n_of(0.35)
+        ping = wave("sine", np.full(n, freq(midi(name))), SR) * exp_decay(n, SR, 0.1)
+        place(out, ping * attack_ramp(n, SR, 0.004) * 0.3, n_of(0.12 + i * 0.09))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -525,6 +554,8 @@ SOUNDS = {
     "weapons/sword_spin": sword_spin,
     "environment/grass_cut": grass_cut,
     "objects/pot_break": pot_break,
+    "objects/block_push": block_push,
+    "objects/block_lock": block_lock,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -546,6 +577,8 @@ LEVEL = {
     "weapons/sword_spin": 0.8,
     "environment/grass_cut": 0.6,
     "objects/pot_break": 0.7,
+    "objects/block_push": 0.6,
+    "objects/block_lock": 0.8,
 }
 
 

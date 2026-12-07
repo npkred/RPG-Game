@@ -23,6 +23,7 @@ Contents:
 14. [Villagers](#14-villagers)
 15. [Bombs and cracked walls](#15-bombs-and-cracked-walls)
 16. [Portals and energy gates](#16-portals-and-energy-gates)
+17. [Push-block puzzles](#17-push-block-puzzles)
 
 ## 1. Where does my file go?
 
@@ -381,6 +382,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/alien_sentry.png` (2 frames of 32 x 40: watching, about to fire) | the same script | the alien sentry, a gun turret on the mothership |
 | `sprites/enemies/alien_guard.png` (2 frames of 54 x 64: two steps of its walk) | drawn for the game by `raw_assets/sprites/make_guard_art.py` | the alien guard. Its energy shield is drawn by `alien_guard.gd`, not a picture |
 | `sprites/objects/pot.png`, `alien_canister.png` (28 x 30) | drawn for the game by `raw_assets/sprites/make_pot_art.py` | a breakable clay pot, and the alien canister used on the mothership (a Pot with this Picture) |
+| `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 
@@ -497,7 +499,9 @@ back. Put it on the map: open `data/world/world_map.json` in a text editor
 and add a place for it under `places` (an `id`, a short `name` in capitals,
 its grid position `x` to the right and `y` down, and its `room` path), plus a
 line under `paths` for each way to a neighbour (`"a"` and `"b"` are the two
-ids). A house or other room inside a place goes under `inside` instead, with
+ids). The map has room for four columns and five rows (`y` from -2 to 2
+today); keep new places inside that, or the boxes run into the text under
+the map. A house or other room inside a place goes under `inside` instead, with
 the id of the place it is in. Finally add its path to the `ROOMS` list at the
 top of `tests/run_tests.gd`: the game tests then check that its entry points
 are not inside walls, that its exits lead to real rooms and entry points, that
@@ -638,7 +642,10 @@ time one more is done the gate tells the hero how many are left. Give it a
 **Gate Id** no other thing uses, so it stays open. **Size** is the size of
 the field (64 x 32 fills a doorway two tiles wide); its position is the
 bottom middle. On the mothership the gate waits for `ship_crystal_west` and
-`ship_crystal_east`, the two power crystals.
+`ship_crystal_east`, the two power crystals. **Color** changes the field,
+**Label** is what the messages call it ("THE ENERGY GATE FLICKERS") and
+**Hint** is what the hero is told when hitting it; the old seal in the
+Forgotten Shrine is a gold gate with the label `OLD SEAL`.
 
 **The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and
@@ -652,3 +659,32 @@ The game tests check that every portal leads to a room and an entry point
 that exist and that every energy gate has a Gate Id and an Opened By list,
 and they play the whole ending: the brute, the portal, the gate and the
 Overmind.
+
+## 17. Push-block puzzles
+
+**A stone** (`src/entities/objects/push_block.tscn`) is a block the hero
+pushes in top-down rooms: walking into it for a quarter of a second slides it
+one tile the other way, unless a wall, water, lava, an object or an enemy is
+in the way. Put its position in the **middle** of a tile (for example
+`(208, 208)` for the tile in column 6, row 6) and give it a **Block Id** no
+other thing uses.
+
+**A socket** (`src/entities/objects/block_socket.tscn`) is a hole in the
+floor. A stone pushed onto it drops in and stays there for good: the
+socket's **Socket Id** and the stone's Block Id are saved as done. Put its
+position at the **top middle** of a tile (`(208, 192)` for the same tile):
+its picture hangs below that point, so the hero and the stones are always
+drawn over it.
+
+To make a puzzle, add stones and sockets to the room's Actors node, then an
+energy gate (section 16) with every Socket Id in its Opened By list. Stones
+that are not in a socket go back to where they started each time the hero
+enters the room, so a stone pushed into a corner is never a dead end: leave
+and come back. Say so on a sign. **Push Delay** (how long the hero must push)
+and **Move Time** are in the Inspector.
+
+The puzzle in the Forgotten Shrine (`src/world/overworld/shrine_top.tscn`)
+has three stones and three sockets. The game tests check that every stone
+and socket has an id and stands on the tile grid clear of walls, that no
+room has more sockets than stones, and they push a stone by walking into it,
+stop one at a pillar, drop one into a socket and break the seal.

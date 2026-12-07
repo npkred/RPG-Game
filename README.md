@@ -6,7 +6,7 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-game: seven areas, two houses and a secret cave to explore, two items to find,
+game: eight areas, two houses and a secret cave to explore, two items to find,
 six kinds of enemies and two bosses, from the village all the way to the
 alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
@@ -116,7 +116,12 @@ there so far:
    through. A heart container sits inside a ring of lava. Two pink crystals
    block the road east; a sword cannot break them. The cave in the north wall
    is the way forward. Farmer Bram's goat Bessie is hiding somewhere here:
-   find her and he pays you 50 coins.
+   find her and he pays you 50 coins. A path in the south wall leads to the
+   **Forgotten Shrine** (top-down, optional): push the three sandstone
+   blocks into the three sockets in the floor (walk into a block to push it
+   one tile) and the old seal in front of the sanctum breaks; the chest
+   behind it holds a heart container. A block stuck in a corner goes back to
+   where it started when you leave the shrine and come back.
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
    jump up through wooden planks), avoid the bats, the grey metal spikes on
    the brick shelf and the lava pit in the floor (the pool of water is safe).
@@ -180,6 +185,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`) and Amount |
 | Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
+| Push-block puzzles (stones, sockets) | `src/entities/objects/push_block.tscn` and `block_socket.tscn`. See "Push-block puzzles" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#17-push-block-puzzles) |
 | Pots and alien canisters | `src/entities/objects/pot.tscn`. Select a Pot in its room to change its Picture, shard colour and the chances of a heart or a coin. Every heart and coin that enemies, plants and pots leave behind comes from `src/core/loot.gd` |
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |

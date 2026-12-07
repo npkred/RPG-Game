@@ -14,6 +14,9 @@ extends StaticBody2D
 @export var opened_by: Array[StringName] = []
 @export var size: Vector2 = Vector2(64, 32)
 @export var color: Color = Color(0.4, 1.0, 0.85)
+## What the messages call it, and what they say when it is hit.
+@export var label: String = "ENERGY GATE"
+@export_multiline var hint: String = "NOTHING GETS THROUGH THE GATE.\nWHAT POWERS IT?"
 
 var _age: float = 0.0
 var _done: int = 0
@@ -48,7 +51,7 @@ func _process(delta: float) -> void:
 		open()
 	else:
 		var left := opened_by.size() - done
-		GameState.show_message("THE ENERGY GATE FLICKERS.\n%d MORE TO GO." % left)
+		GameState.show_message("THE %s FLICKERS.\n%d MORE TO GO." % [label, left])
 
 
 ## How many of the things in Opened By have happened.
@@ -70,7 +73,7 @@ func open() -> void:
 	_shape.set_deferred(&"disabled", true)
 	Sound.play(&"door_unlock", 0.0)
 	Sound.play(&"secret", 0.0)
-	GameState.show_message("THE ENERGY GATE SHUTS DOWN!")
+	GameState.show_message("THE %s SHUTS DOWN!" % label)
 	var tween := create_tween()
 	tween.tween_property(self, ^"modulate:a", 0.0, 0.8)
 	tween.tween_callback(queue_free)
@@ -86,7 +89,7 @@ func take_hit(_damage: int, _from_position: Vector2, _kind: StringName) -> void:
 	Sound.play(&"crystal_clink", 0.1, -4.0)
 	if _hint_cooldown <= 0.0:
 		_hint_cooldown = 4.0
-		GameState.show_message("NOTHING GETS THROUGH THE GATE.\nWHAT POWERS IT?")
+		GameState.show_message(hint)
 
 
 func _draw() -> void:
