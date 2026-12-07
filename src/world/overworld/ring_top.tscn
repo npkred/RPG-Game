@@ -11,12 +11,13 @@
 [ext_resource type="PackedScene" path="res://src/entities/enemies/wisp.tscn" id="9_wisp"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_sentry.tscn" id="10_sentry"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="11_mage"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/energy_gate.tscn" id="12_gate"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="13_heart_piece"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/trial_gong.tscn" id="14_gong"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/forest_tree.tscn" id="15_forest_tree"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="16_pot"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/boss_theme.ogg" id="17_music"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_drone.tscn" id="12_drone"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/energy_gate.tscn" id="13_gate"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="14_heart_piece"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/trial_gong.tscn" id="15_gong"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/forest_tree.tscn" id="16_forest_tree"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="17_pot"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/boss_theme.ogg" id="18_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToShrine"]
 size = Vector2(32, 64)
@@ -25,7 +26,7 @@ size = Vector2(32, 64)
 script = ExtResource("1_room")
 display_name = "THE PROVING RING"
 background_color = Color(0.1, 0.12, 0.08, 1)
-music = ExtResource("17_music")
+music = ExtResource("18_music")
 ambience = 3
 
 [node name="Tiles" type="TileMapLayer" parent="."]
@@ -111,10 +112,10 @@ position = Vector2(240, 440)
 [node name="AlienHatchling3" parent="Actors/Wave3" instance=ExtResource("6_hatchling")]
 position = Vector2(656, 440)
 
-[node name="AlienHatchling4" parent="Actors/Wave3" instance=ExtResource("6_hatchling")]
-position = Vector2(400, 440)
+[node name="AlienDrone" parent="Actors/Wave3" instance=ExtResource("12_drone")]
+position = Vector2(400, 408)
 
-[node name="TrialDoor" parent="Actors" instance=ExtResource("12_gate")]
+[node name="TrialDoor" parent="Actors" instance=ExtResource("13_gate")]
 position = Vector2(448, 512)
 gate_id = &"ring_door"
 opened_by = Array[StringName]([&"ring_trial"])
@@ -123,7 +124,7 @@ label = "ARENA GATE"
 announce = false
 hint = "THE GATE WILL NOT OPEN\nWHILE THE TRIAL IS ON."
 
-[node name="PrizeGate" parent="Actors" instance=ExtResource("12_gate")]
+[node name="PrizeGate" parent="Actors" instance=ExtResource("13_gate")]
 position = Vector2(448, 96)
 gate_id = &"ring_prize_gate"
 opened_by = Array[StringName]([&"ring_trial"])
@@ -132,37 +133,37 @@ label = "PRIZE GATE"
 announce = false
 hint = "THE PRIZE IS FOR THE ONE WHO\nWINS THE TRIAL. STRIKE THE GONG!"
 
-[node name="HeartPiece" parent="Actors" instance=ExtResource("13_heart_piece")]
+[node name="HeartPiece" parent="Actors" instance=ExtResource("14_heart_piece")]
 position = Vector2(448, 56)
 pickup_id = &"ring_piece"
 
-[node name="TrialGong" parent="Actors" instance=ExtResource("14_gong")]
+[node name="TrialGong" parent="Actors" instance=ExtResource("15_gong")]
 position = Vector2(448, 180)
 trial_id = &"ring_trial"
 waves = Array[NodePath]([NodePath("../Wave1"), NodePath("../Wave2"), NodePath("../Wave3")])
 doors = Array[NodePath]([NodePath("../TrialDoor")])
 
-[node name="HeartPiece2" parent="Actors" instance=ExtResource("13_heart_piece")]
+[node name="HeartPiece2" parent="Actors" instance=ExtResource("14_heart_piece")]
 position = Vector2(816, 312)
 pickup_id = &"ring_nook_piece"
 
-[node name="ForestTree" parent="Actors" instance=ExtResource("15_forest_tree")]
+[node name="ForestTree" parent="Actors" instance=ExtResource("16_forest_tree")]
 position = Vector2(112, 88)
 
-[node name="ForestTree2" parent="Actors" instance=ExtResource("15_forest_tree")]
+[node name="ForestTree2" parent="Actors" instance=ExtResource("16_forest_tree")]
 position = Vector2(816, 120)
 
-[node name="ForestTree3" parent="Actors" instance=ExtResource("15_forest_tree")]
+[node name="ForestTree3" parent="Actors" instance=ExtResource("16_forest_tree")]
 position = Vector2(816, 472)
 
-[node name="ForestTree4" parent="Actors" instance=ExtResource("15_forest_tree")]
+[node name="ForestTree4" parent="Actors" instance=ExtResource("16_forest_tree")]
 position = Vector2(112, 408)
 
-[node name="Pot" parent="Actors" instance=ExtResource("16_pot")]
+[node name="Pot" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(144, 536)
 
-[node name="Pot2" parent="Actors" instance=ExtResource("16_pot")]
+[node name="Pot2" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(688, 536)
 
-[node name="Pot3" parent="Actors" instance=ExtResource("16_pot")]
+[node name="Pot3" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(752, 536)

@@ -12,13 +12,14 @@
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="10_walker"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/wisp.tscn" id="11_wisp"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="12_mage"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_sentry.tscn" id="13_sentry"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_guard.tscn" id="14_guard"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="15_heart"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="16_pot"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/cracked_alien_wall.png" id="17_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/alien_canister.png" id="18_picture"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/mothership_theme.ogg" id="19_music"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_drone.tscn" id="13_drone"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_sentry.tscn" id="14_sentry"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_guard.tscn" id="15_guard"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="16_heart"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="17_pot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/cracked_alien_wall.png" id="18_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/alien_canister.png" id="19_picture"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/mothership_theme.ogg" id="20_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToCore"]
 size = Vector2(64, 32)
@@ -27,7 +28,7 @@ size = Vector2(64, 32)
 script = ExtResource("1_room")
 display_name = "ALIEN MOTHERSHIP"
 background_color = Color(0.04, 0.03, 0.08, 1)
-music = ExtResource("19_music")
+music = ExtResource("20_music")
 ambience = 5
 
 [node name="Tiles" type="TileMapLayer" parent="."]
@@ -67,13 +68,13 @@ target_entry = &"Portal"
 position = Vector2(160, 384)
 wall_id = &"ship_secret_wall"
 rubble_color = Color(0.35, 0.3, 0.45, 1)
-picture = ExtResource("17_picture")
+picture = ExtResource("18_picture")
 
 [node name="CrackedWall2" parent="Actors" instance=ExtResource("5_cracked_wall")]
 position = Vector2(128, 672)
 wall_id = &"ship_closet_wall"
 rubble_color = Color(0.35, 0.3, 0.45, 1)
-picture = ExtResource("17_picture")
+picture = ExtResource("18_picture")
 
 [node name="EnergyGate" parent="Actors" instance=ExtResource("6_gate")]
 position = Vector2(640, 384)
@@ -130,43 +131,49 @@ position = Vector2(1104, 568)
 [node name="GhostMage" parent="Actors" instance=ExtResource("12_mage")]
 position = Vector2(848, 440)
 
-[node name="AlienSentry" parent="Actors" instance=ExtResource("13_sentry")]
+[node name="AlienDrone" parent="Actors" instance=ExtResource("13_drone")]
+position = Vector2(368, 600)
+
+[node name="AlienDrone2" parent="Actors" instance=ExtResource("13_drone")]
+position = Vector2(976, 440)
+
+[node name="AlienSentry" parent="Actors" instance=ExtResource("14_sentry")]
 position = Vector2(528, 440)
 
-[node name="AlienSentry2" parent="Actors" instance=ExtResource("13_sentry")]
+[node name="AlienSentry2" parent="Actors" instance=ExtResource("14_sentry")]
 position = Vector2(752, 472)
 
-[node name="AlienSentry3" parent="Actors" instance=ExtResource("13_sentry")]
+[node name="AlienSentry3" parent="Actors" instance=ExtResource("14_sentry")]
 position = Vector2(1200, 312)
 
-[node name="AlienGuard" parent="Actors" instance=ExtResource("14_guard")]
+[node name="AlienGuard" parent="Actors" instance=ExtResource("15_guard")]
 position = Vector2(592, 248)
 
-[node name="AlienGuard2" parent="Actors" instance=ExtResource("14_guard")]
+[node name="AlienGuard2" parent="Actors" instance=ExtResource("15_guard")]
 position = Vector2(752, 248)
 
-[node name="HeartPickup" parent="Actors" instance=ExtResource("15_heart")]
+[node name="HeartPickup" parent="Actors" instance=ExtResource("16_heart")]
 position = Vector2(720, 216)
 
-[node name="HeartPickup2" parent="Actors" instance=ExtResource("15_heart")]
+[node name="HeartPickup2" parent="Actors" instance=ExtResource("16_heart")]
 position = Vector2(1168, 728)
 
-[node name="Pot" parent="Actors" instance=ExtResource("16_pot")]
+[node name="Pot" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(80, 408)
 shard_color = Color(0.47, 1, 0.87, 1)
-picture = ExtResource("18_picture")
+picture = ExtResource("19_picture")
 
-[node name="Pot2" parent="Actors" instance=ExtResource("16_pot")]
+[node name="Pot2" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(1232, 408)
 shard_color = Color(0.47, 1, 0.87, 1)
-picture = ExtResource("18_picture")
+picture = ExtResource("19_picture")
 
-[node name="Pot3" parent="Actors" instance=ExtResource("16_pot")]
+[node name="Pot3" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(304, 792)
 shard_color = Color(0.47, 1, 0.87, 1)
-picture = ExtResource("18_picture")
+picture = ExtResource("19_picture")
 
-[node name="Pot4" parent="Actors" instance=ExtResource("16_pot")]
+[node name="Pot4" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(1200, 792)
 shard_color = Color(0.47, 1, 0.87, 1)
-picture = ExtResource("18_picture")
+picture = ExtResource("19_picture")

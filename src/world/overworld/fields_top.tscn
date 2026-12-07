@@ -11,13 +11,14 @@
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="9_walker"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/wisp.tscn" id="10_wisp"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="11_mage"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/boulder.tscn" id="12_boulder"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="13_heart"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="14_chest"]
-[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="15_villager"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/cave_entrance.png" id="16_cave_entrance"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="17_picture"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/fields_theme.ogg" id="18_music"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_drone.tscn" id="12_drone"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/boulder.tscn" id="13_boulder"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="14_heart"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="15_chest"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="16_villager"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/cave_entrance.png" id="17_cave_entrance"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="18_picture"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/fields_theme.ogg" id="19_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 64)
@@ -35,7 +36,7 @@ size = Vector2(64, 32)
 script = ExtResource("1_room")
 display_name = "CORRUPTED FIELDS"
 background_color = Color(0.25, 0.13, 0.3, 1)
-music = ExtResource("18_music")
+music = ExtResource("19_music")
 ambience = 2
 
 [node name="Tiles" type="TileMapLayer" parent="."]
@@ -44,7 +45,7 @@ tile_set = ExtResource("2_tiles")
 
 [node name="Decor1" type="Sprite2D" parent="."]
 position = Vector2(640, 46)
-texture = ExtResource("16_cave_entrance")
+texture = ExtResource("17_cave_entrance")
 
 [node name="Entries" type="Node2D" parent="."]
 
@@ -158,25 +159,31 @@ position = Vector2(784, 664)
 [node name="GhostMage" parent="Actors" instance=ExtResource("11_mage")]
 position = Vector2(976, 248)
 
-[node name="Boulder" parent="Actors" instance=ExtResource("12_boulder")]
+[node name="AlienDrone" parent="Actors" instance=ExtResource("12_drone")]
+position = Vector2(656, 312)
+
+[node name="AlienDrone2" parent="Actors" instance=ExtResource("12_drone")]
+position = Vector2(336, 696)
+
+[node name="Boulder" parent="Actors" instance=ExtResource("13_boulder")]
 position = Vector2(464, 408)
 
-[node name="Boulder2" parent="Actors" instance=ExtResource("12_boulder")]
+[node name="Boulder2" parent="Actors" instance=ExtResource("13_boulder")]
 position = Vector2(784, 312)
 
-[node name="HeartPickup" parent="Actors" instance=ExtResource("13_heart")]
+[node name="HeartPickup" parent="Actors" instance=ExtResource("14_heart")]
 position = Vector2(656, 568)
 
-[node name="Chest" parent="Actors" instance=ExtResource("14_chest")]
+[node name="Chest" parent="Actors" instance=ExtResource("15_chest")]
 position = Vector2(864, 664)
 chest_id = &"fields_coins"
 item_id = &"coins"
 amount = 20
 
-[node name="Bessie" parent="Actors" instance=ExtResource("15_villager")]
+[node name="Bessie" parent="Actors" instance=ExtResource("16_villager")]
 position = Vector2(112, 632)
 speaker_name = "BESSIE"
 talk = PackedStringArray("MEEEH? (A GOAT WITH A RED COLLAR AND A LITTLE BELL. THIS MUST BE BESSIE.)", "(SHE SNIFFS YOUR HAND, JINGLES HER BELL, AND TROTS OFF WEST, BACK TOWARDS THE VILLAGE.)")
 sets_flag = &"goat_found"
 hidden_if = &"goat_found"
-picture = ExtResource("17_picture")
+picture = ExtResource("18_picture")

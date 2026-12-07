@@ -7,6 +7,7 @@ extends Node
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
+const DRONE_SCENE: PackedScene = preload("res://src/entities/enemies/alien_drone.tscn")
 const POT_SCENE: PackedScene = preload("res://src/entities/objects/pot.tscn")
 const SPIDER_SCENE: PackedScene = preload("res://src/entities/enemies/cave_spider.tscn")
 const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
@@ -127,6 +128,36 @@ func _check_alien_guard() -> void:
 	_check(absf(turned) > PI / 2.0, "the guard turns slowly (%.2f)" % turned)
 	guard.queue_free()
 	await _frames(1)
+
+
+# An alien drone circles the hero once they come close, stops and turns red,
+# then dives fast through where the hero stood. A hit stops a dive, and two
+# hits beat it. Needs a running game.
+func _check_alien_drone() -> void:
+	var drone := DRONE_SCENE.instantiate() as AlienDrone
+	drone.heart_drop_chance = 0.0
+	drone.coin_drop_chance = 0.0
+	drone.contact_damage = 0
+	drone.position = game.player.position + Vector2(-150, 0)
+	game.room.add_actor(drone)
+	var circling := await _wait_until(
+		func() -> bool: return drone.state == AlienDrone.State.CIRCLE, 30
+	)
+	_check(circling, "a drone starts circling the hero")
+	var locked := await _wait_until(
+		func() -> bool: return drone.state == AlienDrone.State.LOCK, 240
+	)
+	_check(locked, "a drone stops and locks on")
+	var diving := await _wait_until(func() -> bool: return drone.state == AlienDrone.State.DIVE, 60)
+	await _frames(2)
+	var speed := drone.velocity.length()
+	_check(diving and speed > 200.0, "then it dives fast (%.0f)" % speed)
+	drone.take_hit(1, game.player.global_position, &"sword")
+	_check(drone.state == AlienDrone.State.RECOVER, "a hit stops the dive")
+	await _frames(10)
+	drone.take_hit(1, game.player.global_position, &"sword")
+	await _frames(2)
+	_check(not is_instance_valid(drone), "two hits beat a drone")
 
 
 # A pot breaks at one sword hit and, with a sure chance, leaves a coin. Needs

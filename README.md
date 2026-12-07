@@ -148,8 +148,10 @@ there so far:
    pickaxe that Doran the miner (in the village, by the well) left behind:
    bring it back to him for his lucky charm, and beaten foes, cut plants and
    broken pots leave hearts twice as often.
-2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
-   that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
+2. **Corrupted Fields** (top-down). Aliens, floating wisps, a ghost mage
+   that shoots orbs, and alien drones: small flying saucers that circle you,
+   stop and turn red, then dive straight through where you stood (step
+   aside, then strike while they slow down). Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
    block the road east; a sword cannot break them. The cave in the north wall
    is the way forward. Farmer Bram's goat Bessie is hiding somewhere here:
