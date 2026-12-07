@@ -24,6 +24,7 @@ const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
 const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 const SHRINE := "res://src/world/overworld/shrine_top.tscn"
 const WOODS := "res://src/world/overworld/woods_top.tscn"
+const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -94,6 +95,18 @@ func _take_all() -> void:
 	worm.surface()
 	await get_tree().create_timer(1.0).timeout
 	await _save("41d_burrower")
+	# The hollow, and the Burrower Queen out of the ground, spitting a fan.
+	await _show_room(HOLLOW, &"South", Vector2(384, 400), "42_hollow")
+	var queen := _game.room.get_node(^"Actors/BurrowerQueen") as BurrowerQueen
+	queen.position = _game.player.position + Vector2(130, -10)
+	queen.surface()
+	for _i: int in 300:
+		if queen.fans_fired > 0:
+			break
+		await get_tree().physics_frame
+	for _i: int in 8:
+		await get_tree().physics_frame
+	await _save("42b_burrower_queen")
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
 	# Under the brick shelf: the spider over the bow chest drops on the hero.

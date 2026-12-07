@@ -48,6 +48,15 @@
 			"done": "ROWAN GAVE YOU STEEL ARROWHEADS: YOUR ARROWS HIT TWICE AS HARD."
 		},
 		{
+			"id": "queen",
+			"title": "THE BURROWER QUEEN",
+			"known_if": "rowan_reward",
+			"steps": [
+				{"until": "burrower_queen", "text": "THE DIGGING COMES FROM THE HOLLOW NORTH OF THE WOODS. FIND THEIR QUEEN AND END HER."}
+			],
+			"done": "THE BURROWER QUEEN IS GONE. THE WOODS CAN REST AT LAST."
+		},
+		{
 			"id": "shrine",
 			"title": "THE FORGOTTEN SHRINE",
 			"known_if": "visited_shrine_top",

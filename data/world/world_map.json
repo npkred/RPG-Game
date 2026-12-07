@@ -10,7 +10,8 @@
 		{"id": "ship", "name": "MOTHERSHIP", "x": 2, "y": -1, "room": "res://src/world/dungeons/dungeon_02_mothership_top.tscn"},
 		{"id": "core", "name": "CORE", "x": 2, "y": -2, "room": "res://src/world/dungeons/dungeon_03_core_top.tscn"},
 		{"id": "shrine", "name": "SHRINE", "x": 1, "y": 1, "room": "res://src/world/overworld/shrine_top.tscn"},
-		{"id": "woods", "name": "WOODS", "x": 0, "y": -1, "room": "res://src/world/overworld/woods_top.tscn"}
+		{"id": "woods", "name": "WOODS", "x": 0, "y": -1, "room": "res://src/world/overworld/woods_top.tscn"},
+		{"id": "hollow", "name": "HOLLOW", "x": 0, "y": -2, "room": "res://src/world/overworld/hollow_top.tscn"}
 	],
 	"inside": {
 		"res://src/world/interiors/house_01_cottage_top.tscn": "village",
@@ -24,6 +25,7 @@
 		{"a": "shore", "b": "grotto"},
 		{"a": "fields", "b": "shrine"},
 		{"a": "village", "b": "woods"},
+		{"a": "woods", "b": "hollow"},
 		{"a": "lair", "b": "ship", "portal": true},
 		{"a": "ship", "b": "core"}
 	]

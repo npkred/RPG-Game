@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/bosses/burrower_queen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/burrower_queen.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(44, 56)
+
+[node name="BurrowerQueen" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_script")
+max_health = 14
+knockback_speed = 0.0
+heart_drop_chance = 0.0
+coin_drop_chance = 0.0
+boss_name = "BURROWER QUEEN"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+hframes = 4
+offset = Vector2(0, -52)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_body")

@@ -181,6 +181,63 @@ func _check_woods(village_path: String, woods_path: String) -> void:
 	_check(arrow.size() == 1 and (arrow[0] as Arrow).damage == 2, "steel arrows hit twice as hard")
 
 
+# The hollow north of the woods: the Burrower Queen cannot be hit and does not
+# hurt while buried, comes up near the hero, spits a fan of globs, is not sent
+# down by a hit, calls small burrowers on her next visit, takes her brood with
+# her when she falls and leaves a heart container. She stays beaten.
+func _check_hollow(woods_path: String, hollow_path: String) -> void:
+	await _start_game(woods_path, &"North")
+	Input.action_press(&"move_up")
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == hollow_path and not game.is_busy(), 200
+	)
+	Input.action_release(&"move_up")
+	_check(arrived, "the trail north of the woods leads to the hollow")
+	if not arrived:
+		return
+	_lots_of_hearts()
+	var queen := _find_actor("BurrowerQueen") as BurrowerQueen
+	_check(queen != null, "the burrower queen nests in the hollow")
+	if queen == null:
+		return
+	await _frames(2)
+	var boss_bar := game.get_hud().get_node(^"BossBar") as BossBar
+	_check(boss_bar.boss_shown() == "BURROWER QUEEN", "the queen has a boss bar")
+	queen.take_hit(5, queen.global_position + Vector2(10, 0), &"sword")
+	var safe := queen.health == queen.max_health and not queen.is_harmful()
+	_check(safe, "a buried queen cannot be hit and does not hurt")
+	var up := await _wait_until(func() -> bool: return queen.state == BurrowerQueen.State.UP, 400)
+	_check(up and queen.is_harmful(), "the queen comes up near the hero")
+	var spat := await _wait_until(func() -> bool: return queen.fans_fired > 0, 200)
+	_check(spat, "the queen spits a fan of globs")
+	queen.take_hit(1, game.player.global_position, &"sword")
+	_check(queen.health == queen.max_health - 1, "a queen that is up can be hit")
+	_check(queen.state == BurrowerQueen.State.UP, "a hit does not send the queen down")
+	var called := await _wait_until(func() -> bool: return queen.brood_called > 0, 900)
+	_check(called and queen.brood().size() == 2, "on her next visit the queen calls two burrowers")
+	var hearts := GameState.max_health
+	for _hit: int in queen.max_health:
+		if is_instance_valid(queen):
+			queen.surface()
+			queen.take_hit(1, game.player.global_position, &"sword")
+		await _frames(1)
+	await _frames(3)
+	_check(not is_instance_valid(queen), "the queen falls after enough hits")
+	_check(GameState.has_flag(&"burrower_queen"), "the queen is remembered as beaten")
+	_check(game.room.enemies().is_empty(), "her brood falls with her")
+	_check(game.get_hud().current_message().contains("QUEEN FALLS"), "a message says she fell")
+	var heart := game.room.find_children("*", "HeartContainer", true, false)
+	_check(heart.size() == 1, "the queen leaves a heart container")
+	if heart.size() == 1:
+		game.player.global_position = (heart[0] as Node2D).global_position
+		var grew := await _wait_until(func() -> bool: return GameState.max_health == hearts + 1)
+		_check(grew, "her heart container gives one more heart")
+	await _stop_game()
+	await _start_game(hollow_path, &"South", false)
+	await _frames(2)
+	_check(_find_actor("BurrowerQueen") == null, "a beaten queen does not come back")
+
+
 # The QUESTS page follows the flags: quests appear once heard of, show their
 # next step, and go to the end ticked off once done. Puts the flags back.
 func _check_journal(pause_menu: PauseMenu) -> void:

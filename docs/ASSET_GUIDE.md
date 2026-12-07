@@ -387,6 +387,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/cave_spider.png` (2 frames of 32 x 28: two poses of its legs) | drawn for the game by `raw_assets/sprites/make_spider_art.py` | the cave spider. Its thread is drawn by `cave_spider.gd`; the top middle of the picture is where the thread is tied. Place a spider exactly at the underside of the tile it hangs from |
 | `sprites/objects/forest_oak.png` (80 x 112), `forest_pine.png` (64 x 112) | drawn for the game by `raw_assets/sprites/make_woods_art.py` | the trees of the Whispering Woods (`src/entities/objects/forest_tree.tscn`; its Picture picks one) |
 | `sprites/enemies/alien_burrower.png` (4 frames of 52 x 60: a dirt mound, the head poking out, up, spitting) | the same script | the alien burrower |
+| `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
 | `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
@@ -536,7 +537,7 @@ name.
 | `village_theme.ogg` | Title screen, Meadow Village |
 | `fields_theme.ogg` | Corrupted Fields |
 | `cave_theme.ogg` | Crystal Cave, Sea Grotto |
-| `boss_theme.ogg` | Alien Lair |
+| `boss_theme.ogg` | Alien Lair, the Hollow |
 | `mothership_theme.ogg` | Alien Mothership |
 | `final_boss_theme.ogg` | The Core (the final boss) |
 | `beach_theme.ogg` | Sunny Shore |
@@ -683,7 +684,9 @@ the eye stays open), Attack Gap, Shot Speed, Max Wisps and, under Enemy, Max
 Health and Boss Name (the name over its health bar at the top of the screen;
 any enemy with a Boss Name gets that bar). Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
 victory screen; any other boss only opens the way on (the Horned Brute opens
-the portal).
+the portal) or leaves a heart container (the Burrower Queen in the Hollow).
+What the screen says when one of them falls is in `BOSS_MESSAGES` in
+`src/main/game.gd`, by the boss's **Boss Id**.
 
 The game tests check that every portal leads to a room and an entry point
 that exist and that every energy gate has a Gate Id and an Opened By list,

@@ -28,8 +28,18 @@ const GAME_OVER_TIME := 2.0
 ## Seconds between beating the final boss and the victory screen.
 const VICTORY_DELAY := 3.0
 ## The boss whose defeat ends the adventure. Other bosses only open the way
-## on (the Horned Brute opens the portal to the mothership).
+## on (the Horned Brute opens the portal to the mothership) or leave a
+## heart container (the Burrower Queen).
 const FINAL_BOSS := &"overmind"
+## What the screen says when one of the other bosses falls, by boss id.
+const BOSS_MESSAGES: Dictionary[StringName, String] = {
+	&"horned_brute":
+	(
+		"THE BRUTE FALLS... AND A PORTAL\nTEARS OPEN! WHATEVER SENT THE\n"
+		+ "INVADERS WAITS ON THE OTHER SIDE."
+	),
+	&"burrower_queen": "THE BURROWER QUEEN FALLS!\nHER BROOD WILL TROUBLE THE\nWOODS NO MORE.",
+}
 
 ## Off: keep hearts, items and the current room from GameState and
 ## RoomManager instead of starting a new game (CONTINUE, and the tests).
@@ -237,12 +247,7 @@ func _on_boss_defeated(boss_id: StringName) -> void:
 	if boss_id != FINAL_BOSS:
 		Sound.play(&"boss_roar", 0.0)
 		Sound.play(&"item_get", 0.0)
-		_hud.show_message(
-			(
-				"THE BRUTE FALLS... AND A PORTAL\nTEARS OPEN! WHATEVER SENT THE\n"
-				+ "INVADERS WAITS ON THE OTHER SIDE."
-			)
-		)
+		_hud.show_message(BOSS_MESSAGES.get(boss_id, "THE BOSS FALLS!"))
 		_save()
 		return
 	_victory_running = true
