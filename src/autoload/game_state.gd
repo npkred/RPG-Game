@@ -1,7 +1,7 @@
 extends Node
-## Remembers the current adventure: hearts, items, coins, keys, potions, bombs
-## and everything already done (opened chests and doors, broken crystals, defeated
-## bosses).
+## Remembers the current adventure: hearts, items, coins, keys, potions, bombs,
+## everything already done (opened chests and doors, broken crystals, defeated
+## bosses), the time played and the number of foes defeated.
 ##
 ## save_game() writes all of it, with the room the hero entered last, into
 ## user://save_game.cfg; load_game() reads it back (CONTINUE on the title
@@ -50,6 +50,10 @@ var coins: int = 0
 var keys: int = 0
 var potions: int = 0
 var bombs: int = 0
+## Seconds played in this adventure (the Game counts them, not while paused).
+var play_time: float = 0.0
+## Enemies and bosses defeated in this adventure.
+var foes_defeated: int = 0
 ## Where the adventure is saved. The game tests use a file of their own.
 var save_path: String = DEFAULT_SAVE_PATH
 
@@ -64,6 +68,8 @@ func new_game() -> void:
 	keys = 0
 	potions = 0
 	bombs = 0
+	play_time = 0.0
+	foes_defeated = 0
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
 
@@ -189,7 +195,8 @@ func has_save() -> bool:
 
 
 ## Saves the adventure (hearts, items, coins, keys, potions, bombs, everything done,
-## and the room and entry point the hero used last) into save_path.
+## the time played, the foes defeated, and the room and entry point the hero used
+## last) into save_path.
 func save_game() -> void:
 	var file := ConfigFile.new()
 	file.set_value("game", "version", SAVE_VERSION)
@@ -202,6 +209,8 @@ func save_game() -> void:
 	file.set_value("hero", "bombs", bombs)
 	file.set_value("hero", "items", PackedStringArray(items.keys()))
 	file.set_value("world", "done", PackedStringArray(flags.keys()))
+	file.set_value("stats", "play_time", floori(play_time))
+	file.set_value("stats", "foes_defeated", foes_defeated)
 	var error := file.save(save_path)
 	if error != OK:
 		push_warning("GameState: could not save the game (%s)." % error_string(error))
@@ -227,6 +236,8 @@ func load_game() -> bool:
 		items[StringName(item)] = true
 	for flag: String in _names(file.get_value("world", "done")):
 		flags[StringName(flag)] = true
+	play_time = maxi(_number(file.get_value("stats", "play_time"), 0), 0)
+	foes_defeated = maxi(_number(file.get_value("stats", "foes_defeated"), 0), 0)
 	RoomManager.current_room_path = room as String
 	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))
 	health_changed.emit(health, max_health)

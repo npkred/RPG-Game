@@ -153,6 +153,10 @@ func test_menus_and_screens_load() -> void:
 	add_child(victory)
 	await _frames(2)
 	_check(victory.get_node_or_null(^"Text") != null, "the victory screen has its text")
+	var stats := (victory.get_node(^"Stats") as PixelText).text
+	_check(stats.contains("TIME") and stats.contains("FOES"), "the victory screen shows stats")
+	_check(PlayStats.time_text(65.5) == "1:05", "the time reads 1:05 for 65 seconds")
+	_check(PlayStats.time_text(3725.0) == "1:02:05", "the time shows hours from an hour on")
 	victory.queue_free()
 	await _frames(1)
 
@@ -265,7 +269,10 @@ func test_chests_give_items() -> void:
 	await _frames(3)
 	_check(GameState.potions == 1, "with 25 coins the hero buys a potion")
 	_check(GameState.coins == 5, "the potion costs 20 coins (coins: %d)" % GameState.coins)
-	# The Golden Edge is sold once, for 50 coins.
+	# The Golden Edge is sold once, for 50 coins. (The time played and the foes
+	# defeated are set first, so the save after the purchase holds them.)
+	GameState.play_time = 3725.0
+	GameState.foes_defeated = 7
 	GameState.add_coins(50)
 	for node: Node in game.room.get_node(^"Actors").get_children():
 		var item := node as ShopItem
@@ -282,6 +289,8 @@ func test_chests_give_items() -> void:
 	_check(GameState.keys == 1, "the saved game remembers the key")
 	_check(GameState.potions == 1 and GameState.coins == 5, "it remembers coins and potions")
 	_check(GameState.has_item(Items.SWORD_UPGRADE), "it remembers the Golden Edge")
+	_check(GameState.play_time >= 3725.0, "it remembers the time played")
+	_check(GameState.foes_defeated == 7, "it remembers the foes defeated")
 	_check(GameState.has_flag(&"cottage_key"), "it remembers opened chests")
 	_check(RoomManager.current_room_path == COTTAGE, "it continues in the room saved last")
 	await _start_game(RoomManager.current_room_path, RoomManager.current_entry, false)
@@ -304,6 +313,7 @@ func test_sword_and_mouse_aiming() -> void:
 	var walker_id := walker.get_instance_id()
 	var gone := await _wait_until(func() -> bool: return not is_instance_id_valid(walker_id), 60)
 	_check(gone, "one sword hit defeats an enemy with one heart")
+	_check(GameState.foes_defeated == 1, "foes defeated: %d" % GameState.foes_defeated)
 	# Mouse aiming: a click swings towards the mouse pointer, here at an enemy
 	# on the left of the hero, who faces right.
 	await _frames(20)
@@ -720,13 +730,16 @@ func test_pause_stops_the_world() -> void:
 	_check(not is_instance_valid(controls), "Esc closes the Controls menu")
 	_check(get_tree().paused, "the game stays paused under the Controls menu")
 	var before := game.player.position
+	var clock := GameState.play_time
 	Input.action_press(&"move_right")
 	await _frames(10)
 	Input.action_release(&"move_right")
 	_check(game.player.position == before, "the hero cannot move while paused")
+	_check(GameState.play_time == clock, "the clock for the time played stops in the menu")
 	_press_key(KEY_ESCAPE)
-	await _frames(1)
+	await _frames(3)
 	_check(not get_tree().paused, "Esc again continues the game")
+	_check(GameState.play_time > clock, "the clock runs again after the menu")
 	_check(game.get_pause_menu() == null, "the pause menu closes")
 	# SAVE AND QUIT saves (the tests stay in this scene instead of the title).
 	GameState.delete_save()

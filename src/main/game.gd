@@ -68,6 +68,12 @@ func _ready() -> void:
 	load_room(RoomManager.current_room_path, RoomManager.current_entry)
 
 
+func _process(delta: float) -> void:
+	# The clock for the time played stops in the pause menu and after the end.
+	if _pause_menu == null and not _victory_running:
+		GameState.play_time += delta
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") and not get_tree().paused and not is_busy():
 		toggle_pause()

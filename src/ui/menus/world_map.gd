@@ -54,7 +54,10 @@ func _ready() -> void:
 	for id: String in _shown:
 		if _shown[id] == "seen":
 			found += 1
-	_summary.text = "PLACES FOUND %d OF %d" % [found, _places.size()]
+	_summary.text = (
+		"PLACES FOUND %d OF %d   TIME %s"
+		% [found, _places.size(), PlayStats.time_text(GameState.play_time)]
+	)
 	_canvas.draw.connect(_draw_map)
 
 

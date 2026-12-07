@@ -420,12 +420,12 @@ by pressing the same buttons a player would, and checks the result:
 | Test checks that ... |
 |---|
 | every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it |
-| the title screen and the victory screen load; the title menu offers CONTINUE only when there is a saved game |
+| the title screen and the victory screen load and the victory screen shows the stats (time played reads 1:05 or 1:02:05); the title menu offers CONTINUE only when there is a saved game |
 | every sound effect loads, every room has music, and the volumes are applied and saved |
 | a new game starts in the village with 3 hearts and no sword, and entering a room saves the game |
 | the hero walks and turns in top-down rooms |
-| the village chest opens and gives the sword; the cottage chests give a key and coins; the shop sells a potion for 20 coins and the Golden Edge once for 50; what was found is saved and CONTINUE brings it back |
-| one sword hit defeats a weak enemy; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts |
+| the village chest opens and gives the sword; the cottage chests give a key and coins; the shop sells a potion for 20 coins and the Golden Edge once for 50; what was found, the time played and the foes defeated are saved and CONTINUE brings them back |
+| one sword hit defeats a weak enemy and it is counted as a foe defeated; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
 | talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |
@@ -434,7 +434,7 @@ by pressing the same buttons a player would, and checks the result:
 | a sword cannot break the crystals, arrows can; the bomb button sets a bomb down, its blast breaks the cracked beach cliff and hurts a hero standing too close, and the opening leads into the Sea Grotto |
 | the cave has gravity, the hero can jump, and jumps up through planks |
 | the cave chest gives the bow |
-| pausing stops the world; the pause menu changes the volume, opens the map (the village marked as here, a ? for the fields, the secret grotto hidden) and the Controls menu, and SAVE AND QUIT saves |
+| pausing stops the world and the clock for the time played; the pause menu changes the volume, opens the map (the village marked as here, a ? for the fields, the secret grotto hidden) and the Controls menu, and SAVE AND QUIT saves |
 | losing every heart shows GAME OVER and restarts the room |
 | both bosses show a health bar; beating the Horned Brute opens the portal to the alien mothership; a sentry fires at a hero it can see, not through a wall, and three hits break it; the energy gate blocks the way until both power crystals are shattered; the Overmind's shield stops hits until its eye opens; beating it reaches the victory screen |
 

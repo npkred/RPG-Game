@@ -111,6 +111,7 @@ func die() -> void:
 		return
 	state = State.DYING
 	_dead = true
+	GameState.foes_defeated += 1
 	for wisp: Node in _wisps:
 		if is_instance_valid(wisp):
 			wisp.queue_free()

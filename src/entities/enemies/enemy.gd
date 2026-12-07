@@ -108,6 +108,7 @@ func die() -> void:
 	if _dead:
 		return
 	_dead = true
+	GameState.foes_defeated += 1
 	Sound.play(&"enemy_die")
 	died.emit(self)
 	_on_death()

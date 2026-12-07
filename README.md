@@ -60,13 +60,14 @@ it.
 NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, MAP, the MUSIC and
 SOUNDS volumes, FULL SCREEN, CONTROLS and SAVE AND QUIT. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
-yet, and a blinking frame round the place you are in. Choose with the arrow
-keys, W/S, the gamepad or the mouse; Enter or a click picks a line; left and
-right (or a click on the left or right half) change a volume.
+yet, a blinking frame round the place you are in, and the time played.
+Choose with the arrow keys, W/S, the gamepad or the mouse; Enter or a click
+picks a line; left and right (or a click on the left or right half) change a
+volume.
 
 **Saving:** the game saves by itself each time you enter a room and whenever
 you find something, so CONTINUE puts you back at the last room entrance with
-everything you had. The save is the file `save_game.cfg` in Godot's `user://`
+everything you had, including the time played and the foes defeated. The save is the file `save_game.cfg` in Godot's `user://`
 folder; delete it to forget the adventure. NEW GAME over a saved game asks to
 be picked twice.
 
@@ -136,7 +137,7 @@ there so far:
    eye opens, marked by yellow corners. Strike it then, with the sword,
    arrows or a bomb. Below half health it attacks faster. Destroy it to reach
    the victory screen, which counts your hearts, coins and the secrets you
-   found.
+   found, and shows how long you played and how many foes you defeated.
 
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts

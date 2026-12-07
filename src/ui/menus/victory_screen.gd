@@ -19,8 +19,8 @@ func _ready() -> void:
 		if GameState.has_flag(id):
 			found += 1
 	_stats.text = (
-		"HEARTS %d   COINS %d   SECRETS %d OF %d"
-		% [GameState.max_health, GameState.coins, found, SECRETS.size()]
+		"HEARTS %d   COINS %d   SECRETS %d OF %d\n%s"
+		% [GameState.max_health, GameState.coins, found, SECRETS.size(), PlayStats.summary()]
 	)
 
 
