@@ -1,0 +1,18 @@
+{
+	"_help": "The CREATURES page of the pause menu. One entry per kind of enemy, in the order shown. id is the file name of the enemy's scene without .tscn (the game counts each kind beaten by that name), scene is that scene, frame is which picture of its Sprite node to show, and text is shown once the hero has beaten one (two lines of at most 46 letters). The game tests check that every enemy scene is listed.",
+	"creatures": [
+		{"id": "alien_walker", "name": "ALIEN WALKER", "scene": "res://src/entities/enemies/alien_walker.tscn", "frame": 0, "text": "A CLAWED ALIEN ON FOOT. IT WANDERS, AND CHASES ANYONE WHO COMES CLOSE."},
+		{"id": "wisp", "name": "WISP", "scene": "res://src/entities/enemies/wisp.tscn", "frame": 0, "text": "A FLOATING ALIEN SPARK. IT DRIFTS AFTER YOU AND GLOWS IN THE DARK."},
+		{"id": "ghost_mage", "name": "GHOST MAGE", "scene": "res://src/entities/enemies/ghost_mage.tscn", "frame": 0, "text": "A HOODED ALIEN CASTER. IT HOVERS IN PLACE AND HURLS GLOWING ORBS."},
+		{"id": "blood_bat", "name": "BLOOD BAT", "scene": "res://src/entities/enemies/blood_bat.tscn", "frame": 0, "text": "A CAVE BAT. IT HANGS STILL, SWOOPS AT YOU, THEN FLUTTERS BACK UP."},
+		{"id": "cave_spider", "name": "CAVE SPIDER", "scene": "res://src/entities/enemies/cave_spider.tscn", "frame": 0, "text": "IT HANGS FROM ITS THREAD AND DROPS WHEN YOU WALK UNDER IT."},
+		{"id": "alien_sentry", "name": "ALIEN SENTRY", "scene": "res://src/entities/enemies/alien_sentry.tscn", "frame": 0, "text": "A GUN TURRET. WHEN ITS LENS GLOWS RED, A BURST OF ORBS IS COMING."},
+		{"id": "alien_guard", "name": "ALIEN GUARD", "scene": "res://src/entities/enemies/alien_guard.tscn", "frame": 0, "text": "ITS SHIELD STOPS HITS FROM THE FRONT. STRIKE FROM BEHIND, OR BOMB IT."},
+		{"id": "alien_burrower", "name": "ALIEN BURROWER", "scene": "res://src/entities/enemies/alien_burrower.tscn", "frame": 2, "text": "IT TUNNELS UNDER THE GROUND AND BURSTS OUT TO SPIT. HIT IT WHILE IT IS UP."},
+		{"id": "alien_egg", "name": "ALIEN EGG", "scene": "res://src/entities/enemies/alien_egg.tscn", "frame": 0, "text": "IT NEVER MOVES, BUT LETS OUT HATCHLINGS WHILE YOU ARE NEAR."},
+		{"id": "alien_hatchling", "name": "HATCHLING", "scene": "res://src/entities/enemies/alien_hatchling.tscn", "frame": 0, "text": "FRESH OUT OF ITS EGG. IT SCUTTLES AT YOU IN QUICK BURSTS."},
+		{"id": "horned_brute", "name": "HORNED BRUTE", "scene": "res://src/entities/bosses/horned_brute.tscn", "frame": 0, "text": "THE LAIR'S BOSS. AFTER IT CHARGES INTO A WALL IT IS DIZZY: STRIKE THEN."},
+		{"id": "burrower_queen", "name": "BURROWER QUEEN", "scene": "res://src/entities/bosses/burrower_queen.tscn", "frame": 2, "text": "SHE TUNNELS LIKE HER BROOD, SPITS FANS OF GLOBS AND CALLS BURROWERS."},
+		{"id": "overmind", "name": "OVERMIND", "scene": "res://src/entities/bosses/overmind.tscn", "frame": 1, "text": "THE MIND BEHIND THE INVASION. ONLY ITS OPEN EYE CAN BE HURT."}
+	]
+}

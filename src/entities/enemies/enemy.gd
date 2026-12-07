@@ -113,6 +113,7 @@ func die() -> void:
 		return
 	_dead = true
 	GameState.foes_defeated += 1
+	Bestiary.note_defeat(self)
 	Sound.play(&"enemy_die")
 	died.emit(self)
 	_on_death()

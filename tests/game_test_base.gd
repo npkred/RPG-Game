@@ -736,6 +736,48 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	GameState.items = items
 
 
+# The creature book: every enemy scene is listed with a picture; beating an
+# enemy counts its kind, the count is saved, and the CREATURES page shows a
+# beaten kind with its name and count but an unbeaten one only as ???.
+func _check_bestiary(pause_menu: PauseMenu) -> void:
+	var listed: Array[String] = []
+	for creature: Dictionary in Bestiary.creatures():
+		listed.append(str(creature["scene"]))
+		var named := str(creature["scene"]).get_file().get_basename() == str(creature["id"])
+		_check(
+			named and Bestiary.picture(creature) != null, "creature %s is set up" % creature["id"]
+		)
+		_check(Journal.wrap(str(creature["text"])).count("\n") < 2, "its text fits in two lines")
+	for folder: String in ["res://src/entities/enemies/", "res://src/entities/bosses/"]:
+		for file: String in DirAccess.get_files_at(folder):
+			if file.ends_with(".tscn") and file != "enemy.tscn":
+				_check(listed.has(folder + file), "the creature book lists " + file)
+	var before := GameState.defeated.duplicate()
+	GameState.defeated.clear()
+	_check(Bestiary.count().x == 0, "no creature is known at first")
+	var guard := GUARD_SCENE.instantiate() as Enemy
+	game.room.add_actor(guard)
+	guard.die()
+	_check(Bestiary.defeated(&"alien_guard") == 1, "beating an alien guard counts its kind")
+	GameState.save_game()
+	GameState.defeated.clear()
+	GameState.load_game()
+	_check(Bestiary.defeated(&"alien_guard") == 1, "the kinds beaten are saved")
+	var book := pause_menu.open_bestiary()
+	await _frames(1)
+	var ids: Array[String] = []
+	for creature: Dictionary in Bestiary.creatures():
+		ids.append(str(creature["id"]))
+	book.pick(ids.find("alien_guard"))
+	_check(book.shown_text().contains("ALIEN GUARD   BEATEN 1"), "the page shows a beaten kind")
+	book.pick(ids.find("overmind"))
+	_check(book.shown_text().begins_with("???"), "an unbeaten kind shows only as ???")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(book), "Esc closes the CREATURES page")
+	GameState.defeated = before
+
+
 func _journal_texts(key: String) -> Array[String]:
 	var texts: Array[String] = []
 	for entry: Dictionary in Journal.entries():

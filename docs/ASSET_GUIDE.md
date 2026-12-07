@@ -26,6 +26,7 @@ Contents:
 17. [Push-block puzzles](#17-push-block-puzzles)
 18. [The quest journal](#18-the-quest-journal)
 19. [Waystones](#19-waystones)
+20. [The creature book](#20-the-creature-book)
 
 ## 1. Where does my file go?
 
@@ -847,3 +848,25 @@ The game remembers an awake stone by the flag `waystone_` plus its Stone Id
 own, stands clear of walls, has its `Waystone` entry (with nothing solid
 on it) and is listed for its
 place on the map, and that waking one and travelling by the map works.
+
+## 20. The creature book
+
+The **CREATURES** page of the pause menu has a box for every kind of enemy,
+listed in `data/world/bestiary.json` in the order shown (five boxes to a
+row). Each entry has:
+
+- `id`: the file name of the enemy's scene without `.tscn`
+  (`alien_walker`). The game counts every enemy beaten by this name, and
+  saves the counts with the adventure.
+- `name`: shown once the hero has beaten one.
+- `scene`: the enemy's scene. The page shows the picture of its `Sprite`
+  node, at half size (one real pixel per picture pixel); a picture too big
+  for its box (the largest bosses) is shown at a quarter.
+- `frame`: which frame of that picture to show (0 is the first; the
+  burrower's frame 2 shows it out of the ground).
+- `text`: a tip about it, at most two lines of 46 letters.
+
+**A new enemy:** add an entry for it. The game tests check that every scene
+in `src/entities/enemies/` and `src/entities/bosses/` is listed, that each
+entry's `id` matches its scene's file name and has a picture, and that every
+tip fits.

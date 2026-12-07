@@ -766,7 +766,7 @@ func test_pause_stops_the_world() -> void:
 		settings = FileAccess.get_file_as_bytes(Sound.SAVE_PATH)
 	var volume := Sound.music_volume
 	Sound.set_music_volume(0.5)
-	for _i: int in 3:
+	for _i: int in 4:
 		_press_key(KEY_DOWN)
 	_press_key(KEY_RIGHT)
 	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
@@ -787,6 +787,7 @@ func test_pause_stops_the_world() -> void:
 	await _frames(1)
 	_check(not is_instance_valid(world_map), "Esc closes the map")
 	await _check_journal(pause_menu)
+	await _check_bestiary(pause_menu)
 	_press_key(KEY_ENTER)
 	var controls := pause_menu.open_controls_menu()
 	_check(controls.get_parent() == pause_menu, "Enter opens the Controls menu")

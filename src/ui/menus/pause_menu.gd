@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu: RESUME, MAP, QUESTS, the MUSIC and SOUNDS volumes, FULL SCREEN,
-## CONTROLS and SAVE AND QUIT. The Game opens it when the pause button is pressed.
+## The pause menu: RESUME, MAP, QUESTS, CREATURES, the MUSIC and SOUNDS volumes,
+## FULL SCREEN, CONTROLS and SAVE AND QUIT. The Game opens it when the pause button is pressed.
 ##
 ## Up/down or the mouse choose, Enter or a click picks, left/right change a
 ## volume, the pause button or Esc goes back to the game. Laid out on a
@@ -15,12 +15,14 @@ signal quit_requested
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 const WORLD_MAP: PackedScene = preload("res://src/ui/menus/world_map.tscn")
 const JOURNAL: PackedScene = preload("res://src/ui/menus/journal_menu.tscn")
+const BESTIARY: PackedScene = preload("res://src/ui/menus/bestiary_menu.tscn")
 ## How much one press of left or right changes a volume.
 const VOLUME_STEP := 0.1
 
 var _controls_menu: ControlsMenu = null
 var _map: WorldMap = null
 var _journal: JournalMenu = null
+var _bestiary: BestiaryMenu = null
 
 @onready var _choices: MenuList = $Menu
 
@@ -30,6 +32,7 @@ func _ready() -> void:
 	_choices.add_item(&"resume", "RESUME")
 	_choices.add_item(&"map", "MAP")
 	_choices.add_item(&"quests", "QUESTS")
+	_choices.add_item(&"creatures", "CREATURES")
 	_choices.add_item(&"music", "MUSIC", "-")
 	_choices.add_item(&"sounds", "SOUNDS", "-")
 	_choices.add_item(&"fullscreen", "FULL SCREEN", "-")
@@ -41,7 +44,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _controls_menu != null or _map != null or _journal != null:
+	if _controls_menu != null or _map != null or _journal != null or _bestiary != null:
 		return
 	# F11 / Alt+Enter still switch full screen (the Settings autoload).
 	if event.is_action_pressed(&"toggle_fullscreen"):
@@ -90,6 +93,15 @@ func open_journal() -> JournalMenu:
 	return _journal
 
 
+## Opens the CREATURES page (the creature book) over the menu.
+func open_bestiary() -> BestiaryMenu:
+	if _bestiary == null:
+		_bestiary = BESTIARY.instantiate() as BestiaryMenu
+		_bestiary.closed.connect(_on_bestiary_closed)
+		add_child(_bestiary)
+	return _bestiary
+
+
 ## The list of choices (for the tests).
 func get_choices() -> MenuList:
 	return _choices
@@ -114,6 +126,8 @@ func _on_chosen(id: StringName) -> void:
 			open_map()
 		&"quests":
 			open_journal()
+		&"creatures":
+			open_bestiary()
 		&"controls":
 			open_controls_menu()
 		&"quit":
@@ -169,3 +183,7 @@ func _on_map_travel_chosen(room_path: String) -> void:
 
 func _on_journal_closed() -> void:
 	_journal = null
+
+
+func _on_bestiary_closed() -> void:
+	_bestiary = null

@@ -266,6 +266,17 @@ func _take_all() -> void:
 	await _save("32_overmind_eye")
 	await _show_map("34_world_map")
 	await _show_map("40b_journal_late", true)
+	# The CREATURES page with a few kinds beaten, the alien guard picked.
+	for kind: StringName in [&"alien_walker", &"wisp", &"ghost_mage", &"alien_guard"]:
+		GameState.defeated[kind] = 3
+	GameState.defeated[&"horned_brute"] = 1
+	_game.toggle_pause()
+	await _frames(3)
+	_game.get_pause_menu().open_bestiary().pick(6)
+	await _frames(5)
+	await _save("49_creatures")
+	_game.toggle_pause()
+	await _frames(3)
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()
