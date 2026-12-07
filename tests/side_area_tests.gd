@@ -281,6 +281,8 @@ func _check_side_areas() -> void:
 	await _check_ring(SHRINE, RING)
 	await _stop_game()
 	await _check_well(VILLAGE, WELL)
+	await _stop_game()
+	await _check_den(WELL, DEN)
 
 
 # The alien hatchery east of the lair: its door opens once the horned brute is
@@ -610,6 +612,83 @@ func _check_well(village_path: String, well_path: String) -> void:
 	)
 	Input.action_release(&"jump")
 	_check(out, "jumping up into the shaft climbs back out to the village")
+
+
+# The cracked wall at the foot of the Old Well breaks with a bomb's blast,
+# and the doorway behind it leads into the Hopper Den. The Great Hopper there
+# leaps at the hero; its landing sends a shockwave along the floor both ways,
+# and a shockwave hurts. Badly hurt, it calls small hoppers. Beaten, it
+# leaves a heart container, its brood falls with it, and it stays beaten.
+func _check_den(well_path: String, den_path: String) -> void:
+	await _start_game(well_path, &"Top")
+	_remove_enemies()
+	_lots_of_hearts()
+	var wall := _find_actor("CrackedWall") as CrackedWall
+	_check(wall != null, "the Old Well has a cracked wall")
+	if wall == null:
+		return
+	wall.take_hit(1, wall.global_position, &"bomb")
+	_check(GameState.has_flag(&"den_wall"), "a bomb's blast breaks it")
+	game.player.global_position = Vector2(2 * 32 + 16, 28 * 32 - 2)
+	game.player.velocity = Vector2.ZERO
+	await _frames(10)
+	Input.action_press(&"move_left")
+	var inside := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == den_path and not game.is_busy(), 180
+	)
+	Input.action_release(&"move_left")
+	_check(inside, "the doorway behind it leads into the Hopper Den")
+	var boss := _find_actor("GreatHopper") as GreatHopper
+	_check(boss != null, "the Great Hopper lairs in the den")
+	if boss == null:
+		return
+	boss.contact_damage = 0
+	_check(_find_actor("EnergyGate") != null, "an alien seal shuts the doorway behind the hero")
+	var landed := await _wait_until(func() -> bool: return boss.waves_sent >= 2, 300)
+	_check(landed and boss.leaps > 0, "it leaps at the hero, and its landing sends shockwaves")
+	await _check_shockwave(boss)
+	for _i: int in boss.max_health - ceili(boss.max_health / 2.0):
+		boss.take_hit(1, boss.global_position, &"sword")
+	_check(boss.is_angry(), "half its health gone, it gets angry")
+	var called := await _wait_until(func() -> bool: return boss.brood_called > 0, 600)
+	var brood := boss.brood()
+	_check(called and not brood.is_empty(), "angry, it calls small hoppers")
+	for _i: int in boss.health:
+		boss.take_hit(1, boss.global_position, &"sword")
+	await _frames(3)
+	_check(not is_instance_valid(boss), "the Great Hopper can be beaten")
+	_check(GameState.has_flag(&"great_hopper"), "and it stays beaten")
+	var fallen := brood.all(func(hopper: Variant) -> bool: return not is_instance_valid(hopper))
+	_check(fallen, "its brood falls with it")
+	_check(_find_actor("HeartContainer") != null, "it leaves a heart container")
+	var open := await _wait_until(func() -> bool: return GameState.has_flag(&"den_seal"), 120)
+	_check(open, "and the seal opens")
+	await _stop_game()
+	await _start_game(den_path, &"Well", false)
+	_check(_find_actor("GreatHopper") == null, "a beaten Great Hopper does not come back")
+
+
+# The boss's shockwaves run along the floor, from where it landed; one sent at
+# the hero (once the hero can be hurt again) costs a heart.
+func _check_shockwave(boss: GreatHopper) -> void:
+	var wave: EnemyShot = null
+	for node: Node in boss.get_parent().get_children():
+		if node is EnemyShot:
+			wave = node as EnemyShot
+	var low := wave != null and absf(wave.global_position.y - boss.global_position.y) < 2.0
+	_check(low and absf(wave.direction.y) < 0.01, "the shockwaves run along the floor")
+	await _wait_until(
+		func() -> bool: return game.player.is_on_floor() and not game.player.is_invincible(), 120
+	)
+	var health := GameState.health
+	var middle := game.room.get_bounds().get_center().x
+	var side := signf(middle - game.player.global_position.x)
+	var shot := GreatHopper.WAVE_SCENE.instantiate() as EnemyShot
+	shot.direction = Vector2(-side, 0.0)
+	shot.position = game.player.position + Vector2(side * 96.0, 0.0)
+	game.room.add_actor(shot)
+	var hurt := await _wait_until(func() -> bool: return GameState.health < health, 90)
+	_check(hurt, "a shockwave hurts the hero")
 
 
 # True when the hero stands on something with their feet at height y.

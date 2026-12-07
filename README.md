@@ -126,7 +126,15 @@ there so far:
    button as you land on one and it throws you higher still. That is the
    only way up to the highest plank, where a chest holds the **big bomb
    bag**: you can carry 40 bombs instead of 20, and 10 come with it. Jump up
-   into the shaft from the landing to climb back out. The road east leads out of the village, and a path south leads to
+   into the shaft from the landing to climb back out. At the foot of the
+   well, on the left, a cracked wall croaks: blow it open with a bomb and
+   crawl through into the **Hopper Den**, where the **Great Hopper** lairs, a
+   huge red hopper with a crest of spikes. It crouches, then leaps high at
+   you; when it lands the room shakes and a shockwave runs along the floor
+   both ways: jump over it. Strike while it sits panting after a landing.
+   Once badly hurt its eyes turn red, it is quicker, and it calls small
+   hoppers down from the dark. An alien seal shuts the doorway behind you
+   until it falls. Beat it for a heart container. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
    sandy beach and a shallow sea you can wade in, the place where something
    alien crashed (an alien guard keeps watch over the wreck), two chests (coins and a potion) and Old Nell, who saw it
@@ -226,7 +234,7 @@ there so far:
    eye opens, marked by yellow corners. Strike it then, with the sword,
    arrows or a bomb. Below half health it attacks faster. Destroy it to reach
    the victory screen, which counts your hearts, coins, the quests you
-   finished, the secrets you found (the three cracked walls that hide
+   finished, the secrets you found (the four cracked walls that hide
    places, the shrine's seal and the big bomb bag in the Old Well) and the
    pieces of heart, says how much of
    the adventure you completed (every quest, secret and piece of heart

@@ -140,8 +140,18 @@
 				{"until": "woods_range", "text": "HIT ALL EIGHT TARGETS BY ROWAN'S CAMP WITH ARROWS WITHIN 40 SECONDS."}
 			],
 			"done": "ROWAN'S QUIVER IS YOURS: THREE ARROWS AT ONCE."
+		},
+		{
+			"id": "den",
+			"title": "THE CROAKING WELL",
+			"known_if": "visited_cave_04_well_side",
+			"steps": [
+				{"until": "den_wall", "text": "A DEEP CROAKING COMES FROM BEHIND A CRACKED WALL AT THE FOOT OF THE OLD WELL."},
+				{"until": "great_hopper", "text": "A GREAT HOPPER LAIRS IN THE DEN BEHIND THE WELL. JUMP ITS SHOCKWAVES AND BEAT IT."}
+			],
+			"done": "THE GREAT HOPPER IS BEATEN. THE OLD WELL IS QUIET AGAIN."
 		}
 	],
-	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag"],
+	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall"],
 	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece", "woods_piece", "hollow_piece", "mine_lift_piece", "mine_alcove_piece", "ring_piece", "ring_nook_piece", "crypt_piece", "hatchery_piece"]
 }

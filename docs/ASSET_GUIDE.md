@@ -395,6 +395,8 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/objects/springboard.png` (3 frames of 32 x 32: at rest, pressed down, sprung up) | drawn for the game by `raw_assets/sprites/make_well_art.py` | the springboards of the Old Well; the foot is at the bottom middle |
 | `ui/icons/icon_bomb_bag.png` (10 x 10) | the same script | the big bomb bag, above its chest when opened |
 | `sprites/objects/mine_lift.png` (64 x 16), `crumbling_plank.png` (32 x 16) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | the lift and the rotten plank of the Old Mine; the top edge is where the hero stands |
+| `sprites/bosses/great_hopper.png` (6 frames of 96 x 72: sitting, crouched, leaping, then the same three angry, with red eyes) | drawn for the game by `raw_assets/sprites/make_hopper_art.py` | the Great Hopper, the boss of the Hopper Den. It faces left; the game mirrors it |
+| `sprites/weapons/ground_wave.png` (24 x 16) | the same script | the shockwave the Great Hopper's landing sends along the floor (`src/entities/projectiles/ground_wave.tscn`, an enemy shot) |
 | `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
 | `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the cottage shop table, and in the HUD (left of the sword slot) once bought |

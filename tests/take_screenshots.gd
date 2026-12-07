@@ -32,6 +32,7 @@ const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
 const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
 const RING := "res://src/world/overworld/ring_top.tscn"
 const WELL := "res://src/world/caves/cave_04_well_side.tscn"
+const DEN := "res://src/world/caves/cave_05_den_side.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -193,6 +194,9 @@ func _take_all() -> void:
 	_game.player.velocity = Vector2.ZERO
 	await _frames(12)
 	await _save("52b_well_spring")
+	# The cracked wall at the foot of the well, and the Great Hopper behind it.
+	await _show_room(WELL, &"Top", Vector2(3 * 32 + 16, 28 * 32), "52c_well_cracked_wall")
+	await _show_den()
 	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)
@@ -340,6 +344,39 @@ func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: 
 	await _frames(40)
 	if file_name != "":
 		await _save(file_name)
+
+
+# The Hopper Den: the Great Hopper's shockwaves after a landing, then the boss
+# angry and its brood. The hero's hearts are filled while waiting (counted in
+# physics frames: the game's own clock).
+func _show_den() -> void:
+	# Far from the doorway, so a knock does not send the hero out.
+	await _show_room(DEN, &"Well", Vector2(5 * 32 + 16, 10 * 32), "")
+	var boss := _game.room.get_node(^"Actors/GreatHopper") as GreatHopper
+	boss.contact_damage = 0
+	for _i: int in 300:
+		if not is_instance_valid(boss) or boss.waves_sent > 0:
+			break
+		GameState.restore_full_health()
+		await get_tree().physics_frame
+	for _i: int in 12:
+		GameState.restore_full_health()
+		await get_tree().physics_frame
+	await _save("53_den_boss")
+	if not is_instance_valid(boss):
+		return
+	for _i: int in 6:
+		boss.take_hit(1, boss.global_position, &"sword")
+	# Until it has called its brood, and half a second more.
+	var left := 30
+	for _i: int in 630:
+		if not is_instance_valid(boss) or left <= 0:
+			break
+		if boss.brood_called > 0:
+			left -= 1
+		GameState.restore_full_health()
+		await get_tree().physics_frame
+	await _save("53b_den_angry")
 
 
 # Opens the map (or the QUESTS page) from the pause menu, takes a picture,
