@@ -3,8 +3,8 @@ extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls, energy gates, pieces of heart, waystones and push-block puzzles set
-## up, and that every id data/world/journal.json names can happen. Used by
+## walls, energy gates, pieces of heart, waystones, braziers and push-block
+## puzzles set up, and that every id data/world/journal.json names can happen. Used by
 ## tests/run_tests.gd.
 
 ## The properties that name a flag the game sets once something happened.
@@ -21,7 +21,8 @@ const FLAG_PROPERTIES: Array[StringName] = [
 	&"sets_flag",
 	&"item_flag",
 	&"gift_id",
-	&"boss_id"
+	&"boss_id",
+	&"brazier_id"
 ]
 
 ## What is wrong, one line each. Empty when every room checked is fine.
@@ -32,6 +33,8 @@ var heart_pieces: Array[StringName] = []
 var flags: Dictionary[StringName, bool] = {}
 ## The Stone Id of every waystone in the rooms checked so far, and its room.
 var waystones: Dictionary[StringName, String] = {}
+## The Brazier Id of every brazier in the rooms checked so far.
+var braziers: Dictionary[StringName, bool] = {}
 
 
 func check_room(path: String) -> void:
@@ -67,6 +70,7 @@ func check_room(path: String) -> void:
 		_check_puzzle_piece(path, node, tiles)
 		_check_quest_item(path, node, tiles)
 		_check_waystone(path, node, tiles, entries)
+		_check_brazier(path, node, tiles)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -200,6 +204,18 @@ func _check_waystone(path: String, node: Node, tiles: TileMapLayer, entries: Arr
 
 static func _on_grid(point: Vector2) -> bool:
 	return is_zero_approx(fposmod(point.x, 32.0)) and is_zero_approx(fposmod(point.y, 32.0))
+
+
+# A brazier has an id of its own and stands clear of walls.
+func _check_brazier(path: String, node: Node, tiles: TileMapLayer) -> void:
+	var brazier := node as Brazier
+	if brazier == null:
+		return
+	var what := "%s: brazier %s" % [path, brazier.name]
+	var own := brazier.brazier_id != &"" and not braziers.has(brazier.brazier_id)
+	_check(own, what + " has a Brazier Id of its own")
+	braziers[brazier.brazier_id] = true
+	_check(not is_solid(tiles, brazier.position + Vector2(0, -3)), what + " stands inside a wall")
 
 
 ## True when the tile under point (in room pixels) has a collision shape.

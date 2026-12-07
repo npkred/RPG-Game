@@ -28,6 +28,7 @@ const WOODS := "res://src/world/overworld/woods_top.tscn"
 const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
 const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
 const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
+const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -142,6 +143,12 @@ func _take_all() -> void:
 		GameState.set_flag(StringName("shrine_block_" + id))
 	GameState.set_flag(&"shrine_seal")
 	await _show_room(SHRINE, &"North", Vector2(352, 360), "38b_shrine_solved")
+	# The Sunken Crypt under the shrine: pitch dark without the lantern; with
+	# it the hero sees much further, and a lit brazier and wisps light the dark.
+	await _show_room(CRYPT, &"Shrine", Vector2(12 * 32 + 16, 4 * 32), "48_crypt_dark")
+	GameState.give_item(Items.LANTERN, 1, false)
+	GameState.set_flag(&"crypt_brazier_nw")
+	await _show_room(CRYPT, &"Shrine", Vector2(6 * 32, 4 * 32 + 8), "48b_crypt_lantern")
 	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)

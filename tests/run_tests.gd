@@ -13,39 +13,6 @@ extends GameTestBase
 const WALKER_SCENE: PackedScene = preload("res://src/entities/enemies/alien_walker.tscn")
 const TITLE_SCENE := "res://src/main/main.tscn"
 const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
-const VILLAGE := "res://src/world/overworld/village_top.tscn"
-const FIELDS := "res://src/world/overworld/fields_top.tscn"
-const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
-const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
-const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
-const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
-const BEACH := "res://src/world/overworld/beach_top.tscn"
-const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
-const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
-const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
-const SHRINE := "res://src/world/overworld/shrine_top.tscn"
-const WOODS := "res://src/world/overworld/woods_top.tscn"
-const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
-const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
-const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
-## Every room of the game. Add new rooms here so they get checked too.
-const ROOMS := [
-	VILLAGE,
-	FIELDS,
-	CAVE,
-	LAIR,
-	COTTAGE,
-	STOREHOUSE,
-	BEACH,
-	GROTTO,
-	SHIP,
-	CORE,
-	SHRINE,
-	WOODS,
-	HOLLOW,
-	MINE,
-	HATCHERY,
-]
 const ACTIONS := [
 	&"move_left",
 	&"move_right",
@@ -516,15 +483,7 @@ func test_exits_and_doors_lead_to_other_rooms() -> void:
 		_check(y > 8 * T, "the stairs lead down the cliff (y from %.1f to %.1f)" % [top, y])
 	Input.action_release(&"move_down")
 	await _stop_game()
-	await _check_woods(VILLAGE, WOODS)
-	await _stop_game()
-	await _check_hollow(WOODS, HOLLOW, MINE)
-	await _stop_game()
-	await _check_mine(MINE)
-	await _stop_game()
-	await _check_doran(VILLAGE, MINE)
-	await _stop_game()
-	await _check_hatchery(LAIR, HATCHERY)
+	await _check_side_areas()
 
 
 func test_messages_stay_in_their_room() -> void:

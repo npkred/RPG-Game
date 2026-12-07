@@ -58,6 +58,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"block_push": "res://assets/audio/sfx/objects/block_push.wav",
 	&"block_lock": "res://assets/audio/sfx/objects/block_lock.wav",
 	&"waystone_wake": "res://assets/audio/sfx/objects/waystone_wake.wav",
+	&"brazier_light": "res://assets/audio/sfx/objects/brazier_light.wav",
 	&"waystone_travel": "res://assets/audio/sfx/objects/waystone_travel.wav",
 	&"low_health": "res://assets/audio/sfx/ui/low_health.wav",
 	&"menu_move": "res://assets/audio/sfx/ui/menu_move.wav",

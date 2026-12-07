@@ -578,6 +578,21 @@ def waystone_travel():
     return out
 
 
+def brazier_light():
+    # Old coals catching fire: a soft whoosh that swells, then crackles.
+    n = n_of(0.9)
+    t = times(n, SR)
+    whoosh = filtered_noise(n, SR, RNG, 200, 2200)
+    whoosh *= np.clip(t / 0.18, 0, 1) * np.exp(-np.clip(t - 0.2, 0, None) / 0.25)
+    out = whoosh * 0.6
+    roar = wave("sine", np.full(n, 70.0), SR) * np.clip(t / 0.15, 0, 1) * np.exp(-t / 0.35)
+    out += roar * 0.25
+    for i in range(9):
+        pop = noise(0.012, 2500, 8000) * exp_decay(n_of(0.012), SR, 0.003)
+        place(out, pop * (0.5 - i * 0.03), n_of(0.12 + i * 0.075 + (i % 3) * 0.013))
+    return out
+
+
 def egg_hatch():
     # A leathery egg splitting: a wet crack, a squelch and a tiny chirp.
     out = np.zeros(n_of(0.45))
@@ -642,6 +657,7 @@ SOUNDS = {
     "objects/waystone_wake": waystone_wake,
     "objects/waystone_travel": waystone_travel,
     "enemies/egg_hatch": egg_hatch,
+    "objects/brazier_light": brazier_light,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -671,6 +687,7 @@ LEVEL = {
     "objects/waystone_wake": 0.8,
     "objects/waystone_travel": 0.7,
     "enemies/egg_hatch": 0.65,
+    "objects/brazier_light": 0.7,
 }
 
 

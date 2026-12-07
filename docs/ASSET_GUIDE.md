@@ -401,6 +401,8 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/alien_egg.png` (3 frames of 36 x 44: resting, swelling, cracking open) | drawn for the game by `raw_assets/sprites/make_hatchery_art.py` | the alien eggs of the Hatchery. The throb while it swells and the goo splashes are done by `alien_egg.gd` |
 | `sprites/enemies/alien_hatchling.png` (2 frames of 28 x 22: two poses of its legs) | the same script | the hatchling that comes out of an egg |
 | `ui/icons/icon_wind_boots.png` (10 x 10) | the same script | the wind boots, in the HUD (left of the sword slot, after the shield and the charm) once found |
+| `sprites/objects/brazier.png` (4 frames of 32 x 48: cold, then three frames of its flame) | drawn for the game by `raw_assets/sprites/make_crypt_art.py` | the old braziers of the Sunken Crypt. The pool of light round a lit one is drawn by `assets/shaders/darkness.gdshader`, not a picture |
+| `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the cottage shop table, and in the HUD once bought |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
@@ -476,7 +478,7 @@ Every room is one scene in `src/world/` whose top node uses
 
 | Node | What it is |
 |---|---|
-| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS or LEAVES; NONE for nothing; drawn by `src/effects/ambience.gd`), **Clear Flag** and **Clear Message** (see below) |
+| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS or LEAVES; NONE for nothing; drawn by `src/effects/ambience.gd`), **Dark** (see below), **Clear Flag** and **Clear Message** (see below) |
 | `Background` | only in side-view rooms: a TileMapLayer with tiles far behind, no collision |
 | `Tiles` | the TileMapLayer you paint walls, floors and hazards on. The camera stays inside the painted area |
 | `Entries` | one Marker2D per way in, named in PascalCase (`Start`, `West`, `Cave`). The hero appears there, standing on that point |
@@ -497,7 +499,8 @@ Rules that keep rooms working:
   arrowheads: arrows hit twice as hard), `shield` (stops enemy shots that
   fly at the hero's front), `lucky_charm` (foes, plants and pots leave
   hearts twice as often), `wind_boots` (the hero runs faster and can dash
-  again sooner); **Amount** says how many
+  again sooner), `lantern` (the hero sees further in dark rooms and can
+  light braziers); **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
@@ -527,6 +530,19 @@ quest: as a villager's Gift If and Last If, as an `until` in the journal
 for Rowan the hunter, and the Alien Hatchery opens its back chamber this way.
 The game tests check that a room with a Clear Flag has enemies in it.
 
+**Dark rooms and braziers.** Tick **Dark** on a room's top node and the room
+is pitch dark (`src/effects/darkness.gd` draws it with
+`assets/shaders/darkness.gdshader`): the hero sees a small circle round
+them, a much bigger and warmer one with the `lantern`. Wisps glow a little
+in the dark. A **brazier** (`src/entities/objects/brazier.tscn`, its
+position is the foot of its stand) needs a **Brazier Id** no other one uses;
+walking up to it with the lantern lights it for good, and a lit brazier
+lights up the dark round it (**Light Radius**). Give an energy gate the
+brazier ids in its Opened By, as the Sunken Crypt does for its seal.
+Anything else can give light too: put it in the group `lights` and give it
+a `light_radius` (see the top of `darkness.gd`). The game tests check that
+every brazier has an id of its own and stands clear of walls.
+
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**
 (the scene inside) and **Interior Entry** (a Marker2D in that scene, usually
@@ -550,7 +566,7 @@ today); keep new places inside that, or the boxes run into the text under
 the map. A house or other room inside a place goes under `inside` instead, with
 the id of the place it is in. A place whose room has a waystone also gets
 `"waystone"` with the stone's Stone Id (section 19). Finally add its path to the `ROOMS` list at the
-top of `tests/run_tests.gd`: the game tests then check that its entry points
+top of `tests/game_test_base.gd`: the game tests then check that its entry points
 are not inside walls, that its exits lead to real rooms and entry points, that
 it has a Music track and that it is on the map.
 
@@ -565,7 +581,7 @@ name.
 |---|---|
 | `village_theme.ogg` | Title screen, Meadow Village |
 | `fields_theme.ogg` | Corrupted Fields |
-| `cave_theme.ogg` | Crystal Cave, Sea Grotto |
+| `cave_theme.ogg` | Crystal Cave, Sea Grotto, Sunken Crypt |
 | `mine_theme.ogg` | The Old Mine |
 | `boss_theme.ogg` | Alien Lair, the Hollow |
 | `mothership_theme.ogg` | Alien Mothership, Alien Hatchery |
@@ -716,7 +732,9 @@ off for a gate that should open without a message of its own: the purple
 `ALIEN SEAL` in the Hollow waits for `burrower_queen`, and the queen's fall
 already says the seal breaks. The red `ALIEN DOOR` on the east side of the
 Alien Lair waits for `horned_brute`, and the cyan `CHAMBER DOOR` in the Alien
-Hatchery for the room's Clear Flag, `hatchery_cleared`. A gate whose Opened By
+Hatchery for the room's Clear Flag, `hatchery_cleared`. The `CRYPT SEAL` in
+the Sunken Crypt waits for its four braziers (`crypt_brazier_nw`, `_ne`,
+`_sw` and `_se`). A gate whose Opened By
 has all happened before the hero comes in (for example in a save from before
 the gate was added) is simply not there.
 

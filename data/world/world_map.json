@@ -13,7 +13,8 @@
 		{"id": "woods", "name": "WOODS", "x": 0, "y": -1, "room": "res://src/world/overworld/woods_top.tscn", "waystone": "woods"},
 		{"id": "hollow", "name": "HOLLOW", "x": 0, "y": -2, "room": "res://src/world/overworld/hollow_top.tscn", "waystone": "hollow"},
 		{"id": "mine", "name": "MINE", "x": 1, "y": -2, "room": "res://src/world/caves/cave_03_mine_side.tscn"},
-		{"id": "hatchery", "name": "HATCHERY", "x": 3, "y": 0, "room": "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"}
+		{"id": "hatchery", "name": "HATCHERY", "x": 3, "y": 0, "room": "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"},
+		{"id": "crypt", "name": "CRYPT", "x": 1, "y": 2, "room": "res://src/world/dungeons/dungeon_05_crypt_top.tscn"}
 	],
 	"inside": {
 		"res://src/world/interiors/house_01_cottage_top.tscn": "village",
@@ -30,6 +31,7 @@
 		{"a": "woods", "b": "hollow"},
 		{"a": "hollow", "b": "mine"},
 		{"a": "lair", "b": "hatchery"},
+		{"a": "shrine", "b": "crypt"},
 		{"a": "lair", "b": "ship", "portal": true},
 		{"a": "ship", "b": "core"}
 	]

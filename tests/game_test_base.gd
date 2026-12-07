@@ -13,6 +13,41 @@ const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_sh
 const TIMEOUT_FRAMES := 600
 ## Device number of the keyboard, for made-up key presses.
 const KEYBOARD := 16
+const VILLAGE := "res://src/world/overworld/village_top.tscn"
+const FIELDS := "res://src/world/overworld/fields_top.tscn"
+const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
+const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
+const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
+const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
+const BEACH := "res://src/world/overworld/beach_top.tscn"
+const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
+const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
+const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
+const SHRINE := "res://src/world/overworld/shrine_top.tscn"
+const WOODS := "res://src/world/overworld/woods_top.tscn"
+const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
+const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
+const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
+const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
+## Every room of the game. Add new rooms here so they get checked too.
+const ROOMS := [
+	VILLAGE,
+	FIELDS,
+	CAVE,
+	LAIR,
+	COTTAGE,
+	STOREHOUSE,
+	BEACH,
+	GROTTO,
+	SHIP,
+	CORE,
+	SHRINE,
+	WOODS,
+	HOLLOW,
+	MINE,
+	HATCHERY,
+	CRYPT,
+]
 
 var game: Game = null
 var _failures: Array[String] = []
@@ -342,6 +377,22 @@ func _check_doran(village_path: String, mine_path: String) -> void:
 	)
 
 
+# The optional places off the main road, one after the other: the woods, the
+# hollow, the mine, Doran's quest, the hatchery and the crypt.
+func _check_side_areas() -> void:
+	await _check_woods(VILLAGE, WOODS)
+	await _stop_game()
+	await _check_hollow(WOODS, HOLLOW, MINE)
+	await _stop_game()
+	await _check_mine(MINE)
+	await _stop_game()
+	await _check_doran(VILLAGE, MINE)
+	await _stop_game()
+	await _check_hatchery(LAIR, HATCHERY)
+	await _stop_game()
+	await _check_crypt(SHRINE, CRYPT, COTTAGE)
+
+
 # The alien hatchery east of the lair: its door opens once the horned brute is
 # beaten. Eggs never hurt, but let out hatchlings that run at the hero. The
 # room is cleared only when the eggs and every hatchling are gone, and then the
@@ -378,6 +429,10 @@ func _check_hatchery(lair_path: String, hatchery_path: String) -> void:
 	if eggs.is_empty():
 		return
 	_check(not eggs[0].is_harmful(), "touching an egg does not hurt")
+	# Stand well away from the first egg, so the hatchling has room to run.
+	game.player.global_position = eggs[0].global_position + Vector2(-150, 60)
+	game.player.velocity = Vector2.ZERO
+	await _frames(2)
 	var worm := eggs[0].hatch()
 	_check(game.room.enemies().has(worm), "an egg lets out a hatchling")
 	var far := worm.global_position.distance_to(game.player.global_position)
@@ -424,6 +479,95 @@ func _check_hatchery(lair_path: String, hatchery_path: String) -> void:
 	await _frames(2)
 	_check(_find_actor("EnergyGate") == null, "a door whose brute fell earlier is not there")
 	_check(GameState.has_flag(&"lair_east_door"), "and it is remembered as open")
+
+
+# The Sunken Crypt down the stairs of the shrine's sanctum is dark, and the
+# hero sees further with the lantern from the cottage shop. A cold brazier
+# stays cold without the lantern; with it, walking up lights it for good.
+# Once all four burn, the crypt seal breaks on a heart container.
+func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String) -> void:
+	GameState.set_flag(&"shrine_seal")
+	await _start_game(shrine_path, &"Crypt")
+	_remove_enemies()
+	game.player.position = Vector2(14 * 32 + 16, 12 * 32 + 24)
+	Input.action_press(&"move_right")
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == crypt_path and not game.is_busy(), 120
+	)
+	Input.action_release(&"move_right")
+	_check(arrived, "stairs in the shrine's sanctum lead down to the crypt")
+	if not arrived:
+		return
+	_remove_enemies()
+	var shade := game.room.get_node_or_null(^"Darkness") as Darkness
+	_check(game.room.dark and shade != null, "the crypt is dark")
+	_check(Darkness.hero_radius() == Darkness.HERO_RADIUS, "without a lantern the hero sees little")
+	var braziers: Array[Brazier] = []
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is Brazier:
+			braziers.append(node as Brazier)
+	_check(braziers.size() == 4, "four braziers stand in the crypt (%d)" % braziers.size())
+	if braziers.size() != 4:
+		return
+	game.player.position = braziers[0].position + Vector2(0, 26)
+	await _frames(5)
+	_check(not braziers[0].is_lit(), "a brazier stays cold without the lantern")
+	_check(game.get_hud().current_message().contains("COLD"), "a message says it is cold")
+	await _stop_game()
+	await _start_game(cottage_path, &"Door", false)
+	GameState.add_coins(30)
+	var lantern: ShopItem = null
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is ShopItem and (node as ShopItem).item_id == Items.LANTERN:
+			lantern = node as ShopItem
+	_check(lantern != null, "the cottage sells a lantern")
+	if lantern == null:
+		return
+	game.player.position = lantern.position + Vector2(0, 4)
+	await _frames(3)
+	_check(GameState.has_item(Items.LANTERN), "30 coins buy the lantern")
+	_check(Items.icon(Items.LANTERN) != null, "the lantern has an icon for the HUD")
+	await _stop_game()
+	await _start_game(crypt_path, &"Shrine", false)
+	_lots_of_hearts()
+	_remove_enemies()
+	_check(Darkness.hero_radius() == Darkness.LANTERN_RADIUS, "with the lantern the hero sees far")
+	var gate := _find_actor("EnergyGate") as EnergyGate
+	braziers.clear()
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is Brazier:
+			braziers.append(node as Brazier)
+	for brazier: Brazier in braziers:
+		game.player.position = brazier.position + Vector2(0, 26)
+		var lit := await _wait_until(brazier.is_lit, 30)
+		_check(lit, "walking up with the lantern lights brazier %s" % brazier.brazier_id)
+		if brazier == braziers[0]:
+			await _frames(2)
+			var hint := game.get_hud().current_message()
+			_check(hint.contains("3 MORE"), "the seal says how many braziers are left")
+			var warm := (game.room.get_node(^"Darkness") as Darkness).light_spots().filter(
+				func(spot: Vector4) -> bool: return spot.w > 0.5
+			)
+			_check(warm.size() == 2, "the lantern and the lit brazier give firelight")
+	var opened := await _wait_until(func() -> bool: return gate == null or gate.is_open(), 30)
+	_check(opened, "the crypt seal breaks once all four braziers burn")
+	var chest := _find_actor("Chest") as Chest
+	if chest == null:
+		_check(false, "a chest waits behind the crypt seal")
+		return
+	var hearts := GameState.max_health
+	game.player.position = chest.position + Vector2(0, 24)
+	Input.action_press(&"move_up")
+	var got := await _wait_until(func() -> bool: return chest.opened, 60)
+	Input.action_release(&"move_up")
+	_check(got and GameState.max_health == hearts + 1, "the crypt chest holds a heart container")
+	await _stop_game()
+	await _start_game(crypt_path, &"Shrine", false)
+	var still := true
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is Brazier and not (node as Brazier).is_lit():
+			still = false
+	_check(still and _find_actor("EnergyGate") == null, "the braziers burn on and the seal is gone")
 
 
 # Walks right for a number of frames and returns how far the hero got.

@@ -26,6 +26,9 @@ extends RefCounted
 ##   cut plants and broken pots leave hearts twice as often (src/core/loot.gd).
 ## - Wind boots (in the back chamber of the Alien Hatchery): the hero walks
 ##   faster and the dash is ready again sooner (src/entities/player/player.gd).
+## - Lantern (sold in the cottage): the hero sees much further in dark rooms
+##   (src/effects/darkness.gd) and can light old braziers by walking up to
+##   them (src/entities/objects/brazier.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -40,6 +43,7 @@ const BOW_UPGRADE := &"bow_upgrade"
 const SHIELD := &"shield"
 const LUCKY_CHARM := &"lucky_charm"
 const WIND_BOOTS := &"wind_boots"
+const LANTERN := &"lantern"
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
 ## ...and the dash is ready again in this part of the usual time.
@@ -60,6 +64,7 @@ const BOW_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_bow_upgrade.png"
 const SHIELD_ICON_PATH := "res://assets/ui/icons/icon_shield.png"
 const LUCKY_CHARM_ICON_PATH := "res://assets/ui/icons/icon_lucky_charm.png"
 const WIND_BOOTS_ICON_PATH := "res://assets/ui/icons/icon_wind_boots.png"
+const LANTERN_ICON_PATH := "res://assets/ui/icons/icon_lantern.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -96,6 +101,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(LUCKY_CHARM_ICON_PATH) as Texture2D
 		WIND_BOOTS:
 			return load(WIND_BOOTS_ICON_PATH) as Texture2D
+		LANTERN:
+			return load(LANTERN_ICON_PATH) as Texture2D
 	return null
 
 
@@ -131,6 +138,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "DORAN'S LUCKY CHARM! FOES NOW\nLEAVE HEARTS TWICE AS OFTEN."
 		WIND_BOOTS:
 			return "WIND BOOTS! YOU RUN FASTER, AND\nYOUR DASH IS READY SOONER."
+		LANTERN:
+			return "A LANTERN! YOU SEE FURTHER IN\nTHE DARK, AND IT CAN LIGHT\nOLD BRAZIERS."
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:

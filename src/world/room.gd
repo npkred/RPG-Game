@@ -34,6 +34,9 @@ const PLANT_COIN_CHANCE := 0.08
 ## Small specks floating over the room: fireflies, spores, dust, embers or
 ## sparks (src/effects/ambience.gd). NONE: nothing.
 @export var ambience: Ambience.Kind = Ambience.Kind.NONE
+## On: the room is pitch dark except round the hero, lit braziers and other
+## lights (src/effects/darkness.gd). The lantern lets the hero see further.
+@export var dark: bool = false
 ## Set once every enemy in the room has been beaten in one visit, for a quest
 ## (a villager's Gift If, the journal). Empty: nothing happens.
 @export var clear_flag: StringName = &""
@@ -52,6 +55,10 @@ func _ready() -> void:
 		specks.kind = ambience
 		specks.area = get_bounds()
 		add_child(specks)
+	if dark:
+		var shade := Darkness.new()
+		shade.name = "Darkness"
+		add_child(shade)
 	for enemy: Enemy in enemies():
 		track_enemy(enemy)
 

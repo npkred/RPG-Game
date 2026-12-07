@@ -1,16 +1,22 @@
 class_name Wisp
 extends Enemy
 ## A floating alien spark. Drifts slowly towards the hero on a wavy path.
+## It glows: in a dark room it lights up a little of the dark round it.
 
 @export var speed: float = 60.0
 ## The hero is followed once closer than this many pixels.
 @export var notice_distance: float = 240.0
+## How far its glow reaches in a dark room (pixels; src/effects/darkness.gd).
+@export var light_radius: float = 36.0
+## From the wisp's position to the middle of its glow.
+@export var light_offset: Vector2 = Vector2(0, -20)
 
 var _age: float = 0.0
 
 
 func _enemy_ready() -> void:
 	_age = randf() * TAU
+	add_to_group(&"lights")
 
 
 func _move(delta: float) -> void:

@@ -77,6 +77,26 @@
 			"done": "DORAN HAS HIS PICKAXE BACK, AND YOU WEAR HIS LUCKY CHARM."
 		},
 		{
+			"id": "crypt",
+			"title": "THE SUNKEN CRYPT",
+			"known_if": "visited_dungeon_05_crypt_top",
+			"steps": [
+				{
+					"until": "lantern",
+					"text": "THE CRYPT UNDER THE SHRINE IS PITCH DARK. THE COTTAGE SELLS A LANTERN."
+				},
+				{
+					"until": ["crypt_brazier_nw", "crypt_brazier_ne", "crypt_brazier_sw", "crypt_brazier_se"],
+					"text": "LIGHT THE FOUR OLD BRAZIERS IN THE CORNERS OF THE CRYPT TO BREAK ITS SEAL."
+				},
+				{
+					"until": "crypt_heart",
+					"text": "THE CRYPT SEAL IS BROKEN. OPEN THE CHEST IN THE SANCTUM BEHIND IT."
+				}
+			],
+			"done": "THE CRYPT BURNS BRIGHT AGAIN, AND ITS HEART CONTAINER IS YOURS."
+		},
+		{
 			"id": "hatchery",
 			"title": "THE ALIEN HATCHERY",
 			"known_if": "visited_dungeon_04_hatchery_top",
