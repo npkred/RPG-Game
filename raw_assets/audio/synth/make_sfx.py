@@ -649,6 +649,21 @@ def target_hit():
     return out
 
 
+def spring():
+    # A springboard throws the hero up: a wooden clack, then a "boing" that
+    # rises in pitch and wobbles as the spring shakes.
+    n = n_of(0.45)
+    t = times(n, SR)
+    f = 160.0 + 360.0 * (1.0 - np.exp(-t / 0.05))
+    f *= 1.0 + 0.09 * np.sin(2.0 * np.pi * 22.0 * t) * np.exp(-t / 0.18)
+    phase = 2.0 * np.pi * np.cumsum(f) / SR
+    boing = (np.sin(phase) + 0.3 * np.sin(2.0 * phase)) * np.exp(-t / 0.14)
+    out = boing * attack_ramp(n, SR, 0.003)
+    clack = filtered_noise(n_of(0.04), SR, RNG, 400, 3000) * exp_decay(n_of(0.04), SR, 0.008)
+    place(out, clack * 0.6, 0)
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -704,6 +719,7 @@ SOUNDS = {
     "objects/gong": gong,
     "ui/fanfare": fanfare,
     "objects/target_hit": target_hit,
+    "objects/spring": spring,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -737,6 +753,7 @@ LEVEL = {
     "objects/gong": 0.95,
     "ui/fanfare": 0.7,
     "objects/target_hit": 0.7,
+    "objects/spring": 0.65,
 }
 
 

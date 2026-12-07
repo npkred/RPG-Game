@@ -142,6 +142,6 @@
 			"done": "ROWAN'S QUIVER IS YOURS: THREE ARROWS AT ONCE."
 		}
 	],
-	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal"],
+	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag"],
 	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece", "woods_piece", "hollow_piece", "mine_lift_piece", "mine_alcove_piece", "ring_piece", "ring_nook_piece", "crypt_piece", "hatchery_piece"]
 }

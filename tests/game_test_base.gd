@@ -32,6 +32,7 @@ const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
 const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
 const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
 const RING := "res://src/world/overworld/ring_top.tscn"
+const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	VILLAGE,
@@ -51,6 +52,7 @@ const ROOMS := [
 	HATCHERY,
 	CRYPT,
 	RING,
+	WELL,
 ]
 
 var game: Game = null
@@ -386,14 +388,14 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	var last: Dictionary = Journal.entries().back()
 	_check(last["done"] == true, "a finished quest goes to the end of the journal")
 	_check(_journal_texts("title")[1] == "THE FORGOTTEN SHRINE", "a quest begun shows up")
-	_check(Journal.count("secrets") == Vector2i(1, 4), "the journal counts the secrets")
+	_check(Journal.count("secrets") == Vector2i(1, 5), "the journal counts the secrets")
 	var lines := Journal.wrap("AAA BBB CCC", 7).split("\n")
 	_check(lines == PackedStringArray(["AAA BBB", "CCC"]), "journal text wraps at spaces")
 	var journal := pause_menu.open_journal()
 	await _frames(1)
 	_check(journal.shown_titles().size() == 3, "the QUESTS page shows the three quests")
 	var summary := (journal.get_node(^"Summary") as PixelText).text
-	_check(summary.contains("SECRETS 1 OF 4"), "the QUESTS page counts the secrets")
+	_check(summary.contains("SECRETS 1 OF 5"), "the QUESTS page counts the secrets")
 	_press_key(KEY_DOWN)
 	_check(journal.shown_titles()[0] == "SAVE THE KINGDOM", "nothing to scroll on a short list")
 	_press_key(KEY_ESCAPE)

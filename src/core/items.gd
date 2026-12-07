@@ -32,6 +32,9 @@ extends RefCounted
 ## - Hunter's quiver (for winning Rowan's archery range in the Whispering
 ##   Woods): the bow shoots three arrows at once, fanning out
 ##   (src/entities/player/player.gd).
+## - Big bomb bag (at the bottom of the Old Well under the village): the hero
+##   can carry GameState.BAG_BOMBS bombs instead of GameState.MAX_BOMBS, and
+##   the bag comes with BOMB_BAG_FILL bombs in it.
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -48,12 +51,15 @@ const LUCKY_CHARM := &"lucky_charm"
 const WIND_BOOTS := &"wind_boots"
 const LANTERN := &"lantern"
 const QUIVER := &"quiver"
+const BOMB_BAG := &"bomb_bag"
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
 ## ...and the dash is ready again in this part of the usual time.
 const WIND_BOOTS_DASH_COOLDOWN := 0.5
 ## With the quiver the two extra arrows fly off this far to each side (radians).
 const QUIVER_SPREAD := 0.2
+## Bombs that come in the big bomb bag.
+const BOMB_BAG_FILL := 10
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -72,6 +78,7 @@ const LUCKY_CHARM_ICON_PATH := "res://assets/ui/icons/icon_lucky_charm.png"
 const WIND_BOOTS_ICON_PATH := "res://assets/ui/icons/icon_wind_boots.png"
 const LANTERN_ICON_PATH := "res://assets/ui/icons/icon_lantern.png"
 const QUIVER_ICON_PATH := "res://assets/ui/icons/icon_quiver.png"
+const BOMB_BAG_ICON_PATH := "res://assets/ui/icons/icon_bomb_bag.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -112,6 +119,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(LANTERN_ICON_PATH) as Texture2D
 		QUIVER:
 			return load(QUIVER_ICON_PATH) as Texture2D
+		BOMB_BAG:
+			return load(BOMB_BAG_ICON_PATH) as Texture2D
 	return null
 
 
@@ -151,6 +160,11 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "A LANTERN! YOU SEE FURTHER IN\nTHE DARK, AND IT CAN LIGHT\nOLD BRAZIERS."
 		QUIVER:
 			return "ROWAN'S QUIVER! YOUR BOW NOW\nSHOOTS THREE ARROWS AT ONCE."
+		BOMB_BAG:
+			return (
+				"THE BIG BOMB BAG! YOU CAN CARRY\n%d BOMBS NOW, AND IT HELD %d."
+				% [GameState.BAG_BOMBS, BOMB_BAG_FILL]
+			)
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:

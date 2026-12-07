@@ -391,6 +391,8 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/cave_spider.png` (2 frames of 32 x 28: two poses of its legs) | drawn for the game by `raw_assets/sprites/make_spider_art.py` | the cave spider. Its thread is drawn by `cave_spider.gd`; the top middle of the picture is where the thread is tied. Place a spider exactly at the underside of the tile it hangs from |
 | `sprites/objects/forest_oak.png` (80 x 112), `forest_pine.png` (64 x 112) | drawn for the game by `raw_assets/sprites/make_woods_art.py` | the trees of the Whispering Woods (`src/entities/objects/forest_tree.tscn`; its Picture picks one) |
 | `sprites/enemies/alien_burrower.png` (4 frames of 52 x 60: a dirt mound, the head poking out, up, spitting) | the same script | the alien burrower |
+| `sprites/objects/springboard.png` (3 frames of 32 x 32: at rest, pressed down, sprung up) | drawn for the game by `raw_assets/sprites/make_well_art.py` | the springboards of the Old Well; the foot is at the bottom middle |
+| `ui/icons/icon_bomb_bag.png` (10 x 10) | the same script | the big bomb bag, above its chest when opened |
 | `sprites/objects/mine_lift.png` (64 x 16), `crumbling_plank.png` (32 x 16) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | the lift and the rotten plank of the Old Mine; the top edge is where the hero stands |
 | `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
@@ -527,6 +529,18 @@ rides it and can jump up through it from below. A **rotten plank**
 top edge) holds the hero for **Shake Time** seconds, then breaks and is back
 **Return Time** seconds later. The Old Mine uses both.
 
+**Springboards** (side-view rooms, under `Actors`). A springboard
+(`src/entities/objects/springboard.tscn`, position at the middle of its
+foot, on a floor or a plank) throws a hero who lands on it, or walks onto it,
+up into the air at **Bounce Speed** pixels per second; with the jump button
+held the throw is **Jump Boost** times as fast. At the standard settings a
+throw lifts the hero's feet about 6 tiles (enough for a plank 5 tiles up)
+and a held-jump throw about 8 (enough for 7 tiles up); a plain jump lifts
+them about 3. Put a plank above a springboard and the hero flies up through
+it and lands on top. The hero can jump through the board from below, like a
+plank. The game tests check that springboards are only in side-view rooms
+and stand on something. The Old Well uses five.
+
 **Clearing a room.** Give a room's top node a **Clear Flag** (for example
 `woods_cleared`) and the game sets that flag once every enemy in the room has
 been beaten in one visit; **Clear Message** is shown then. Creatures that turn
@@ -614,7 +628,7 @@ name.
 |---|---|
 | `village_theme.ogg` | Title screen, Meadow Village |
 | `fields_theme.ogg` | Corrupted Fields |
-| `cave_theme.ogg` | Crystal Cave, Sea Grotto, Sunken Crypt |
+| `cave_theme.ogg` | Crystal Cave, Sea Grotto, Sunken Crypt, the Old Well |
 | `mine_theme.ogg` | The Old Mine |
 | `boss_theme.ogg` | Alien Lair, the Hollow, the Proving Ring |
 | `mothership_theme.ogg` | Alien Mothership, Alien Hatchery |

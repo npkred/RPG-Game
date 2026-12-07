@@ -32,8 +32,9 @@ signal boss_defeated(boss_id: StringName)
 const START_MAX_HEALTH := 3
 ## The most coins the hero can carry.
 const MAX_COINS := 999
-## The most bombs the hero can carry.
+## The most bombs the hero can carry, and with the big bomb bag.
 const MAX_BOMBS := 20
+const BAG_BOMBS := 40
 ## Pieces of heart that make one more heart.
 const PIECES_PER_HEART := 4
 const DEFAULT_SAVE_PATH := "user://save_game.cfg"
@@ -101,7 +102,11 @@ func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> v
 			potions += amount
 			counters_changed.emit()
 		Items.BOMBS:
-			bombs = mini(bombs + amount, MAX_BOMBS)
+			bombs = mini(bombs + amount, _bomb_limit())
+			counters_changed.emit()
+		Items.BOMB_BAG:
+			items[item_id] = true
+			bombs = mini(bombs + Items.BOMB_BAG_FILL, _bomb_limit())
 			counters_changed.emit()
 		Items.HEART_CONTAINER:
 			add_heart_container()
@@ -249,11 +254,12 @@ func load_game() -> bool:
 	coins = clampi(_number(file.get_value("hero", "coins"), 0), 0, MAX_COINS)
 	keys = maxi(_number(file.get_value("hero", "keys"), 0), 0)
 	potions = maxi(_number(file.get_value("hero", "potions"), 0), 0)
-	bombs = clampi(_number(file.get_value("hero", "bombs"), 0), 0, MAX_BOMBS)
 	var pieces := _number(file.get_value("hero", "heart_pieces"), 0)
 	heart_pieces = clampi(pieces, 0, PIECES_PER_HEART - 1)
 	for item: String in _names(file.get_value("hero", "items")):
 		items[StringName(item)] = true
+	# After the items: the big bomb bag holds more.
+	bombs = clampi(_number(file.get_value("hero", "bombs"), 0), 0, _bomb_limit())
 	for flag: String in _names(file.get_value("world", "done")):
 		flags[StringName(flag)] = true
 	play_time = maxi(_number(file.get_value("stats", "play_time"), 0), 0)
@@ -283,3 +289,8 @@ func _number(value: Variant, fallback: int) -> int:
 # A list of names from the save file (empty when it holds something else).
 func _names(value: Variant) -> PackedStringArray:
 	return value as PackedStringArray if value is PackedStringArray else PackedStringArray()
+
+
+## The most bombs the hero can carry now.
+func _bomb_limit() -> int:
+	return BAG_BOMBS if has_item(Items.BOMB_BAG) else MAX_BOMBS

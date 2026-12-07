@@ -31,6 +31,7 @@ const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
 const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
 const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
 const RING := "res://src/world/overworld/ring_top.tscn"
+const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -185,6 +186,13 @@ func _take_all() -> void:
 	_game.player.position = Vector2(14 * 32, 10 * 32)
 	await _frames(30)
 	await _save("50b_ring_trial")
+	await _show_room(WELL, &"Top", Vector2(10 * 32 + 16, 8 * 32), "52_well")
+	# A springboard at the bottom of the well throwing the hero up.
+	await _show_room(WELL, &"Top", Vector2(2 * 32 + 16, 28 * 32), "")
+	_game.player.position = Vector2(4 * 32 + 16, 28 * 32 - 40)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(12)
+	await _save("52b_well_spring")
 	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)

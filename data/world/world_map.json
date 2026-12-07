@@ -19,7 +19,8 @@
 	],
 	"inside": {
 		"res://src/world/interiors/house_01_cottage_top.tscn": "village",
-		"res://src/world/interiors/house_02_storehouse_top.tscn": "village"
+		"res://src/world/interiors/house_02_storehouse_top.tscn": "village",
+		"res://src/world/caves/cave_04_well_side.tscn": "village"
 	},
 	"paths": [
 		{"a": "village", "b": "fields"},

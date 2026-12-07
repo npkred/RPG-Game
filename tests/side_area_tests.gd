@@ -1,7 +1,8 @@
 class_name SideAreaTests
 extends GameTestBase
 ## The longer game checks of the areas off the main path: the woods, the
-## hollow, the old mine, the hatchery, the crypt and the Proving Ring.
+## hollow, the old mine, the hatchery, the crypt, the Proving Ring and the
+## Old Well.
 ## tests/run_tests.gd extends this script; this one extends
 ## tests/game_test_base.gd, which holds what every test shares.
 
@@ -278,6 +279,8 @@ func _check_side_areas() -> void:
 	await _check_crypt(SHRINE, CRYPT, COTTAGE)
 	await _stop_game()
 	await _check_ring(SHRINE, RING)
+	await _stop_game()
+	await _check_well(VILLAGE, WELL)
 
 
 # The alien hatchery east of the lair: its door opens once the horned brute is
@@ -537,3 +540,78 @@ func _check_ring(shrine_path: String, ring_path: String) -> void:
 		await _frames(2)
 		var says := game.get_hud().current_message()
 		_check(says.contains("ALREADY WON") and not gong.is_running(), "the gong only rings now")
+
+
+# The Old Well, down the rope of the village well: a springboard throws the
+# hero up onto the plank above; held jump throws them high enough for the
+# plank with the big bomb bag, which lets the hero carry more bombs (also
+# after loading). Jumping up into the shaft climbs back out.
+func _check_well(village_path: String, well_path: String) -> void:
+	await _start_game(village_path, &"Well")
+	_remove_enemies()
+	Input.action_press(&"move_up")
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == well_path and not game.is_busy(), 120
+	)
+	Input.action_release(&"move_up")
+	_check(arrived, "walking into the village well climbs down into the Old Well")
+	if not arrived:
+		return
+	_lots_of_hearts()
+	_remove_enemies()
+	var boards: Array[Springboard] = []
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is Springboard:
+			boards.append(node as Springboard)
+	_check(boards.size() == 5, "the well has five springboards (%d)" % boards.size())
+	if boards.size() != 5:
+		return
+	# The one on the floor throws the hero up onto the plank 5 tiles higher.
+	var floor_board := boards[0]
+	game.player.global_position = floor_board.global_position + Vector2(0, -40)
+	game.player.velocity = Vector2.ZERO
+	var thrown := await _wait_until(func() -> bool: return floor_board.bounces > 0, 60)
+	await _frames(2)
+	var speed := -game.player.velocity.y
+	_check(thrown and speed > 500.0, "a springboard throws the hero up (%.0f)" % speed)
+	var plank_y := floor_board.global_position.y - 5 * 32
+	var up := await _wait_until(func() -> bool: return _standing_at(plank_y), 150)
+	_check(up, "the hero lands on the plank five tiles up")
+	# Held jump: high enough for the bomb bag's plank, 7 tiles up.
+	var high_board := boards[4]
+	game.player.global_position = high_board.global_position + Vector2(0, -40)
+	game.player.velocity = Vector2.ZERO
+	await _frames(12)
+	Input.action_press(&"jump")
+	var bag_y := high_board.global_position.y - 7 * 32
+	var high := await _wait_until(func() -> bool: return _standing_at(bag_y), 180)
+	Input.action_release(&"jump")
+	_check(high, "with jump held, a springboard throws the hero up to the bomb bag")
+	GameState.bombs = GameState.MAX_BOMBS
+	Input.action_press(&"move_right")
+	var got := await _wait_until(func() -> bool: return GameState.has_flag(&"well_bomb_bag"), 90)
+	Input.action_release(&"move_right")
+	_check(got and GameState.has_item(Items.BOMB_BAG), "the chest up there holds the big bomb bag")
+	var full := GameState.MAX_BOMBS + Items.BOMB_BAG_FILL
+	_check(GameState.bombs == full, "the bag comes with bombs in it (%d)" % GameState.bombs)
+	GameState.give_item(Items.BOMBS, 50, false)
+	_check(GameState.bombs == GameState.BAG_BOMBS, "with the bag the hero carries 40 bombs")
+	GameState.save_game()
+	GameState.load_game()
+	_check(GameState.bombs == GameState.BAG_BOMBS, "the 40 bombs are still there after loading")
+	# Out again: from the landing, a jump up into the shaft.
+	await _frames(30)
+	game.player.global_position = Vector2(10 * 32 + 16, 8 * 32 - 2)
+	game.player.velocity = Vector2.ZERO
+	await _frames(10)
+	Input.action_press(&"jump")
+	var out := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == village_path and not game.is_busy(), 120
+	)
+	Input.action_release(&"jump")
+	_check(out, "jumping up into the shaft climbs back out to the village")
+
+
+# True when the hero stands on something with their feet at height y.
+func _standing_at(y: float) -> bool:
+	return game.player.is_on_floor() and absf(game.player.global_position.y - y) < 3.0

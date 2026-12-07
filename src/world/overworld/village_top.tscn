@@ -31,6 +31,9 @@ size = Vector2(64, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToWoods"]
 size = Vector2(64, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToWell"]
+size = Vector2(24, 18)
+
 [node name="VillageTop" type="Node2D"]
 script = ExtResource("1_room")
 display_name = "MEADOW VILLAGE"
@@ -55,6 +58,9 @@ position = Vector2(160, 696)
 
 [node name="Woods" type="Marker2D" parent="Entries"]
 position = Vector2(448, 88)
+
+[node name="Well" type="Marker2D" parent="Entries"]
+position = Vector2(784, 408)
 
 [node name="Cottage" type="Marker2D" parent="Entries"]
 position = Vector2(588, 262)
@@ -99,6 +105,17 @@ target_entry = &"South"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWoods"]
 shape = SubResource("RectangleShape2D_ToWoods")
+
+[node name="ToWell" type="Area2D" parent="Exits"]
+position = Vector2(784, 319)
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("3_exit")
+target_room = "res://src/world/caves/cave_04_well_side.tscn"
+target_entry = &"Top"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToWell"]
+shape = SubResource("RectangleShape2D_ToWell")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -272,7 +289,7 @@ picture = ExtResource("19_picture")
 [node name="Pip" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(720, 504)
 speaker_name = "PIP"
-talk = PackedStringArray("I SAW A SHOOTING STAR CRASH ON THE BEACH! IT WAS GREEN AND IT WENT WHOOSH!", "MOM SAYS I CANNOT GO SOUTH ALONE. YOU CAN, THOUGH. THE PATH STARTS BY THE ROAD!")
+talk = PackedStringArray("I SAW A SHOOTING STAR CRASH ON THE BEACH! IT WAS GREEN AND IT WENT WHOOSH!", "MOM SAYS I CANNOT GO SOUTH ALONE. YOU CAN, THOUGH. THE PATH STARTS BY THE ROAD!", "AND SOMETIMES I HEAR A FUNNY BOING-BOING FROM THE OLD WELL BY DORAN. A ROPE STILL HANGS DOWN IT. WALK INTO THE WELL TO CLIMB DOWN!")
 later_if = &"beach_coins"
-later_talk = PackedStringArray("YOU WENT TO THE BEACH? WAS THE STAR STILL THERE? DID IT HAVE TENTACLES?")
+later_talk = PackedStringArray("YOU WENT TO THE BEACH? WAS THE STAR STILL THERE? DID IT HAVE TENTACLES?", "DID YOU GO DOWN THE OLD WELL YET? WHAT GOES BOING-BOING DOWN THERE?")
 picture = ExtResource("20_picture")

@@ -6,7 +6,7 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-game: fifteen places and two houses to explore, many items to find, eleven
+game: sixteen places and two houses to explore, many items to find, eleven
 kinds of enemies, a mini-boss and two bosses, from the village all the way to
 the alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
@@ -118,7 +118,14 @@ there so far:
    fly at your front glance off it, except while you swing the sword) are
    for sale (walk into one to buy it). The key opens
    the locked right house, the **Old Storehouse**, where a heart container, a
-   potion and five bombs wait. The road east leads out of the village, and a path south leads to
+   potion and five bombs wait. Walk into the old well by the road (Pip has
+   heard something in it) to climb down its rope into **the Old Well** (side
+   view, optional): a tall cistern with bats, a spider and two aliens.
+   Springboards throw you high into the air, about five tiles; hold the jump
+   button as you land on one and it throws you higher still. That is the
+   only way up to the highest plank, where a chest holds the **big bomb
+   bag**: you can carry 40 bombs instead of 20, and 10 come with it. Jump up
+   into the shaft from the landing to climb back out. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
    sandy beach and a shallow sea you can wade in, the place where something
    alien crashed (an alien guard keeps watch over the wreck), two chests (coins and a potion) and Old Nell, who saw it
@@ -217,7 +224,8 @@ there so far:
    arrows or a bomb. Below half health it attacks faster. Destroy it to reach
    the victory screen, which counts your hearts, coins, the quests you
    finished, the secrets you found (the three cracked walls that hide
-   places, and the shrine's seal) and the pieces of heart, says how much of
+   places, the shrine's seal and the big bomb bag in the Old Well) and the
+   pieces of heart, says how much of
    the adventure you completed (every quest, secret and piece of heart
    counts the same), and shows how long you played and how many foes you
    defeated.
@@ -256,6 +264,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
+| Springboards (side-view rooms) | `src/entities/objects/springboard.tscn`; select one in its room for **Bounce Speed** and **Jump Boost**. See "Springboards" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Lifts and rotten planks (side-view rooms) | `src/entities/objects/moving_platform.tscn` (select a MovingPlatform in its room: **Travel**, Trip Time, Wait Time) and `crumbling_platform.tscn` (Shake Time, Return Time). See "Lifts and rotten planks" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The Burrower Queen (health, speed, how long she stays up, how many burrowers she calls) | `src/entities/bosses/burrower_queen.tscn`: the values are in the Inspector. What the screen says when a boss falls: `BOSS_MESSAGES` in `src/main/game.gd` |
 | Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
