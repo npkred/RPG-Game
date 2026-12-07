@@ -176,6 +176,8 @@ func test_new_game_starts_in_the_village() -> void:
 	_check(GameState.health == 3 and GameState.max_health == 3, "the hero starts with 3 hearts")
 	_check(not GameState.has_item(Items.SWORD), "the hero starts without the sword")
 	_check(Sound.current_music() == game.room.music, "the village plays its music")
+	var specks := game.room.get_node_or_null(^"Ambience") as Ambience
+	_check(specks != null and specks.speck_count() > 0, "fireflies float over the village")
 	_check(GameState.has_save(), "entering a room saves the game")
 	await _frames(5)
 	var message := game.get_hud().current_message()

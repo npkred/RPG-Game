@@ -32,6 +32,9 @@ const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.
 ## The music played in this room (a track from assets/audio/music/). Empty:
 ## the music that is playing goes on.
 @export var music: AudioStream = null
+## Small specks floating over the room: fireflies, spores, dust, embers or
+## sparks (src/effects/ambience.gd). NONE: nothing.
+@export var ambience: Ambience.Kind = Ambience.Kind.NONE
 
 @onready var tiles: TileMapLayer = $Tiles
 
@@ -39,6 +42,12 @@ const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.
 func _ready() -> void:
 	add_to_group(&"room")
 	RenderingServer.set_default_clear_color(background_color)
+	if ambience != Ambience.Kind.NONE:
+		var specks := Ambience.new()
+		specks.name = "Ambience"
+		specks.kind = ambience
+		specks.area = get_bounds()
+		add_child(specks)
 
 
 ## Returns the room that a node belongs to, or null.
