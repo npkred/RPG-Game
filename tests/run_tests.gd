@@ -38,6 +38,9 @@ const ACTIONS := [
 ]
 ## Size of one tile in pixels. Positions below are written in tiles.
 const T := 32
+## Overworld tiles that the sword cuts (atlas cells in overworld_top.tres).
+const TALL_GRASS_TILE := Vector2i(1, 4)
+const BUSH_TILE := Vector2i(2, 4)
 ## The tests save into this file, never into the player's own save.
 const TEST_SAVE_PATH := "user://test_save_game.cfg"
 
@@ -399,6 +402,22 @@ func test_sword_and_mouse_aiming() -> void:
 	var tough_id := tough.get_instance_id()
 	gone = await _wait_until(func() -> bool: return not is_instance_id_valid(tough_id), 60)
 	_check(gone, "with the Golden Edge one swing takes two hearts")
+	# A swing cuts tall grass in front of the hero; a spin also cuts a bush
+	# beside him. Both turn into plain grass.
+	await _frames(20)
+	var tiles := game.room.tiles
+	var spot := game.player.global_position
+	var front := tiles.local_to_map(tiles.to_local(spot + Vector2(24, -8)))
+	var beside := tiles.local_to_map(tiles.to_local(spot + Vector2(-36, -8)))
+	tiles.set_cell(front, 0, TALL_GRASS_TILE)
+	tiles.set_cell(beside, 0, BUSH_TILE)
+	game.player.facing = Vector2.RIGHT
+	game.player.start_attack()
+	_check(tiles.get_cell_atlas_coords(front) == Room.CUT_PLANT_TILE, "a swing cuts tall grass")
+	_check(tiles.get_cell_atlas_coords(beside) == BUSH_TILE, "a swing cuts only in front")
+	await _frames(20)
+	game.player.spin_attack()
+	_check(tiles.get_cell_atlas_coords(beside) == Room.CUT_PLANT_TILE, "a spin cuts a bush")
 
 
 func test_exits_and_doors_lead_to_other_rooms() -> void:

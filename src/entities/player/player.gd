@@ -49,6 +49,10 @@ const SPIN_TIME := 0.24
 ## What the spin attack hits: objects (layer 1) and enemies (layer 3), like
 ## the sword.
 const SPIN_MASK := 1 | 4
+## A swing cuts tall grass and bushes within CUT_RADIUS of a point this far
+## in front of the hero.
+const CUT_REACH := 24.0
+const CUT_RADIUS := 20.0
 
 @export_group("Top-down rooms")
 ## Walking speed in pixels per second.
@@ -265,6 +269,7 @@ func spin_attack() -> void:
 		slash.rotation = facing.angle() + turn
 		_gild(slash)
 		add_child(slash)
+	_cut_plants(global_position + Vector2(0, -8), spin_radius)
 	var query := PhysicsShapeQueryParameters2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = spin_radius
@@ -330,6 +335,7 @@ func start_attack() -> void:
 	_sprite.stop()
 	_sprite.play(_animation_name(&"attack"))
 	Sound.play(&"sword_swing", 0.08)
+	_cut_plants(global_position + Vector2(0, -8) + facing * CUT_REACH, CUT_RADIUS)
 	attacked.emit()
 
 
@@ -525,6 +531,13 @@ func _damage_factor() -> int:
 
 
 # With the Golden Edge, the sword's trail of light is gold instead of cyan.
+# Cuts tall grass and bushes around centre (see Room.cut_plants).
+func _cut_plants(centre: Vector2, radius: float) -> void:
+	var room := Room.find_room(self)
+	if room != null and not side_view:
+		room.cut_plants(centre, radius)
+
+
 func _gild(slash: SwordSlash) -> void:
 	if _damage_factor() > 1:
 		slash.glow_color = Color(1.0, 0.72, 0.2, 0.5)

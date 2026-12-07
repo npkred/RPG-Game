@@ -425,7 +425,7 @@ by pressing the same buttons a player would, and checks the result:
 | a new game starts in the village with 3 hearts and no sword, and entering a room saves the game; walking into the village's piece of heart counts it and its message says 1 OF 4; four pieces give one more heart |
 | the hero walks and turns in top-down rooms |
 | the village chest opens and gives the sword; the cottage chests give a key and coins; the shop sells a potion for 20 coins and the Golden Edge once for 50; what was found, the pieces of heart, the time played and the foes defeated are saved and CONTINUE brings them back |
-| one sword hit defeats a weak enemy and it is counted as a foe defeated; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts |
+| one sword hit defeats a weak enemy and it is counted as a foe defeated; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts; a swing cuts tall grass in front of the hero and a spin cuts a bush beside him |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
 | talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |

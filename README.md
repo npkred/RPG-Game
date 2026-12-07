@@ -52,7 +52,8 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 With the mouse, the sword swings towards the crosshair (in the nearest of the
 four directions; left or right in side-view rooms) and arrows fly towards it
 (in one of eight directions). Keys and gamepad buttons use the direction the
-hero faces. Walking into the corner of a wall slides the hero around it, and a
+hero faces. The sword (and the spin attack) also cuts tall grass and bushes;
+now and then a heart or a coin is hiding in them. Walking into the corner of a wall slides the hero around it, and a
 jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 

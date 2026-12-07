@@ -9,9 +9,19 @@ extends Node2D
 ##   It sorts by height (Y Sort), so the hero can walk behind a tree.
 ## Set "Side View" for platformer rooms with gravity, leave it off for
 ## top-down rooms. "Music" picks the room's music track.
+## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
+## with the sword: see cut_plants().
 
 ## Pixels from the top of the highest water tile down to the drawn surface.
 const WATER_SURFACE_DROP := 6.0
+## The tile (atlas cell) a cut plant turns into: plain grass.
+const CUT_PLANT_TILE := Vector2i(0, 0)
+## Chances that a cut plant leaves a heart (only while a heart is missing)
+## or a coin.
+const PLANT_HEART_CHANCE := 0.1
+const PLANT_COIN_CHANCE := 0.08
+const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
+const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
 
 ## Shown at the top of the screen when the hero enters.
 @export var display_name: String = ""
@@ -96,6 +106,57 @@ func water_surface_y(world_position: Vector2) -> float:
 func is_solid_at(world_position: Vector2) -> bool:
 	var data := _tile_data_at(world_position)
 	return data != null and data.get_collision_polygons_count(0) > 0
+
+
+## Cuts the plants (tiles with "cuttable" on) whose middle is within radius
+## of world_position: each turns into plain grass with a burst of leaves, and
+## sometimes leaves a heart or a coin. Returns how many were cut.
+func cut_plants(world_position: Vector2, radius: float) -> int:
+	if not tiles.tile_set.has_custom_data_layer_by_name("cuttable"):
+		return 0
+	var centre := tiles.to_local(world_position)
+	var reach := radius + tiles.tile_set.tile_size.x * 0.25
+	var first: Vector2i = tiles.local_to_map(centre - Vector2(reach, reach))
+	var last: Vector2i = tiles.local_to_map(centre + Vector2(reach, reach))
+	var cut := 0
+	for y: int in range(first.y, last.y + 1):
+		for x: int in range(first.x, last.x + 1):
+			var cell := Vector2i(x, y)
+			var middle := tiles.map_to_local(cell)
+			if middle.distance_to(centre) > reach:
+				continue
+			if not _tile_flag(tiles.get_cell_tile_data(cell), "cuttable"):
+				continue
+			tiles.set_cell(cell, tiles.get_cell_source_id(cell), CUT_PLANT_TILE)
+			_after_plant_cut(tiles.to_global(middle))
+			cut += 1
+	if cut > 0:
+		Sound.play(&"grass_cut")
+	return cut
+
+
+func _after_plant_cut(spot: Vector2) -> void:
+	var leaves := Debris.new()
+	leaves.color = Color(0.86, 1.0, 0.5)
+	leaves.pieces = 10
+	leaves.speed = 110.0
+	leaves.lifetime = 0.5
+	leaves.position = to_local(spot)
+	add_child(leaves)
+	var drop: Node2D = null
+	if GameState.health < GameState.max_health and randf() < PLANT_HEART_CHANCE:
+		var heart := HEART_SCENE.instantiate() as HeartPickup
+		heart.lifetime = 8.0
+		drop = heart
+	elif randf() < PLANT_COIN_CHANCE:
+		var coin := COIN_SCENE.instantiate() as CoinPickup
+		coin.lifetime = 10.0
+		drop = coin
+	if drop != null:
+		drop.position = to_local(spot) + Vector2(0, 8)
+		# Deferred: plants are cut in the middle of a swing, when new
+		# collision areas must not be added yet.
+		add_actor.call_deferred(drop)
 
 
 func _tile_data_at(world_position: Vector2) -> TileData:

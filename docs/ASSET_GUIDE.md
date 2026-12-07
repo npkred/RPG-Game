@@ -432,7 +432,11 @@ What each tile does is stored in the tile set next to the sheet (the `.tres`
 file with the same name). Open it in Godot to change it: double-click the
 `.tres`, then use the **TileSet** panel at the bottom. **Physics** is the
 collision shape (walls, floors, planks; a plank's shape is marked *one way*).
-**Custom Data > hazard** marks tiles that hurt the hero. To add a tile, draw
+**Custom Data > hazard** marks tiles that hurt the hero, **water** the tiles
+the hero wades through, and **cuttable** (overworld only: tall grass and
+bushes) the tiles a sword swing or spin attack cuts. A cut tile turns into the
+plain grass tile (`CUT_PLANT_TILE` in `src/world/room.gd`) and sometimes leaves
+a heart or a coin. To add a tile, draw
 it in an empty 32 x 32 square of the sheet (or make the sheet bigger by whole
 tiles), then add it in the TileSet panel. Do not move tiles that are already
 used: rooms find a tile by its square in the sheet.

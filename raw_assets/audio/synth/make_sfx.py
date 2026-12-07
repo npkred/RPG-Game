@@ -458,6 +458,13 @@ def sword_spin():
     return mix(0.5, (whoosh, 0.0, 0.6), (ring, 0.02, 0.2))
 
 
+def grass_cut():
+    # A short leafy rustle: two quick bursts of bright noise.
+    a = noise(0.07, 2500, 9000) * exp_decay(n_of(0.07), SR, 0.02)
+    b = noise(0.09, 1500, 6000) * exp_decay(n_of(0.09), SR, 0.03)
+    return mix(0.14, (a, 0.0, 0.6), (b, 0.035, 0.5))
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -499,6 +506,7 @@ SOUNDS = {
     "enemies/sentry_warn": sentry_warn,
     "weapons/spin_ready": spin_ready,
     "weapons/sword_spin": sword_spin,
+    "environment/grass_cut": grass_cut,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -518,6 +526,7 @@ LEVEL = {
     "enemies/sentry_warn": 0.55,
     "weapons/spin_ready": 0.6,
     "weapons/sword_spin": 0.8,
+    "environment/grass_cut": 0.6,
 }
 
 

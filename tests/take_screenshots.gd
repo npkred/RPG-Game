@@ -69,6 +69,14 @@ func _take_all() -> void:
 	_game.player.spin_attack()
 	await get_tree().create_timer(0.1).timeout
 	await _save("04b_spin_attack")
+	# Cutting the patch of tall grass south-west of the start.
+	await _frames(20)
+	_game.player.position = Vector2(290, 496)
+	_game.player.facing = Vector2.DOWN
+	await _frames(10)
+	_game.player.start_attack()
+	await _frames(4)
+	await _save("04c_grass_cut")
 
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)
