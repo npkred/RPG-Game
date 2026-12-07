@@ -57,6 +57,49 @@ func _check_woods(village_path: String, woods_path: String) -> void:
 	game.player.shoot_arrow(Vector2.LEFT)
 	var arrow := game.room.get_node(^"Actors").find_children("*", "Arrow", false, false)
 	_check(arrow.size() == 1 and (arrow[0] as Arrow).damage == 2, "steel arrows hit twice as hard")
+	await _check_archery()
+
+
+# Rowan's archery range in the woods: only arrows count on a target, the
+# first hit starts the clock, time running out sets every target up again,
+# and hitting all of them in time wins Rowan's quiver: the bow then shoots
+# three arrows at once.
+func _check_archery() -> void:
+	var archery := _find_actor("ArcheryRange") as ArcheryRange
+	if archery == null:
+		_check(false, "Rowan's archery range stands in the woods")
+		return
+	var targets := archery.targets()
+	_check(targets.size() == 8, "the range has eight targets (%d)" % targets.size())
+	if targets.is_empty():
+		return
+	var first := targets[0]
+	first.take_hit(1, first.position, &"sword")
+	_check(not first.is_hit and not archery.is_running(), "a sword does not count on a target")
+	await _frames(30)
+	game.player.position = first.position + Vector2(-80, 0)
+	await _frames(2)
+	game.player.shoot_arrow(Vector2.RIGHT)
+	var hit := await _wait_until(func() -> bool: return first.is_hit, 60)
+	_check(hit and archery.is_running(), "an arrow hits a target and starts the clock")
+	_check(archery.targets_left() == targets.size() - 1, "the range counts the targets left")
+	_check(game.get_hud().current_message().contains("CLOCK"), "a message says the clock runs")
+	archery.time_left = 0.05
+	await _frames(5)
+	_check(not archery.is_running() and not first.is_hit, "when time is up the targets stand up")
+	_check(game.get_hud().current_message().contains("TIME IS UP"), "a message says time is up")
+	for target: ArcheryTarget in targets:
+		target.take_hit(1, target.position, &"arrow")
+	await _frames(2)
+	_check(archery.is_won(), "hitting every target in time wins the range")
+	_check(GameState.has_item(Items.QUIVER), "Rowan's quiver is the prize")
+	_check(Items.icon(Items.QUIVER) != null, "the quiver has an icon for the HUD")
+	for old: Node in game.room.get_node(^"Actors").find_children("*", "Arrow", false, false):
+		old.free()
+	await _frames(30)
+	game.player.shoot_arrow(Vector2.UP)
+	var arrows := game.room.get_node(^"Actors").find_children("*", "Arrow", false, false)
+	_check(arrows.size() == 3, "with the quiver the bow shoots three arrows (%d)" % arrows.size())
 
 
 # The hollow north of the woods: the Burrower Queen cannot be hit and does not

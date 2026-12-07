@@ -131,6 +131,15 @@
 				{"until": "ring_piece", "text": "THE TRIAL IS WON! TAKE THE PRIZE BEHIND THE GATE IN THE NORTH WALL."}
 			],
 			"done": "YOU WON THE TRIAL OF THE PROVING RING AND ITS PRIZE."
+		},
+		{
+			"id": "range",
+			"title": "ROWAN'S ARCHERY RANGE",
+			"known_if": "woods_hunt_asked",
+			"steps": [
+				{"until": "woods_range", "text": "HIT ALL EIGHT TARGETS BY ROWAN'S CAMP WITH ARROWS WITHIN 40 SECONDS."}
+			],
+			"done": "ROWAN'S QUIVER IS YOURS: THREE ARROWS AT ONCE."
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal"],

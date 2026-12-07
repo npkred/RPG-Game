@@ -3,9 +3,9 @@ extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls, energy gates, pieces of heart, waystones, braziers, trial gongs and
-## push-block puzzles set up, and that every id data/world/journal.json names
-## can happen. Used by tests/run_tests.gd.
+## walls, energy gates, pieces of heart, waystones, braziers, trial gongs,
+## archery ranges and push-block puzzles set up, and that every id
+## data/world/journal.json names can happen. Used by tests/run_tests.gd.
 
 ## The properties that name a flag the game sets once something happened.
 const FLAG_PROPERTIES: Array[StringName] = [
@@ -23,7 +23,8 @@ const FLAG_PROPERTIES: Array[StringName] = [
 	&"gift_id",
 	&"boss_id",
 	&"brazier_id",
-	&"trial_id"
+	&"trial_id",
+	&"range_id"
 ]
 
 ## What is wrong, one line each. Empty when every room checked is fine.
@@ -61,9 +62,11 @@ func check_room(path: String) -> void:
 			_check_exit(path, room_exit, entries)
 	flags[WorldMap.visited_flag(path)] = true
 	var actors := room.get_node(^"Actors").get_children()
-	# Plain Node2D holders (the waves of a trial) hold actors too.
+	# Plain Node2D holders (the waves of a trial) and archery ranges hold
+	# actors too.
 	for holder: Node in actors.duplicate():
-		if holder.get_class() == "Node2D" and holder.get_script() == null:
+		var plain := holder.get_class() == "Node2D" and holder.get_script() == null
+		if plain or holder is ArcheryRange:
 			actors.append_array(holder.get_children())
 	if room.clear_flag != &"":
 		flags[room.clear_flag] = true
@@ -77,6 +80,7 @@ func check_room(path: String) -> void:
 		_check_waystone(path, node, tiles, entries)
 		_check_brazier(path, node, tiles)
 		_check_gong(path, node, tiles)
+		_check_range(path, node, tiles)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -146,6 +150,21 @@ func _check_gong(path: String, node: Node, tiles: TileMapLayer) -> void:
 		if door != null:
 			var opens := gong.trial_id in door.opened_by
 			_check(opens, "%s: door %s lists the Trial Id in Opened By" % [what, door_path])
+
+
+# An archery range has a Range Id, a reward the game knows and targets that
+# stand clear of walls.
+func _check_range(path: String, node: Node, tiles: TileMapLayer) -> void:
+	var archery := node as ArcheryRange
+	if archery == null:
+		return
+	var what := "%s: archery range %s" % [path, archery.name]
+	_check(archery.range_id != &"", what + " has a Range Id")
+	_check(Items.icon(archery.reward_item) != null, what + " gives an item the game knows")
+	_check(archery.targets().size() > 0, what + " has targets")
+	for target: ArcheryTarget in archery.targets():
+		var spot := target.position + Vector2(0, -3)
+		_check(not is_solid(tiles, spot), "%s: target %s is inside a wall" % [what, target.name])
 
 
 func _check_journal_text(what: String, text: String) -> void:

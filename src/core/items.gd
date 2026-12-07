@@ -29,6 +29,9 @@ extends RefCounted
 ## - Lantern (sold in the cottage): the hero sees much further in dark rooms
 ##   (src/effects/darkness.gd) and can light old braziers by walking up to
 ##   them (src/entities/objects/brazier.gd).
+## - Hunter's quiver (for winning Rowan's archery range in the Whispering
+##   Woods): the bow shoots three arrows at once, fanning out
+##   (src/entities/player/player.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -44,10 +47,13 @@ const SHIELD := &"shield"
 const LUCKY_CHARM := &"lucky_charm"
 const WIND_BOOTS := &"wind_boots"
 const LANTERN := &"lantern"
+const QUIVER := &"quiver"
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
 ## ...and the dash is ready again in this part of the usual time.
 const WIND_BOOTS_DASH_COOLDOWN := 0.5
+## With the quiver the two extra arrows fly off this far to each side (radians).
+const QUIVER_SPREAD := 0.2
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -65,6 +71,7 @@ const SHIELD_ICON_PATH := "res://assets/ui/icons/icon_shield.png"
 const LUCKY_CHARM_ICON_PATH := "res://assets/ui/icons/icon_lucky_charm.png"
 const WIND_BOOTS_ICON_PATH := "res://assets/ui/icons/icon_wind_boots.png"
 const LANTERN_ICON_PATH := "res://assets/ui/icons/icon_lantern.png"
+const QUIVER_ICON_PATH := "res://assets/ui/icons/icon_quiver.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -103,6 +110,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(WIND_BOOTS_ICON_PATH) as Texture2D
 		LANTERN:
 			return load(LANTERN_ICON_PATH) as Texture2D
+		QUIVER:
+			return load(QUIVER_ICON_PATH) as Texture2D
 	return null
 
 
@@ -140,6 +149,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "WIND BOOTS! YOU RUN FASTER, AND\nYOUR DASH IS READY SOONER."
 		LANTERN:
 			return "A LANTERN! YOU SEE FURTHER IN\nTHE DARK, AND IT CAN LIGHT\nOLD BRAZIERS."
+		QUIVER:
+			return "ROWAN'S QUIVER! YOUR BOW NOW\nSHOOTS THREE ARROWS AT ONCE."
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:

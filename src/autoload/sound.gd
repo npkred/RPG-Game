@@ -60,6 +60,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"waystone_wake": "res://assets/audio/sfx/objects/waystone_wake.wav",
 	&"brazier_light": "res://assets/audio/sfx/objects/brazier_light.wav",
 	&"gong": "res://assets/audio/sfx/objects/gong.wav",
+	&"target_hit": "res://assets/audio/sfx/objects/target_hit.wav",
 	&"waystone_travel": "res://assets/audio/sfx/objects/waystone_travel.wav",
 	&"low_health": "res://assets/audio/sfx/ui/low_health.wav",
 	&"menu_move": "res://assets/audio/sfx/ui/menu_move.wav",

@@ -344,6 +344,17 @@ func start_attack() -> void:
 func shoot_arrow(direction: Vector2 = Vector2.ZERO) -> void:
 	_shoot_timer = shoot_cooldown
 	var aim := facing if direction == Vector2.ZERO else direction.normalized()
+	_spawn_arrow(aim)
+	if GameState.has_item(Items.QUIVER):
+		# Rowan's quiver: two more arrows fan out to the sides.
+		_spawn_arrow(aim.rotated(Items.QUIVER_SPREAD))
+		_spawn_arrow(aim.rotated(-Items.QUIVER_SPREAD))
+	_shoot_pose_timer = shoot_pose_time
+	Sound.play(&"arrow_shoot")
+	arrow_shot.emit()
+
+
+func _spawn_arrow(aim: Vector2) -> void:
 	var arrow := ARROW_SCENE.instantiate() as Arrow
 	arrow.direction = aim
 	if GameState.has_item(Items.BOW_UPGRADE):
@@ -357,9 +368,6 @@ func shoot_arrow(direction: Vector2 = Vector2.ZERO) -> void:
 		arrow.position = position + Vector2(0, -8) + aim * 14.0
 		arrow.visual_height = 34.0
 	get_parent().add_child(arrow)
-	_shoot_pose_timer = shoot_pose_time
-	Sound.play(&"arrow_shoot")
-	arrow_shot.emit()
 
 
 ## Sets a lit bomb down in front of the hero, using up one bomb. Returns the

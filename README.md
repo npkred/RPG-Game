@@ -132,7 +132,11 @@ there so far:
    bursts out and spits. Nothing can hit it underground; strike it while it
    is up, and a hit sends it back down. Beat every creature in the woods in
    one visit and Rowan gives you steel arrowheads: your arrows hit twice as
-   hard. The trail goes on north to **the Hollow** (top-down, optional), where
+   hard. Eight straw targets stand round his camp: once you have the bow,
+   your first arrow in one starts a 40-second clock (shown at the top of the
+   screen). Hit all eight in time and Rowan's quiver is yours: the bow then
+   shoots three arrows at once, fanning out. If time runs out the targets
+   stand up again for another try. The trail goes on north to **the Hollow** (top-down, optional), where
    the **Burrower Queen** nests: a mini-boss that tunnels like her brood but
    stays up longer, spits fans of globs and, every other time she comes up,
    calls small burrowers out of the ground. Hits do not send her down (only
@@ -260,6 +264,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
 | The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
+| Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |

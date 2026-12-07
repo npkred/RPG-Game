@@ -404,6 +404,8 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/icons/icon_wind_boots.png` (10 x 10) | the same script | the wind boots, in the HUD (left of the sword slot, after the shield and the charm) once found |
 | `sprites/objects/brazier.png` (4 frames of 32 x 48: cold, then three frames of its flame) | drawn for the game by `raw_assets/sprites/make_crypt_art.py` | the old braziers of the Sunken Crypt. The pool of light round a lit one is drawn by `assets/shaders/darkness.gdshader`, not a picture |
 | `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the cottage shop table, and in the HUD once bought |
+| `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
+| `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
@@ -558,6 +560,18 @@ Id in its Opened By (the one in front of the prize) opens then too. The waves
 and doors sleep, hidden, until the gong is struck; each wave comes once the
 one before it is beaten. The game tests check that a gong has a Trial Id,
 that every wave holds enemies, and that every door opens with the Trial Id.
+
+**Archery ranges.** Rowan's range in the Whispering Woods shows how. Put an
+**archery range** (`src/entities/objects/archery_range.tscn`) in `Actors`
+and give it a **Range Id** no other one uses; drag **targets**
+(`src/entities/objects/archery_target.tscn`, its position is the foot of
+its easel) onto the range node, wherever they should stand. Only arrows
+count on a target. The first hit starts the clock (**Time Limit**, in
+seconds, shown at the top of the screen); hit every target in time and the
+range is won for good, and the hero gets the **Reward Item** (an id from
+`src/core/items.gd`). When time runs out every target stands up again. The
+game tests check that a range has an id, targets clear of walls and a
+reward the game knows.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**

@@ -637,6 +637,18 @@ def fanfare():
     return mix(length, (top, 0.0, 0.5), (low, 0.0, 0.3), (bass, 0.0, 0.5))
 
 
+def target_hit():
+    # An arrow thunks into a straw target, and a little bell rings: a hit!
+    out = np.zeros(n_of(0.5))
+    thunk = filtered_noise(n_of(0.06), SR, RNG, 150, 1800) * exp_decay(n_of(0.06), SR, 0.015)
+    place(out, thunk * 0.9, 0)
+    knock = tone("sine", 220, 140, 0.08) * exp_decay(n_of(0.08), SR, 0.03)
+    place(out, knock * 0.5, 0)
+    ding = notes([("E6", 0.06), ("B6", 0.3)], "triangle", decay=0.12, tail=0.2)
+    place(out, ding * 0.35, n_of(0.05))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -691,6 +703,7 @@ SOUNDS = {
     "objects/brazier_light": brazier_light,
     "objects/gong": gong,
     "ui/fanfare": fanfare,
+    "objects/target_hit": target_hit,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -723,6 +736,7 @@ LEVEL = {
     "objects/brazier_light": 0.7,
     "objects/gong": 0.95,
     "ui/fanfare": 0.7,
+    "objects/target_hit": 0.7,
 }
 
 

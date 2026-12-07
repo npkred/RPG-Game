@@ -93,6 +93,14 @@ func _take_all() -> void:
 	await _show_room(WOODS, &"South", Vector2(576, 560), "41_woods")
 	await _show_room(WOODS, &"South", Vector2(260, 300), "41b_woods_camp")
 	await _show_room(WOODS, &"South", Vector2(960, 330), "41c_woods_grove")
+	# Rowan's archery range: two targets hit, and the clock running.
+	await _show_room(WOODS, &"South", Vector2(200, 330), "")
+	var archery := _game.room.get_node(^"Actors/ArcheryRange") as ArcheryRange
+	for target: ArcheryTarget in archery.targets().slice(0, 2):
+		target.take_hit(1, target.position, &"arrow")
+	await get_tree().create_timer(4.5).timeout
+	await _save("51_archery")
+	archery.time_left = 0.0
 	# A burrower bursting out of the ground next to the hero.
 	await _show_room(WOODS, &"South", Vector2(560, 330), "")
 	var worm := _game.room.get_node(^"Actors/AlienBurrower") as AlienBurrower
