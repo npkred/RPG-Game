@@ -42,6 +42,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Jump (side-view rooms; in top-down rooms it dashes) | Space or Z | A |
 | Dash (a quick dodge; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
 | Swing the sword | Left click, J or X | X |
+| Spin attack: after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
 | Pause menu | Esc or P | Start |
@@ -150,7 +151,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 
 | To change | Look in |
 |---|---|
-| The hero (speed, jump height, sword, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
+| The hero (speed, jump height, sword, spin attack, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
 | The final boss (shield and eye times, attacks, health) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |

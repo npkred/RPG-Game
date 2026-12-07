@@ -327,6 +327,33 @@ func test_sword_and_mouse_aiming() -> void:
 	if arrow != null:
 		var aim := arrow.direction
 		_check(aim.x > 0.6 and aim.y < -0.6, "the arrow flies up and right (%s)" % aim)
+	# Spin attack: hold the sword button through a swing until the charge is
+	# full, then let go. Enemies with two hearts on both sides fall.
+	_lots_of_hearts()
+	await _frames(30)
+	game.player.position = Vector2(600, 400)
+	var ids: Array[int] = []
+	for side: float in [-1.0, 1.0]:
+		var foe := WALKER_SCENE.instantiate() as AlienWalker
+		foe.max_health = 2
+		foe.heart_drop_chance = 0.0
+		foe.coin_drop_chance = 0.0
+		foe.position = game.player.position + Vector2(side * 36.0, 0.0)
+		game.room.add_actor(foe)
+		foe.set_physics_process(false)
+		ids.append(foe.get_instance_id())
+	await _frames(1)
+	Input.action_press(&"attack")
+	var ready := await _wait_until(func() -> bool: return game.player.is_spin_ready(), 120)
+	_check(ready, "holding the sword button after a swing charges a spin attack")
+	Input.action_release(&"attack")
+	await _frames(20)
+	var left := 0
+	for id: int in ids:
+		if is_instance_id_valid(id):
+			left += 1
+	_check(left == 0, "the spin attack hits enemies on both sides (%d left)" % left)
+	_check(not game.player.is_charging(), "letting go ends the charge")
 
 
 func test_exits_and_doors_lead_to_other_rooms() -> void:

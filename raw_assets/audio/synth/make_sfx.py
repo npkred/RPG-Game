@@ -437,6 +437,27 @@ def sentry_warn():
     return mix(0.45, (beeps, 0.0, 0.35), (whine, 0.0, 0.12))
 
 
+def spin_ready():
+    # A bright double ping: the spin attack is charged.
+    ping = notes([("E6", 0.06), ("B6", 0.22)], "triangle", decay=0.12, tail=0.2)
+    shine = tone("sine", 3951, 3951, 0.25) * exp_decay(n_of(0.25), SR, 0.06)
+    return mix(0.4, (ping, 0.0, 0.5), (shine, 0.06, 0.15))
+
+
+def sword_spin():
+    # A long whoosh that goes round twice, with the blade's ring on top.
+    n = n_of(0.42)
+    t = times(n, SR)
+    low = filtered_noise(n, SR, RNG, 400, 1500)
+    high = filtered_noise(n, SR, RNG, 1500, 5500)
+    turn = 0.5 + 0.5 * np.sin(2 * np.pi * t / 0.21 - np.pi / 2)
+    shape = np.sin(np.pi * np.clip(t / 0.42, 0.0, 1.0)) ** 0.8
+    whoosh = (low * (1.0 - turn) + high * turn) * shape
+    ring = tone("sine", 2349, 2093, 0.45) + 0.4 * tone("sine", 3520, 3136, 0.45)
+    ring *= exp_decay(n_of(0.45), SR, 0.12) * attack_ramp(n_of(0.45), SR, 0.02)
+    return mix(0.5, (whoosh, 0.0, 0.6), (ring, 0.02, 0.2))
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -476,6 +497,8 @@ SOUNDS = {
     "objects/wall_crumble": wall_crumble,
     "ui/secret": secret,
     "enemies/sentry_warn": sentry_warn,
+    "weapons/spin_ready": spin_ready,
+    "weapons/sword_spin": sword_spin,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -493,6 +516,8 @@ LEVEL = {
     "weapons/bomb_fuse": 0.45,
     "weapons/bomb_explode": 1.0,
     "enemies/sentry_warn": 0.55,
+    "weapons/spin_ready": 0.6,
+    "weapons/sword_spin": 0.8,
 }
 
 

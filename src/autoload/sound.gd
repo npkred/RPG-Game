@@ -24,6 +24,8 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"arrow_hit": "res://assets/audio/sfx/weapons/arrow_hit.wav",
 	&"bomb_fuse": "res://assets/audio/sfx/weapons/bomb_fuse.wav",
 	&"bomb_explode": "res://assets/audio/sfx/weapons/bomb_explode.wav",
+	&"spin_ready": "res://assets/audio/sfx/weapons/spin_ready.wav",
+	&"sword_spin": "res://assets/audio/sfx/weapons/sword_spin.wav",
 	&"enemy_hurt": "res://assets/audio/sfx/enemies/enemy_hurt.wav",
 	&"enemy_die": "res://assets/audio/sfx/enemies/enemy_die.wav",
 	&"boss_stomp": "res://assets/audio/sfx/enemies/boss_stomp.wav",

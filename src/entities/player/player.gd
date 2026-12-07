@@ -44,6 +44,11 @@ const CORNER_SLIDE := 11
 const CORNER_SLIDE_SPEED := 150.0
 ## The middle of the hero's body, from his feet. Aiming starts here.
 const BODY_CENTRE := Vector2(0, -30)
+## Seconds the spin attack takes to go once round.
+const SPIN_TIME := 0.24
+## What the spin attack hits: objects (layer 1) and enemies (layer 3), like
+## the sword.
+const SPIN_MASK := 1 | 4
 
 @export_group("Top-down rooms")
 ## Walking speed in pixels per second.
@@ -96,6 +101,12 @@ const BODY_CENTRE := Vector2(0, -30)
 ## Seconds the whole game freezes when the sword hits something. Makes hits
 ## feel solid. 0 = off.
 @export var hit_stop_time: float = 0.035
+## Keep holding the sword button after a swing for this many seconds, then
+## let go: the hero spins the sword once round, hitting everything near him.
+@export var spin_charge_time: float = 0.6
+@export var spin_damage: int = 2
+## Reach of the spin attack, in pixels from the middle of the hero.
+@export var spin_radius: float = 52.0
 ## Seconds between two arrows.
 @export var shoot_cooldown: float = 0.35
 ## Seconds the hero holds the bow out after a shot.
@@ -127,6 +138,10 @@ var _jumping: bool = false
 var _shoot_pose_timer: float = 0.0
 var _dead: bool = false
 var _hit_this_swing: Array[Node2D] = []
+## Seconds the sword button has been held after a swing; below 0: not held.
+var _charge_timer: float = -1.0
+var _spin_timer: float = 0.0
+var _facing_before_spin: Vector2 = Vector2.DOWN
 # Top-down: the walking part of the velocity, and the extra push of a swing.
 var _walk_velocity: Vector2 = Vector2.ZERO
 var _lunge: Vector2 = Vector2.ZERO
@@ -218,6 +233,56 @@ func set_camera_limits(bounds: Rect2) -> void:
 
 func is_attacking() -> bool:
 	return _attack_timer > 0.0
+
+
+## True while the sword button is held after a swing, charging a spin.
+func is_charging() -> bool:
+	return _charge_timer >= 0.0
+
+
+## True once the charge is full: letting go of the button spins the sword.
+func is_spin_ready() -> bool:
+	return _charge_timer >= spin_charge_time
+
+
+## Spins the sword once round, hitting everything within Spin Radius.
+func spin_attack() -> void:
+	_charge_timer = -1.0
+	_attack_timer = SPIN_TIME
+	_spin_timer = SPIN_TIME
+	_attack_queued = false
+	_facing_before_spin = facing
+	_shoot_pose_timer = 0.0
+	_sprite.stop()
+	_sprite.play(_animation_name(&"attack"))
+	for turn: float in [0.0, PI]:
+		var slash := SwordSlash.new()
+		slash.half_angle = PI * 0.55
+		slash.radius = spin_radius - 6.0
+		slash.thickness = 12.0
+		slash.sweep_time = SPIN_TIME * 0.8
+		slash.position = BODY_CENTRE
+		slash.rotation = facing.angle() + turn
+		add_child(slash)
+	var query := PhysicsShapeQueryParameters2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = spin_radius
+	query.shape = circle
+	query.transform = Transform2D(0.0, global_position + BODY_CENTRE)
+	query.collision_mask = SPIN_MASK
+	var hit: Array[Object] = []
+	for result: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, 32):
+		var thing: Object = result.get("collider")
+		if thing == null or thing in hit or not thing.has_method(&"take_hit"):
+			continue
+		hit.append(thing)
+		thing.call(&"take_hit", spin_damage, global_position, &"sword")
+		if thing is Node2D:
+			_on_sword_hit(thing as Node2D)
+	shake_camera(3.0, 0.2)
+	_squash(Vector2(1.15, 0.9))
+	Sound.play(&"sword_spin", 0.05)
+	attacked.emit()
 
 
 func is_invincible() -> bool:
@@ -340,6 +405,7 @@ func start_dash() -> void:
 	_trail_timer = 0.0
 	_end_attack()
 	_attack_queued = false
+	_charge_timer = -1.0
 	_update_facing(_dash_direction)
 	_spawn_effect(_make_dust(5, 14.0), global_position)
 	Sound.play(&"dash")
@@ -408,6 +474,47 @@ func _update_timers(delta: float) -> void:
 			_end_attack()
 			if _attack_queued and input_enabled:
 				start_attack()
+			elif _spin_timer <= 0.0 and input_enabled and Input.is_action_pressed(&"attack"):
+				_charge_timer = 0.0
+	_update_spin(delta)
+
+
+# Charging and spinning. Letting go of a full charge spins; letting go
+# early does nothing. During the spin the hero turns round once.
+func _update_spin(delta: float) -> void:
+	if _spin_timer > 0.0:
+		_spin_timer -= delta
+		if _spin_timer <= 0.0:
+			facing = _facing_before_spin
+			return
+		var quarter := mini(floori((1.0 - _spin_timer / SPIN_TIME) * 4.0), 3)
+		var turns: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.LEFT]
+		if side_view:
+			turns = [Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]
+		var start := maxi(turns.find(_facing_before_spin), 0)
+		var new_facing := turns[(start + quarter) % 4]
+		if new_facing != facing:
+			facing = new_facing
+			_sprite.stop()
+			_sprite.play(_animation_name(&"attack"))
+		return
+	if _charge_timer < 0.0:
+		return
+	if not input_enabled or _dead or _dash_timer > 0.0:
+		_charge_timer = -1.0
+		return
+	if Input.is_action_pressed(&"attack"):
+		var was_ready := is_spin_ready()
+		_charge_timer += delta
+		if is_spin_ready() and not was_ready:
+			Sound.play(&"spin_ready", 0.0)
+			var sparkle := SPARK_SCENE.instantiate() as Poof
+			sparkle.end_scale = 1.2
+			_spawn_effect(sparkle, global_position + BODY_CENTRE)
+		return
+	if is_spin_ready():
+		spin_attack()
+	_charge_timer = -1.0
 
 
 func _input_vector() -> Vector2:
@@ -426,7 +533,7 @@ func _top_down_movement(delta: float) -> void:
 		return
 	var direction := _input_vector()
 	var top_speed := walk_speed * _speed_factor()
-	if _attack_timer > 0.0:
+	if _attack_timer > 0.0 or is_charging():
 		top_speed *= attack_move_factor
 	else:
 		_update_facing(direction)
@@ -457,7 +564,7 @@ func _side_view_movement(delta: float) -> void:
 			rate = ground_friction if on_floor else air_friction
 		var target := direction.x * run_speed * _speed_factor()
 		velocity.x = move_toward(velocity.x, target, rate * delta)
-		if direction.x != 0.0 and _attack_timer <= 0.0:
+		if direction.x != 0.0 and _attack_timer <= 0.0 and not is_charging():
 			facing = Vector2(signf(direction.x), 0.0)
 	var holding_jump := input_enabled and Input.is_action_pressed(&"jump")
 	var pull := gravity
@@ -526,7 +633,7 @@ func _handle_buttons() -> void:
 	if dash_pressed and _can_dash():
 		start_dash()
 		return
-	if _dash_timer > 0.0:
+	if _dash_timer > 0.0 or is_charging():
 		return
 	if _attack_timer > 0.0:
 		# A press in the second half of a swing starts the next swing at once.
@@ -803,6 +910,15 @@ func _update_looks(_delta: float) -> void:
 		_sprite.visible = fmod(_invincible_timer, 0.12) > 0.06
 	else:
 		_sprite.visible = true
+	# Charging a spin: the hero glows brighter, then flashes when it is ready.
+	if is_spin_ready():
+		var flash := fmod(_charge_timer, 0.16) < 0.08
+		_sprite.self_modulate = Color(1.7, 1.7, 1.3) if flash else Color(1.2, 1.2, 1.4)
+	elif is_charging():
+		var glow := _charge_timer / spin_charge_time
+		_sprite.self_modulate = Color.WHITE.lerp(Color(1.25, 1.25, 1.5), glow)
+	else:
+		_sprite.self_modulate = Color.WHITE
 
 
 # "attack" -> "attack_up", "attack_down" or "attack_side" for the facing.

@@ -65,6 +65,10 @@ func _take_all() -> void:
 	_game.player.start_attack()
 	await _frames(4)
 	await _save("04_village_sword")
+	await _frames(20)
+	_game.player.spin_attack()
+	await get_tree().create_timer(0.1).timeout
+	await _save("04b_spin_attack")
 
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)

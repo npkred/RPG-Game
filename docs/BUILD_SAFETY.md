@@ -425,7 +425,7 @@ by pressing the same buttons a player would, and checks the result:
 | a new game starts in the village with 3 hearts and no sword, and entering a room saves the game |
 | the hero walks and turns in top-down rooms |
 | the village chest opens and gives the sword; what was found is saved and CONTINUE brings it back |
-| one sword hit defeats a weak enemy |
+| one sword hit defeats a weak enemy; holding the sword button charges a spin attack that hits enemies on both sides |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
 | talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |
