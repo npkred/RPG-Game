@@ -419,7 +419,7 @@ by pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts; no enemy or pot starts inside a wall and every cave spider hangs from something; every stone and socket of a push-block puzzle has an id and stands on the tile grid, and no room has more sockets than stones |
+| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts; no enemy or pot starts inside a wall and every cave spider hangs from something; every quest item has an Item Flag and a message; every stone and socket of a push-block puzzle has an id and stands on the tile grid, and no room has more sockets than stones |
 | the title screen and the victory screen load and the victory screen shows the stats (time played reads 1:05 or 1:02:05); the title menu offers CONTINUE only when there is a saved game |
 | every sound effect loads, every room has music, and the volumes are applied and saved |
 | a new game starts in the village with 3 hearts and no sword, fireflies float over it, and entering a room saves the game; walking into the village's piece of heart counts it and its message says 1 OF 4; four pieces give one more heart |
@@ -431,7 +431,7 @@ by pressing the same buttons a player would, and checks the result:
 | talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; talking to Bessie the goat sends her home and Farmer Bram pays 50 coins, once; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |
 | lava hurts in top-down and side-view rooms, metal spikes hurt |
 | the hero can wade into water, and water never hurts |
-| a sword cannot break the crystals, arrows can; the bomb button sets a bomb down, its blast breaks the cracked beach cliff and hurts a hero standing too close, and the opening leads into the Sea Grotto; in the Forgotten Shrine walking into a stone pushes it a tile, a pillar stops it, a stone pushed onto a socket drops in for good and filling every socket breaks the old seal |
+| a sword cannot break the crystals, arrows can; the bomb button sets a bomb down, its blast breaks the cracked beach cliff and hurts a hero standing too close, and the opening leads into the Sea Grotto, where walking over Old Nell's lucky shell picks it up; in the Forgotten Shrine walking into a stone pushes it a tile, a pillar stops it, a stone pushed onto a socket drops in for good and filling every socket breaks the old seal |
 | the cave has gravity, the hero can jump, and jumps up through planks; a cave spider drops when the hero walks under it and climbs back up its thread |
 | the cave chest gives the bow |
 | pausing stops the world and the clock for the time played; the pause menu changes the volume, opens the map (the village marked as here, a ? for the fields, the secret grotto hidden) and the Controls menu, and SAVE AND QUIT saves |

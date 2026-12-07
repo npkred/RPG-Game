@@ -682,6 +682,7 @@ func test_crystals_and_cracked_walls() -> void:
 	if inside:
 		var rock := _find_actor("CrackedWall") as CrackedWall
 		_check(rock != null and rock.picture != null, "the grotto hides its treasure behind rock")
+		await _check_lucky_shell()
 	await _check_shrine_puzzle(SHRINE)
 
 

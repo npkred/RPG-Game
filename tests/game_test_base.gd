@@ -128,6 +128,20 @@ func _check_cave_spider(anchor: Vector2) -> void:
 	await _frames(1)
 
 
+# Old Nell's lucky shell lies in the grotto: walking over it picks it up.
+# Needs the grotto running.
+func _check_lucky_shell() -> void:
+	var shell := _find_actor("QuestItem") as QuestItem
+	_check(shell != null, "the lucky shell lies in the grotto")
+	if shell == null:
+		return
+	game.player.position = shell.position
+	var found := await _wait_until(
+		func() -> bool: return GameState.has_flag(&"lucky_shell_found"), 30
+	)
+	_check(found, "walking over the lucky shell picks it up")
+
+
 # The push-block puzzle in the old shrine: walking into a stone pushes it a
 # tile, a pillar stops it, a stone pushed onto a socket drops in for good,
 # and filling every socket breaks the seal. Starts the shrine room.

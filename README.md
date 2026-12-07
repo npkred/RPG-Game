@@ -110,7 +110,8 @@ there so far:
    land. A cracked part of the cliff, east of the stairs, can be blown open
    with a bomb: behind it is the **Sea Grotto** (side view), a secret cave
    with a chest of coins on a high ledge and a heart container sealed behind
-   cracked rock (one more bomb).
+   cracked rock (one more bomb). Old Nell's lucky shell lies in there too,
+   on a plank on the way up: bring it back to her for a potion.
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals

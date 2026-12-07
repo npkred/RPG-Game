@@ -37,6 +37,7 @@ func check_room(path: String) -> void:
 	for node: Node in actors:
 		_check_actor(path, node, tiles, entries)
 		_check_puzzle_piece(path, node, tiles)
+		_check_quest_item(path, node, tiles)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -57,6 +58,17 @@ func _check_puzzle_piece(path: String, node: Node, tiles: TileMapLayer) -> void:
 		_check(socket.socket_id != &"", what + " has a Socket Id")
 		_check(_on_grid(socket.position - Vector2(16, 0)), what + " sits at the top of a tile")
 		_check(not is_solid(tiles, socket.position + Vector2(0, 16)), what + " is inside a wall")
+
+
+# A lost thing for a side quest has a flag to set and a message to show.
+func _check_quest_item(path: String, node: Node, tiles: TileMapLayer) -> void:
+	var item := node as QuestItem
+	if item == null:
+		return
+	var what := "%s: quest item %s" % [path, item.name]
+	_check(item.item_flag != &"", what + " has an Item Flag")
+	_check(item.message != "", what + " has a message")
+	_check(not is_solid(tiles, item.position + Vector2(0, -3)), what + " is inside a wall")
 
 
 static func _on_grid(point: Vector2) -> bool:

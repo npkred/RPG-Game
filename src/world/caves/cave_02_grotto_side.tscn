@@ -8,10 +8,11 @@
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="6_walker"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/blood_bat.tscn" id="7_bat"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/cave_spider.tscn" id="8_spider"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="9_heart"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="10_pot"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/cracked_rock.png" id="11_picture"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/cave_theme.ogg" id="12_music"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/quest_item.tscn" id="9_quest_item"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="10_heart"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="11_pot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/cracked_rock.png" id="12_picture"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cave_theme.ogg" id="13_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToBeach"]
 size = Vector2(32, 96)
@@ -21,7 +22,7 @@ script = ExtResource("1_room")
 display_name = "SEA GROTTO"
 side_view = true
 background_color = Color(0.03, 0.05, 0.09, 1)
-music = ExtResource("12_music")
+music = ExtResource("13_music")
 ambience = 3
 
 [node name="Background" type="TileMapLayer" parent="."]
@@ -68,7 +69,7 @@ item_id = &"heart_container"
 position = Vector2(688, 384)
 wall_id = &"grotto_wall"
 rubble_color = Color(0.45, 0.45, 0.55, 1)
-picture = ExtResource("11_picture")
+picture = ExtResource("12_picture")
 
 [node name="AlienWalker" parent="Actors" instance=ExtResource("6_walker")]
 position = Vector2(560, 384)
@@ -82,14 +83,19 @@ position = Vector2(608, 96)
 [node name="CaveSpider" parent="Actors" instance=ExtResource("8_spider")]
 position = Vector2(560, 288)
 
-[node name="HeartPickup" parent="Actors" instance=ExtResource("9_heart")]
+[node name="QuestItem" parent="Actors" instance=ExtResource("9_quest_item")]
+position = Vector2(528, 256)
+item_flag = &"lucky_shell_found"
+message = "YOU FOUND A PINK SHELL WITH A HOLE\nFOR A STRING. OLD NELL'S LUCKY\nSHELL, SURELY!"
+
+[node name="HeartPickup" parent="Actors" instance=ExtResource("10_heart")]
 position = Vector2(144, 384)
 
-[node name="Pot" parent="Actors" instance=ExtResource("10_pot")]
+[node name="Pot" parent="Actors" instance=ExtResource("11_pot")]
 position = Vector2(208, 384)
 
-[node name="Pot2" parent="Actors" instance=ExtResource("10_pot")]
+[node name="Pot2" parent="Actors" instance=ExtResource("11_pot")]
 position = Vector2(432, 384)
 
-[node name="Pot3" parent="Actors" instance=ExtResource("10_pot")]
+[node name="Pot3" parent="Actors" instance=ExtResource("11_pot")]
 position = Vector2(464, 384)

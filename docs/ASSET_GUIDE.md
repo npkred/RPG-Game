@@ -383,6 +383,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/alien_guard.png` (2 frames of 54 x 64: two steps of its walk) | drawn for the game by `raw_assets/sprites/make_guard_art.py` | the alien guard. Its energy shield is drawn by `alien_guard.gd`, not a picture |
 | `sprites/objects/pot.png`, `alien_canister.png` (28 x 30) | drawn for the game by `raw_assets/sprites/make_pot_art.py` | a breakable clay pot, and the alien canister used on the mothership (a Pot with this Picture) |
 | `sprites/enemies/cave_spider.png` (2 frames of 32 x 28: two poses of its legs) | drawn for the game by `raw_assets/sprites/make_spider_art.py` | the cave spider. Its thread is drawn by `cave_spider.gd`; the top middle of the picture is where the thread is tied. Place a spider exactly at the underside of the tile it hangs from |
+| `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
@@ -596,8 +597,17 @@ sets a flag, she leaves, appears on the farm, and the farmer pays you.
   that by, so no chest or other gift may use it. The gift comes without a
   message of its own: say what it is in the lines the villager speaks then.
 
+**Lost things** are quest items (`src/entities/pickups/quest_item.tscn`):
+walking over one picks it up, saves its **Item Flag** and shows its
+**Message**. Old Nell's lucky shell in the Sea Grotto is one: its Item Flag
+`lucky_shell_found` is Nell's Last If and Gift If, so she thanks you and
+hands over a potion. **Picture** changes what it looks like (the shell is
+`assets/sprites/items/lucky_shell.png`, drawn by
+`raw_assets/sprites/make_shell_art.py`).
+
 The game tests check that every villager has a picture, has something to say
-and does not stand inside a wall.
+and does not stand inside a wall, that every quest item has an Item Flag and
+a message, and that the lucky shell can be picked up.
 
 ## 15. Bombs and cracked walls
 
