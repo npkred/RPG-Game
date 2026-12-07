@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="9_pot"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="10_walker"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/wisp.tscn" id="11_wisp"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/cave_theme.ogg" id="12_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/shrine_theme.ogg" id="12_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(64, 32)

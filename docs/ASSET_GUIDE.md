@@ -525,6 +525,7 @@ name.
 | `final_boss_theme.ogg` | The Core (the final boss) |
 | `beach_theme.ogg` | Sunny Shore |
 | `house_theme.ogg` | Cozy Cottage, Old Storehouse |
+| `shrine_theme.ogg` | Forgotten Shrine |
 | `victory_fanfare.ogg` | Once, when the final boss falls |
 
 **A room's music:** open the room, select its top node and drag a track from
