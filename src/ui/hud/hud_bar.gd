@@ -1,7 +1,8 @@
 class_name HudBar
 extends Node2D
-## Draws the hearts (top left) and the item slots (top right). Pieces of heart
-## found so far fill an empty heart after the last one, a quarter each.
+## Draws the hearts (top left) and the item slots (top right; the shield's
+## slot only once the hero has it). Pieces of heart found so far fill an empty
+## heart after the last one, a quarter each.
 ## The Hud redraws it whenever hearts or items change. Down to the last heart
 ## (with at least three heart containers), that heart blinks and a soft
 ## warning beeps now and then.
@@ -16,9 +17,11 @@ const PIECE_PARTS: Array[Rect2] = [
 	Rect2(0, 0, 4, 4), Rect2(4, 0, 3, 4), Rect2(4, 4, 3, 3), Rect2(0, 4, 4, 3)
 ]
 const SLOT_SIZE := Vector2(14, 14)
-## Top-left corners of the sword slot and the bow slot.
+## Top-left corners of the sword slot and the bow slot, and of the shield
+## slot left of them (shown once the hero has the shield).
 const SWORD_SLOT := Vector2(284, 3)
 const BOW_SLOT := Vector2(302, 3)
+const SHIELD_SLOT := Vector2(266, 3)
 ## The warning starts at this many hearts or fewer.
 const LOW_HEALTH := 1
 ## Seconds between two warning beeps, and for one blink of the heart.
@@ -66,6 +69,8 @@ func _draw() -> void:
 	_draw_slot(SWORD_SLOT, Items.SWORD_UPGRADE if golden else Items.SWORD)
 	var steel := GameState.has_item(Items.BOW) and GameState.has_item(Items.BOW_UPGRADE)
 	_draw_slot(BOW_SLOT, Items.BOW_UPGRADE if steel else Items.BOW)
+	if GameState.has_item(Items.SHIELD):
+		_draw_slot(SHIELD_SLOT, Items.SHIELD)
 
 
 # Top-left corner of heart number i (counted from 0).

@@ -834,7 +834,7 @@ func _check_hurtbox() -> void:
 			return
 	for area: Area2D in _hurtbox.get_overlapping_areas():
 		var harmful := area as HarmfulArea
-		if harmful != null:
+		if harmful != null and not HeroShield.try_block(self, harmful):
 			take_damage(harmful.damage, harmful.global_position)
 			harmful.on_hit_player()
 			return

@@ -389,6 +389,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/alien_burrower.png` (4 frames of 52 x 60: a dirt mound, the head poking out, up, spitting) | the same script | the alien burrower |
 | `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
+| `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the cottage shop table, and in the HUD (left of the sword slot) once bought |
 | `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
@@ -484,7 +485,8 @@ Rules that keep rooms working:
 - A chest's or shop item's **Item Id** is one of `sword`, `bow`, `coins`,
   `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`
   (the Golden Edge: the sword hits twice as hard), `bow_upgrade` (steel
-  arrowheads: arrows hit twice as hard); **Amount** says how many
+  arrowheads: arrows hit twice as hard), `shield` (stops enemy shots that
+  fly at the hero's front); **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game

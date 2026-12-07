@@ -73,10 +73,16 @@ sold_id = &"cottage_golden_edge"
 
 [node name="HintSign" parent="Actors" instance=ExtResource("6_sign")]
 position = Vector2(368, 212)
-message = "POTION 20, 3 BOMBS 10, GOLDEN EDGE 50.\nWALK INTO ONE TO BUY IT. THE GOLDEN\nEDGE MAKES YOUR SWORD HIT TWICE AS HARD."
+message = "POTION 20, 3 BOMBS 10, GOLDEN EDGE 50,\nSHIELD 40. WALK INTO ONE TO BUY IT.\nTHE GOLDEN EDGE HITS TWICE AS HARD."
 
 [node name="Pot" parent="Actors" instance=ExtResource("7_pot")]
 position = Vector2(368, 280)
 
 [node name="Pot2" parent="Actors" instance=ExtResource("7_pot")]
 position = Vector2(400, 280)
+
+[node name="ShopItem4" parent="Actors" instance=ExtResource("5_shop_item")]
+position = Vector2(176, 212)
+item_id = &"shield"
+price = 40
+sold_id = &"cottage_shield"

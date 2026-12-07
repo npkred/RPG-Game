@@ -103,8 +103,10 @@ there so far:
    the ruins knows where to start. The chest in the old stone ruins north of
    the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
-   potions, bombs and the Golden Edge (50 coins: your sword hits twice as
-   hard, and its swing turns gold) are for sale (walk into one to buy it). The key opens
+   potions, bombs, the Golden Edge (50 coins: your sword hits twice as
+   hard, and its swing turns gold) and a shield (40 coins: enemy shots that
+   fly at your front glance off it, except while you swing the sword) are
+   for sale (walk into one to buy it). The key opens
    the locked right house, the **Old Storehouse**, where a heart container, a
    potion and five bombs wait. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
@@ -202,7 +204,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
 | The Burrower Queen (health, speed, how long she stays up, how many burrowers she calls) | `src/entities/bosses/burrower_queen.tscn`: the values are in the Inspector. What the screen says when a boss falls: `BOSS_MESSAGES` in `src/main/game.gd` |
@@ -213,6 +215,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
 | Items and their messages | `src/core/items.gd` |
+| The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |

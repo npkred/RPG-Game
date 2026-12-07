@@ -20,6 +20,8 @@ extends RefCounted
 ##   spin attack hit twice as hard.
 ## - Bow upgrade (steel arrowheads, from the hunter in the Whispering Woods):
 ##   arrows hit twice as hard.
+## - Shield (sold in the cottage): enemy shots that fly at the side the hero
+##   faces glance off (src/entities/player/hero_shield.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -31,6 +33,7 @@ const BOMBS := &"bombs"
 const SWORD_UPGRADE := &"sword_upgrade"
 const HEART_PIECE := &"heart_piece"
 const BOW_UPGRADE := &"bow_upgrade"
+const SHIELD := &"shield"
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -44,6 +47,7 @@ const BOMBS_ICON_PATH := "res://assets/ui/icons/icon_bombs.png"
 const SWORD_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_sword_upgrade.png"
 const HEART_PIECE_ICON_PATH := "res://assets/ui/icons/icon_heart_piece.png"
 const BOW_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_bow_upgrade.png"
+const SHIELD_ICON_PATH := "res://assets/ui/icons/icon_shield.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -74,6 +78,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(HEART_PIECE_ICON_PATH) as Texture2D
 		BOW_UPGRADE:
 			return load(BOW_UPGRADE_ICON_PATH) as Texture2D
+		SHIELD:
+			return load(SHIELD_ICON_PATH) as Texture2D
 	return null
 
 
@@ -103,6 +109,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "THE GOLDEN EDGE! YOUR SWORD\nNOW HITS TWICE AS HARD."
 		BOW_UPGRADE:
 			return "STEEL ARROWHEADS! YOUR ARROWS\nNOW HIT TWICE AS HARD."
+		SHIELD:
+			return "A SHIELD! SHOTS THAT FLY AT\nYOUR FRONT GLANCE OFF IT."
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:

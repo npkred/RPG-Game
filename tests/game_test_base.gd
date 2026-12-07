@@ -8,6 +8,7 @@ const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
 const POT_SCENE: PackedScene = preload("res://src/entities/objects/pot.tscn")
 const SPIDER_SCENE: PackedScene = preload("res://src/entities/enemies/cave_spider.tscn")
+const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
 ## Device number of the keyboard, for made-up key presses.
@@ -236,6 +237,53 @@ func _check_hollow(woods_path: String, hollow_path: String) -> void:
 	await _start_game(hollow_path, &"South", false)
 	await _frames(2)
 	_check(_find_actor("BurrowerQueen") == null, "a beaten queen does not come back")
+
+
+# The shield: sold once in the cottage for 40 coins. It stops a shot flying at
+# the hero's front, but not one from behind, and not while the sword swings.
+func _check_shield(cottage_path: String) -> void:
+	await _start_game(cottage_path, &"Door")
+	_lots_of_hearts()
+	GameState.add_coins(40)
+	var shop: ShopItem = null
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is ShopItem and (node as ShopItem).item_id == Items.SHIELD:
+			shop = node as ShopItem
+	_check(shop != null, "the cottage sells a shield")
+	if shop == null:
+		return
+	game.player.position = shop.position + Vector2(0, 4)
+	await _frames(3)
+	_check(GameState.has_item(Items.SHIELD) and GameState.coins == 0, "40 coins buy the shield")
+	_check(GameState.has_flag(&"cottage_shield"), "the shield is sold only once")
+	game.player.position = Vector2(8 * 32, 3 * 32 + 24)
+	game.player.facing = Vector2.RIGHT
+	await _frames(2)
+	_check(not await _shot_hurts(Vector2.RIGHT), "the shield stops a shot from the front")
+	_check(await _shot_hurts(Vector2.LEFT), "a shot from behind still hurts")
+	GameState.give_item(Items.SWORD)
+	game.player.facing = Vector2.RIGHT
+	game.player.start_attack()
+	var shot := SHOT_SCENE.instantiate() as EnemyShot
+	shot.direction = Vector2.LEFT
+	_check(not HeroShield.would_block(game.player, shot), "the shield is down while swinging")
+	shot.free()
+
+
+# Fires an enemy shot at the hero from one side, once the hero can be hurt
+# again. Returns whether it hurt.
+func _shot_hurts(side: Vector2) -> bool:
+	await _wait_until(func() -> bool: return not game.player.is_invincible(), 120)
+	var health := GameState.health
+	var shot := SHOT_SCENE.instantiate() as EnemyShot
+	shot.direction = -side
+	shot.speed = 240.0
+	shot.position = game.player.position + side * 70.0 + Vector2(0, -20)
+	game.room.add_actor(shot)
+	var shot_id := shot.get_instance_id()
+	var gone := await _wait_until(func() -> bool: return not is_instance_id_valid(shot_id), 60)
+	_check(gone, "the shot from the %s reaches the hero" % ("right" if side.x > 0 else "left"))
+	return GameState.health < health
 
 
 # The QUESTS page follows the flags: quests appear once heard of, show their

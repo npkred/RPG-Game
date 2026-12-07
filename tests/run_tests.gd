@@ -337,6 +337,8 @@ func test_chests_give_items() -> void:
 	_check(RoomManager.current_room_path == COTTAGE, "it continues in the room saved last")
 	await _start_game(RoomManager.current_room_path, RoomManager.current_entry, false)
 	_check(game.room.scene_file_path == COTTAGE, "CONTINUE starts in that room")
+	await _stop_game()
+	await _check_shield(COTTAGE)
 
 
 func test_sword_and_mouse_aiming() -> void:

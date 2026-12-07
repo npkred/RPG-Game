@@ -12,6 +12,7 @@ extends Node
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const TITLE_SCENE: PackedScene = preload("res://src/main/main.tscn")
 const VICTORY_SCENE: PackedScene = preload("res://src/ui/menus/victory_screen.tscn")
+const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 const VILLAGE := "res://src/world/overworld/village_top.tscn"
 const FIELDS := "res://src/world/overworld/fields_top.tscn"
 const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
@@ -170,6 +171,21 @@ func _take_all() -> void:
 	await _save("21_cave_mouth")
 	await _show_room(GROTTO, &"Beach", Vector2(160, 384), "22_sea_grotto")
 	await _show_room(GROTTO, &"Beach", Vector2(600, 384), "23_grotto_wall")
+	# The shield stopping a shot that flies at the hero's front.
+	GameState.give_item(Items.SHIELD, 1, false)
+	await _show_room(VILLAGE, &"Start", Vector2(520, 420), "")
+	_game.player.facing = Vector2.RIGHT
+	var shot := SHOT_SCENE.instantiate() as EnemyShot
+	shot.direction = Vector2.LEFT
+	shot.position = _game.player.position + Vector2(90, -20)
+	_game.room.add_actor(shot)
+	var shot_id := shot.get_instance_id()
+	for _i: int in 120:
+		if not is_instance_id_valid(shot_id):
+			break
+		await get_tree().physics_frame
+	await _frames(2)
+	await _save("43_shield_block")
 
 	# Act 2: the portal in the lair, the alien mothership and the Overmind.
 	GameState.set_flag(&"horned_brute")

@@ -530,6 +530,19 @@ def burrow():
     return out
 
 
+def shield_block():
+    # A shot glancing off the shield: a bright metal clang with a short ring.
+    out = np.zeros(n_of(0.45))
+    click = noise(0.02, 2000, 8000) * exp_decay(n_of(0.02), SR, 0.005)
+    place(out, click * 0.5, 0)
+    for f, amp, length in ((1180, 0.5, 0.09), (1730, 0.35, 0.07), (2610, 0.3, 0.05),
+                           (3920, 0.2, 0.035)):
+        n = n_of(0.45)
+        ring = wave("sine", np.full(n, f), SR) * exp_decay(n, SR, length)
+        place(out, ring * amp, 0)
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -577,6 +590,7 @@ SOUNDS = {
     "objects/block_lock": block_lock,
     "ui/low_health": low_health,
     "enemies/burrow": burrow,
+    "weapons/shield_block": shield_block,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -602,6 +616,7 @@ LEVEL = {
     "objects/block_lock": 0.8,
     "ui/low_health": 0.4,
     "enemies/burrow": 0.7,
+    "weapons/shield_block": 0.7,
 }
 
 
