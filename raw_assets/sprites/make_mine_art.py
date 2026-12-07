@@ -1,4 +1,4 @@
-"""Draws the platforms of the Old Mine.
+"""Draws the platforms of the Old Mine, Doran's lucky pickaxe and his charm.
 
 Run from the project folder:  python3 raw_assets/sprites/make_mine_art.py
 Needs Pillow. Writes into assets/ (overwriting the old pictures):
@@ -7,8 +7,12 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                               with iron bands and a chain ring
                                               at each end
   assets/sprites/objects/crumbling_plank.png  32 x 16, a rotten, cracked plank
+  assets/sprites/items/lucky_pickaxe.png      20 x 18, Doran's pickaxe with a
+                                              gold band (a quest item)
+  assets/ui/icons/icon_lucky_charm.png        10 x 10, a gold nugget on a red
+                                              cord (his reward)
 
-The top edge of each picture is the surface the hero stands on.
+The top edge of the two platforms is the surface the hero stands on.
 """
 
 import random
@@ -111,10 +115,48 @@ def draw_plank():
     return img
 
 
+def draw_pickaxe():
+    img = Image.new("RGBA", (20, 18), (0, 0, 0, 0))
+    # The handle, from the bottom left up to the head.
+    for i in range(13):
+        x, y = 2 + i, 16 - i
+        put(img, x, y, WOOD_LIGHT)
+        put(img, x + 1, y, WOOD)
+        put(img, x + 1, y + 1, WOOD_DARK)
+    # A gold band near the head.
+    for x, y in [(11, 7), (12, 7), (12, 6), (13, 6), (11, 8), (13, 7)]:
+        put(img, x, y, (236, 190, 60, 255))
+    # The iron head: a curved bar across the top of the handle.
+    for i in range(-7, 7):
+        x = 13 + i
+        y = 2 + (i * i) // 12
+        put(img, x, y, IRON_LIGHT if i < 0 else IRON)
+        put(img, x, y + 1, IRON_DARK)
+    outline(img)
+    return img
+
+
+def draw_charm():
+    img = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+    cord = (190, 50, 60, 255)
+    for x, y in [(2, 0), (3, 1), (4, 2), (7, 0), (6, 1), (5, 2)]:
+        put(img, x, y, cord)
+    gold = {"G": (236, 190, 60, 255), "g": (184, 130, 22, 255), "W": (255, 240, 170, 255)}
+    nugget = ["..GG..", ".GWGg.", "GGGGgg", "GGGggg", ".Gggg.", "..gg.."]
+    for y, row in enumerate(nugget):
+        for x, ch in enumerate(row):
+            if ch in gold:
+                put(img, 2 + x, 3 + y, gold[ch])
+    outline(img)
+    return img
+
+
 def main():
     draw_lift().save(ROOT + "assets/sprites/objects/mine_lift.png")
     draw_plank().save(ROOT + "assets/sprites/objects/crumbling_plank.png")
-    print("Wrote mine_lift.png and crumbling_plank.png")
+    draw_pickaxe().save(ROOT + "assets/sprites/items/lucky_pickaxe.png")
+    draw_charm().save(ROOT + "assets/ui/icons/icon_lucky_charm.png")
+    print("Wrote mine_lift.png, crumbling_plank.png, lucky_pickaxe.png, icon_lucky_charm.png")
 
 
 if __name__ == "__main__":

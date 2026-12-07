@@ -184,6 +184,14 @@ def person(spec, breathe):
                 c.part(c.rect(hx + bulge, i + b, hx + bulge + 1, i + b), (128, 84, 46),
                        shading=False, outline=False)
                 c.pixels([(hx - 1, i + b)], (226, 222, 210))
+        elif held == "lantern":
+            # A small lantern hanging from the hand, glowing yellow.
+            top_y = arm_bottom + 3 + b
+            c.part(c.rect(hx - 1, top_y, hx + 2, top_y + 1), (70, 64, 60), shading=False)
+            c.part(c.rect(hx - 2, top_y + 2, hx + 3, top_y + 8), (90, 80, 70), shading=False)
+            c.part(c.rect(hx - 1, top_y + 3, hx + 2, top_y + 7), (255, 214, 90), shading=False,
+                   outline=False)
+            c.pixels([(hx, top_y + 4), (hx + 1, top_y + 4)], (255, 250, 210))
         # The hand over the pole.
         c.part(c.ellipse(hx + 0.5, arm_bottom + 1 + b, 2.6, 2.4), skin, shading=False)
 
@@ -259,6 +267,16 @@ def person(spec, breathe):
         mask = c.ellipse(CX - 0.5, hy - 1 * s, head_rx + 2.5, head_ry + 1.5)
         face = c.ellipse(CX - 0.5, hy + 1.5 * s, head_rx - 1.2, head_ry - 1.5)
         c.part(mask & ~face & (c.yy <= hy + 8 * s), color)
+    elif hat == "miner":
+        # A hard hat with a brim and a lamp on the front.
+        color = spec["hat_color"]
+        c.part(c.ellipse(CX - 0.5, hy - 4 * s, head_rx + 1.0, head_ry * 0.75) &
+               (c.yy <= hy - 2 * s), color)
+        c.part(c.rect(CX - head_rx - 2, hy - 3 * s, CX + head_rx + 1, hy - 2 * s), shade(color),
+               shading=False)
+        c.part(c.ellipse(CX - 0.5, hy - 7 * s, 2.2, 2.2), (255, 236, 140), shading=False)
+        lamp_y = int(round(hy - 8 * s))
+        c.pixels([(CX - 1, lamp_y), (CX, lamp_y)], (255, 255, 230))
     elif hat == "bucket":
         color = spec["hat_color"]
         c.part(c.trapezoid(hy - 6 * s, hy - 3 * s, head_rx * 2 + 4, head_rx * 2 + 9), color)
@@ -308,6 +326,12 @@ VILLAGERS = {
         legs=(92, 72, 52), shoes=(62, 44, 30), hat="hood", hat_color=(54, 94, 54),
         belt=(130, 90, 52), hair=(110, 70, 40), hair_style="short", held="bow",
         shoulders=22, waist=19,
+    ),
+    "miner": dict(
+        skin=(214, 160, 120), shirt=(150, 96, 60), sleeves=(150, 96, 60),
+        legs=(70, 66, 74), shoes=(52, 40, 32), overalls=(86, 84, 96), hat="miner",
+        hat_color=(214, 170, 60), beard=(170, 160, 150), hair=(170, 160, 150),
+        hair_style="bald", held="lantern", belt=(70, 50, 36), shoulders=24, waist=21,
     ),
 }
 

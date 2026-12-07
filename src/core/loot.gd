@@ -8,6 +8,10 @@ const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.
 ## Seconds a dropped heart or coin stays before it fades away.
 const HEART_LIFETIME := 8.0
 const COIN_LIFETIME := 10.0
+## With Doran's lucky charm, hearts are left this many times as often...
+const CHARM_FACTOR := 2.0
+## ...but never with a chance above this.
+const CHARM_MAX_CHANCE := 0.8
 
 
 ## Maybe leaves a heart (chance heart_chance, 0 to 1) or, if not, maybe a
@@ -19,7 +23,7 @@ static func drop(
 	parent: Node, position: Vector2, heart_chance: float, coin_chance: float, coin_value: int = 1
 ) -> Node2D:
 	var dropped: Node2D = null
-	if randf() < heart_chance:
+	if randf() < heart_chance_for(heart_chance):
 		var heart := HEART_SCENE.instantiate() as HeartPickup
 		heart.lifetime = HEART_LIFETIME
 		dropped = heart
@@ -32,3 +36,11 @@ static func drop(
 		dropped.position = position
 		parent.add_child.call_deferred(dropped)
 	return dropped
+
+
+## The chance of a heart for a drop whose own chance is base: higher once the
+## hero has Doran's lucky charm.
+static func heart_chance_for(base: float) -> float:
+	if base > 0.0 and GameState.has_item(Items.LUCKY_CHARM):
+		return minf(base * CHARM_FACTOR, maxf(base, CHARM_MAX_CHANCE))
+	return base

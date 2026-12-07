@@ -393,6 +393,9 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the cottage shop table, and in the HUD (left of the sword slot) once bought |
 | `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
+| `sprites/npcs/miner.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Doran the miner in the village, with his helmet lamp and lantern |
+| `sprites/items/lucky_pickaxe.png` (20 x 18) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky pickaxe, a quest item in the Old Mine |
+| `ui/icons/icon_lucky_charm.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky charm, in the HUD (left of the sword slot, after the shield) once he has given it |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
@@ -487,7 +490,8 @@ Rules that keep rooms working:
   `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`
   (the Golden Edge: the sword hits twice as hard), `bow_upgrade` (steel
   arrowheads: arrows hit twice as hard), `shield` (stops enemy shots that
-  fly at the hero's front); **Amount** says how many
+  fly at the hero's front), `lucky_charm` (foes, plants and pots leave
+  hearts twice as often); **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
@@ -551,7 +555,8 @@ name.
 |---|---|
 | `village_theme.ogg` | Title screen, Meadow Village |
 | `fields_theme.ogg` | Corrupted Fields |
-| `cave_theme.ogg` | Crystal Cave, Sea Grotto, the Old Mine |
+| `cave_theme.ogg` | Crystal Cave, Sea Grotto |
+| `mine_theme.ogg` | The Old Mine |
 | `boss_theme.ogg` | Alien Lair, the Hollow |
 | `mothership_theme.ogg` | Alien Mothership |
 | `final_boss_theme.ogg` | The Core (the final boss) |
@@ -596,6 +601,8 @@ bottom middle. The base game's villagers were drawn by
 | `baker.png` | Baker Mira (village) |
 | `child.png` | Pip (village) |
 | `fisher.png` | Old Nell (Sunny Shore) |
+| `hunter.png` | Rowan the hunter (Whispering Woods) |
+| `miner.png` | Doran the miner (village) |
 | `goat.png` | Bessie, Farmer Bram's goat (Corrupted Fields, then back on the farm) |
 
 **Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
@@ -635,11 +642,14 @@ walking over one picks it up, saves its **Item Flag** and shows its
 `lucky_shell_found` is Nell's Last If and Gift If, so she thanks you and
 hands over a potion. **Picture** changes what it looks like (the shell is
 `assets/sprites/items/lucky_shell.png`, drawn by
-`raw_assets/sprites/make_shell_art.py`).
+`raw_assets/sprites/make_shell_art.py`). Doran's lucky pickaxe in the Old
+Mine works the same way: its Item Flag `pickaxe_found` is Doran's Last If
+and Gift If, and his gift is the `lucky_charm`.
 
 The game tests check that every villager has a picture, has something to say
 and does not stand inside a wall, that every quest item has an Item Flag and
-a message, and that the lucky shell can be picked up.
+a message, that the lucky shell can be picked up, and that Doran gives his
+lucky charm for his pickaxe.
 
 ## 15. Bombs and cracked walls
 

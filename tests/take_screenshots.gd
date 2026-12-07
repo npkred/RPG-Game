@@ -123,6 +123,8 @@ func _take_all() -> void:
 	_game.player.position = Vector2(30 * 32 + 16, 14 * 32)
 	await get_tree().create_timer(0.32).timeout
 	await _save("44c_mine_planks")
+	# Doran's lucky pickaxe on the floor at the far end of the mine.
+	await _show_room(MINE, &"West", Vector2(37 * 32 + 16, 16 * 32), "45_mine_pickaxe")
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
 	# Under the brick shelf: the spider over the bow chest drops on the hero.
@@ -165,6 +167,13 @@ func _take_all() -> void:
 	await _save("17_dialogue")
 	_game.get_dialogue_box().queue_free()
 	get_tree().paused = false
+	# Doran the miner by the well, and the shield and his lucky charm in the HUD.
+	GameState.give_item(Items.SHIELD, 1, false)
+	GameState.give_item(Items.LUCKY_CHARM, 1, false)
+	await _show_room(VILLAGE, &"Start", Vector2(27 * 32 + 8, 9 * 32 + 8), "")
+	_game.get_hud().hide_message()
+	await _frames(2)
+	await _save("45b_doran")
 
 	# The cracked cliff on the beach: lit bomb, the blast, the cave mouth.
 	GameState.give_item(Items.BOMBS, 5, false)

@@ -431,7 +431,7 @@ by pressing the same buttons a player would, and checks the result:
 | talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; talking to Bessie the goat sends her home and Farmer Bram pays 50 coins, once; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |
 | lava hurts in top-down and side-view rooms, metal spikes hurt |
 | the hero can wade into water, and water never hurts |
-| a sword cannot break the crystals, arrows can; the bomb button sets a bomb down, its blast breaks the cracked beach cliff and hurts a hero standing too close, and the opening leads into the Sea Grotto, where walking over Old Nell's lucky shell picks it up; in the Forgotten Shrine walking into a stone pushes it a tile, a pillar stops it, a stone pushed onto a socket drops in for good and filling every socket breaks the old seal |
+| a sword cannot break the crystals, arrows can; the bomb button sets a bomb down, its blast breaks the cracked beach cliff and hurts a hero standing too close, and the opening leads into the Sea Grotto, where walking over Old Nell's lucky shell picks it up; Doran the miner asks for his pickaxe, walking over it in the Old Mine picks it up, and he then gives his lucky charm, which makes hearts drop twice as often (at most 80 in 100) and ticks the quest off in the journal; in the Forgotten Shrine walking into a stone pushes it a tile, a pillar stops it, a stone pushed onto a socket drops in for good and filling every socket breaks the old seal |
 | the cave has gravity, the hero can jump, and jumps up through planks; a cave spider drops when the hero walks under it and climbs back up its thread |
 | the cave chest gives the bow |
 | pausing stops the world and the clock for the time played; the pause menu changes the volume, opens the map (the village marked as here, a ? for the fields, the secret grotto hidden), the QUESTS page (a quest shows up once heard of, moves on step by step, goes to the end when done; the secrets are counted) and the Controls menu, and SAVE AND QUIT saves |
@@ -479,7 +479,7 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
 **Screenshots.** After the tests, GitHub starts the game once more in a
 virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
 title screen, every room, the pause menu, the map, the QUESTS page, a conversation, a bomb going off,
-a cave spider dropping, the shield stopping a shot, the Whispering Woods and a burrower bursting out, the Hollow, its alien seal and the Burrower Queen spitting, the Old Mine with its lift, ledge and breaking planks, the portal, the mothership, an alien canister breaking, the Forgotten Shrine before and
+a cave spider dropping, the shield stopping a shot, the Whispering Woods and a burrower bursting out, the Hollow, its alien seal and the Burrower Queen spitting, the Old Mine with its lift, ledge and breaking planks, Doran's pickaxe in the mine and Doran in the village, the portal, the mothership, an alien canister breaking, the Forgotten Shrine before and
 after its puzzle, the final boss and the victory
 screen. Open the run on the
 **Actions** tab and download **screenshots** under "Artifacts" to look at the

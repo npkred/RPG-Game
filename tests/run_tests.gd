@@ -518,6 +518,8 @@ func test_exits_and_doors_lead_to_other_rooms() -> void:
 	await _check_hollow(WOODS, HOLLOW, MINE)
 	await _stop_game()
 	await _check_mine(MINE)
+	await _stop_game()
+	await _check_doran(VILLAGE, MINE)
 
 
 func test_messages_stay_in_their_room() -> void:

@@ -297,6 +297,51 @@ func _check_mine(mine_path: String) -> void:
 	_check(back, "a broken plank comes back after a while")
 
 
+# Doran the miner asks for his lucky pickaxe, which lies in the old mine. Once
+# it is found he gives his lucky charm, and with it foes leave hearts twice as
+# often (but never with a chance above Loot.CHARM_MAX_CHANCE).
+func _check_doran(village_path: String, mine_path: String) -> void:
+	await _start_game(village_path, &"Start")
+	_check(is_equal_approx(Loot.heart_chance_for(0.25), 0.25), "no charm: hearts as often")
+	var doran := _find_actor("DoranMiner") as Villager
+	_check(doran != null, "Doran the miner lives in the village")
+	if doran == null:
+		return
+	doran.start_talking()
+	await _close_dialogue()
+	_check(GameState.has_flag(&"doran_asked"), "Doran asks for his pickaxe")
+	_check(not GameState.has_item(Items.LUCKY_CHARM), "Doran keeps his charm until then")
+	# The queen is beaten, so the way into the mine is open.
+	GameState.set_flag(&"burrower_queen")
+	await _stop_game()
+	await _start_game(mine_path, &"West", false)
+	_remove_enemies()
+	var pickaxe := _find_actor("QuestItem") as QuestItem
+	_check(pickaxe != null, "Doran's pickaxe lies in the mine")
+	if pickaxe == null:
+		return
+	game.player.position = pickaxe.position
+	var found := await _wait_until(func() -> bool: return GameState.has_flag(&"pickaxe_found"), 30)
+	_check(found, "walking over the pickaxe picks it up")
+	await _frames(2)
+	_check(game.get_hud().current_message().contains("PICKAXE"), "a message names the pickaxe")
+	await _stop_game()
+	await _start_game(village_path, &"Start", false)
+	doran = _find_actor("DoranMiner") as Villager
+	doran.start_talking()
+	await _close_dialogue()
+	_check(GameState.has_item(Items.LUCKY_CHARM), "Doran gives his lucky charm for the pickaxe")
+	_check(Items.icon(Items.LUCKY_CHARM) != null, "the lucky charm has an icon for the HUD")
+	var low := Loot.heart_chance_for(0.25)
+	var high := Loot.heart_chance_for(0.6)
+	_check(is_equal_approx(low, 0.5), "with the charm hearts drop twice as often")
+	_check(is_equal_approx(high, Loot.CHARM_MAX_CHANCE), "but never too often")
+	_check(
+		_journal_texts("text").has("DORAN HAS HIS PICKAXE BACK, AND YOU WEAR HIS LUCKY CHARM."),
+		"the journal ticks off Doran's pickaxe"
+	)
+
+
 # The shield: sold once in the cottage for 40 coins. It stops a shot flying at
 # the hero's front, but not one from behind, and not while the sword swings.
 func _check_shield(cottage_path: String) -> void:

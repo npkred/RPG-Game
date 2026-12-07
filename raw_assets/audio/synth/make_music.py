@@ -549,6 +549,44 @@ SONGS = {
             ["t.....t.t.......", "..c...c...c...cc"],
         ],
     },
+    "mine_theme": {
+        # The Old Mine: slow and echoing, a metallic tune over a deep pad,
+        # bell drips, and tom hits like distant picks on rock.
+        "bpm": 76,
+        "key": ("E", "minor"),
+        "lead": "steel",
+        "harmony": "pluck",
+        "bass": "long",
+        "comp": "pad",
+        "reverb": (3.0, 0.34),
+        "sparkles": "bell",
+        "chords": [
+            "Em", "Em", "C", "C", "Am", "Am", "B", "B",
+            "Em", "G", "D", "Am", "C", "Am", "B7", "B",
+        ],
+        "melody": [
+            "E5:1.5 G5:.5 B5:2",
+            "A5:1 G5:1 F#5:2",
+            "E5:1.5 G5:.5 C6:2",
+            "B5:2 r:2",
+            "A5:1.5 C6:.5 E6:2",
+            "D6:1 C6:1 B5:2",
+            "B5:1 D#6:1 F#6:1 D#6:1",
+            "B5:3 r:1",
+            "E6:1.5 D6:.5 B5:2",
+            "G5:1 A5:1 B5:2",
+            "D6:1.5 A5:.5 F#5:2",
+            "E5:1 A5:1 C6:2",
+            "C6:1.5 B5:.5 G5:2",
+            "E5:1 C5:1 A4:2",
+            "B4:1 D#5:1 F#5:1 A5:1",
+            "B5:2 r:2",
+        ],
+        "drums": [
+            ["t...t.......t...", "................"],
+            ["t...t.......t...", "....c.......c..."],
+        ],
+    },
 }
 
 

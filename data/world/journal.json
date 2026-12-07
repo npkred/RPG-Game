@@ -57,6 +57,26 @@
 			"done": "THE BURROWER QUEEN IS GONE. THE WOODS CAN REST AT LAST."
 		},
 		{
+			"id": "pickaxe",
+			"title": "DORAN'S LUCKY PICKAXE",
+			"known_if": "doran_asked",
+			"steps": [
+				{
+					"until": "burrower_queen",
+					"text": "DORAN LEFT HIS PICKAXE IN THE OLD MINE. THE BURROWER QUEEN'S SEAL BARS THE WAY."
+				},
+				{
+					"until": "pickaxe_found",
+					"text": "DORAN, THE OLD MINER IN THE VILLAGE, LEFT HIS PICKAXE IN THE OLD MINE EAST OF THE HOLLOW."
+				},
+				{
+					"until": "doran_reward",
+					"text": "YOU FOUND THE PICKAXE. BRING IT BACK TO DORAN IN THE VILLAGE."
+				}
+			],
+			"done": "DORAN HAS HIS PICKAXE BACK, AND YOU WEAR HIS LUCKY CHARM."
+		},
+		{
 			"id": "shrine",
 			"title": "THE FORGOTTEN SHRINE",
 			"known_if": "visited_shrine_top",
