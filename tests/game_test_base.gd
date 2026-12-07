@@ -435,6 +435,31 @@ func _walk_right(count: int) -> float:
 	return game.player.global_position.x - from
 
 
+# The victory screen counts the quests, secrets and pieces of heart, and how
+# much of the adventure is done: 0 for a new game, 100 once everything in
+# data/world/journal.json has happened.
+func _check_completion(victory: Node, stats: String) -> void:
+	_check(stats.contains("TIME") and stats.contains("FOES"), "the victory screen shows stats")
+	_check(stats.contains("QUESTS") and stats.contains("PIECES"), "and counts what was found")
+	var complete := (victory.get_node(^"Complete") as PixelText).text
+	_check(complete.contains("COMPLETE"), "the victory screen says how much is complete")
+	GameState.new_game()
+	_check(Journal.completion() == 0, "a new adventure is 0 percent complete")
+	var data := Journal.load_data()
+	for key: String in ["secrets", "heart_pieces"]:
+		for id: Variant in data.get(key, []):
+			GameState.set_flag(StringName(str(id)))
+	var some := Journal.completion()
+	_check(some > 0 and some < 100, "secrets and pieces count towards it (%d)" % some)
+	for quest: Dictionary in data.get("quests", []):
+		for step: Dictionary in quest.get("steps", []):
+			var until: Variant = step.get("until", "")
+			for id: Variant in until if until is Array else [until]:
+				GameState.set_flag(StringName(str(id)))
+	_check(Journal.completion() == 100, "everything done is 100 percent")
+	GameState.new_game()
+
+
 # Waystones: walking up to one wakes it; the map then offers every awake
 # waystone, the arrow keys pick one and Enter travels there, to the entry in
 # front of it. No travel while a boss fights.

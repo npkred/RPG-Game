@@ -795,7 +795,9 @@ letters.
 `secrets` lists the ids counted as SECRETS on the QUESTS page and on the
 victory screen (cracked walls that hide places, and the shrine's seal), and
 `heart_pieces` the Pickup Id of every piece of heart. Add a new secret or
-piece of heart there too.
+piece of heart there too. The victory screen's COMPLETE percentage counts
+every quest, every secret and every piece of heart in this file the same,
+so a new quest added here counts towards it at once.
 
 The game tests check that every id in the file is an item or a flag that
 something in the rooms sets, that every text fits, and that `heart_pieces`

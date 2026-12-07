@@ -2,8 +2,9 @@ class_name Journal
 extends RefCounted
 ## The quest journal: reads data/world/journal.json and works out which quests
 ## the hero knows about, what to do next in each and which are done. Also
-## counts the secrets and pieces of heart found. Used by the QUESTS page of
-## the pause menu and by the victory screen.
+## counts the secrets and pieces of heart found, and how much of the
+## adventure is done. Used by the QUESTS page of the pause menu and by the
+## victory screen.
 
 const DATA := "res://data/world/journal.json"
 ## The text of a step is cut into lines this many letters long.
@@ -85,6 +86,31 @@ static func count(key: String) -> Vector2i:
 		if has_happened(str(id)):
 			found += 1
 	return Vector2i(found, ids.size())
+
+
+## How many quests are done, and how many there are, as Vector2i(done, total).
+static func count_quests() -> Vector2i:
+	var quests: Array = load_data().get("quests", [])
+	var done := 0
+	for quest: Dictionary in quests:
+		var entry := entry_for(quest)
+		if not entry.is_empty() and entry["done"]:
+			done += 1
+	return Vector2i(done, quests.size())
+
+
+## How much of the adventure is done, from 0 to 100: every quest, secret and
+## piece of heart counts the same. 100 only once all of them are done.
+static func completion() -> int:
+	var parts: Array[Vector2i] = [count_quests(), count("secrets"), count("heart_pieces")]
+	var found := 0
+	var total := 0
+	for part: Vector2i in parts:
+		found += part.x
+		total += part.y
+	if total == 0:
+		return 0
+	return floori(100.0 * found / total)
 
 
 ## The text cut into lines of at most length letters, at the spaces.

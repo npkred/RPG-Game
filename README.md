@@ -190,9 +190,12 @@ there so far:
    calling up wisps. Every few seconds it tires: the shield drops and its
    eye opens, marked by yellow corners. Strike it then, with the sword,
    arrows or a bomb. Below half health it attacks faster. Destroy it to reach
-   the victory screen, which counts your hearts, coins and the secrets you
-   found (the three cracked walls that hide places, and the shrine's seal),
-   and shows how long you played and how many foes you defeated.
+   the victory screen, which counts your hearts, coins, the quests you
+   finished, the secrets you found (the three cracked walls that hide
+   places, and the shrine's seal) and the pieces of heart, says how much of
+   the adventure you completed (every quest, secret and piece of heart
+   counts the same), and shows how long you played and how many foes you
+   defeated.
 
 **Pieces of heart:** eight are hidden around the kingdom (the villagers drop
 hints, and thickets can be cut open). Each one fills a quarter of an empty
