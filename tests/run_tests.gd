@@ -20,10 +20,19 @@ const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
 const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
 const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
 const BEACH := "res://src/world/overworld/beach_top.tscn"
+const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
-const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH]
+const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH, GROTTO]
 const ACTIONS := [
-	&"move_left", &"move_right", &"move_up", &"move_down", &"jump", &"attack", &"shoot", &"dash"
+	&"move_left",
+	&"move_right",
+	&"move_up",
+	&"move_down",
+	&"jump",
+	&"attack",
+	&"shoot",
+	&"dash",
+	&"bomb",
 ]
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
@@ -65,7 +74,7 @@ func _run_all() -> void:
 		test_message_box_never_hides_the_hero,
 		test_lava_hurts_in_top_down_rooms,
 		test_hero_wades_through_water,
-		test_crystal_needs_arrows,
+		test_crystals_and_cracked_walls,
 		test_cave_has_gravity_and_jumping,
 		test_planks_can_be_jumped_through,
 		test_cave_chest_gives_the_bow,
@@ -139,6 +148,11 @@ func test_rooms_are_wired_correctly() -> void:
 				_check(not villager.talk.is_empty(), who + " has something to say")
 				var spot := villager.position + Vector2(0, -3)
 				_check(not _is_solid(tiles, spot), who + " stands inside a wall")
+			var wall := node as CrackedWall
+			if wall != null:
+				var what := "%s: cracked wall %s" % [path, wall.name]
+				_check(wall.wall_id != &"", what + " has a Wall Id")
+				_check(wall.picture != null, what + " has a picture")
 		room.free()
 
 
@@ -509,7 +523,7 @@ func test_hero_wades_through_water() -> void:
 	_check(GameState.health == 3, "the cave pool does not hurt (hearts: %d)" % GameState.health)
 
 
-func test_crystal_needs_arrows() -> void:
+func test_crystals_and_cracked_walls() -> void:
 	await _start_game(FIELDS, &"West")
 	_lots_of_hearts()
 	_remove_enemies()
@@ -533,6 +547,53 @@ func test_crystal_needs_arrows() -> void:
 		await _frames(40)
 	_check(GameState.has_flag(&"fields_crystal_bottom"), "an arrow shatters the lower crystal")
 	_check(GameState.has_flag(&"fields_crystal_top"), "an arrow shatters the upper crystal")
+	# Bombs: a cracked wall in the beach cliff hides the way into the grotto.
+	await _stop_game()
+	await _start_game(BEACH, &"North")
+	_lots_of_hearts()
+	_remove_enemies()
+	var wall := _find_actor("CrackedWall") as CrackedWall
+	_check(wall != null, "the beach cliff has a cracked wall")
+	if wall == null:
+		return
+	_check(game.player.place_bomb() == null, "without bombs no bomb is set down")
+	wall.take_hit(1, wall.position, &"sword")
+	_check(game.get_hud().current_message().contains("CRACKS"), "a sword hit gives a hint")
+	GameState.give_item(Items.BOMBS, 2, false)
+	game.player.position = wall.position + Vector2(0, 30)
+	game.player.facing = Vector2.UP
+	# Past the short wait after the first (empty) try.
+	await _frames(40)
+	Input.action_press(&"bomb")
+	await _frames(2)
+	Input.action_release(&"bomb")
+	_check(GameState.bombs == 1, "the bomb button sets a bomb down and uses it up")
+	var bomb := get_tree().get_first_node_in_group(&"bombs") as Bomb
+	_check(bomb != null and bomb.position.y > wall.position.y, "the bomb lies in front of the wall")
+	game.player.position = wall.position + Vector2(170, 60)
+	var hearts := GameState.health
+	# A weak reference: a freed wall cannot be used in a check, but this can.
+	var wall_ref: WeakRef = weakref(wall)
+	var broken := await _wait_until(func() -> bool: return wall_ref.get_ref() == null, 240)
+	_check(broken, "the blast breaks the cracked wall")
+	_check(GameState.has_flag(&"beach_cliff_wall"), "the broken wall is remembered")
+	_check(GameState.health == hearts, "a hero who stepped back is not hurt")
+	await _frames(70)
+	var close_ref: WeakRef = weakref(game.player.place_bomb())
+	_check(close_ref.get_ref() != null, "a second bomb is set down")
+	await _wait_until(func() -> bool: return close_ref.get_ref() == null, 240)
+	_check(GameState.health == hearts - 1, "a hero standing next to a bomb loses a heart")
+	game.player.position = Vector2(16 * T, 7 * T + 26)
+	await _frames(70)
+	Input.action_press(&"move_up")
+	var inside := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == GROTTO and not game.is_busy(), 300
+	)
+	Input.action_release(&"move_up")
+	_check(inside, "the opening in the cliff leads into the sea grotto")
+	if inside:
+		var rock := _find_actor("CrackedWall") as CrackedWall
+		_check(rock != null and rock.picture != null, "the grotto hides its treasure behind rock")
 
 
 func test_cave_has_gravity_and_jumping() -> void:

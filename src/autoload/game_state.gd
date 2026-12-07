@@ -1,6 +1,6 @@
 extends Node
-## Remembers the current adventure: hearts, items, coins, keys, potions and
-## everything already done (opened chests and doors, broken crystals, defeated
+## Remembers the current adventure: hearts, items, coins, keys, potions, bombs
+## and everything already done (opened chests and doors, broken crystals, defeated
 ## bosses).
 ##
 ## save_game() writes all of it, with the room the hero entered last, into
@@ -15,7 +15,7 @@ extends Node
 signal health_changed(health: int, max_health: int)
 ## The hero picked up an item from a chest.
 signal item_obtained(item_id: StringName)
-## The number of coins, keys or potions changed.
+## The number of coins, keys, potions or bombs changed.
 signal counters_changed
 ## A potion was drunk because the last heart was lost.
 signal potion_used
@@ -32,6 +32,8 @@ signal boss_defeated(boss_id: StringName)
 const START_MAX_HEALTH := 3
 ## The most coins the hero can carry.
 const MAX_COINS := 999
+## The most bombs the hero can carry.
+const MAX_BOMBS := 20
 const DEFAULT_SAVE_PATH := "user://save_game.cfg"
 ## Written into the save file, so a later version of the game can tell old
 ## saves apart.
@@ -47,6 +49,7 @@ var flags: Dictionary[StringName, bool] = {}
 var coins: int = 0
 var keys: int = 0
 var potions: int = 0
+var bombs: int = 0
 ## Where the adventure is saved. The game tests use a file of their own.
 var save_path: String = DEFAULT_SAVE_PATH
 
@@ -60,6 +63,7 @@ func new_game() -> void:
 	coins = 0
 	keys = 0
 	potions = 0
+	bombs = 0
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
 
@@ -69,7 +73,7 @@ func has_item(item_id: StringName) -> bool:
 
 
 ## Gives an item found in a chest and shows its message. amount: how many,
-## for counted items (coins, keys, potions). announce: off = no message.
+## for counted items (coins, keys, potions, bombs). announce: off = no message.
 func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> void:
 	match item_id:
 		Items.COINS:
@@ -79,6 +83,9 @@ func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> v
 			counters_changed.emit()
 		Items.POTION:
 			potions += amount
+			counters_changed.emit()
+		Items.BOMBS:
+			bombs = mini(bombs + amount, MAX_BOMBS)
 			counters_changed.emit()
 		Items.HEART_CONTAINER:
 			add_heart_container()
@@ -108,6 +115,15 @@ func use_key() -> bool:
 	if keys <= 0:
 		return false
 	keys -= 1
+	counters_changed.emit()
+	return true
+
+
+## Uses up one bomb. Returns false if the hero has none.
+func use_bomb() -> bool:
+	if bombs <= 0:
+		return false
+	bombs -= 1
 	counters_changed.emit()
 	return true
 
@@ -172,7 +188,7 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 
-## Saves the adventure (hearts, items, coins, keys, potions, everything done,
+## Saves the adventure (hearts, items, coins, keys, potions, bombs, everything done,
 ## and the room and entry point the hero used last) into save_path.
 func save_game() -> void:
 	var file := ConfigFile.new()
@@ -183,6 +199,7 @@ func save_game() -> void:
 	file.set_value("hero", "coins", coins)
 	file.set_value("hero", "keys", keys)
 	file.set_value("hero", "potions", potions)
+	file.set_value("hero", "bombs", bombs)
 	file.set_value("hero", "items", PackedStringArray(items.keys()))
 	file.set_value("world", "done", PackedStringArray(flags.keys()))
 	var error := file.save(save_path)
@@ -205,6 +222,7 @@ func load_game() -> bool:
 	coins = clampi(_number(file.get_value("hero", "coins"), 0), 0, MAX_COINS)
 	keys = maxi(_number(file.get_value("hero", "keys"), 0), 0)
 	potions = maxi(_number(file.get_value("hero", "potions"), 0), 0)
+	bombs = clampi(_number(file.get_value("hero", "bombs"), 0), 0, MAX_BOMBS)
 	for item: String in _names(file.get_value("hero", "items")):
 		items[StringName(item)] = true
 	for flag: String in _names(file.get_value("world", "done")):

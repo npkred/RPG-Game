@@ -22,6 +22,8 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"sword_hit": "res://assets/audio/sfx/weapons/sword_hit.wav",
 	&"arrow_shoot": "res://assets/audio/sfx/weapons/arrow_shoot.wav",
 	&"arrow_hit": "res://assets/audio/sfx/weapons/arrow_hit.wav",
+	&"bomb_fuse": "res://assets/audio/sfx/weapons/bomb_fuse.wav",
+	&"bomb_explode": "res://assets/audio/sfx/weapons/bomb_explode.wav",
 	&"enemy_hurt": "res://assets/audio/sfx/enemies/enemy_hurt.wav",
 	&"enemy_die": "res://assets/audio/sfx/enemies/enemy_die.wav",
 	&"boss_stomp": "res://assets/audio/sfx/enemies/boss_stomp.wav",
@@ -43,6 +45,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"locked": "res://assets/audio/sfx/objects/locked.wav",
 	&"crystal_break": "res://assets/audio/sfx/objects/crystal_break.wav",
 	&"crystal_clink": "res://assets/audio/sfx/objects/crystal_clink.wav",
+	&"wall_crumble": "res://assets/audio/sfx/objects/wall_crumble.wav",
 	&"splash": "res://assets/audio/sfx/environment/splash.wav",
 	&"menu_move": "res://assets/audio/sfx/ui/menu_move.wav",
 	&"menu_select": "res://assets/audio/sfx/ui/menu_select.wav",
@@ -50,6 +53,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"pause": "res://assets/audio/sfx/ui/pause.wav",
 	&"game_over": "res://assets/audio/sfx/ui/game_over.wav",
 	&"text_blip": "res://assets/audio/sfx/ui/text_blip.wav",
+	&"secret": "res://assets/audio/sfx/ui/secret.wav",
 }
 const MUSIC_BUS := &"Music"
 const SOUNDS_BUS := &"Sounds"

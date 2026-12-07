@@ -368,6 +368,9 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
 | `sprites/items/coin.png` | drawn for the game: 4 frames of 12 x 12 side by side (a spinning coin) | coins dropped by enemies |
 | `sprites/objects/padlock.png` | drawn for the game | the lock on a locked house door |
+| `sprites/weapons/bomb.png` (2 frames of 24 x 24), `sprites/effects/explosion.png` (6 frames of 96 x 96) | drawn for the game by `raw_assets/sprites/make_bomb_art.py` | a lit bomb (the second frame is its red blink) and its blast |
+| `sprites/objects/cracked_cliff.png` (64 x 32), `cracked_rock.png` (32 x 64), `cliff_cave_mouth.png` (64 x 32) | the same script, cut out of the tile sheets with cracks drawn on (run it again after redrawing the cliff or the cave stone) | cracked walls a bomb can break, and the cave mouth hidden behind the one on the beach |
+| `ui/hud/hud_bomb.png` (7 x 7), `ui/icons/icon_bombs.png` (10 x 10) | the same script | the bomb counter, and bombs on a shop table or above a chest |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 
 **A picture with a different size.** Characters and objects stand on their
@@ -486,7 +489,7 @@ name.
 |---|---|
 | `village_theme.ogg` | Title screen, Meadow Village |
 | `fields_theme.ogg` | Corrupted Fields |
-| `cave_theme.ogg` | Crystal Cave |
+| `cave_theme.ogg` | Crystal Cave, Sea Grotto |
 | `boss_theme.ogg` | Alien Lair |
 | `beach_theme.ogg` | Sunny Shore |
 | `house_theme.ogg` | Cozy Cottage, Old Storehouse |
@@ -545,3 +548,27 @@ node's position is their feet) and fill in the Inspector:
 
 The game tests check that every villager has a picture, has something to say
 and does not stand inside a wall.
+
+## 15. Bombs and cracked walls
+
+Bombs are counted like potions (the number next to the bomb under the
+hearts). The bomb button (E or I, gamepad Y) sets one down in front of the
+hero; it blinks for a moment, then blows up. The blast hurts enemies and
+breaks cracked walls, and costs the hero a heart if he is still standing next
+to it. A sword or arrow only chips a cracked wall, with a hint that a blast
+could break it. Crystals ignore bombs: they still need arrows.
+
+How long the fuse burns, how far the blast reaches and how much it hurts are
+in the Inspector of `src/entities/projectiles/bomb.tscn` (Fuse Time, Blast
+Radius, Blast Damage, Self Damage).
+
+**Adding a cracked wall:** drag `src/entities/objects/cracked_wall.tscn` onto
+a room's Actors node. Its position is the bottom middle of the wall. In the
+Inspector give it a **Wall Id** no other chest, door or wall uses (so it stays
+broken), and a **Picture**: `cracked_cliff.png` for the beach cliff,
+`cracked_rock.png` for cave walls, or your own. The wall takes the size of its
+picture. Put it over a gap in the wall tiles, with whatever it hides behind
+it: on the beach, the cave mouth picture and the exit to the Sea Grotto.
+**Rubble Color** is the colour of the stones that fly off.
+
+The game tests check that every cracked wall has a Wall Id and a picture.

@@ -16,8 +16,8 @@ const LABEL_X := 16.0
 ## Left edge of the three button boxes of each row.
 const SLOT_X: Array[float] = [84.0, 156.0, 228.0]
 const SLOT_SIZE := Vector2(70, 11)
-const FIRST_ROW_Y := 34.0
-const ROW_HEIGHT := 12.0
+const FIRST_ROW_Y := 30.0
+const ROW_HEIGHT := 11.0
 ## Longest button name a box shows.
 const MAX_NAME_LENGTH := 11
 const HELP_LINES: Array[String] = [

@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## The on-screen display: hearts, coins, keys, potions, items, room names,
+## The on-screen display: hearts, coins, keys, potions, bombs, items, room names,
 ## messages and fades.
 ## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the
 ## Hud node), so it fills the 640 x 360 screen with chunky, readable pixels.
@@ -29,6 +29,7 @@ var _message_at_top: bool = false
 @onready var _coin_count: PixelText = $Counters/CoinCount
 @onready var _key_count: PixelText = $Counters/KeyCount
 @onready var _potion_count: PixelText = $Counters/PotionCount
+@onready var _bomb_count: PixelText = $Counters/BombCount
 @onready var _room_name: PixelText = $RoomName
 @onready var _message_box: ColorRect = $MessageBox
 @onready var _message_text: PixelText = $MessageBox/Text
@@ -151,3 +152,4 @@ func _on_counters_changed() -> void:
 	_coin_count.text = str(GameState.coins)
 	_key_count.text = str(GameState.keys)
 	_potion_count.text = str(GameState.potions)
+	_bomb_count.text = str(GameState.bombs)

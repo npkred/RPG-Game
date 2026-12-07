@@ -190,7 +190,7 @@ position = Vector2(656, 344)
 speaker_name = "MIRA THE BAKER"
 talk = PackedStringArray("FRESH BREAD! ...WELL, IT WAS FRESH BEFORE THE INVASION.", "THE COTTAGE BEHIND ME SELLS POTIONS. LOSE YOUR LAST HEART WITH ONE IN YOUR BAG, AND IT FILLS EVERY HEART AGAIN.", "THE STOREHOUSE NEXT DOOR IS LOCKED. THE KEY IS SOMEWHERE IN THE COTTAGE, I THINK.")
 later_if = &"village_storehouse_door"
-later_talk = PackedStringArray("YOU GOT INTO THE STOREHOUSE? I HOPE YOU LEFT MY FLOUR ALONE.")
+later_talk = PackedStringArray("YOU GOT INTO THE STOREHOUSE? I HOPE YOU LEFT MY FLOUR ALONE.", "THE OLD KING KEPT BOMBS IN THERE FOR BLASTING ROCK. SET ONE DOWN WITH {bomb}, THEN STEP WELL BACK!")
 picture = ExtResource("14_picture")
 
 [node name="Pip" parent="Actors" instance=ExtResource("10_villager")]

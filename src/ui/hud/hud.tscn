@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_coin.png" id="4_coin"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_key.png" id="5_key"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_potion.png" id="6_potion"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/hud_bomb.png" id="7_bomb"]
 
 [node name="Hud" type="CanvasLayer"]
 scale = Vector2(2, 2)
@@ -43,6 +44,16 @@ centered = false
 
 [node name="PotionCount" type="Node2D" parent="Counters"]
 position = Vector2(63, 0)
+script = ExtResource("3_text")
+text = "0"
+
+[node name="BombIcon" type="Sprite2D" parent="Counters"]
+position = Vector2(76, 0)
+texture = ExtResource("7_bomb")
+centered = false
+
+[node name="BombCount" type="Node2D" parent="Counters"]
+position = Vector2(85, 0)
 script = ExtResource("3_text")
 text = "0"
 

@@ -49,3 +49,9 @@ item_id = &"heart_container"
 position = Vector2(240, 120)
 chest_id = &"storehouse_potion"
 item_id = &"potion"
+
+[node name="Chest3" parent="Actors" instance=ExtResource("4_chest")]
+position = Vector2(304, 120)
+chest_id = &"storehouse_bombs"
+item_id = &"bombs"
+amount = 5

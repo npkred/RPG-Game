@@ -383,6 +383,52 @@ def text_blip():
     return mix(0.06, (blip, 0.0, 0.25))
 
 
+def bomb_fuse():
+    # A short sizzle when a bomb is lit.
+    n = n_of(0.5)
+    hiss = noise(0.5, 3000, 9000)
+    crackle = (RNG.random(n) < 0.004) * RNG.uniform(-1.0, 1.0, n)
+    flicker = 0.7 + 0.3 * np.sin(2 * np.pi * 23 * times(n, SR))
+    body = (hiss * 0.5 * flicker + crackle) * adsr(n, SR, 0.03, 0.1, 0.7, 0.15)
+    return body
+
+
+def bomb_explode():
+    # A deep boom, a burst of noise and a long rumble.
+    n = n_of(1.2)
+    boom = tone("sine", 110, 32, 1.2) * exp_decay(n, SR, 0.28)
+    burst = lowpass(noise(1.2, None, None), SR, 2400) * exp_decay(n, SR, 0.18)
+    crack = noise(0.06, 1500, 9000) * exp_decay(n_of(0.06), SR, 0.015)
+    rumble = lowpass(noise(1.2), SR, 180) * exp_decay(n, SR, 0.45) * attack_ramp(n, SR, 0.05)
+    return mix(1.25, (boom, 0.0, 0.9), (burst, 0.0, 0.6), (crack, 0.0, 0.5), (rumble, 0.0, 0.9))
+
+
+def wall_crumble():
+    # Stones breaking off and tumbling down.
+    out = np.zeros(n_of(1.0))
+    for _ in range(18):
+        start = RNG.uniform(0.0, 0.6)
+        length = RNG.uniform(0.04, 0.12)
+        n = n_of(length)
+        low = RNG.uniform(150, 500)
+        knock = noise(length, low, low * 6) * exp_decay(n, SR, length / 3)
+        place(out, knock * RNG.uniform(0.3, 0.7), n_of(start))
+    thud = tone("sine", 90, 45, 0.4) * exp_decay(n_of(0.4), SR, 0.12)
+    place(out, thud * 0.8, 0)
+    dust = lowpass(noise(1.0), SR, 900) * exp_decay(n_of(1.0), SR, 0.3)
+    return out + dust * 0.25
+
+
+def secret():
+    # A bright, rising arpeggio: something hidden was found.
+    run = [("C5", 0.07), ("E5", 0.07), ("G5", 0.07), ("B5", 0.07), ("D6", 0.07),
+           ("G6", 0.45)]
+    lead = notes(run, "square", 0.25, decay=0.25, tail=0.4, brightness=5000)
+    echo = notes([("r", 0.05)] + run, "triangle", decay=0.3, tail=0.4)
+    shimmer = notes([("r", 0.35), ("D7", 0.1), ("G7", 0.4)], "sine", decay=0.2, tail=0.3)
+    return mix(1.2, (lead, 0.0, 0.3), (echo, 0.0, 0.3), (shimmer, 0.0, 0.12))
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -416,6 +462,11 @@ SOUNDS = {
     "ui/pause": pause,
     "ui/game_over": game_over,
     "ui/text_blip": text_blip,
+    # Added later: kept at the end, so the sounds above stay exactly the same.
+    "weapons/bomb_fuse": bomb_fuse,
+    "weapons/bomb_explode": bomb_explode,
+    "objects/wall_crumble": wall_crumble,
+    "ui/secret": secret,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -430,6 +481,8 @@ LEVEL = {
     "weapons/arrow_hit": 0.7,
     "enemies/boss_stomp": 1.0,
     "items/coin": 0.75,
+    "weapons/bomb_fuse": 0.45,
+    "weapons/bomb_explode": 1.0,
 }
 
 

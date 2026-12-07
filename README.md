@@ -42,6 +42,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Dash (a quick dodge; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
 | Swing the sword | Left click, J or X | X |
 | Shoot an arrow | Right click, K or C | B |
+| Set down a bomb (once you have some) | E or I | Y |
 | Pause menu | Esc or P | Start |
 | Controls menu (on the title screen and in the pause menu) | C | |
 | Full screen on or off | F11 or Alt+Enter | |
@@ -90,13 +91,16 @@ there so far:
    the ruins knows where to start. The chest in the old stone ruins north of
    the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
-   potions are for sale (walk into one to buy it). The key opens the locked
-   right house, the **Old Storehouse**, where a heart container and a potion
-   wait. The road east leads out of the village, and a path south leads to
+   potions and bombs are for sale (walk into one to buy it). The key opens
+   the locked right house, the **Old Storehouse**, where a heart container, a
+   potion and five bombs wait. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
    sandy beach and a shallow sea you can wade in, the place where something
    alien crashed, two chests (coins and a potion) and Old Nell, who saw it
-   land.
+   land. A cracked part of the cliff, east of the stairs, can be blown open
+   with a bomb: behind it is the **Sea Grotto** (side view), a secret cave
+   with a chest of coins on a high ledge and a heart container sealed behind
+   cracked rock (one more bomb).
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
@@ -113,7 +117,10 @@ there so far:
    charges. When it crashes into a wall it is dizzy for a moment: strike
    then. Beat it to reach the victory screen.
 
-The numbers under the hearts count your coins, keys and potions. Enemies
+The numbers under the hearts count your coins, keys, potions and bombs. A
+bomb blinks for a moment after you set it down, then blows up: it hurts
+enemies and breaks cracked walls, and it costs you a heart if you are still
+standing next to it. Enemies
 sometimes drop a coin. A potion is drunk by itself the moment you lose your
 last heart and fills every heart again. Without a potion, losing every heart
 shows GAME OVER, and you start again at the entrance of the room with full
@@ -131,7 +138,9 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Enemies and the boss | `src/entities/enemies/`, `src/entities/bosses/` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `heart_container`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`) and Amount |
+| Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
+| Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
 | Items and their messages | `src/core/items.gd` |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |

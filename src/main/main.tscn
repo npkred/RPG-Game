@@ -79,7 +79,7 @@ position = Vector2(320, 298)
 scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "MOVE: WASD/ARROWS  JUMP: SPACE/Z  DASH: SHIFT/L
-SWORD: LEFT CLICK/J  BOW: RIGHT CLICK/K
+SWORD: LEFT CLICK/J  BOW: RIGHT CLICK/K  BOMB: E/I
 PAUSE: ESCAPE/P   C: CONTROLS   F11: FULL SCREEN"
 centered = true
 color = Color(0.85, 0.85, 0.95, 1)

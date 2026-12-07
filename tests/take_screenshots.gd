@@ -1,6 +1,6 @@
 extends Node
 ## Takes pictures of the title screen, the Controls menu, every room, the
-## pause menu, a conversation and the victory screen, to look at the game
+## pause menu, a conversation, a bomb and the victory screen, to look at the game
 ## without opening it. GitHub runs it after every push and offers the pictures
 ## as a download called "screenshots" on the run's page.
 ##
@@ -18,6 +18,7 @@ const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
 const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
 const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
 const BEACH := "res://src/world/overworld/beach_top.tscn"
+const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -90,6 +91,27 @@ func _take_all() -> void:
 	await _save("17_dialogue")
 	_game.get_dialogue_box().queue_free()
 	get_tree().paused = false
+
+	# The cracked cliff on the beach: lit bomb, the blast, the cave mouth.
+	GameState.give_item(Items.BOMBS, 5, false)
+	await _show_room(BEACH, &"North", Vector2(16 * 32 + 70, 7 * 32 + 40), "18_cracked_cliff")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.player.position = Vector2(16 * 32, 7 * 32 + 30)
+	_game.player.facing = Vector2.UP
+	await _frames(2)
+	var bomb := _game.player.place_bomb()
+	_game.player.position += Vector2(90, 40)
+	_game.player.facing = Vector2.LEFT
+	# Seconds, not frames: the bomb's fuse counts real time.
+	await get_tree().create_timer(bomb.fuse_time - 0.3).timeout
+	await _save("19_lit_bomb")
+	await get_tree().create_timer(0.38).timeout
+	await _save("20_bomb_blast")
+	await get_tree().create_timer(1.0).timeout
+	await _save("21_cave_mouth")
+	await _show_room(GROTTO, &"Beach", Vector2(160, 384), "22_sea_grotto")
+	await _show_room(GROTTO, &"Beach", Vector2(600, 384), "23_grotto_wall")
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()

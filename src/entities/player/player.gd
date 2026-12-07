@@ -22,6 +22,8 @@ extends CharacterBody2D
 signal attacked
 ## An arrow was shot.
 signal arrow_shot
+## A bomb was set down.
+signal bomb_placed
 ## The hero lost a heart.
 signal hurt
 ## The hero dashed.
@@ -29,6 +31,7 @@ signal dashed
 
 const ARROW_SCENE: PackedScene = preload("res://src/entities/projectiles/arrow.tscn")
 const SPARK_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
+const BOMB_SCENE: PackedScene = preload("res://src/entities/projectiles/bomb.tscn")
 ## The water line value that means "not in water" (see wading.gdshader).
 const NO_WATER_LINE := 100000.0
 ## In top-down rooms the water reaches this far up the hero (pixels above the
@@ -97,6 +100,8 @@ const BODY_CENTRE := Vector2(0, -30)
 @export var shoot_cooldown: float = 0.35
 ## Seconds the hero holds the bow out after a shot.
 @export var shoot_pose_time: float = 0.25
+## Seconds between two bombs.
+@export var bomb_cooldown: float = 0.5
 ## Seconds the hero blinks and cannot be hurt after a hit.
 @export var invincible_time: float = 1.0
 @export var knockback_speed: float = 200.0
@@ -112,6 +117,7 @@ var facing: Vector2 = Vector2.DOWN
 var _attack_timer: float = 0.0
 var _attack_queued: bool = false
 var _shoot_timer: float = 0.0
+var _bomb_timer: float = 0.0
 var _invincible_timer: float = 0.0
 var _knockback_timer: float = 0.0
 var _knockback: Vector2 = Vector2.ZERO
@@ -281,6 +287,23 @@ func shoot_arrow(direction: Vector2 = Vector2.ZERO) -> void:
 	arrow_shot.emit()
 
 
+## Sets a lit bomb down in front of the hero, using up one bomb. Returns the
+## bomb, or null when the hero has none left.
+func place_bomb() -> Bomb:
+	_bomb_timer = bomb_cooldown
+	if not GameState.use_bomb():
+		Sound.play(&"locked", 0.0)
+		GameState.show_message("YOU HAVE NO BOMBS.\nTHE COZY COTTAGE SELLS THEM.")
+		return null
+	var bomb := BOMB_SCENE.instantiate() as Bomb
+	bomb.side_view = side_view
+	var spot := _bomb_spot()
+	get_parent().add_child(bomb)
+	bomb.global_position = spot
+	bomb_placed.emit()
+	return bomb
+
+
 ## Swings the sword towards a point in the room (mouse aiming): in top-down
 ## rooms in the nearest of the four directions, in side-view rooms left or
 ## right.
@@ -367,6 +390,7 @@ func die() -> void:
 
 func _update_timers(delta: float) -> void:
 	_shoot_timer = maxf(_shoot_timer - delta, 0.0)
+	_bomb_timer = maxf(_bomb_timer - delta, 0.0)
 	_invincible_timer = maxf(_invincible_timer - delta, 0.0)
 	_knockback_timer = maxf(_knockback_timer - delta, 0.0)
 	_coyote_timer = maxf(_coyote_timer - delta, 0.0)
@@ -510,6 +534,9 @@ func _handle_buttons() -> void:
 		if late and Input.is_action_just_pressed(&"attack"):
 			_attack_queued = true
 		return
+	if Input.is_action_just_pressed(&"bomb") and _bomb_timer <= 0.0:
+		place_bomb()
+		return
 	if Input.is_action_just_pressed(&"attack"):
 		# Next to a villager, the sword button talks.
 		var villager := Villager.next_to(self)
@@ -527,6 +554,21 @@ func _handle_buttons() -> void:
 				shoot_towards(get_global_mouse_position())
 			else:
 				shoot_arrow()
+
+
+# In front of the hero's feet, but never inside a wall.
+func _bomb_spot() -> Vector2:
+	var start := global_position + (Vector2(0, -10) if side_view else Vector2(0, -2))
+	var reach := Vector2(signf(facing.x) if facing.x != 0.0 else 1.0, 0.0) if side_view else facing
+	reach *= 18.0
+	var query := PhysicsRayQueryParameters2D.create(start, start + reach, 1)
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	var spot := start + reach
+	if not hit.is_empty():
+		spot = (hit["position"] as Vector2) - reach.normalized() * 8.0
+	if side_view:
+		spot.y = global_position.y - 2.0
+	return spot
 
 
 func _face_towards(target: Vector2) -> void:

@@ -58,6 +58,12 @@ position = Vector2(320, 212)
 item_id = &"potion"
 price = 20
 
+[node name="ShopItem2" parent="Actors" instance=ExtResource("5_shop_item")]
+position = Vector2(272, 212)
+item_id = &"bombs"
+amount = 3
+price = 10
+
 [node name="HintSign" parent="Actors" instance=ExtResource("6_sign")]
 position = Vector2(368, 212)
-message = "POTIONS FOR SALE, 20 COINS EACH.\nWALK INTO ONE TO BUY IT. A POTION\nSAVES YOU WHEN YOUR HEARTS RUN OUT."
+message = "A POTION: 20 COINS. 3 BOMBS: 10 COINS.\nWALK INTO ONE TO BUY IT. A POTION\nSAVES YOU WHEN YOUR HEARTS RUN OUT."

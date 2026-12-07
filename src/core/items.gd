@@ -4,13 +4,15 @@ extends RefCounted
 ##
 ## To add an item: add an id constant, then a line in each function below.
 ## Chests name the item they hold with the same id (for example &"bow"), and
-## an amount for items that are counted (coins, keys, potions).
+## an amount for items that are counted (coins, keys, potions, bombs).
 ##
 ## - Sword and bow: kept for good once found.
 ## - Coins: counted. Enemies drop them too.
 ## - Keys: counted. Each one opens one locked door.
 ## - Potions: counted. When the last heart is lost, a potion is drunk by itself
 ##   and fills every heart again.
+## - Bombs: counted. The bomb button sets one down; it blows up a moment later,
+##   hurting enemies (and the hero, if too close) and breaking cracked walls.
 ## - Heart container: one more heart, and all hearts filled.
 
 const SWORD := &"sword"
@@ -19,6 +21,7 @@ const COINS := &"coins"
 const KEY := &"key"
 const POTION := &"potion"
 const HEART_CONTAINER := &"heart_container"
+const BOMBS := &"bombs"
 
 # Paths, not preloads: the GameState autoload uses this script, and Godot reads
 # autoloads before it has imported the pictures of a freshly downloaded project.
@@ -28,11 +31,12 @@ const COINS_ICON_PATH := "res://assets/ui/icons/icon_coins.png"
 const KEY_ICON_PATH := "res://assets/ui/icons/icon_key.png"
 const POTION_ICON_PATH := "res://assets/ui/icons/icon_potion.png"
 const HEART_CONTAINER_ICON_PATH := "res://assets/ui/icons/icon_heart_container.png"
+const BOMBS_ICON_PATH := "res://assets/ui/icons/icon_bombs.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
 static func is_counted(item_id: StringName) -> bool:
-	return item_id in [COINS, KEY, POTION]
+	return item_id in [COINS, KEY, POTION, BOMBS]
 
 
 ## The small picture shown in the HUD and above an opened chest.
@@ -50,6 +54,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(POTION_ICON_PATH) as Texture2D
 		HEART_CONTAINER:
 			return load(HEART_CONTAINER_ICON_PATH) as Texture2D
+		BOMBS:
+			return load(BOMBS_ICON_PATH) as Texture2D
 	return null
 
 
@@ -70,4 +76,9 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "YOU FOUND A POTION!\nIT REFILLS YOUR HEARTS\nWHEN THE LAST ONE IS LOST."
 		HEART_CONTAINER:
 			return "YOU FOUND A HEART CONTAINER!\nONE MORE HEART FOR YOU."
+		BOMBS:
+			var text := (
+				"YOU FOUND %d BOMBS! PRESS {bomb}\nTO SET ONE DOWN, THEN STEP BACK." % amount
+			)
+			return Controls.fill_in(text + "\nCRACKED WALLS CAN BE BLOWN UP.")
 	return "YOU FOUND SOMETHING!"
