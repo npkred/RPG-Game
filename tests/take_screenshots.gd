@@ -1,8 +1,8 @@
 extends Node
 ## Takes pictures of the title screen, the Controls menu, every room, the
-## pause menu and the victory screen, to look at the game without opening it. GitHub runs it after
-## every push and offers the pictures as a download called "screenshots" on the
-## run's page.
+## pause menu, a conversation and the victory screen, to look at the game
+## without opening it. GitHub runs it after every push and offers the pictures
+## as a download called "screenshots" on the run's page.
 ##
 ## Needs a real window (it does not work with --headless). Usage:
 ##   godot --path . res://tests/take_screenshots.tscn -- --out=/some/folder
@@ -78,6 +78,18 @@ func _take_all() -> void:
 	await _frames(5)
 	await _save("15_pause_menu")
 	_game.toggle_pause()
+	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
+	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager
+	_game.player.position = elder.position + Vector2(26, 22)
+	await _frames(5)
+	elder.start_talking()
+	await _frames(20)
+	# Show the whole first line at once.
+	_game.get_dialogue_box().advance()
+	await _frames(20)
+	await _save("17_dialogue")
+	_game.get_dialogue_box().queue_free()
+	get_tree().paused = false
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()

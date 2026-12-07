@@ -118,6 +118,16 @@ static func short_name(action: StringName) -> String:
 	return SHORT_NAMES.get(full, full.left(3))
 
 
+## The first buttons of an action with short names, for example "LMB/J".
+static func describe_short(action: StringName, at_most: int = 2) -> String:
+	var names := PackedStringArray()
+	for event: InputEvent in pc_events(action):
+		if names.size() < at_most:
+			var full := event_name(event)
+			names.append(SHORT_NAMES.get(full, full))
+	return "/".join(names) if not names.is_empty() else "-"
+
+
 ## The name of one key or mouse button ("J", "SPACE", "LEFT CLICK").
 static func event_name(event: InputEvent) -> String:
 	var key := event as InputEventKey

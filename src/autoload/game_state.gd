@@ -21,6 +21,8 @@ signal counters_changed
 signal potion_used
 ## Something wants a message box on screen.
 signal message_requested(text: String)
+## A villager starts a conversation (the Game shows it in the dialogue box).
+signal dialogue_requested(speaker: String, lines: PackedStringArray)
 ## The hero has no hearts left.
 signal player_died
 ## A boss was beaten.
@@ -120,6 +122,12 @@ func set_flag(flag_id: StringName) -> void:
 
 func show_message(text: String) -> void:
 	message_requested.emit(text)
+
+
+## Shows a conversation in the dialogue box, one line at a time, while the
+## world waits.
+func start_dialogue(speaker: String, lines: PackedStringArray) -> void:
+	dialogue_requested.emit(speaker, lines)
 
 
 func damage(amount: int) -> void:

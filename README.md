@@ -77,10 +77,17 @@ Signs and item messages always name your own buttons: in a sign's message,
 write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
 in the buttons.
 
+**Talking:** walk up to a villager until a hint appears above their head,
+then press the sword button (or left click). Press it again (or Enter, Space,
+a click) to show the rest of a line and go on. The world waits while you
+read. Villagers say new things as the adventure goes on, so talk to them again
+after finding something.
+
 The sword and the bow have to be found first. A short walkthrough of what is
 there so far:
 
-1. **Meadow Village** (top-down). The chest in the old stone ruins north of
+1. **Meadow Village** (top-down). Five villagers live here; Elder Wren by
+   the ruins knows where to start. The chest in the old stone ruins north of
    the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
    potions are for sale (walk into one to buy it). The key opens the locked
@@ -88,7 +95,8 @@ there so far:
    wait. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
    sandy beach and a shallow sea you can wade in, the place where something
-   alien crashed, and two chests (coins and a potion).
+   alien crashed, two chests (coins and a potion) and Old Nell, who saw it
+   land.
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
@@ -132,6 +140,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
 | Hearts at the start, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
+| Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| The dialogue box | `src/ui/dialogue/` |
 | Title screen, HUD, pause menu, Controls menu, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the

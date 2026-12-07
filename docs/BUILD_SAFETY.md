@@ -427,6 +427,7 @@ by pressing the same buttons a player would, and checks the result:
 | one sword hit defeats a weak enemy |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
+| talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; every villager has a picture and words and stands clear of walls |
 | lava hurts in top-down and side-view rooms, metal spikes hurt |
 | the hero can wade into water, and water never hurts |
 | a sword cannot break the crystals, arrows can |
@@ -476,7 +477,8 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
 
 **Screenshots.** After the tests, GitHub starts the game once more in a
 virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
-title screen, every room and the victory screen. Open the run on the
+title screen, every room, the pause menu, a conversation and the victory
+screen. Open the run on the
 **Actions** tab and download **screenshots** under "Artifacts" to look at the
 game without opening Godot. This step never turns the check red.
 

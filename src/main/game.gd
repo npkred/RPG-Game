@@ -14,6 +14,10 @@ signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
 const PAUSE_MENU: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
+const DIALOGUE_BOX: PackedScene = preload("res://src/ui/dialogue/dialogue_box.tscn")
+## A hero lower than this on the screen (pixels) gets the dialogue box at the
+## top, so it does not hide him.
+const DIALOGUE_TOP_FROM_Y := 236.0
 const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
 const TITLE_SCENE := "res://src/main/main.tscn"
 const VICTORY_MUSIC: AudioStream = preload("res://assets/audio/music/victory_fanfare.ogg")
@@ -40,6 +44,7 @@ var _changing_room: bool = false
 var _game_over_running: bool = false
 var _victory_running: bool = false
 var _pause_menu: PauseMenu = null
+var _dialogue: DialogueBox = null
 
 @onready var _world: Node2D = $World
 @onready var _hud: Hud = $Hud
@@ -50,6 +55,7 @@ func _ready() -> void:
 	GameState.player_died.connect(_on_player_died)
 	GameState.boss_defeated.connect(_on_boss_defeated)
 	GameState.potion_used.connect(_on_potion_used)
+	GameState.dialogue_requested.connect(_on_dialogue_requested)
 	if start_new_game:
 		GameState.new_game()
 		RoomManager.new_game()
@@ -84,6 +90,11 @@ func toggle_pause() -> void:
 ## The pause menu while the game is paused, or null.
 func get_pause_menu() -> PauseMenu:
 	return _pause_menu
+
+
+## The dialogue box while someone is talking, or null.
+func get_dialogue_box() -> DialogueBox:
+	return _dialogue
 
 
 ## Saves, then goes back to the title screen.
@@ -147,6 +158,29 @@ func _save() -> void:
 func _on_progress() -> void:
 	if room != null and not _changing_room:
 		_save()
+
+
+func _on_dialogue_requested(speaker: String, lines: PackedStringArray) -> void:
+	if _dialogue != null or lines.is_empty() or is_busy() or get_tree().paused:
+		return
+	_hud.hide_message()
+	get_tree().paused = true
+	_dialogue = DIALOGUE_BOX.instantiate() as DialogueBox
+	_dialogue.finished.connect(_on_dialogue_finished)
+	add_child(_dialogue)
+	var hero_y := 0.0
+	if player != null:
+		hero_y = player.get_global_transform_with_canvas().origin.y
+	_dialogue.open(speaker, lines, hero_y > DIALOGUE_TOP_FROM_Y)
+
+
+func _on_dialogue_finished() -> void:
+	_dialogue = null
+	# A moment later, so the button that closed the box does not also swing
+	# the sword (or start the talk again).
+	await get_tree().create_timer(0.1).timeout
+	if is_inside_tree() and _dialogue == null and _pause_menu == null:
+		get_tree().paused = false
 
 
 func _on_pause_menu_resumed() -> void:

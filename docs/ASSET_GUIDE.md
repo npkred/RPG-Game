@@ -509,3 +509,39 @@ player's computer in `user://settings.cfg` (section `[audio]`, `music` and
 `sounds`, from 0.0 to 1.0). While the game runs from the editor, the Audio
 panel at the bottom of the screen shows them as the buses "Music" and
 "Sounds".
+
+## 14. Villagers
+
+A villager is the scene `src/entities/npcs/villager.tscn` placed in a room
+(under its Actors node). Their pictures are in `assets/sprites/npcs/`: two
+48 x 80 pictures side by side (the second one breathing in), the feet at the
+bottom middle. The base game's villagers were drawn by
+`raw_assets/sprites/make_villagers.py`.
+
+| Picture | Who |
+|---|---|
+| `elder.png` | Elder Wren (village) |
+| `guard.png` | Guard Oswin (village) |
+| `farmer.png` | Farmer Bram (village) |
+| `baker.png` | Baker Mira (village) |
+| `child.png` | Pip (village) |
+| `fisher.png` | Old Nell (Sunny Shore) |
+
+**Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
+FileSystem dock onto the Actors node, move it where they should stand (the
+node's position is their feet) and fill in the Inspector:
+
+- **Speaker Name:** shown in the dialogue box, in capitals.
+- **Picture:** drag a picture from `assets/sprites/npcs/` onto it.
+- **Talk:** one entry per box of text. A long entry is split over several
+  boxes by itself. Use capitals, digits and simple punctuation (the pixel
+  font has no small letters); `{attack}`, `{jump}`, `{shoot}`, `{dash}` and
+  `{move}` become the player's own buttons.
+- **Later If** and **Later Talk:** once the hero has the item named in Later
+  If (`sword`, `bow` ...) or once the chest, door or boss with that id is
+  done (`horned_brute`, `village_storehouse_door` ...), the villager says
+  Later Talk instead of Talk.
+- **Last If** and **Last Talk:** the same, and they win over Later Talk.
+
+The game tests check that every villager has a picture, has something to say
+and does not stand inside a wall.

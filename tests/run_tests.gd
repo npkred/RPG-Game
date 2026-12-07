@@ -132,6 +132,13 @@ func test_rooms_are_wired_correctly() -> void:
 		for node: Node in room.get_node(^"Actors").get_children():
 			if node is House:
 				_check_door(path, node as House)
+			var villager := node as Villager
+			if villager != null:
+				var who := "%s: villager %s" % [path, villager.name]
+				_check(villager.picture != null, who + " has a picture")
+				_check(not villager.talk.is_empty(), who + " has something to say")
+				var spot := villager.position + Vector2(0, -3)
+				_check(not _is_solid(tiles, spot), who + " stands inside a wall")
 		room.free()
 
 
@@ -416,6 +423,36 @@ func test_messages_stay_in_their_room() -> void:
 	await _frames(2)
 	var message := game.get_hud().current_message()
 	_check(message == "", 'a message is cleared in the next room (got "%s")' % message)
+	# Villagers: the sword button next to one starts a conversation.
+	game.load_room(VILLAGE, &"Start")
+	await _frames(2)
+	var elder := _find_actor("ElderWren") as Villager
+	_check(elder != null, "the village has Elder Wren")
+	if elder == null:
+		return
+	game.player.position = elder.position + Vector2(0, 30)
+	await _frames(2)
+	_check((elder.get_node(^"Prompt") as PixelText).visible, "a hint shows next to a villager")
+	Input.action_press(&"attack")
+	await _frames(2)
+	Input.action_release(&"attack")
+	var box := game.get_dialogue_box()
+	_check(box != null, "the sword button next to a villager talks")
+	if box == null:
+		return
+	_check(get_tree().paused, "the world waits while someone talks")
+	_check(box.current_text().contains("NEW FACE"), "the elder says his first line")
+	await get_tree().create_timer(DialogueBox.START_DELAY + 0.05).timeout
+	_press_key(KEY_ENTER)
+	_check(box.is_line_complete(), "Enter shows the whole line at once")
+	for _i: int in elder.talk.size() * 2:
+		if is_instance_valid(box):
+			_press_key(KEY_ENTER)
+	await get_tree().create_timer(0.2).timeout
+	_check(not is_instance_valid(box), "the box closes after the last line")
+	_check(not get_tree().paused, "the world goes on after talking")
+	GameState.give_item(Items.SWORD, 1, false)
+	_check(elder.current_lines() == elder.later_talk, "the elder says more after the sword")
 
 
 func test_message_box_never_hides_the_hero() -> void:

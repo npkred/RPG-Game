@@ -510,6 +510,12 @@ func _handle_buttons() -> void:
 		if late and Input.is_action_just_pressed(&"attack"):
 			_attack_queued = true
 		return
+	if Input.is_action_just_pressed(&"attack"):
+		# Next to a villager, the sword button talks.
+		var villager := Villager.next_to(self)
+		if villager != null:
+			villager.start_talking()
+			return
 	if Input.is_action_just_pressed(&"attack") and GameState.has_item(Items.SWORD):
 		if _aim_with_mouse:
 			attack_towards(get_global_mouse_position())
