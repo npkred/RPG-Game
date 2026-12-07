@@ -20,6 +20,9 @@ Contents:
 11. [The art of the base game](#11-the-art-of-the-base-game)
 12. [How a room is built](#12-how-a-room-is-built)
 13. [Sound and music](#13-sound-and-music)
+14. [Villagers](#14-villagers)
+15. [Bombs and cracked walls](#15-bombs-and-cracked-walls)
+16. [Portals and energy gates](#16-portals-and-energy-gates)
 
 ## 1. Where does my file go?
 
@@ -371,6 +374,8 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/weapons/bomb.png` (2 frames of 24 x 24), `sprites/effects/explosion.png` (6 frames of 96 x 96) | drawn for the game by `raw_assets/sprites/make_bomb_art.py` | a lit bomb (the second frame is its red blink) and its blast |
 | `sprites/objects/cracked_cliff.png` (64 x 32), `cracked_rock.png` (32 x 64), `cliff_cave_mouth.png` (64 x 32) | the same script, cut out of the tile sheets with cracks drawn on (run it again after redrawing the cliff or the cave stone) | cracked walls a bomb can break, and the cave mouth hidden behind the one on the beach |
 | `ui/hud/hud_bomb.png` (7 x 7), `ui/icons/icon_bombs.png` (10 x 10) | the same script | the bomb counter, and bombs on a shop table or above a chest |
+| `sprites/bosses/overmind.png` (2 frames of 128 x 128: eye shut, eye open) | drawn for the game by `raw_assets/sprites/make_act2_art.py` | the final boss. Its shield, the portal and the energy gate are drawn by their scripts, not pictures |
+| `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 
 **A picture with a different size.** Characters and objects stand on their
@@ -491,6 +496,8 @@ name.
 | `fields_theme.ogg` | Corrupted Fields |
 | `cave_theme.ogg` | Crystal Cave, Sea Grotto |
 | `boss_theme.ogg` | Alien Lair |
+| `mothership_theme.ogg` | Alien Mothership |
+| `final_boss_theme.ogg` | The Core (the final boss) |
 | `beach_theme.ogg` | Sunny Shore |
 | `house_theme.ogg` | Cozy Cottage, Old Storehouse |
 | `victory_fanfare.ogg` | Once, when the final boss falls |
@@ -566,9 +573,44 @@ Radius, Blast Damage, Self Damage).
 a room's Actors node. Its position is the bottom middle of the wall. In the
 Inspector give it a **Wall Id** no other chest, door or wall uses (so it stays
 broken), and a **Picture**: `cracked_cliff.png` for the beach cliff,
-`cracked_rock.png` for cave walls, or your own. The wall takes the size of its
+`cracked_rock.png` for cave walls, `cracked_alien_wall.png` for alien bricks,
+or your own. The wall takes the size of its
 picture. Put it over a gap in the wall tiles, with whatever it hides behind
 it: on the beach, the cave mouth picture and the exit to the Sea Grotto.
 **Rubble Color** is the colour of the stones that fly off.
 
 The game tests check that every cracked wall has a Wall Id and a picture.
+
+## 16. Portals and energy gates
+
+**A portal** (`src/entities/objects/portal.tscn`) is a room exit with a
+swirl drawn on it: walking into it takes the hero to **Target Room**, to the
+entry point named in **Target Entry**, like any exit. With **Appears After**
+set to the id of a boss, chest, door or wall (for example `horned_brute`),
+it stays hidden until that has happened, then opens with a flash. Leave it
+empty for a portal that is always open. **Outer Color** and **Inner Color**
+change the swirl. Drag it onto a room's Actors node; its position is the
+ground in the middle of the swirl. Put the target room's entry point at
+least two tiles away from that room's own exits and portals, so the hero
+does not bounce straight back.
+
+**An energy gate** (`src/entities/objects/energy_gate.tscn`) blocks a
+doorway until everything in **Opened By** has happened. Opened By is a list
+of ids: crystals (their Barrier Id), chests, doors, walls or bosses. Each
+time one more is done the gate tells the hero how many are left. Give it a
+**Gate Id** no other thing uses, so it stays open. **Size** is the size of
+the field (64 x 32 fills a doorway two tiles wide); its position is the
+bottom middle. On the mothership the gate waits for `ship_crystal_west` and
+`ship_crystal_east`, the two power crystals.
+
+**The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
+In the Inspector: Shield Time and Open Time (seconds the shield stays up and
+the eye stays open), Attack Gap, Shot Speed, Max Wisps and, under Enemy, Max
+Health. Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
+victory screen; any other boss only opens the way on (the Horned Brute opens
+the portal).
+
+The game tests check that every portal leads to a room and an entry point
+that exist and that every energy gate has a Gate Id and an Opened By list,
+and they play the whole ending: the brute, the portal, the gate and the
+Overmind.

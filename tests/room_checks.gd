@@ -1,0 +1,105 @@
+class_name RoomChecks
+extends RefCounted
+## Checks that a room scene is wired up correctly, without playing it: the
+## room script, music, entry points clear of walls, exits, portals and house
+## doors that lead to rooms and entry points that exist, villagers, cracked
+## walls and energy gates set up. Used by tests/run_tests.gd.
+
+## What is wrong, one line each. Empty when every room checked is fine.
+var failures: Array[String] = []
+
+
+func check_room(path: String) -> void:
+	var room := (load(path) as PackedScene).instantiate() as Room
+	_check(room != null, path + ": the top node must use src/world/room.gd")
+	if room == null:
+		return
+	_check(room.music != null, path + ": has a music track")
+	var tiles := room.get_node(^"Tiles") as TileMapLayer
+	var entries := room.get_node(^"Entries").get_children()
+	_check(not entries.is_empty(), path + ": has no entry points")
+	for marker: Node in entries:
+		var spot := (marker as Node2D).position + Vector2(0, -3)
+		_check(not is_solid(tiles, spot), "%s: entry %s is inside a wall" % [path, marker.name])
+		if room.side_view:
+			var has_floor := is_solid(tiles, spot + Vector2(0, 8))
+			_check(has_floor, "%s: entry %s has no floor under it" % [path, marker.name])
+	for node: Node in room.get_node(^"Exits").get_children():
+		var room_exit := node as RoomExit
+		_check(room_exit != null, "%s: %s under Exits must use room_exit.gd" % [path, node.name])
+		if room_exit != null:
+			_check_exit(path, room_exit, entries)
+	for node: Node in room.get_node(^"Actors").get_children():
+		_check_actor(path, node, tiles, entries)
+	room.free()
+
+
+## True when the tile under point (in room pixels) has a collision shape.
+static func is_solid(tiles: TileMapLayer, point: Vector2) -> bool:
+	var data := tiles.get_cell_tile_data(tiles.local_to_map(point))
+	return data != null and data.get_collision_polygons_count(0) > 0
+
+
+func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[Node]) -> void:
+	if node is House:
+		_check_door(path, node as House)
+	if node is Portal:
+		_check_exit(path, node as Portal, entries)
+	var villager := node as Villager
+	if villager != null:
+		var who := "%s: villager %s" % [path, villager.name]
+		_check(villager.picture != null, who + " has a picture")
+		_check(not villager.talk.is_empty(), who + " has something to say")
+		var spot := villager.position + Vector2(0, -3)
+		_check(not is_solid(tiles, spot), who + " stands inside a wall")
+	var wall := node as CrackedWall
+	if wall != null:
+		var what := "%s: cracked wall %s" % [path, wall.name]
+		_check(wall.wall_id != &"", what + " has a Wall Id")
+		_check(wall.picture != null, what + " has a picture")
+	var gate := node as EnergyGate
+	if gate != null:
+		var what := "%s: energy gate %s" % [path, gate.name]
+		_check(gate.gate_id != &"", what + " has a Gate Id")
+		_check(not gate.opened_by.is_empty(), what + " is opened by something")
+
+
+func _check_exit(path: String, room_exit: RoomExit, entries: Array[Node]) -> void:
+	var label := "%s: exit %s" % [path, room_exit.name]
+	var target := load(room_exit.target_room) as PackedScene
+	_check(target != null, label + " leads to a room that does not exist")
+	if target != null:
+		var target_room := target.instantiate()
+		var entry_path := NodePath("Entries/" + String(room_exit.target_entry))
+		_check(target_room.has_node(entry_path), label + " names a missing entry point")
+		target_room.free()
+	var shape_node := room_exit.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+	var box: RectangleShape2D = null
+	if shape_node != null:
+		box = shape_node.shape as RectangleShape2D
+	_check(box != null, label + " needs a CollisionShape2D with a rectangle")
+	if box == null:
+		return
+	var zone := Rect2(room_exit.position - box.size / 2.0, box.size).grow(6.0)
+	for marker: Node in entries:
+		var spot := (marker as Node2D).position
+		_check(not zone.has_point(spot), "%s is too close to entry %s" % [label, marker.name])
+
+
+func _check_door(path: String, house: House) -> void:
+	if house.interior_room == "":
+		return
+	var label := "%s: the door of %s" % [path, house.name]
+	var target := load(house.interior_room) as PackedScene
+	_check(target != null, label + " leads to a room that does not exist")
+	if target == null:
+		return
+	var inside := target.instantiate()
+	var entry_path := NodePath("Entries/" + String(house.interior_entry))
+	_check(inside.has_node(entry_path), label + " names a missing entry point")
+	inside.free()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		failures.append(what)

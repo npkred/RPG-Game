@@ -2,8 +2,9 @@ extends Node
 ## Plays the real game without a window and checks the main features: moving,
 ## dashing, sliding around corners, mouse aiming, chests and their items, the
 ## shop, potions, the sword, the bow, room exits, house doors and locks, lava,
-## spikes, water, cave platforming, the boss, game over, pausing, the Controls
-## menu, and that every room is wired up correctly.
+## spikes, water, cave platforming, both bosses, the portal and the energy
+## gate, game over, pausing, the Controls menu, and that every room is wired up
+## correctly.
 ##
 ## Run it with tools/godot_tests.sh (GitHub runs it after every push).
 ## Each test prints PASS or FAIL. The last line sums up; the exit code is 0
@@ -21,8 +22,10 @@ const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
 const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
 const BEACH := "res://src/world/overworld/beach_top.tscn"
 const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
+const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
+const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
-const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH, GROTTO]
+const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH, GROTTO, SHIP, CORE]
 const ACTIONS := [
 	&"move_left",
 	&"move_right",
@@ -82,7 +85,7 @@ func _run_all() -> void:
 		test_spikes_hurt,
 		test_pause_stops_the_world,
 		test_game_over_restarts_the_room,
-		test_beating_the_boss_reaches_victory,
+		test_bosses_portal_and_ending,
 	]
 	for test: Callable in tests:
 		await _run(test)
@@ -114,46 +117,10 @@ func _run(test: Callable) -> void:
 
 
 func test_rooms_are_wired_correctly() -> void:
+	var checks := RoomChecks.new()
 	for path: String in ROOMS:
-		var room := (load(path) as PackedScene).instantiate() as Room
-		_check(room != null, path + ": the top node must use src/world/room.gd")
-		if room == null:
-			continue
-		_check(room.music != null, path + ": has a music track")
-		var tiles := room.get_node(^"Tiles") as TileMapLayer
-		var entries := room.get_node(^"Entries").get_children()
-		_check(not entries.is_empty(), path + ": has no entry points")
-		for marker: Node in entries:
-			var spot := (marker as Node2D).position + Vector2(0, -3)
-			_check(
-				not _is_solid(tiles, spot), "%s: entry %s is inside a wall" % [path, marker.name]
-			)
-			if room.side_view:
-				var has_floor := _is_solid(tiles, spot + Vector2(0, 8))
-				_check(has_floor, "%s: entry %s has no floor under it" % [path, marker.name])
-		for node: Node in room.get_node(^"Exits").get_children():
-			var room_exit := node as RoomExit
-			_check(
-				room_exit != null, "%s: %s under Exits must use room_exit.gd" % [path, node.name]
-			)
-			if room_exit != null:
-				_check_exit(path, room_exit, entries)
-		for node: Node in room.get_node(^"Actors").get_children():
-			if node is House:
-				_check_door(path, node as House)
-			var villager := node as Villager
-			if villager != null:
-				var who := "%s: villager %s" % [path, villager.name]
-				_check(villager.picture != null, who + " has a picture")
-				_check(not villager.talk.is_empty(), who + " has something to say")
-				var spot := villager.position + Vector2(0, -3)
-				_check(not _is_solid(tiles, spot), who + " stands inside a wall")
-			var wall := node as CrackedWall
-			if wall != null:
-				var what := "%s: cracked wall %s" % [path, wall.name]
-				_check(wall.wall_id != &"", what + " has a Wall Id")
-				_check(wall.picture != null, what + " has a picture")
-		room.free()
+		checks.check_room(path)
+	_failures.append_array(checks.failures)
 
 
 func test_menus_and_screens_load() -> void:
@@ -745,24 +712,92 @@ func test_game_over_restarts_the_room() -> void:
 	_check(Sound.current_music() == game.room.music, "the music starts again after GAME OVER")
 
 
-func test_beating_the_boss_reaches_victory() -> void:
+func test_bosses_portal_and_ending() -> void:
 	await _start_game(LAIR, &"West")
 	_lots_of_hearts()
 	var boss := _find_actor("HornedBrute") as HornedBrute
-	_check(boss != null, "the lair has the boss")
-	if boss == null:
+	var portal := _find_actor("Portal") as Portal
+	_check(boss != null and portal != null, "the lair has the brute and a hidden portal")
+	if boss == null or portal == null:
 		return
+	_check(not portal.is_open(), "the portal stays shut while the brute lives")
 	_victory_seen = false
 	game.victory_reached.connect(_on_victory_reached)
 	for _hit: int in boss.max_health:
 		if is_instance_valid(boss):
 			boss.take_hit(1, boss.position + Vector2(-10, 0), &"sword")
 		await _frames(2)
-	_check(not is_instance_valid(boss), "the boss falls after enough hits")
-	_check(GameState.has_flag(&"horned_brute"), "the boss is remembered as beaten")
+	_check(not is_instance_valid(boss), "the brute falls after enough hits")
+	_check(GameState.has_flag(&"horned_brute"), "the brute is remembered as beaten")
+	await _frames(5)
+	_check(portal.is_open(), "beating the brute opens the portal")
+	_check(Sound.current_music() != Game.VICTORY_MUSIC, "the brute is not the end of the game")
+	# Through the portal: the alien mothership. The energy gate blocks the
+	# way to the core until both power crystals are shattered.
+	game.player.global_position = portal.global_position
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == SHIP and not game.is_busy()
+	)
+	_check(arrived, "the portal leads to the alien mothership")
+	if not arrived:
+		return
+	_remove_enemies()
+	var gate := _find_actor("EnergyGate") as EnergyGate
+	var crystals: Array[CrystalBarrier] = []
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is CrystalBarrier:
+			crystals.append(node as CrystalBarrier)
+	_check(gate != null and crystals.size() == 2, "the mothership has a gate and two crystals")
+	if gate == null or crystals.size() != 2:
+		return
+	game.player.position = Vector2(20 * T, 13 * T)
+	await _frames(2)
+	Input.action_press(&"move_up")
+	await _frames(60)
+	Input.action_release(&"move_up")
+	var y := game.player.position.y
+	_check(y > 11.5 * T, "the energy gate blocks the way (hero at y %.1f)" % y)
+	crystals[0].take_hit(1, crystals[0].position, &"arrow")
+	await _frames(3)
+	_check(not gate.is_open(), "one crystal is not enough to open the gate")
+	_check(game.get_hud().current_message().contains("1 MORE"), "the gate says one more to go")
+	crystals[1].take_hit(1, crystals[1].position, &"arrow")
+	await _frames(3)
+	_check(GameState.has_flag(&"ship_gate"), "both crystals open the energy gate for good")
+	await _frames(60)
+	Input.action_press(&"move_up")
+	var at_core := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == CORE and not game.is_busy(), 500
+	)
+	Input.action_release(&"move_up")
+	_check(at_core, "past the gate, the way north leads to the core")
+	if not at_core:
+		return
+	# The Overmind: its shield stops every hit until its eye opens.
+	var overmind := _find_actor("Overmind") as Overmind
+	_check(overmind != null, "the core has the Overmind")
+	if overmind == null:
+		return
+	_check(game.room.music == Sound.current_music(), "the final boss music plays")
+	var full := overmind.health
+	overmind.take_hit(3, overmind.position + Vector2(0, 40), &"sword")
+	_check(overmind.health == full, "the shield stops the sword")
+	var was_enraged := false
+	for _try: int in 30:
+		if not is_instance_valid(overmind) or overmind.health <= 0:
+			break
+		overmind.open_eye()
+		_check(not overmind.is_shielded(), "open_eye drops the shield")
+		overmind.take_hit(3, overmind.position + Vector2(0, 40), &"arrow")
+		if is_instance_valid(overmind) and overmind.health > 0:
+			was_enraged = was_enraged or overmind.is_enraged()
+		await _frames(25)
+	_check(was_enraged, "below half health the Overmind gets angry")
+	var beaten := await _wait_until(func() -> bool: return GameState.has_flag(&"overmind"), 300)
+	_check(beaten, "the Overmind is beaten after enough hits on its eye")
 	_check(Sound.current_music() == Game.VICTORY_MUSIC, "the victory fanfare plays")
 	var won := await _wait_until(func() -> bool: return _victory_seen, 400)
-	_check(won, "beating the boss leads to the victory screen")
+	_check(won, "beating the Overmind leads to the victory screen")
 
 
 # --- Helpers -------------------------------------------------------------
@@ -806,28 +841,6 @@ func _wait_until(condition: Callable, max_frames: int = TIMEOUT_FRAMES) -> bool:
 func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_failures.append(what)
-
-
-func _check_exit(path: String, room_exit: RoomExit, entries: Array[Node]) -> void:
-	var label := "%s: exit %s" % [path, room_exit.name]
-	var target := load(room_exit.target_room) as PackedScene
-	_check(target != null, label + " leads to a room that does not exist")
-	if target != null:
-		var target_room := target.instantiate()
-		var entry_path := NodePath("Entries/" + String(room_exit.target_entry))
-		_check(target_room.has_node(entry_path), label + " names a missing entry point")
-		target_room.free()
-	var shape_node := room_exit.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
-	var box: RectangleShape2D = null
-	if shape_node != null:
-		box = shape_node.shape as RectangleShape2D
-	_check(box != null, label + " needs a CollisionShape2D with a rectangle")
-	if box == null:
-		return
-	var zone := Rect2(room_exit.position - box.size / 2.0, box.size).grow(6.0)
-	for marker: Node in entries:
-		var spot := (marker as Node2D).position
-		_check(not zone.has_point(spot), "%s is too close to entry %s" % [label, marker.name])
 
 
 # Changes buttons in the Controls menu, the way a player would, then puts
@@ -909,25 +922,6 @@ func _press_key(code: Key) -> void:
 	var release := key.duplicate() as InputEventKey
 	release.pressed = false
 	get_viewport().push_input(release)
-
-
-func _check_door(path: String, house: House) -> void:
-	if house.interior_room == "":
-		return
-	var label := "%s: the door of %s" % [path, house.name]
-	var target := load(house.interior_room) as PackedScene
-	_check(target != null, label + " leads to a room that does not exist")
-	if target == null:
-		return
-	var inside := target.instantiate()
-	var entry_path := NodePath("Entries/" + String(house.interior_entry))
-	_check(inside.has_node(entry_path), label + " names a missing entry point")
-	inside.free()
-
-
-func _is_solid(tiles: TileMapLayer, point: Vector2) -> bool:
-	var data := tiles.get_cell_tile_data(tiles.local_to_map(point))
-	return data != null and data.get_collision_polygons_count(0) > 0
 
 
 func _find_actor(node_name: String) -> Node:

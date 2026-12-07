@@ -1,8 +1,9 @@
 extends Node
 ## Takes pictures of the title screen, the Controls menu, every room, the
-## pause menu, a conversation, a bomb and the victory screen, to look at the game
-## without opening it. GitHub runs it after every push and offers the pictures
-## as a download called "screenshots" on the run's page.
+## pause menu, a conversation, a bomb, the portal, the final boss and the
+## victory screen, to look at the game without opening it. GitHub runs it
+## after every push and offers the pictures as a download called
+## "screenshots" on the run's page.
 ##
 ## Needs a real window (it does not work with --headless). Usage:
 ##   godot --path . res://tests/take_screenshots.tscn -- --out=/some/folder
@@ -19,6 +20,8 @@ const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
 const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
 const BEACH := "res://src/world/overworld/beach_top.tscn"
 const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
+const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
+const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -112,6 +115,24 @@ func _take_all() -> void:
 	await _save("21_cave_mouth")
 	await _show_room(GROTTO, &"Beach", Vector2(160, 384), "22_sea_grotto")
 	await _show_room(GROTTO, &"Beach", Vector2(600, 384), "23_grotto_wall")
+
+	# Act 2: the portal in the lair, the alien mothership and the Overmind.
+	GameState.set_flag(&"horned_brute")
+	GameState.set_flag(&"grotto_wall")
+	await _show_room(LAIR, &"Portal", Vector2(640, 330), "24_lair_portal")
+	await _show_room(SHIP, &"Portal", Vector2(640, 680), "25_mothership_hall")
+	await _show_room(SHIP, &"Portal", Vector2(640, 440), "26_energy_gate")
+	await _show_room(SHIP, &"Portal", Vector2(1056, 330), "27_lava_crystal")
+	await _show_room(SHIP, &"Portal", Vector2(250, 640), "28_closet_wall")
+	GameState.set_flag(&"ship_gate")
+	await _show_room(SHIP, &"Core", Vector2(640, 200), "29_antechamber")
+	await _show_room(CORE, &"South", Vector2(320, 330), "30_overmind_shield")
+	await get_tree().create_timer(1.6).timeout
+	await _save("31_overmind_attacks")
+	var overmind := _game.room.get_node(^"Actors/Overmind") as Overmind
+	overmind.open_eye()
+	await get_tree().create_timer(0.4).timeout
+	await _save("32_overmind_eye")
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()

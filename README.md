@@ -6,8 +6,9 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-base game: five rooms and two houses to explore, two items to find, five kinds
-of enemies and a boss.
+game: seven areas, two houses and a secret cave to explore, two items to find,
+five kinds of enemies and two bosses, from the village all the way to the
+alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
 
@@ -115,7 +116,20 @@ there so far:
 4. Back in the fields, shoot both crystals with arrows, then go east.
 5. **Alien Lair** (top-down). The Horned Brute walks at you, stamps, then
    charges. When it crashes into a wall it is dizzy for a moment: strike
-   then. Beat it to reach the victory screen.
+   then. Beat it, and a portal tears open in the middle of the lair.
+6. **Alien Mothership** (top-down), through the portal. An energy gate
+   blocks the way north to the core. Two power crystals feed it: one in a
+   closet behind cracked bricks in the south-west (a bomb; the chest near the
+   portal holds five), the other on an island in a lava lake in the
+   north-east (arrows, from the walkway). Cracked bricks in the north-west
+   hide a heart container. The portal at the bottom leads back to the lair.
+7. **The Core** (top-down). The Overmind, the mind behind the invasion, sits
+   in a glass dome behind a shield, firing rings and volleys of orbs and
+   calling up wisps. Every few seconds it tires: the shield drops and its
+   eye opens, marked by yellow corners. Strike it then, with the sword,
+   arrows or a bomb. Below half health it attacks faster. Destroy it to reach
+   the victory screen, which counts your hearts, coins and the secrets you
+   found.
 
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts
@@ -135,7 +149,9 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 |---|---|
 | The hero (speed, jump height, sword, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
-| Enemies and the boss | `src/entities/enemies/`, `src/entities/bosses/` |
+| Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
+| The final boss (shield and eye times, attacks, health) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
+| Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`) and Amount |
@@ -253,7 +269,7 @@ repository.
 |---|---|
 | Project checks (structure, names, links) | The same health and folder checks as on your PC |
 | Code style (tidiness only, cannot break the game) | Never red; at most a yellow warning |
-| Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game, tests an export, and runs the game tests (it plays the game and checks walking, chests, sword, bow, exits, hazards, the cave, the boss and game over) |
+| Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game, tests an export, and runs the game tests (it plays the game and checks walking, chests, sword, bow, exits, hazards, the cave, both bosses, the portal and game over) |
 
 The Godot check also takes pictures of the title screen, every room and the
 pause menu. Open

@@ -39,7 +39,7 @@ for Windows.
 | Pre-commit hook (`.githooks/pre-commit`) | Every commit | Committing a project that has errors |
 | `tools/check_all.sh` | On demand | Forgetting one of the checks |
 | `tools/godot_check.sh` | On GitHub, or on your PC | Errors only the real engine finds, including in the exported game |
-| `tools/godot_tests.sh` | On GitHub, or on your PC | A game feature that stopped working: walking, chests, items, exits, hazards, the boss |
+| `tools/godot_tests.sh` | On GitHub, or on your PC | A game feature that stopped working: walking, chests, items, exits, hazards, the bosses |
 | Export presets (`export_presets.cfg`) | When you export, and on GitHub | Building the game with the wrong settings |
 | CI (`.github/workflows/ci.yml`) | Every push | Anything that slipped past the checks on your PC |
 
@@ -413,12 +413,13 @@ test.
 The engine test proves that every file loads. The game tests go further: they
 **play the game** without a window and check that it still works.
 `tools/godot_tests.sh` starts `tests/run_tests.tscn`, whose script
-`tests/run_tests.gd` holds the tests. Each test starts a room, moves the hero
+`tests/run_tests.gd` holds the tests (the checks of every room are in
+`tests/room_checks.gd`). Each test starts a room, moves the hero
 by pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room exit leads to a room and an entry that exist |
+| every room exit and portal leads to a room and an entry that exist; every energy gate has a Gate Id and something that opens it |
 | the title screen and the victory screen load; the title menu offers CONTINUE only when there is a saved game |
 | every sound effect loads, every room has music, and the volumes are applied and saved |
 | a new game starts in the village with 3 hearts and no sword, and entering a room saves the game |
@@ -435,7 +436,7 @@ by pressing the same buttons a player would, and checks the result:
 | the cave chest gives the bow |
 | pausing stops the world; the pause menu changes the volume, opens the Controls menu, and SAVE AND QUIT saves |
 | losing every heart shows GAME OVER and restarts the room |
-| beating the boss reaches the victory screen |
+| beating the Horned Brute opens the portal to the alien mothership; the energy gate blocks the way until both power crystals are shattered; the Overmind's shield stops hits until its eye opens; beating it reaches the victory screen |
 
 The tests never touch your own saved game or settings: they save into
 `user://test_save_game.cfg` (deleted at the end) and put back any setting
@@ -477,8 +478,8 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
 
 **Screenshots.** After the tests, GitHub starts the game once more in a
 virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
-title screen, every room, the pause menu, a conversation, a bomb going off
-and the victory screen. Open the run on the
+title screen, every room, the pause menu, a conversation, a bomb going off,
+the portal, the mothership, the final boss and the victory screen. Open the run on the
 **Actions** tab and download **screenshots** under "Artifacts" to look at the
 game without opening Godot. This step never turns the check red.
 

@@ -163,8 +163,8 @@ speaker_name = "ELDER WREN"
 talk = PackedStringArray("AH, A NEW FACE. THE SKY TORE OPEN LAST MOON, AND STRANGE CREATURES POURED OUT OF IT.", "OUR OLD BLADE RESTS IN THE STONE RUINS JUST NORTH OF HERE. TAKE IT. YOU WILL NEED IT.", "SWING IT WITH {attack}. AND TALK TO EVERYONE: WE VILLAGERS KNOW A THING OR TWO.")
 later_if = &"sword"
 later_talk = PackedStringArray("THAT BLADE SUITS YOU. THE ALIENS CAME FROM THE EAST, PAST THE CORRUPTED FIELDS.", "PINK CRYSTALS BLOCK THE ROAD THERE. NO SWORD CAN BREAK THEM. SOMETHING SHOT FROM AFAR, PERHAPS...")
-last_if = &"horned_brute"
-last_talk = PackedStringArray("THE HORNED BRUTE IS GONE! YOU HAVE SAVED THE KINGDOM.", "REST A WHILE, HERO. THE VILLAGE IS YOURS TO WANDER.")
+last_if = &"overmind"
+last_talk = PackedStringArray("THE SKY HAS CLOSED! YOU DESTROYED THE MIND BEHIND THE WHOLE INVASION.", "REST A WHILE, HERO. THE VILLAGE IS YOURS TO WANDER.")
 picture = ExtResource("11_picture")
 
 [node name="GuardOswin" parent="Actors" instance=ExtResource("10_villager")]
@@ -174,7 +174,7 @@ talk = PackedStringArray("HALT! ...OH, IT IS YOU. THE FIELDS TO THE EAST ARE CRA
 later_if = &"bow"
 later_talk = PackedStringArray("A BOW! NOW THOSE PINK CRYSTALS IN THE FIELDS HAVE A PROBLEM. SHOOT WITH {shoot}.")
 last_if = &"horned_brute"
-last_talk = PackedStringArray("THE FIELDS ARE QUIET AGAIN. I MIGHT EVEN TAKE A NAP. DO NOT TELL ANYONE.")
+last_talk = PackedStringArray("THE BRUTE IS GONE! BUT THEY SAY A PORTAL OPENED IN ITS LAIR.", "WHATEVER SENT THOSE ALIENS IS ON THE OTHER SIDE. TAKE BOMBS AND POTIONS.")
 picture = ExtResource("12_picture")
 
 [node name="FarmerBram" parent="Actors" instance=ExtResource("10_villager")]

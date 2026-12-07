@@ -23,12 +23,20 @@ texture = ExtResource("4_heart")
 position = Vector2(320, 236)
 scale = Vector2(2, 2)
 script = ExtResource("2_text")
-text = "THE HORNED BRUTE IS DEFEATED!
-THE KINGDOM CAN BEGIN TO HEAL.
+text = "THE OVERMIND IS DESTROYED!
+THE SKY CLOSES. THE KINGDOM IS SAVED.
 
-THANK YOU FOR PLAYING THIS EARLY BUILD."
+THANK YOU FOR PLAYING!"
 centered = true
 color = Color(1, 0.82, 0.93, 1)
+
+[node name="Stats" type="Node2D" parent="."]
+position = Vector2(320, 88)
+scale = Vector2(2, 2)
+script = ExtResource("2_text")
+text = "HEARTS 3   COINS 0   SECRETS 0 OF 3"
+centered = true
+color = Color(0.65, 0.99, 0.86, 1)
 
 [node name="Prompt" type="Node2D" parent="."]
 position = Vector2(320, 320)

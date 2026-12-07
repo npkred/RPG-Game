@@ -3,13 +3,25 @@ extends Node2D
 ## title screen.
 
 const TITLE_SCENE := "res://src/main/main.tscn"
+## The ids of the hidden places, counted as SECRETS (cracked walls).
+const SECRETS: Array[StringName] = [&"beach_cliff_wall", &"grotto_wall", &"ship_secret_wall"]
 
 var _age: float = 0.0
 var _leaving: bool = false
 
+@onready var _stats: PixelText = $Stats
+
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.06, 0.05, 0.1))
+	var found := 0
+	for id: StringName in SECRETS:
+		if GameState.has_flag(id):
+			found += 1
+	_stats.text = (
+		"HEARTS %d   COINS %d   SECRETS %d OF %d"
+		% [GameState.max_health, GameState.coins, found, SECRETS.size()]
+	)
 
 
 func _process(delta: float) -> void:
