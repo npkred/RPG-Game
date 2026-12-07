@@ -29,5 +29,6 @@ func _on_body_entered(body: Node2D) -> void:
 	if pickup_id != &"":
 		GameState.set_flag(pickup_id)
 	GameState.add_heart_container()
+	Sound.play(&"item_get", 0.0)
 	GameState.show_message("YOU FOUND A HEART CONTAINER!\nYOUR LIFE GREW BY ONE HEART.")
 	queue_free()

@@ -11,6 +11,7 @@ signal victory_reached
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
+const VICTORY_MUSIC: AudioStream = preload("res://assets/audio/music/victory_fanfare.ogg")
 ## Seconds the screen takes to go dark (and bright again) between rooms.
 const FADE_TIME := 0.15
 ## Seconds GAME OVER stays on screen before the hero tries again.
@@ -41,6 +42,7 @@ func _ready() -> void:
 	RoomManager.room_change_requested.connect(_on_room_change_requested)
 	GameState.player_died.connect(_on_player_died)
 	GameState.boss_defeated.connect(_on_boss_defeated)
+	GameState.potion_used.connect(_on_potion_used)
 	if start_new_game:
 		GameState.new_game()
 		RoomManager.new_game()
@@ -59,6 +61,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func toggle_pause() -> void:
 	var tree := get_tree()
 	tree.paused = not tree.paused
+	Sound.play(&"pause", 0.0)
 	if tree.paused:
 		_show_pause_text()
 	else:
@@ -100,6 +103,8 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	room.add_actor(player)
 	player.set_camera_limits(room.get_bounds())
 	_hud.show_room_name(room.display_name)
+	if room.music != null:
+		Sound.play_music(room.music)
 	room_loaded.emit(room)
 
 
@@ -146,6 +151,8 @@ func _on_player_died() -> void:
 	_game_over_running = true
 	if player != null:
 		player.die()
+	Sound.stop_music(0.3)
+	Sound.play(&"game_over", 0.0)
 	_hud.show_big_text("GAME OVER")
 	await get_tree().create_timer(GAME_OVER_TIME).timeout
 	_hud.hide_big_text()
@@ -157,9 +164,15 @@ func _on_player_died() -> void:
 
 func _on_boss_defeated(_boss_id: StringName) -> void:
 	_victory_running = true
+	Sound.play(&"boss_roar", 0.0)
+	Sound.play_music(VICTORY_MUSIC, false)
 	await get_tree().create_timer(VICTORY_DELAY).timeout
 	await _hud.fade(1.0, 0.5).finished
 	_victory_running = false
 	victory_reached.emit()
 	if show_victory_screen:
 		get_tree().change_scene_to_file(VICTORY_SCENE)
+
+
+func _on_potion_used() -> void:
+	Sound.play(&"potion", 0.0)

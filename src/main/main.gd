@@ -6,6 +6,9 @@ extends Node2D
 const GAME_SCENE := "res://src/main/game.tscn"
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 
+## The music of the title screen.
+@export var music: AudioStream = null
+
 var _age: float = 0.0
 var _starting: bool = false
 var _menu: ControlsMenu = null
@@ -19,6 +22,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.09, 0.06, 0.14))
 	_title.text = str(ProjectSettings.get_setting("application/config/name", "RPG Game"))
 	show_controls()
+	Sound.play_music(music)
 	print("RPG Game: title screen loaded OK")
 
 
@@ -60,6 +64,7 @@ func show_controls() -> void:
 
 func open_controls_menu() -> ControlsMenu:
 	if _menu == null:
+		Sound.play(&"menu_select", 0.0)
 		_menu = CONTROLS_MENU.instantiate() as ControlsMenu
 		_menu.closed.connect(_on_controls_menu_closed)
 		add_child(_menu)
@@ -70,6 +75,7 @@ func start_game() -> void:
 	if _starting:
 		return
 	_starting = true
+	Sound.play(&"menu_select", 0.0)
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

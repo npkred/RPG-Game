@@ -24,7 +24,9 @@ func _process(delta: float) -> void:
 func take_hit(_damage: int, _from_position: Vector2, kind: StringName) -> void:
 	if kind == &"arrow":
 		shatter()
-	elif _hint_cooldown <= 0.0:
+		return
+	Sound.play(&"crystal_clink")
+	if _hint_cooldown <= 0.0:
 		_hint_cooldown = 4.0
 		GameState.show_message(
 			"THE CRYSTAL IS TOO HARD FOR A SWORD.\nMAYBE SOMETHING SHOT FROM AFAR..."
@@ -37,4 +39,5 @@ func shatter() -> void:
 	var poof := POOF_SCENE.instantiate() as Node2D
 	poof.position = position + Vector2(0, -20)
 	get_parent().add_child.call_deferred(poof)
+	Sound.play(&"crystal_break", 0.0)
 	queue_free()

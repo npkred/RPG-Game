@@ -8,7 +8,7 @@ extends Node2D
 ## - "Actors": enemies, chests, signs, trees... The hero is added here too.
 ##   It sorts by height (Y Sort), so the hero can walk behind a tree.
 ## Set "Side View" for platformer rooms with gravity, leave it off for
-## top-down rooms.
+## top-down rooms. "Music" picks the room's music track.
 
 ## Pixels from the top of the highest water tile down to the drawn surface.
 const WATER_SURFACE_DROP := 6.0
@@ -19,6 +19,9 @@ const WATER_SURFACE_DROP := 6.0
 @export var side_view: bool = false
 ## The colour behind the tiles.
 @export var background_color: Color = Color(0.09, 0.08, 0.13)
+## The music played in this room (a track from assets/audio/music/). Empty:
+## the music that is playing goes on.
+@export var music: AudioStream = null
 
 @onready var tiles: TileMapLayer = $Tiles
 

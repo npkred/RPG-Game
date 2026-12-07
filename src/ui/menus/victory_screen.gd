@@ -22,4 +22,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"attack"):
 		_leaving = true
+		Sound.play(&"menu_select", 0.0)
 		get_tree().change_scene_to_file(TITLE_SCENE)

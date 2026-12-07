@@ -67,6 +67,8 @@ func _process(delta: float) -> void:
 
 
 func show_message(text: String) -> void:
+	if text != current_message():
+		Sound.play(&"text_blip", 0.0)
 	_message_text.text = text
 	_message_box.visible = true
 	_message_timer = MESSAGE_TIME

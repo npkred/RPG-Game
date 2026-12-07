@@ -36,4 +36,5 @@ func _try_to_shoot() -> void:
 	shot.direction = from.direction_to(target)
 	shot.position = position + Vector2(0, -32)
 	get_parent().add_child(shot)
+	Sound.play(&"orb_fire")
 	_sprite.flip_h = target.x > from.x

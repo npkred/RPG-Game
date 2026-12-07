@@ -104,6 +104,7 @@ func test_rooms_are_wired_correctly() -> void:
 		_check(room != null, path + ": the top node must use src/world/room.gd")
 		if room == null:
 			continue
+		_check(room.music != null, path + ": has a music track")
 		var tiles := room.get_node(^"Tiles") as TileMapLayer
 		var entries := room.get_node(^"Entries").get_children()
 		_check(not entries.is_empty(), path + ": has no entry points")
@@ -137,6 +138,10 @@ func test_menus_and_screens_load() -> void:
 	_check(title_text.text == project_name, "the title screen shows the project name")
 	var controls_text := (title.get_node(^"Controls") as PixelText).text
 	_check(controls_text.contains("LEFT CLICK"), "the title names the mouse buttons")
+	var title_music := title.get(&"music") as AudioStream
+	_check(title_music != null, "the title screen has music")
+	_check(Sound.current_music() == title_music, "the title screen plays its music")
+	_check_sounds()
 	await _check_controls_menu(title.call(&"open_controls_menu") as ControlsMenu)
 	title.queue_free()
 	var victory := (load(VICTORY_SCENE) as PackedScene).instantiate()
@@ -155,6 +160,7 @@ func test_new_game_starts_in_the_village() -> void:
 	_check(not game.player.side_view, "the village is a top-down room")
 	_check(GameState.health == 3 and GameState.max_health == 3, "the hero starts with 3 hearts")
 	_check(not GameState.has_item(Items.SWORD), "the hero starts without the sword")
+	_check(Sound.current_music() == game.room.music, "the village plays its music")
 	await _frames(5)
 	var message := game.get_hud().current_message()
 	_check(message.contains("WELCOME"), 'the start sign shows its message (got "%s")' % message)
@@ -566,6 +572,7 @@ func test_game_over_restarts_the_room() -> void:
 	_check(back, "the room starts again after GAME OVER")
 	_check(GameState.health == GameState.max_health, "the hero is back with full hearts")
 	_check(not game.player.is_dead(), "the new hero can move")
+	_check(Sound.current_music() == game.room.music, "the music starts again after GAME OVER")
 
 
 func test_beating_the_boss_reaches_victory() -> void:
@@ -583,6 +590,7 @@ func test_beating_the_boss_reaches_victory() -> void:
 		await _frames(2)
 	_check(not is_instance_valid(boss), "the boss falls after enough hits")
 	_check(GameState.has_flag(&"horned_brute"), "the boss is remembered as beaten")
+	_check(Sound.current_music() == Game.VICTORY_MUSIC, "the victory fanfare plays")
 	var won := await _wait_until(func() -> bool: return _victory_seen, 400)
 	_check(won, "beating the boss leads to the victory screen")
 
@@ -678,6 +686,36 @@ func _check_controls_menu(menu: ControlsMenu) -> void:
 	_check(not is_instance_valid(menu), "Esc closes the Controls menu")
 	if had_saved_file:
 		saved.save(Controls.SAVE_PATH)
+
+
+# Every sound loads, and the volumes work and are saved. The player's own
+# settings file is put back afterwards.
+func _check_sounds() -> void:
+	for sound: StringName in Sound.SOUNDS:
+		_check(Sound.get_sound(sound) != null, "the sound %s loads" % sound)
+	Sound.play(&"coin")
+	var had_file := FileAccess.file_exists(Sound.SAVE_PATH)
+	var saved := FileAccess.get_file_as_bytes(Sound.SAVE_PATH) if had_file else PackedByteArray()
+	var music_before := Sound.music_volume
+	var sound_before := Sound.sound_volume
+	Sound.set_music_volume(0.3)
+	Sound.set_sound_volume(0.0)
+	var music_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Sound.MUSIC_BUS))
+	_check(is_equal_approx(music_db, linear_to_db(0.3)), "the music volume sets the Music bus")
+	var sounds_bus := AudioServer.get_bus_index(Sound.SOUNDS_BUS)
+	_check(AudioServer.is_bus_mute(sounds_bus), "sound volume 0 mutes the sound effects")
+	var file := ConfigFile.new()
+	file.load(Sound.SAVE_PATH)
+	var stored: Variant = file.get_value(Sound.SECTION, "music", 0.0)
+	_check(stored is float and is_equal_approx(stored as float, 0.3), "the music volume is saved")
+	Sound.set_music_volume(music_before)
+	Sound.set_sound_volume(sound_before)
+	if had_file:
+		var restore := FileAccess.open(Sound.SAVE_PATH, FileAccess.WRITE)
+		restore.store_buffer(saved)
+		restore.close()
+	else:
+		DirAccess.remove_absolute(Sound.SAVE_PATH)
 
 
 func _key(code: Key) -> InputEventKey:

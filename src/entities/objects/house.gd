@@ -33,6 +33,7 @@ func unlock() -> void:
 	locked = false
 	if door_id != &"":
 		GameState.set_flag(door_id)
+	Sound.play(&"door_unlock", 0.0)
 	var tween := create_tween()
 	tween.tween_property(_padlock, ^"position:y", _padlock.position.y - 16.0, 0.4)
 	tween.parallel().tween_property(_padlock, ^"modulate:a", 0.0, 0.4)
@@ -44,6 +45,7 @@ func unlock() -> void:
 
 func _go_inside() -> void:
 	if interior_room != "":
+		Sound.play(&"door")
 		RoomManager.go_to(interior_room, interior_entry)
 
 
@@ -63,4 +65,5 @@ func _on_door_body_entered(body: Node2D) -> void:
 		GameState.show_message("THE KEY OPENS THE DOOR!")
 		unlock()
 	else:
+		Sound.play(&"locked", 0.0)
 		GameState.show_message("THE DOOR IS LOCKED.\nFIND A KEY TO OPEN IT.")

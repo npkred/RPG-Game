@@ -36,6 +36,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if not body.is_in_group(&"player"):
 		return
 	if not GameState.spend_coins(price):
+		Sound.play(&"locked", 0.0)
 		GameState.show_message(
 			(
 				"THAT COSTS %d COINS.\nYOU HAVE %d. ENEMIES DROP\nCOINS, AND CHESTS HOLD THEM."
@@ -44,6 +45,7 @@ func _on_body_entered(body: Node2D) -> void:
 		)
 		return
 	GameState.give_item(item_id, amount, false)
+	Sound.play(&"purchase", 0.0)
 	GameState.show_message("THANK YOU! YOU PAID %d COINS." % price)
 	if sold_id != &"":
 		GameState.set_flag(sold_id)

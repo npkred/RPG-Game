@@ -256,6 +256,7 @@ func start_attack() -> void:
 	# stop() first, so a swing right after another one starts at frame 0.
 	_sprite.stop()
 	_sprite.play(_animation_name(&"attack"))
+	Sound.play(&"sword_swing", 0.08)
 	attacked.emit()
 
 
@@ -276,6 +277,7 @@ func shoot_arrow(direction: Vector2 = Vector2.ZERO) -> void:
 		arrow.visual_height = 34.0
 	get_parent().add_child(arrow)
 	_shoot_pose_timer = shoot_pose_time
+	Sound.play(&"arrow_shoot")
 	arrow_shot.emit()
 
 
@@ -317,6 +319,7 @@ func start_dash() -> void:
 	_attack_queued = false
 	_update_facing(_dash_direction)
 	_spawn_effect(_make_dust(5, 14.0), global_position)
+	Sound.play(&"dash")
 	dashed.emit()
 
 
@@ -341,6 +344,7 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	_walk_velocity = Vector2.ZERO
 	_lunge = Vector2.ZERO
 	shake_camera(4.0, 0.25)
+	Sound.play(&"player_hurt")
 	hurt.emit()
 	GameState.damage(amount)
 
@@ -445,6 +449,7 @@ func _side_view_movement(delta: float) -> void:
 		_jumping = true
 		_squash(Vector2(0.85, 1.15))
 		_spawn_effect(_make_dust(3, 8.0), global_position)
+		Sound.play(&"jump")
 	# Letting go of the jump button early makes a smaller jump.
 	if _jumping and velocity.y < 0.0 and not holding_jump:
 		velocity.y = maxf(velocity.y, -jump_speed * 0.35)
@@ -472,6 +477,7 @@ func _on_landed(fall_speed: float) -> void:
 	if fall_speed > 250.0:
 		_squash(Vector2(1.2, 0.82))
 		_spawn_effect(_make_dust(4, 12.0), global_position)
+		Sound.play(&"land")
 
 
 func _update_facing(direction: Vector2) -> void:
@@ -590,6 +596,7 @@ func _on_sword_hit(body: Node2D) -> void:
 	var chest := global_position + Vector2(0, -30)
 	_spawn_effect(spark, chest.lerp(body.global_position + Vector2(0, -20), 0.6))
 	shake_camera(2.0, 0.12)
+	Sound.play(&"sword_hit")
 	_hit_stop()
 
 
@@ -665,6 +672,7 @@ func _update_wading() -> void:
 	var now_wading := line != NO_WATER_LINE
 	if now_wading and not _wading:
 		_spawn_effect(Splash.new(), surface_spot)
+		Sound.play(&"splash")
 		_ripple_timer = 0.0
 	_wading = now_wading
 	var water_material := _sprite.material as ShaderMaterial

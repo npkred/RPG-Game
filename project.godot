@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 GameState="*res://src/autoload/game_state.gd"
 RoomManager="*res://src/autoload/room_manager.gd"
 Settings="*res://src/autoload/settings.gd"
+Sound="*res://src/autoload/sound.gd"
 
 [debug]
 

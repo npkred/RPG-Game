@@ -19,6 +19,7 @@ Contents:
 10. [Art, sound and fonts made by someone else](#10-art-sound-and-fonts-made-by-someone-else)
 11. [The art of the base game](#11-the-art-of-the-base-game)
 12. [How a room is built](#12-how-a-room-is-built)
+13. [Sound and music](#13-sound-and-music)
 
 ## 1. Where does my file go?
 
@@ -122,9 +123,11 @@ Folder names follow the same rule.
 
 Notes:
 
-- **Music does not loop by itself.** Click the music file in the FileSystem
-  dock, open the **Import** dock, tick **Loop**, then click **Reimport**. For
-  a WAV file the option is called **Loop Mode**.
+- **Looping music.** A track picked as a room's **Music** (or played with
+  `Sound.play_music()`) loops by itself. A sound played any other way does
+  not: click the file in the FileSystem dock, open the **Import** dock, tick
+  **Loop**, then click **Reimport**. For a WAV file the option is called
+  **Loop Mode**.
 - **OGG must be "Ogg Vorbis".** Godot cannot import "Ogg Opus" files. When
   your audio program offers both, choose Vorbis.
 - **MP3 works too**, but prefer OGG. Use MP3 only when it is the only version
@@ -469,4 +472,40 @@ and choose **Duplicate**, give it a name ending in `_top.tscn` or
 entries and exits. Then add an exit to it from an existing room, and an exit
 back. Finally add its path to the `ROOMS` list at the top of
 `tests/run_tests.gd`: the game tests then check that its entry points are not
-inside walls and that its exits lead to real rooms and entry points.
+inside walls, that its exits lead to real rooms and entry points, and that it
+has a Music track.
+
+## 13. Sound and music
+
+Every sound and tune of the base game was made by the Python scripts in
+`raw_assets/audio/synth/` (its README says how to run them and how to change
+a tune). Replace any of them by saving your own file over it, with the same
+name.
+
+| Music (`assets/audio/music/`) | Plays in |
+|---|---|
+| `village_theme.ogg` | Title screen, Meadow Village |
+| `fields_theme.ogg` | Corrupted Fields |
+| `cave_theme.ogg` | Crystal Cave |
+| `boss_theme.ogg` | Alien Lair |
+| `beach_theme.ogg` | Sunny Shore |
+| `house_theme.ogg` | Cozy Cottage, Old Storehouse |
+| `victory_fanfare.ogg` | Once, when the final boss falls |
+
+**A room's music:** open the room, select its top node and drag a track from
+`assets/audio/music/` onto **Music** in the Inspector. Leave Music empty to
+keep the music of the room before. The title screen's track is the Music of
+the Main node in `src/main/main.tscn`.
+
+**Sound effects** live in the sub-folders of `assets/audio/sfx/` and are
+listed by name in `SOUNDS` at the top of `src/autoload/sound.gd`. A script
+plays one with a line like `Sound.play(&"coin")`. To add a sound, put the WAV
+file in the right sub-folder, add a line to `SOUNDS` (a short name and the
+file's path), and play it by that name. The game tests check that every sound
+in the list loads.
+
+**Volumes:** music and sound effects have separate volumes, kept on the
+player's computer in `user://settings.cfg` (section `[audio]`, `music` and
+`sounds`, from 0.0 to 1.0). While the game runs from the editor, the Audio
+panel at the bottom of the screen shows them as the buses "Music" and
+"Sounds".

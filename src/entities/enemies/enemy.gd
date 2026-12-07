@@ -90,6 +90,8 @@ func take_hit(damage: int, from_position: Vector2, kind: StringName) -> void:
 	_on_hit(kind)
 	if health <= 0:
 		die()
+	else:
+		Sound.play(&"enemy_hurt")
 
 
 ## False once the enemy is dying, so it cannot hurt the hero any more.
@@ -101,6 +103,7 @@ func die() -> void:
 	if _dead:
 		return
 	_dead = true
+	Sound.play(&"enemy_die")
 	died.emit(self)
 	_on_death()
 	var parent := get_parent()

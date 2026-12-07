@@ -98,6 +98,9 @@ last heart and fills every heart again. Without a potion, losing every heart
 shows GAME OVER, and you start again at the entrance of the room with full
 hearts. Items, coins, opened chests and doors, and broken crystals stay.
 
+Every area has its own music, and everything the hero does makes a sound.
+The music and sound volumes are saved on your computer (`settings.cfg`).
+
 ### Where things are in the project
 
 | To change | Look in |
@@ -112,6 +115,8 @@ hearts. Items, coins, opened chests and doors, and broken crystals stay.
 | Items and their messages | `src/core/items.gd` |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |
+| Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
+| Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
 | Hearts at the start, coins, keys, potions, saved progress during a game | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Title screen, HUD, Controls menu, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |

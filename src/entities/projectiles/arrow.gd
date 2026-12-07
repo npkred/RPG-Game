@@ -37,4 +37,6 @@ func _on_body_entered(body: Node2D) -> void:
 	_spent = true
 	if body.has_method(&"take_hit"):
 		body.call(&"take_hit", damage, global_position, &"arrow")
+	else:
+		Sound.play(&"arrow_hit")
 	queue_free()

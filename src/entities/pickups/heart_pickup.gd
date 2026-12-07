@@ -31,4 +31,5 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group(&"player"):
 		GameState.heal(amount)
+		Sound.play(&"heart", 0.0)
 		queue_free()

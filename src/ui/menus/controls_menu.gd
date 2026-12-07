@@ -83,6 +83,7 @@ func row_text(action: StringName) -> String:
 
 
 func close() -> void:
+	Sound.play(&"menu_back", 0.0)
 	closed.emit()
 	queue_free()
 
@@ -118,10 +119,12 @@ func _input_while_choosing(event: InputEvent) -> void:
 		_start_waiting()
 	elif _is_key(event, [KEY_DELETE, KEY_BACKSPACE]):
 		Controls.clear(Controls.ACTIONS[_row], _slot)
+		Sound.play(&"menu_back", 0.0)
 		_status.text = "CLEARED."
 		_refresh()
 	elif _is_key(event, [KEY_R]) and not event.is_echo():
 		Controls.reset_to_defaults()
+		Sound.play(&"menu_select", 0.0)
 		_status.text = "EVERY BUTTON IS BACK AS AT THE START."
 		_refresh()
 
@@ -132,11 +135,13 @@ func _input_while_waiting(event: InputEvent) -> void:
 	var action := Controls.ACTIONS[_row]
 	# Esc cancels, except for PAUSE, which can be set to Esc.
 	if _is_key(event, [KEY_ESCAPE]) and action != &"pause":
+		Sound.play(&"menu_back", 0.0)
 		_waiting = false
 		_status.text = "NOTHING CHANGED."
 		_refresh()
 		return
 	var taken_from := Controls.rebind(action, _slot, event)
+	Sound.play(&"menu_select", 0.0)
 	_waiting = false
 	var name := Controls.event_name(event)
 	if taken_from == &"":
@@ -150,6 +155,7 @@ func _input_while_waiting(event: InputEvent) -> void:
 
 
 func _start_waiting() -> void:
+	Sound.play(&"menu_select", 0.0)
 	_waiting = true
 	_age = 0.0
 	var action_name := Controls.action_name(Controls.ACTIONS[_row])
@@ -160,6 +166,7 @@ func _start_waiting() -> void:
 func _move_cursor(columns: int, rows: int) -> void:
 	_row = wrapi(_row + rows, 0, Controls.ACTIONS.size())
 	_slot = wrapi(_slot + columns, 0, Controls.SLOTS)
+	Sound.play(&"menu_move", 0.0)
 	_refresh()
 
 
@@ -172,6 +179,7 @@ func _select_cell_under_mouse() -> bool:
 				if row != _row or column != _slot:
 					_row = row
 					_slot = column
+					Sound.play(&"menu_move", 0.0)
 					_refresh()
 				return true
 	return false
