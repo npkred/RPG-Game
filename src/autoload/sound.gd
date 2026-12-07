@@ -59,6 +59,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"block_lock": "res://assets/audio/sfx/objects/block_lock.wav",
 	&"waystone_wake": "res://assets/audio/sfx/objects/waystone_wake.wav",
 	&"brazier_light": "res://assets/audio/sfx/objects/brazier_light.wav",
+	&"gong": "res://assets/audio/sfx/objects/gong.wav",
 	&"waystone_travel": "res://assets/audio/sfx/objects/waystone_travel.wav",
 	&"low_health": "res://assets/audio/sfx/ui/low_health.wav",
 	&"menu_move": "res://assets/audio/sfx/ui/menu_move.wav",
@@ -68,6 +69,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"game_over": "res://assets/audio/sfx/ui/game_over.wav",
 	&"text_blip": "res://assets/audio/sfx/ui/text_blip.wav",
 	&"secret": "res://assets/audio/sfx/ui/secret.wav",
+	&"fanfare": "res://assets/audio/sfx/ui/fanfare.wav",
 }
 const MUSIC_BUS := &"Music"
 const SOUNDS_BUS := &"Sounds"

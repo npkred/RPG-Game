@@ -3,9 +3,9 @@ extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls, energy gates, pieces of heart, waystones, braziers and push-block
-## puzzles set up, and that every id data/world/journal.json names can happen. Used by
-## tests/run_tests.gd.
+## walls, energy gates, pieces of heart, waystones, braziers, trial gongs and
+## push-block puzzles set up, and that every id data/world/journal.json names
+## can happen. Used by tests/run_tests.gd.
 
 ## The properties that name a flag the game sets once something happened.
 const FLAG_PROPERTIES: Array[StringName] = [
@@ -22,7 +22,8 @@ const FLAG_PROPERTIES: Array[StringName] = [
 	&"item_flag",
 	&"gift_id",
 	&"boss_id",
-	&"brazier_id"
+	&"brazier_id",
+	&"trial_id"
 ]
 
 ## What is wrong, one line each. Empty when every room checked is fine.
@@ -60,6 +61,10 @@ func check_room(path: String) -> void:
 			_check_exit(path, room_exit, entries)
 	flags[WorldMap.visited_flag(path)] = true
 	var actors := room.get_node(^"Actors").get_children()
+	# Plain Node2D holders (the waves of a trial) hold actors too.
+	for holder: Node in actors.duplicate():
+		if holder.get_class() == "Node2D" and holder.get_script() == null:
+			actors.append_array(holder.get_children())
 	if room.clear_flag != &"":
 		flags[room.clear_flag] = true
 		var foes := actors.filter(func(n: Node) -> bool: return n is Enemy).size()
@@ -71,6 +76,7 @@ func check_room(path: String) -> void:
 		_check_quest_item(path, node, tiles)
 		_check_waystone(path, node, tiles, entries)
 		_check_brazier(path, node, tiles)
+		_check_gong(path, node, tiles)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -116,6 +122,30 @@ func check_journal() -> void:
 	listed.sort()
 	placed.sort()
 	_check(listed == placed, "journal.json: heart_pieces lists every piece of heart in the rooms")
+
+
+# A trial gong has a Trial Id, waves that hold enemies, and doors that open
+# once the trial is won.
+func _check_gong(path: String, node: Node, tiles: TileMapLayer) -> void:
+	var gong := node as TrialGong
+	if gong == null:
+		return
+	var what := "%s: gong %s" % [path, gong.name]
+	_check(gong.trial_id != &"", what + " has a Trial Id")
+	_check(not is_solid(tiles, gong.position + Vector2(0, -3)), what + " stands inside a wall")
+	_check(not gong.waves.is_empty(), what + " has waves")
+	for wave_path: NodePath in gong.waves:
+		var wave := gong.get_node_or_null(wave_path)
+		var foes := 0
+		if wave != null:
+			foes = wave.get_children().filter(func(n: Node) -> bool: return n is Enemy).size()
+		_check(foes > 0, "%s: wave %s holds enemies" % [what, wave_path])
+	for door_path: NodePath in gong.doors:
+		var door := gong.get_node_or_null(door_path) as EnergyGate
+		_check(door != null, "%s: door %s is an energy gate" % [what, door_path])
+		if door != null:
+			var opens := gong.trial_id in door.opened_by
+			_check(opens, "%s: door %s lists the Trial Id in Opened By" % [what, door_path])
 
 
 func _check_journal_text(what: String, text: String) -> void:

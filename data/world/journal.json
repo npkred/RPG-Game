@@ -121,8 +121,18 @@
 				{"until": "shrine_heart", "text": "THE SEAL IS BROKEN. OPEN THE CHEST BEHIND IT."}
 			],
 			"done": "THE SHRINE'S TREASURE, A HEART CONTAINER, IS YOURS."
+		},
+		{
+			"id": "ring",
+			"title": "THE PROVING RING",
+			"known_if": "visited_ring_top",
+			"steps": [
+				{"until": "ring_trial", "text": "STRIKE THE GONG IN THE PROVING RING, THEN BEAT ALL THREE WAVES OF FOES."},
+				{"until": "ring_piece", "text": "THE TRIAL IS WON! TAKE THE PRIZE BEHIND THE GATE IN THE NORTH WALL."}
+			],
+			"done": "YOU WON THE TRIAL OF THE PROVING RING AND ITS PRIZE."
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal"],
-	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece", "woods_piece", "hollow_piece", "mine_lift_piece", "mine_alcove_piece"]
+	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece", "woods_piece", "hollow_piece", "mine_lift_piece", "mine_alcove_piece", "ring_piece", "ring_nook_piece", "crypt_piece", "hatchery_piece"]
 }

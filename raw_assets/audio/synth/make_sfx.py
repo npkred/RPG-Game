@@ -606,6 +606,37 @@ def egg_hatch():
     return out
 
 
+def gong():
+    # A big bronze gong: a soft thump, then a deep shimmering ring that swells
+    # a little and dies away slowly. Its partials are not in tune with each
+    # other, which is what makes it sound like metal.
+    n = n_of(2.4)
+    t = times(n, SR)
+    out = np.zeros(n)
+    f0 = 92.0
+    for ratio, gain, decay in ((1.0, 0.5, 0.9), (1.52, 0.35, 0.7), (2.11, 0.3, 0.55),
+                               (2.73, 0.22, 0.45), (3.4, 0.16, 0.35), (4.6, 0.1, 0.25)):
+        f = f0 * ratio * (1.0 + 0.012 * np.clip(t / 0.6, 0, 1))
+        phase = 2.0 * np.pi * np.cumsum(f) / SR
+        beat = 1.0 + 0.25 * np.sin(2.0 * np.pi * (1.3 + ratio * 0.4) * t)
+        swell = np.clip(t / 0.04, 0, 1) * (1.0 + 0.4 * np.clip(t / 0.25, 0, 1))
+        out += np.sin(phase) * gain * beat * swell * np.exp(-t / decay)
+    thump = filtered_noise(n_of(0.08), SR, RNG, 60, 600) * exp_decay(n_of(0.08), SR, 0.02)
+    place(out, thump * 0.8, 0)
+    return out
+
+
+def fanfare():
+    # The trial is won: a short bright fanfare on two voices.
+    top = notes([("G4", 0.1), ("C5", 0.1), ("E5", 0.1), ("G5", 0.2), ("E5", 0.1),
+                 ("G5", 0.5)], "square", duty=0.25, tail=0.25)
+    low = notes([("E4", 0.1), ("G4", 0.1), ("C5", 0.1), ("E5", 0.2), ("C5", 0.1),
+                 ("E5", 0.5)], "square", duty=0.5, tail=0.25)
+    bass = notes([("C3", 0.3), ("G3", 0.3), ("C4", 0.6)], "triangle", tail=0.25)
+    length = max(len(top), len(low), len(bass)) / SR
+    return mix(length, (top, 0.0, 0.5), (low, 0.0, 0.3), (bass, 0.0, 0.5))
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -658,6 +689,8 @@ SOUNDS = {
     "objects/waystone_travel": waystone_travel,
     "enemies/egg_hatch": egg_hatch,
     "objects/brazier_light": brazier_light,
+    "objects/gong": gong,
+    "ui/fanfare": fanfare,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -688,6 +721,8 @@ LEVEL = {
     "objects/waystone_travel": 0.7,
     "enemies/egg_hatch": 0.65,
     "objects/brazier_light": 0.7,
+    "objects/gong": 0.95,
+    "ui/fanfare": 0.7,
 }
 
 

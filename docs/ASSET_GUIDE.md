@@ -404,6 +404,7 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/icons/icon_wind_boots.png` (10 x 10) | the same script | the wind boots, in the HUD (left of the sword slot, after the shield and the charm) once found |
 | `sprites/objects/brazier.png` (4 frames of 32 x 48: cold, then three frames of its flame) | drawn for the game by `raw_assets/sprites/make_crypt_art.py` | the old braziers of the Sunken Crypt. The pool of light round a lit one is drawn by `assets/shaders/darkness.gdshader`, not a picture |
 | `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the cottage shop table, and in the HUD once bought |
+| `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
@@ -544,6 +545,20 @@ Anything else can give light too: put it in the group `lights` and give it
 a `light_radius` (see the top of `darkness.gd`). The game tests check that
 every brazier has an id of its own and stands clear of walls.
 
+**Trials: a gong and waves of foes.** The Proving Ring
+(`src/world/overworld/ring_top.tscn`) shows how. Put each wave's enemies
+under a plain Node2D of its own in `Actors` (turn on **Y Sort** for it), named
+for example `Wave1`, `Wave2`, `Wave3`. Put a **gong**
+(`src/entities/objects/trial_gong.tscn`, its position is the middle of its
+feet) in `Actors` and give it a **Trial Id** no other one uses; list the wave
+nodes under **Waves**, in the order they come, and the energy gates that shut
+while the trial is on under **Doors**. Give those gates the Trial Id in their
+Opened By, so they open once the trial is won; any other gate with the Trial
+Id in its Opened By (the one in front of the prize) opens then too. The waves
+and doors sleep, hidden, until the gong is struck; each wave comes once the
+one before it is beaten. The game tests check that a gong has a Trial Id,
+that every wave holds enemies, and that every door opens with the Trial Id.
+
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**
 (the scene inside) and **Interior Entry** (a Marker2D in that scene, usually
@@ -584,7 +599,7 @@ name.
 | `fields_theme.ogg` | Corrupted Fields |
 | `cave_theme.ogg` | Crystal Cave, Sea Grotto, Sunken Crypt |
 | `mine_theme.ogg` | The Old Mine |
-| `boss_theme.ogg` | Alien Lair, the Hollow |
+| `boss_theme.ogg` | Alien Lair, the Hollow, the Proving Ring |
 | `mothership_theme.ogg` | Alien Mothership, Alien Hatchery |
 | `final_boss_theme.ogg` | The Core (the final boss) |
 | `beach_theme.ogg` | Sunny Shore |
@@ -695,7 +710,8 @@ Radius, Blast Damage, Self Damage).
 a room's Actors node. Its position is the bottom middle of the wall. In the
 Inspector give it a **Wall Id** no other chest, door or wall uses (so it stays
 broken), and a **Picture**: `cracked_cliff.png` for the beach cliff,
-`cracked_rock.png` for cave walls, `cracked_alien_wall.png` for alien bricks,
+`cracked_rock.png` for cave walls and the grey stone of the Sunken Crypt,
+`cracked_alien_wall.png` for alien bricks,
 or your own. The wall takes the size of its
 picture. Put it over a gap in the wall tiles, with whatever it hides behind
 it: on the beach, the cave mouth picture and the exit to the Sea Grotto.
@@ -735,7 +751,10 @@ already says the seal breaks. The red `ALIEN DOOR` on the east side of the
 Alien Lair waits for `horned_brute`, and the cyan `CHAMBER DOOR` in the Alien
 Hatchery for the room's Clear Flag, `hatchery_cleared`. The `CRYPT SEAL` in
 the Sunken Crypt waits for its four braziers (`crypt_brazier_nw`, `_ne`,
-`_sw` and `_se`). A gate whose Opened By
+`_sw` and `_se`). In the Proving Ring the orange `ARENA GATE` in the
+doorway and the gold `PRIZE GATE` in the north wall both wait for the
+trial's id, `ring_trial`; the gong keeps the arena gate away until the
+trial starts (section 12, "Trials"). A gate whose Opened By
 has all happened before the hero comes in (for example in a save from before
 the gate was added) is simply not there.
 

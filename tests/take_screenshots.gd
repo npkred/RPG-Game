@@ -29,6 +29,7 @@ const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
 const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
 const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
 const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
+const RING := "res://src/world/overworld/ring_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -149,6 +150,24 @@ func _take_all() -> void:
 	GameState.give_item(Items.LANTERN, 1, false)
 	GameState.set_flag(&"crypt_brazier_nw")
 	await _show_room(CRYPT, &"Shrine", Vector2(6 * 32, 4 * 32 + 8), "48b_crypt_lantern")
+	# The cracked stone at the east end of the sanctum, in the lantern light.
+	GameState.set_flag(&"crypt_seal")
+	await _show_room(CRYPT, &"Shrine", Vector2(16 * 32, 15 * 32 + 24), "48c_crypt_tomb")
+	# The Proving Ring east of the shrine: the gong in a ring of sand. Once it
+	# is struck the doorway shuts, and here the second wave of foes is out.
+	await _show_room(RING, &"West", Vector2(14 * 32, 8 * 32), "50_ring")
+	var gong := _game.room.get_node(^"Actors/TrialGong") as TrialGong
+	gong.take_hit(1, gong.position, &"sword")
+	while gong.foes_left() == 0:
+		await _frames(1)
+	for enemy: Enemy in _game.room.enemies():
+		if _game.room.get_node(^"Actors/Wave1").is_ancestor_of(enemy):
+			enemy.die()
+	while gong.wave_index < 1 or gong.foes_left() == 0:
+		await _frames(1)
+	_game.player.position = Vector2(14 * 32, 10 * 32)
+	await _frames(30)
+	await _save("50b_ring_trial")
 	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)

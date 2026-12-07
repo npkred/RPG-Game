@@ -1,4 +1,4 @@
-extends GameTestBase
+extends SideAreaTests
 ## Plays the real game without a window and checks the main features: moving,
 ## dashing, sliding around corners, mouse aiming, chests and their items, the
 ## shop, potions, the sword, the bow, room exits, house doors and locks, lava,

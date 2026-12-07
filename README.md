@@ -6,9 +6,9 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-game: eight areas, two houses and a secret cave to explore, two items to find,
-seven kinds of enemies and two bosses, from the village all the way to the
-alien mothership.
+game: fifteen places and two houses to explore, many items to find, ten
+kinds of enemies, a mini-boss and two bosses, from the village all the way to
+the alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
 
@@ -161,7 +161,14 @@ there so far:
    30 coins: with it you see much further, and walking up to one of the four
    cold braziers in the crypt's corners lights it for good. Once all four
    burn, the crypt seal breaks, and the chest behind it holds a heart
-   container.
+   container. East of the shrine's garden lies **the Proving Ring**
+   (top-down, optional), an old arena of the kingdom's knights. Strike the
+   gong in the middle (sword, arrow or bomb) and the doorway shuts: three
+   waves of foes come one after another, and each wave appears once the one
+   before it is beaten. Beat the last foe and the trial is won for good: the
+   doorway opens, and so does the gate in front of the prize in the north
+   wall, a piece of heart. Falling or leaving before the end starts the
+   trial over.
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
    jump up through wooden planks), avoid the bats, the spiders that drop on
    their threads when you walk under them (one hangs right over the chest),
@@ -207,8 +214,8 @@ there so far:
    counts the same), and shows how long you played and how many foes you
    defeated.
 
-**Pieces of heart:** eight are hidden around the kingdom (the villagers drop
-hints, and thickets can be cut open). Each one fills a quarter of an empty
+**Pieces of heart:** twelve are hidden around the kingdom (the villagers drop
+hints, thickets can be cut open, and cracked stone can hide one). Each one fills a quarter of an empty
 heart after your last heart in the HUD; every fourth gives you one more heart
 for good.
 
@@ -253,6 +260,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
 | The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
+| Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
