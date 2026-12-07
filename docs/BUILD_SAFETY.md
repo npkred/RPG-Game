@@ -419,10 +419,11 @@ by pressing the same buttons a player would, and checks the result:
 | Test checks that ... |
 |---|
 | every room exit leads to a room and an entry that exist |
-| the title screen and the victory screen load |
-| a new game starts in the village with 3 hearts and no sword |
+| the title screen and the victory screen load; the title menu offers CONTINUE only when there is a saved game |
+| every sound effect loads, every room has music, and the volumes are applied and saved |
+| a new game starts in the village with 3 hearts and no sword, and entering a room saves the game |
 | the hero walks and turns in top-down rooms |
-| the village chest opens and gives the sword |
+| the village chest opens and gives the sword; what was found is saved and CONTINUE brings it back |
 | one sword hit defeats a weak enemy |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
@@ -431,9 +432,13 @@ by pressing the same buttons a player would, and checks the result:
 | a sword cannot break the crystals, arrows can |
 | the cave has gravity, the hero can jump, and jumps up through planks |
 | the cave chest gives the bow |
-| pausing stops the world |
+| pausing stops the world; the pause menu changes the volume, opens the Controls menu, and SAVE AND QUIT saves |
 | losing every heart shows GAME OVER and restarts the room |
 | beating the boss reaches the victory screen |
+
+The tests never touch your own saved game or settings: they save into
+`user://test_save_game.cfg` (deleted at the end) and put back any setting
+they change.
 
 Reading the output: one line per test, `PASS` or `FAIL`. Under a `FAIL` line
 each `-` line names one thing that did not happen. Example:

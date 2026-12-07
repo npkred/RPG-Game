@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/willow_tree.png" id="6_tree"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/crystal_barrier.png" id="7_crystal"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/village_theme.ogg" id="8_music"]
+[ext_resource type="Script" path="res://src/ui/menus/menu_list.gd" id="9_list"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -29,19 +30,19 @@ position = Vector2(552, 235)
 texture = ExtResource("7_crystal")
 
 [node name="Hero" type="AnimatedSprite2D" parent="."]
-position = Vector2(220, 256)
+position = Vector2(170, 256)
 sprite_frames = ExtResource("3_hero")
 animation = &"idle_side"
 autoplay = &"idle_side"
 offset = Vector2(0, -46)
 
 [node name="Alien" type="Sprite2D" parent="."]
-position = Vector2(420, 224)
+position = Vector2(474, 224)
 texture = ExtResource("4_alien")
 flip_h = true
 
 [node name="Wisp" type="Sprite2D" parent="."]
-position = Vector2(490, 170)
+position = Vector2(520, 150)
 texture = ExtResource("5_wisp")
 
 [node name="Title" type="Node2D" parent="."]
@@ -60,16 +61,21 @@ text = "THE KINGDOM IS OVERRUN BY ALIENS"
 centered = true
 color = Color(0.65, 0.99, 0.86, 1)
 
-[node name="Prompt" type="Node2D" parent="."]
-position = Vector2(320, 272)
+[node name="Menu" type="Node2D" parent="."]
+position = Vector2(320, 134)
+scale = Vector2(2, 2)
+script = ExtResource("9_list")
+bar_width = 90.0
+
+[node name="Status" type="Node2D" parent="."]
+position = Vector2(320, 266)
 scale = Vector2(2, 2)
 script = ExtResource("2_text")
-text = "PRESS ENTER OR CLICK TO START"
 centered = true
 color = Color(1, 0.99, 0.25, 1)
 
 [node name="Controls" type="Node2D" parent="."]
-position = Vector2(320, 314)
+position = Vector2(320, 298)
 scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "MOVE: WASD/ARROWS  JUMP: SPACE/Z  DASH: SHIFT/L

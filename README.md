@@ -19,7 +19,7 @@ the mistakes that usually break a Godot project.
 2. Start Godot. In the Project Manager click **Import**, choose the file
    `project.godot` in this folder, and confirm with **Import**.
 3. Press F5 (Cmd+B on a Mac) to run the game. The title screen appears;
-   press Enter to start.
+   press Enter on NEW GAME to start.
 
 Why exactly 4.7.2? The version is written in the file `.godot-version`, and
 the automatic checks on GitHub test the project with exactly that version. A
@@ -42,8 +42,8 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Dash (a quick dodge; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
 | Swing the sword | Left click, J or X | X |
 | Shoot an arrow | Right click, K or C | B |
-| Pause | Esc or P | Start |
-| Controls menu (on the title screen and while paused) | C | |
+| Pause menu | Esc or P | Start |
+| Controls menu (on the title screen and in the pause menu) | C | |
 | Full screen on or off | F11 or Alt+Enter | |
 
 With the mouse, the sword swings towards the crosshair (in the nearest of the
@@ -53,7 +53,20 @@ hero faces. Walking into the corner of a wall slides the hero around it, and a
 jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 
-**Changing the buttons:** press C on the title screen or in the pause menu.
+**Menus:** the title screen offers CONTINUE (once there is a saved game),
+NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, the MUSIC and
+SOUNDS volumes, FULL SCREEN, CONTROLS and SAVE AND QUIT. Choose with the arrow
+keys, W/S, the gamepad or the mouse; Enter or a click picks a line; left and
+right (or a click on the left or right half) change a volume.
+
+**Saving:** the game saves by itself each time you enter a room and whenever
+you find something, so CONTINUE puts you back at the last room entrance with
+everything you had. The save is the file `save_game.cfg` in Godot's `user://`
+folder; delete it to forget the adventure. NEW GAME over a saved game asks to
+be picked twice.
+
+**Changing the buttons:** choose CONTROLS (or press C) on the title screen or
+in the pause menu.
 Choose a box with the arrow keys or the mouse, press Enter (or click), then
 press the new key or mouse button. Each action can have three. Delete clears a
 box, R puts every button back as it was at the start, Esc goes back. Your
@@ -117,9 +130,9 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
 | Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
-| Hearts at the start, coins, keys, potions, saved progress during a game | `src/autoload/game_state.gd` |
+| Hearts at the start, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
-| Title screen, HUD, Controls menu, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| Title screen, HUD, pause menu, Controls menu, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the
 hero posed into animation frames, the monsters enlarged to match the hero) and
@@ -223,7 +236,8 @@ repository.
 | Code style (tidiness only, cannot break the game) | Never red; at most a yellow warning |
 | Godot engine (import, load every file, run, export) | The real Godot 4.7.2 imports the project, loads every file, starts the game, tests an export, and runs the game tests (it plays the game and checks walking, chests, sword, bow, exits, hazards, the cave, the boss and game over) |
 
-The Godot check also takes pictures of the title screen and every room. Open
+The Godot check also takes pictures of the title screen, every room and the
+pause menu. Open
 the run in the **Actions** tab and download **screenshots** under
 "Artifacts" to look at the game without opening Godot.
 

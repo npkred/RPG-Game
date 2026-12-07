@@ -1,7 +1,10 @@
 extends Node2D
 ## Title screen, and the first scene the game opens.
-## Press Enter, Space, a click or the gamepad's A button to start a new game,
-## or C for the Controls menu.
+##
+## A menu: CONTINUE (only when there is a saved adventure), NEW GAME, CONTROLS
+## and QUIT. Arrow keys, W/S or the mouse choose; Enter, Space, a click or the
+## gamepad's A button pick. C opens the Controls menu too. NEW GAME over a
+## saved adventure asks to be picked twice, as it starts from the beginning.
 
 const GAME_SCENE := "res://src/main/game.tscn"
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
@@ -9,35 +12,60 @@ const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tsc
 ## The music of the title screen.
 @export var music: AudioStream = null
 
-var _age: float = 0.0
 var _starting: bool = false
 var _menu: ControlsMenu = null
+var _new_game_asked: bool = false
 
 @onready var _title: PixelText = $Title
-@onready var _prompt: PixelText = $Prompt
+@onready var _choices: MenuList = $Menu
+@onready var _status: PixelText = $Status
 @onready var _controls: PixelText = $Controls
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.09, 0.06, 0.14))
 	_title.text = str(ProjectSettings.get_setting("application/config/name", "RPG Game"))
+	if GameState.has_save():
+		_choices.add_item(&"continue", "CONTINUE")
+	_choices.add_item(&"new_game", "NEW GAME")
+	_choices.add_item(&"controls", "CONTROLS")
+	# A game in a web page cannot close its own tab.
+	if not OS.has_feature("web"):
+		_choices.add_item(&"quit", "QUIT")
+	_choices.chosen.connect(choose)
+	_status.text = ""
 	show_controls()
 	Sound.play_music(music)
 	print("RPG Game: title screen loaded OK")
 
 
-func _process(delta: float) -> void:
-	_age += delta
-	_prompt.visible = fmod(_age, 1.0) < 0.7
-
-
 func _unhandled_input(event: InputEvent) -> void:
-	if _menu != null:
+	if _menu != null or _starting:
 		return
 	if Controls.opens_menu(event):
 		open_controls_menu()
-	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"attack"):
-		start_game()
+	elif _choices.handle_input(event):
+		get_viewport().set_input_as_handled()
+		if _new_game_asked and _choices.selected_id() != &"new_game":
+			_new_game_asked = false
+			_status.text = ""
+
+
+## Does what a menu line says: &"continue", &"new_game", &"controls", &"quit".
+func choose(id: StringName) -> void:
+	match id:
+		&"continue":
+			start_game(true)
+		&"new_game":
+			if GameState.has_save() and not _new_game_asked:
+				_new_game_asked = true
+				_status.text = "THIS STARTS OVER. PICK NEW GAME AGAIN TO BEGIN."
+			else:
+				start_game(false)
+		&"controls":
+			open_controls_menu()
+		&"quit":
+			get_tree().quit()
 
 
 ## Writes the player's buttons at the bottom of the screen.
@@ -64,19 +92,28 @@ func show_controls() -> void:
 
 func open_controls_menu() -> ControlsMenu:
 	if _menu == null:
-		Sound.play(&"menu_select", 0.0)
 		_menu = CONTROLS_MENU.instantiate() as ControlsMenu
 		_menu.closed.connect(_on_controls_menu_closed)
 		add_child(_menu)
 	return _menu
 
 
-func start_game() -> void:
+## The title's menu (for the tests).
+func get_choices() -> MenuList:
+	return _choices
+
+
+## Starts the adventure: the saved one (continue_saved on), or a new one.
+func start_game(continue_saved: bool) -> void:
 	if _starting:
 		return
+	if continue_saved and not GameState.load_game():
+		_status.text = "THE SAVED GAME COULD NOT BE READ."
+		return
 	_starting = true
-	Sound.play(&"menu_select", 0.0)
-	get_tree().change_scene_to_file(GAME_SCENE)
+	var game := (load(GAME_SCENE) as PackedScene).instantiate() as Game
+	game.start_new_game = not continue_saved
+	get_tree().change_scene_to_node(game)
 
 
 func _on_controls_menu_closed() -> void:

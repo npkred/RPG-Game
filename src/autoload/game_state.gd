@@ -3,6 +3,11 @@ extends Node
 ## everything already done (opened chests and doors, broken crystals, defeated
 ## bosses).
 ##
+## save_game() writes all of it, with the room the hero entered last, into
+## user://save_game.cfg; load_game() reads it back (CONTINUE on the title
+## screen). The Game saves by itself on entering a room and on finding
+## something. Delete the file to forget the saved adventure.
+##
 ## This script is an autoload, so every other script can use it by its name,
 ## GameState (Project > Project Settings > Globals lists it).
 
@@ -25,6 +30,10 @@ signal boss_defeated(boss_id: StringName)
 const START_MAX_HEALTH := 3
 ## The most coins the hero can carry.
 const MAX_COINS := 999
+const DEFAULT_SAVE_PATH := "user://save_game.cfg"
+## Written into the save file, so a later version of the game can tell old
+## saves apart.
+const SAVE_VERSION := 1
 
 var max_health: int = START_MAX_HEALTH
 var health: int = START_MAX_HEALTH
@@ -36,6 +45,8 @@ var flags: Dictionary[StringName, bool] = {}
 var coins: int = 0
 var keys: int = 0
 var potions: int = 0
+## Where the adventure is saved. The game tests use a file of their own.
+var save_path: String = DEFAULT_SAVE_PATH
 
 
 ## Forgets everything and starts over.
@@ -146,3 +157,68 @@ func add_heart_container() -> void:
 func defeat_boss(boss_id: StringName) -> void:
 	set_flag(boss_id)
 	boss_defeated.emit(boss_id)
+
+
+## True when there is a saved adventure to continue.
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+## Saves the adventure (hearts, items, coins, keys, potions, everything done,
+## and the room and entry point the hero used last) into save_path.
+func save_game() -> void:
+	var file := ConfigFile.new()
+	file.set_value("game", "version", SAVE_VERSION)
+	file.set_value("game", "room", RoomManager.current_room_path)
+	file.set_value("game", "entry", String(RoomManager.current_entry))
+	file.set_value("hero", "max_health", max_health)
+	file.set_value("hero", "coins", coins)
+	file.set_value("hero", "keys", keys)
+	file.set_value("hero", "potions", potions)
+	file.set_value("hero", "items", PackedStringArray(items.keys()))
+	file.set_value("world", "done", PackedStringArray(flags.keys()))
+	var error := file.save(save_path)
+	if error != OK:
+		push_warning("GameState: could not save the game (%s)." % error_string(error))
+
+
+## Loads the saved adventure, with every heart full. Returns false, and
+## changes nothing, when there is no save or it cannot be read.
+func load_game() -> bool:
+	var file := ConfigFile.new()
+	if file.load(save_path) != OK:
+		return false
+	var room: Variant = file.get_value("game", "room", "")
+	if not room is String or not ResourceLoader.exists(room as String):
+		return false
+	new_game()
+	max_health = maxi(_number(file.get_value("hero", "max_health"), START_MAX_HEALTH), 1)
+	health = max_health
+	coins = clampi(_number(file.get_value("hero", "coins"), 0), 0, MAX_COINS)
+	keys = maxi(_number(file.get_value("hero", "keys"), 0), 0)
+	potions = maxi(_number(file.get_value("hero", "potions"), 0), 0)
+	for item: String in _names(file.get_value("hero", "items")):
+		items[StringName(item)] = true
+	for flag: String in _names(file.get_value("world", "done")):
+		flags[StringName(flag)] = true
+	RoomManager.current_room_path = room as String
+	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))
+	health_changed.emit(health, max_health)
+	counters_changed.emit()
+	return true
+
+
+## Forgets the saved adventure.
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(save_path)
+
+
+# A whole number from the save file, or fallback when it holds something else.
+func _number(value: Variant, fallback: int) -> int:
+	return value as int if value is int else fallback
+
+
+# A list of names from the save file (empty when it holds something else).
+func _names(value: Variant) -> PackedStringArray:
+	return value as PackedStringArray if value is PackedStringArray else PackedStringArray()

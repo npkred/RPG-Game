@@ -31,6 +31,8 @@ const TIMEOUT_FRAMES := 600
 const T := 32
 ## Device number of the keyboard, for made-up key presses.
 const KEYBOARD := 16
+## The tests save into this file, never into the player's own save.
+const TEST_SAVE_PATH := "user://test_save_game.cfg"
 
 var game: Game = null
 var _passed: int = 0
@@ -49,6 +51,8 @@ func _run_all() -> void:
 	# The starting buttons, even if the player changed theirs (their saved
 	# choices in user://controls.cfg stay as they are).
 	InputMap.load_from_project_settings()
+	GameState.save_path = TEST_SAVE_PATH
+	GameState.delete_save()
 	var tests: Array[Callable] = [
 		test_rooms_are_wired_correctly,
 		test_menus_and_screens_load,
@@ -73,6 +77,8 @@ func _run_all() -> void:
 	]
 	for test: Callable in tests:
 		await _run(test)
+	GameState.delete_save()
+	GameState.save_path = GameState.DEFAULT_SAVE_PATH
 	print("GAME TESTS: %d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(0 if _failed == 0 else 1)
 
@@ -138,12 +144,31 @@ func test_menus_and_screens_load() -> void:
 	_check(title_text.text == project_name, "the title screen shows the project name")
 	var controls_text := (title.get_node(^"Controls") as PixelText).text
 	_check(controls_text.contains("LEFT CLICK"), "the title names the mouse buttons")
+	var choices := title.call(&"get_choices") as MenuList
+	var lines := choices.ids()
+	_check(lines == [&"new_game", &"controls", &"quit"], "the title menu without a save")
+	_press_key(KEY_DOWN)
+	_check(choices.selected_id() == &"controls", "down moves to the next line")
+	_press_key(KEY_UP)
 	var title_music := title.get(&"music") as AudioStream
 	_check(title_music != null, "the title screen has music")
 	_check(Sound.current_music() == title_music, "the title screen plays its music")
 	_check_sounds()
 	await _check_controls_menu(title.call(&"open_controls_menu") as ControlsMenu)
 	title.queue_free()
+	# With a saved adventure, CONTINUE comes first and NEW GAME asks twice.
+	GameState.save_game()
+	title = (load(TITLE_SCENE) as PackedScene).instantiate()
+	add_child(title)
+	await _frames(2)
+	choices = title.call(&"get_choices") as MenuList
+	_check(choices.ids().front() == &"continue", "the title offers CONTINUE after a save")
+	_check(choices.selected_id() == &"continue", "CONTINUE is chosen at first")
+	title.call(&"choose", &"new_game")
+	var status := (title.get_node(^"Status") as PixelText).text
+	_check(status.contains("AGAIN"), "NEW GAME over a save asks to be picked again")
+	title.queue_free()
+	GameState.delete_save()
 	var victory := (load(VICTORY_SCENE) as PackedScene).instantiate()
 	add_child(victory)
 	await _frames(2)
@@ -161,6 +186,7 @@ func test_new_game_starts_in_the_village() -> void:
 	_check(GameState.health == 3 and GameState.max_health == 3, "the hero starts with 3 hearts")
 	_check(not GameState.has_item(Items.SWORD), "the hero starts without the sword")
 	_check(Sound.current_music() == game.room.music, "the village plays its music")
+	_check(GameState.has_save(), "entering a room saves the game")
 	await _frames(5)
 	var message := game.get_hud().current_message()
 	_check(message.contains("WELCOME"), 'the start sign shows its message (got "%s")' % message)
@@ -259,6 +285,17 @@ func test_chests_give_items() -> void:
 	await _frames(3)
 	_check(GameState.potions == 1, "with 25 coins the hero buys a potion")
 	_check(GameState.coins == 5, "the potion costs 20 coins (coins: %d)" % GameState.coins)
+	# Everything found is saved: forget it all, then CONTINUE brings it back.
+	await _stop_game()
+	GameState.new_game()
+	RoomManager.new_game()
+	_check(GameState.load_game(), "the saved game loads")
+	_check(GameState.keys == 1, "the saved game remembers the key")
+	_check(GameState.potions == 1 and GameState.coins == 5, "it remembers coins and potions")
+	_check(GameState.has_flag(&"cottage_key"), "it remembers opened chests")
+	_check(RoomManager.current_room_path == COTTAGE, "it continues in the room saved last")
+	await _start_game(RoomManager.current_room_path, RoomManager.current_entry, false)
+	_check(game.room.scene_file_path == COTTAGE, "CONTINUE starts in that room")
 
 
 func test_sword_and_mouse_aiming() -> void:
@@ -531,21 +568,56 @@ func test_spikes_hurt() -> void:
 
 func test_pause_stops_the_world() -> void:
 	await _start_game(VILLAGE, &"Start")
-	game.toggle_pause()
-	_check(get_tree().paused, "pausing pauses the game")
-	_check(game.get_hud().current_big_text() == "PAUSED", "PAUSED is shown")
-	var menu := game.open_controls_menu()
-	_check(menu != null, "the Controls menu opens while paused")
-	menu.close()
+	_press_key(KEY_ESCAPE)
 	await _frames(1)
+	var pause_menu := game.get_pause_menu()
+	_check(get_tree().paused, "Esc pauses the game")
+	_check(pause_menu != null, "the pause menu opens")
+	if pause_menu == null:
+		return
+	var choices := pause_menu.get_choices()
+	_check(choices.item_text(&"music").contains("%"), "the menu shows the music volume")
+	# Right on MUSIC turns it up (the player's own settings are put back).
+	var had_settings := FileAccess.file_exists(Sound.SAVE_PATH)
+	var settings := PackedByteArray()
+	if had_settings:
+		settings = FileAccess.get_file_as_bytes(Sound.SAVE_PATH)
+	var volume := Sound.music_volume
+	Sound.set_music_volume(0.5)
+	_press_key(KEY_DOWN)
+	_press_key(KEY_RIGHT)
+	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
+	_check(choices.item_text(&"music").contains("60%"), "the menu shows the new volume")
+	Sound.set_music_volume(volume)
+	_restore_file(Sound.SAVE_PATH, had_settings, settings)
+	# Down to CONTROLS and Enter opens the Controls menu; Esc closes it.
+	for _i: int in 3:
+		_press_key(KEY_DOWN)
+	_check(choices.selected_id() == &"controls", "down reaches CONTROLS")
+	_press_key(KEY_ENTER)
+	var controls := pause_menu.open_controls_menu()
+	_check(controls.get_parent() == pause_menu, "Enter opens the Controls menu")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(controls), "Esc closes the Controls menu")
+	_check(get_tree().paused, "the game stays paused under the Controls menu")
 	var before := game.player.position
 	Input.action_press(&"move_right")
 	await _frames(10)
 	Input.action_release(&"move_right")
 	_check(game.player.position == before, "the hero cannot move while paused")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not get_tree().paused, "Esc again continues the game")
+	_check(game.get_pause_menu() == null, "the pause menu closes")
+	# SAVE AND QUIT saves (the tests stay in this scene instead of the title).
+	GameState.delete_save()
 	game.toggle_pause()
-	_check(not get_tree().paused, "pausing again continues the game")
-	_check(game.get_hud().current_big_text() == "", "PAUSED disappears again")
+	game.get_pause_menu().get_choices().select(&"quit")
+	_press_key(KEY_ENTER)
+	await _frames(1)
+	_check(GameState.has_save(), "SAVE AND QUIT saves the game")
+	_check(not get_tree().paused, "SAVE AND QUIT leaves the pause")
 
 
 func test_game_over_restarts_the_room() -> void:
@@ -606,7 +678,7 @@ func _start_game(room_path: String, entry: StringName, new_game: bool = true) ->
 	RoomManager.current_entry = entry
 	game = GAME_SCENE.instantiate() as Game
 	game.start_new_game = false
-	game.show_victory_screen = false
+	game.change_scenes = false
 	add_child(game)
 	await _frames(2)
 
@@ -710,12 +782,17 @@ func _check_sounds() -> void:
 	_check(stored is float and is_equal_approx(stored as float, 0.3), "the music volume is saved")
 	Sound.set_music_volume(music_before)
 	Sound.set_sound_volume(sound_before)
-	if had_file:
-		var restore := FileAccess.open(Sound.SAVE_PATH, FileAccess.WRITE)
-		restore.store_buffer(saved)
-		restore.close()
-	else:
-		DirAccess.remove_absolute(Sound.SAVE_PATH)
+	_restore_file(Sound.SAVE_PATH, had_file, saved)
+
+
+# Puts a file back as it was: its old bytes, or no file when there was none.
+func _restore_file(path: String, existed: bool, contents: PackedByteArray) -> void:
+	if existed:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		file.store_buffer(contents)
+		file.close()
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
 
 
 func _key(code: Key) -> InputEventKey:

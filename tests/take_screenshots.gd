@@ -1,6 +1,6 @@
 extends Node
-## Takes pictures of the title screen, the Controls menu, every room and the
-## victory screen, to look at the game without opening it. GitHub runs it after
+## Takes pictures of the title screen, the Controls menu, every room, the
+## pause menu and the victory screen, to look at the game without opening it. GitHub runs it after
 ## every push and offers the pictures as a download called "screenshots" on the
 ## run's page.
 ##
@@ -48,7 +48,8 @@ func _take_all() -> void:
 	RoomManager.current_entry = &"Start"
 	_game = GAME_SCENE.instantiate() as Game
 	_game.start_new_game = false
-	_game.show_victory_screen = false
+	_game.change_scenes = false
+	_game.autosave = false
 	add_child(_game)
 	await _frames(30)
 	await _save("03_village_start")
@@ -73,6 +74,10 @@ func _take_all() -> void:
 	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "11_storehouse")
 	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
 	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
+	_game.toggle_pause()
+	await _frames(5)
+	await _save("15_pause_menu")
+	_game.toggle_pause()
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()

@@ -1,7 +1,11 @@
 class_name Game
 extends Node
-## Runs one adventure: loads rooms, places the hero, pauses, and handles game
-## over and victory. The rooms themselves live in src/world/.
+## Runs one adventure: loads rooms, places the hero, pauses (src/ui/menus/
+## pause_menu.tscn), saves, and handles game over and victory. The rooms
+## themselves live in src/world/.
+##
+## The adventure is saved by itself (GameState.save_game()) each time a room
+## is entered and whenever the hero finds something.
 
 ## A room finished loading and the hero is in it.
 signal room_loaded(room: Room)
@@ -9,8 +13,9 @@ signal room_loaded(room: Room)
 signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
-const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
+const PAUSE_MENU: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
 const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
+const TITLE_SCENE := "res://src/main/main.tscn"
 const VICTORY_MUSIC: AudioStream = preload("res://assets/audio/music/victory_fanfare.ogg")
 ## Seconds the screen takes to go dark (and bright again) between rooms.
 const FADE_TIME := 0.15
@@ -20,11 +25,13 @@ const GAME_OVER_TIME := 2.0
 const VICTORY_DELAY := 3.0
 
 ## Off: keep hearts, items and the current room from GameState and
-## RoomManager instead of starting a new game (used by the tests).
+## RoomManager instead of starting a new game (CONTINUE, and the tests).
 @export var start_new_game: bool = true
-## Off: stay in this scene after the final boss instead of opening the victory
-## screen (used by the tests).
-@export var show_victory_screen: bool = true
+## Off: stay in this scene after the final boss and after SAVE AND QUIT,
+## instead of opening the victory screen or the title screen (the tests).
+@export var change_scenes: bool = true
+## Off: never write the save file (the screenshot maker).
+@export var autosave: bool = true
 
 ## The room the hero is in, and the hero.
 var room: Room = null
@@ -32,7 +39,7 @@ var player: Player = null
 var _changing_room: bool = false
 var _game_over_running: bool = false
 var _victory_running: bool = false
-var _controls_menu: ControlsMenu = null
+var _pause_menu: PauseMenu = null
 
 @onready var _world: Node2D = $World
 @onready var _hud: Hud = $Hud
@@ -46,35 +53,48 @@ func _ready() -> void:
 	if start_new_game:
 		GameState.new_game()
 		RoomManager.new_game()
+	# Connected after new_game(): starting over is not something to save.
+	GameState.item_obtained.connect(_on_progress.unbind(1))
+	GameState.counters_changed.connect(_on_progress)
 	load_room(RoomManager.current_room_path, RoomManager.current_entry)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _controls_menu != null:
-		return
-	if event.is_action_pressed(&"pause") and not _changing_room:
+	if event.is_action_pressed(&"pause") and not get_tree().paused and not is_busy():
 		toggle_pause()
-	elif get_tree().paused and Controls.opens_menu(event):
-		open_controls_menu()
 
 
+## Opens the pause menu and stops the world, or closes it and goes on.
 func toggle_pause() -> void:
 	var tree := get_tree()
 	tree.paused = not tree.paused
 	Sound.play(&"pause", 0.0)
 	if tree.paused:
-		_show_pause_text()
+		_pause_menu = PAUSE_MENU.instantiate() as PauseMenu
+		_pause_menu.resumed.connect(_on_pause_menu_resumed)
+		_pause_menu.quit_requested.connect(save_and_quit)
+		add_child(_pause_menu)
 	else:
-		_hud.hide_big_text()
+		if _pause_menu != null:
+			_pause_menu.queue_free()
+			_pause_menu = null
+		_hud.refresh_key_labels()
 
 
-## Opens the Controls menu (while the game is paused).
-func open_controls_menu() -> ControlsMenu:
-	if _controls_menu == null:
-		_controls_menu = CONTROLS_MENU.instantiate() as ControlsMenu
-		_controls_menu.closed.connect(_on_controls_menu_closed)
-		add_child(_controls_menu)
-	return _controls_menu
+## The pause menu while the game is paused, or null.
+func get_pause_menu() -> PauseMenu:
+	return _pause_menu
+
+
+## Saves, then goes back to the title screen.
+func save_and_quit() -> void:
+	_save()
+	if _pause_menu != null:
+		_pause_menu.queue_free()
+		_pause_menu = null
+	get_tree().paused = false
+	if change_scenes:
+		get_tree().change_scene_to_file(TITLE_SCENE)
 
 
 ## Replaces the current room at once. Most code should call
@@ -105,6 +125,7 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	_hud.show_room_name(room.display_name)
 	if room.music != null:
 		Sound.play_music(room.music)
+	_save()
 	room_loaded.emit(room)
 
 
@@ -117,16 +138,21 @@ func is_busy() -> bool:
 	return _changing_room or _game_over_running or _victory_running
 
 
-func _show_pause_text() -> void:
-	var resume := Controls.describe(&"pause", 1)
-	_hud.show_big_text("PAUSED", "C: CONTROLS   %s: RESUME" % resume)
+func _save() -> void:
+	# Never in the middle of a game over: the hearts are empty then.
+	if autosave and GameState.health > 0:
+		GameState.save_game()
 
 
-func _on_controls_menu_closed() -> void:
-	_controls_menu = null
-	_hud.refresh_key_labels()
+func _on_progress() -> void:
+	if room != null and not _changing_room:
+		_save()
+
+
+func _on_pause_menu_resumed() -> void:
+	_pause_menu = null
 	if get_tree().paused:
-		_show_pause_text()
+		toggle_pause()
 
 
 func _on_room_change_requested(room_path: String, entry_name: StringName) -> void:
@@ -166,11 +192,12 @@ func _on_boss_defeated(_boss_id: StringName) -> void:
 	_victory_running = true
 	Sound.play(&"boss_roar", 0.0)
 	Sound.play_music(VICTORY_MUSIC, false)
+	_save()
 	await get_tree().create_timer(VICTORY_DELAY).timeout
 	await _hud.fade(1.0, 0.5).finished
 	_victory_running = false
 	victory_reached.emit()
-	if show_victory_screen:
+	if change_scenes:
 		get_tree().change_scene_to_file(VICTORY_SCENE)
 
 
