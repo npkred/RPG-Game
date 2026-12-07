@@ -415,6 +415,7 @@ func test_sword_and_mouse_aiming() -> void:
 	_check(tiles.get_cell_atlas_coords(beside) == Room.CUT_PLANT_TILE, "a spin cuts a bush")
 	await _check_alien_guard()
 	await _check_alien_drone()
+	await _check_alien_hopper(Vector2(-120, 0))
 	await _check_pot()
 
 
@@ -696,6 +697,10 @@ func test_cave_has_gravity_and_jumping() -> void:
 	var back := await _wait_until(func() -> bool: return game.player.is_on_floor(), 120)
 	_check(back, "the hero lands again after a jump")
 	await _check_cave_spider(Vector2(game.player.position.x, 32))
+	# On the open cave floor, far from the doorway.
+	game.player.position = Vector2(20 * T + 16, 20 * T)
+	await _wait_until(func() -> bool: return game.player.is_on_floor(), 60)
+	await _check_alien_hopper(Vector2(100, 0))
 
 
 func test_planks_can_be_jumped_through() -> void:

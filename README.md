@@ -120,7 +120,8 @@ there so far:
    the locked right house, the **Old Storehouse**, where a heart container, a
    potion and five bombs wait. Walk into the old well by the road (Pip has
    heard something in it) to climb down its rope into **the Old Well** (side
-   view, optional): a tall cistern with bats, a spider and two aliens.
+   view, optional): a tall cistern with bats, a spider, an alien and a
+   hopper.
    Springboards throw you high into the air, about five tiles; hold the jump
    button as you land on one and it throws you higher still. That is the
    only way up to the highest plank, where a chest holds the **big bomb
@@ -187,7 +188,9 @@ there so far:
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
    jump up through wooden planks), avoid the bats, the spiders that drop on
    their threads when you walk under them (one hangs right over the chest),
-   the grey metal spikes on
+   the alien hopper (a squat purple alien that crouches low, then leaps at
+   you: strike it while it sits after landing; hoppers live in every cave
+   and one hops about the Sunny Shore), the grey metal spikes on
    the brick shelf and the lava pit in the floor (the pool of water is safe).
    The chest at the bottom right, under the brick shelf, holds the
    bow (drop through the gap at the shelf's right end). Climb back up the

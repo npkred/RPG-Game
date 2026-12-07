@@ -664,6 +664,20 @@ def spring():
     return out
 
 
+def hop():
+    # An alien hopper leaps: a soft wet push off the ground, then a rubbery
+    # "bwop" that slides up in pitch.
+    n = n_of(0.2)
+    t = times(n, SR)
+    f = 180.0 + 420.0 * (t / 0.2) ** 0.7
+    phase = 2.0 * np.pi * np.cumsum(f) / SR
+    bwop = (np.sin(phase) + 0.25 * np.sin(3.0 * phase)) * np.exp(-t / 0.07)
+    out = bwop * attack_ramp(n, SR, 0.004)
+    squish = filtered_noise(n_of(0.05), SR, RNG, 200, 1400) * exp_decay(n_of(0.05), SR, 0.012)
+    place(out, squish * 0.5, 0)
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -720,6 +734,7 @@ SOUNDS = {
     "ui/fanfare": fanfare,
     "objects/target_hit": target_hit,
     "objects/spring": spring,
+    "enemies/hop": hop,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -754,6 +769,7 @@ LEVEL = {
     "ui/fanfare": 0.7,
     "objects/target_hit": 0.7,
     "objects/spring": 0.65,
+    "enemies/hop": 0.5,
 }
 
 

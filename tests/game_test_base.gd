@@ -10,6 +10,7 @@ const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard
 const DRONE_SCENE: PackedScene = preload("res://src/entities/enemies/alien_drone.tscn")
 const POT_SCENE: PackedScene = preload("res://src/entities/objects/pot.tscn")
 const SPIDER_SCENE: PackedScene = preload("res://src/entities/enemies/cave_spider.tscn")
+const HOPPER_SCENE: PackedScene = preload("res://src/entities/enemies/alien_hopper.tscn")
 const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
@@ -237,6 +238,49 @@ func _check_cave_spider(anchor: Vector2) -> void:
 	_check(back, "the spider climbs back up its thread")
 	spider.queue_free()
 	await _frames(1)
+
+
+# An alien hopper crouches once the hero is near, then leaps at them (high
+# into the air in a side-view room) and sits after landing. A hit while it
+# crouches spoils the leap, and two hits beat it. Needs a running game;
+# offset: where it starts, from the hero.
+func _check_alien_hopper(offset: Vector2) -> void:
+	var hopper := HOPPER_SCENE.instantiate() as AlienHopper
+	hopper.heart_drop_chance = 0.0
+	hopper.coin_drop_chance = 0.0
+	hopper.contact_damage = 0
+	hopper.position = game.player.position + offset
+	game.room.add_actor(hopper)
+	var crouched := await _wait_until(
+		func() -> bool: return hopper.state == AlienHopper.State.CROUCH, 120
+	)
+	_check(crouched, "a hopper crouches when the hero is near")
+	var start := hopper.global_position
+	var highest: Array[float] = [start.y]
+	var leapt := await _wait_until(
+		func() -> bool: return hopper.state == AlienHopper.State.LEAP, 60
+	)
+	var landed := await _wait_until(
+		func() -> bool:
+			highest[0] = minf(highest[0], hopper.global_position.y)
+			return hopper.state == AlienHopper.State.REST,
+		120
+	)
+	var hero := game.player.global_position
+	var closer := absf(hopper.global_position.x - hero.x) < absf(start.x - hero.x)
+	_check(leapt and landed and closer, "then it leaps at the hero and lands")
+	if hopper.side_view:
+		var rise := start.y - highest[0]
+		_check(rise > 40.0, "in a side-view room it leaps high (%.0f px)" % rise)
+	var again := await _wait_until(
+		func() -> bool: return hopper.state == AlienHopper.State.CROUCH, 200
+	)
+	hopper.take_hit(1, hero, &"sword")
+	_check(again and hopper.state == AlienHopper.State.REST, "a hit spoils its leap")
+	await _frames(10)
+	hopper.take_hit(1, hero, &"sword")
+	await _frames(2)
+	_check(not is_instance_valid(hopper), "two hits beat a hopper")
 
 
 # Walks right for a number of frames and returns how far the hero got.
