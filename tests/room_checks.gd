@@ -65,6 +65,10 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		var what := "%s: energy gate %s" % [path, gate.name]
 		_check(gate.gate_id != &"", what + " has a Gate Id")
 		_check(not gate.opened_by.is_empty(), what + " is opened by something")
+	var enemy := node as Enemy
+	if enemy != null:
+		var spot := enemy.position + Vector2(0, -3)
+		_check(not is_solid(tiles, spot), "%s: enemy %s is inside a wall" % [path, enemy.name])
 	var piece := node as HeartPiece
 	if piece != null:
 		var what := "%s: heart piece %s" % [path, piece.name]

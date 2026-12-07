@@ -5,6 +5,7 @@ extends Node
 ## longer checks. run_tests.gd extends this script.
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
+const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
 ## Device number of the keyboard, for made-up key presses.
@@ -55,6 +56,36 @@ func _wait_until(condition: Callable, max_frames: int = TIMEOUT_FRAMES) -> bool:
 func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_failures.append(what)
+
+
+# The alien guard: its shield stops hits from the front but not from behind
+# or from a bomb, and it turns to face the hero, slowly. Needs a running game.
+func _check_alien_guard() -> void:
+	var guard := GUARD_SCENE.instantiate() as AlienGuard
+	guard.heart_drop_chance = 0.0
+	guard.coin_drop_chance = 0.0
+	guard.max_health = 5
+	guard.position = game.player.position + Vector2(90, 0)
+	game.room.add_actor(guard)
+	guard.set_physics_process(false)
+	guard.facing = Vector2.LEFT
+	await _frames(1)
+	var hero := game.player.global_position
+	guard.take_hit(1, hero, &"sword")
+	_check(guard.health == 5 and guard.blocked_hits == 1, "the guard's shield stops a hit")
+	guard.take_hit(1, guard.global_position + Vector2(60, 0), &"sword")
+	_check(guard.health == 4, "a hit from behind gets past the guard's shield")
+	guard.take_hit(1, hero, &"bomb")
+	_check(guard.health == 3, "a bomb blast goes round the guard's shield")
+	guard.facing = Vector2.RIGHT
+	guard.set_physics_process(true)
+	# 30 frames: the knockback from the last hit first, then turning.
+	await _frames(30)
+	var turned := guard.facing.angle_to(Vector2.LEFT)
+	_check(absf(turned) < PI - 0.1, "the guard turns towards the hero")
+	_check(absf(turned) > PI / 2.0, "the guard turns slowly (%.2f)" % turned)
+	guard.queue_free()
+	await _frames(1)
 
 
 # Changes buttons in the Controls menu, the way a player would, then puts

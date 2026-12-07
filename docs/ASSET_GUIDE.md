@@ -379,6 +379,7 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/hud/hud_bomb.png` (7 x 7), `ui/icons/icon_bombs.png` (10 x 10) | the same script | the bomb counter, and bombs on a shop table or above a chest |
 | `sprites/bosses/overmind.png` (2 frames of 128 x 128: eye shut, eye open) | drawn for the game by `raw_assets/sprites/make_act2_art.py` | the final boss. Its shield, the portal and the energy gate are drawn by their scripts, not pictures |
 | `sprites/enemies/alien_sentry.png` (2 frames of 32 x 40: watching, about to fire) | the same script | the alien sentry, a gun turret on the mothership |
+| `sprites/enemies/alien_guard.png` (2 frames of 54 x 64: two steps of its walk) | drawn for the game by `raw_assets/sprites/make_guard_art.py` | the alien guard. Its energy shield is drawn by `alien_guard.gd`, not a picture |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
 

@@ -7,7 +7,7 @@ and written in GDScript.
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
 game: seven areas, two houses and a secret cave to explore, two items to find,
-five kinds of enemies and two bosses, from the village all the way to the
+six kinds of enemies and two bosses, from the village all the way to the
 alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
@@ -103,7 +103,7 @@ there so far:
    potion and five bombs wait. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
    sandy beach and a shallow sea you can wade in, the place where something
-   alien crashed, two chests (coins and a potion) and Old Nell, who saw it
+   alien crashed (an alien guard keeps watch over the wreck), two chests (coins and a potion) and Old Nell, who saw it
    land. A cracked part of the cliff, east of the stairs, can be blown open
    with a bomb: behind it is the **Sea Grotto** (side view), a secret cave
    with a chest of coins on a high ledge and a heart container sealed behind
@@ -131,8 +131,12 @@ there so far:
    north-east (arrows, from the walkway). Cracked bricks in the north-west
    hide a heart container. Alien sentries guard the hall: they never move,
    and their lens glows red just before they fire a burst of orbs. Three
-   hits break one; a wall keeps you out of their sight. The portal at the
-   bottom leads back to the lair.
+   hits break one; a wall keeps you out of their sight. Two alien guards
+   stand in front of the gate. Their energy shield stops sword hits and
+   arrows from the front, and they keep turning to face you, but slowly:
+   dash around one and strike it from the side or from behind, or use a
+   bomb (a blast goes round the shield). Close up, a guard bashes forward
+   with its shield. The portal at the bottom leads back to the lair.
 7. **The Core** (top-down). The Overmind, the mind behind the invasion, sits
    in a glass dome behind a shield, firing rings and volleys of orbs and
    calling up wisps. Every few seconds it tires: the shield drops and its
