@@ -17,6 +17,9 @@ extends StaticBody2D
 ## What the messages call it, and what they say when it is hit.
 @export var label: String = "ENERGY GATE"
 @export_multiline var hint: String = "NOTHING GETS THROUGH THE GATE.\nWHAT POWERS IT?"
+## Off: it shuts down without a message of its own (when something else
+## already says why, such as a boss falling).
+@export var announce: bool = true
 
 var _age: float = 0.0
 var _done: int = 0
@@ -73,7 +76,8 @@ func open() -> void:
 	_shape.set_deferred(&"disabled", true)
 	Sound.play(&"door_unlock", 0.0)
 	Sound.play(&"secret", 0.0)
-	GameState.show_message("THE %s SHUTS DOWN!" % label)
+	if announce:
+		GameState.show_message("THE %s SHUTS DOWN!" % label)
 	var tween := create_tween()
 	tween.tween_property(self, ^"modulate:a", 0.0, 0.8)
 	tween.tween_callback(queue_free)

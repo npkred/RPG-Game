@@ -26,6 +26,7 @@ const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 const SHRINE := "res://src/world/overworld/shrine_top.tscn"
 const WOODS := "res://src/world/overworld/woods_top.tscn"
 const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
+const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	VILLAGE,
@@ -41,6 +42,7 @@ const ROOMS := [
 	SHRINE,
 	WOODS,
 	HOLLOW,
+	MINE,
 ]
 const ACTIONS := [
 	&"move_left",
@@ -513,7 +515,9 @@ func test_exits_and_doors_lead_to_other_rooms() -> void:
 	await _stop_game()
 	await _check_woods(VILLAGE, WOODS)
 	await _stop_game()
-	await _check_hollow(WOODS, HOLLOW)
+	await _check_hollow(WOODS, HOLLOW, MINE)
+	await _stop_game()
+	await _check_mine(MINE)
 
 
 func test_messages_stay_in_their_room() -> void:

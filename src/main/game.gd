@@ -38,7 +38,7 @@ const BOSS_MESSAGES: Dictionary[StringName, String] = {
 		"THE BRUTE FALLS... AND A PORTAL\nTEARS OPEN! WHATEVER SENT THE\n"
 		+ "INVADERS WAITS ON THE OTHER SIDE."
 	),
-	&"burrower_queen": "THE BURROWER QUEEN FALLS!\nHER BROOD WILL TROUBLE THE\nWOODS NO MORE.",
+	&"burrower_queen": "THE BURROWER QUEEN FALLS!\nHER SEAL ON THE OLD MINE\nCRUMBLES AWAY.",
 }
 
 ## Off: keep hearts, items and the current room from GameState and

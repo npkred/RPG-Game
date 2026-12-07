@@ -128,7 +128,11 @@ there so far:
    the **Burrower Queen** nests: a mini-boss that tunnels like her brood but
    stays up longer, spits fans of globs and, every other time she comes up,
    calls small burrowers out of the ground. Hits do not send her down (only
-   a flurry of them). She leaves a heart container behind.
+   a flurry of them). She leaves a heart container behind, and her alien
+   seal on the tunnel east of the Hollow breaks: it leads to **the Old
+   Mine** (side view, optional), where lifts ride over lava and up a shaft
+   and rotten planks break under you if you stand still. Two pieces of heart
+   wait there, with a chest of bombs and a chest of coins.
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
@@ -174,9 +178,10 @@ there so far:
    found (the three cracked walls that hide places, and the shrine's seal),
    and shows how long you played and how many foes you defeated.
 
-**Pieces of heart:** four are hidden around the kingdom (the villagers drop
-hints). Each one fills a quarter of an empty heart after your last heart in
-the HUD; the fourth gives you one more heart for good.
+**Pieces of heart:** eight are hidden around the kingdom (the villagers drop
+hints, and thickets can be cut open). Each one fills a quarter of an empty
+heart after your last heart in the HUD; every fourth gives you one more heart
+for good.
 
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts
@@ -207,6 +212,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
+| Lifts and rotten planks (side-view rooms) | `src/entities/objects/moving_platform.tscn` (select a MovingPlatform in its room: **Travel**, Trip Time, Wait Time) and `crumbling_platform.tscn` (Shake Time, Return Time). See "Lifts and rotten planks" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The Burrower Queen (health, speed, how long she stays up, how many burrowers she calls) | `src/entities/bosses/burrower_queen.tscn`: the values are in the Inspector. What the screen says when a boss falls: `BOSS_MESSAGES` in `src/main/game.gd` |
 | Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |

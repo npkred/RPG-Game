@@ -26,6 +26,7 @@ const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 const SHRINE := "res://src/world/overworld/shrine_top.tscn"
 const WOODS := "res://src/world/overworld/woods_top.tscn"
 const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
+const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -98,6 +99,8 @@ func _take_all() -> void:
 	await _save("41d_burrower")
 	# The hollow, and the Burrower Queen out of the ground, spitting a fan.
 	await _show_room(HOLLOW, &"South", Vector2(384, 400), "42_hollow")
+	await _show_room(HOLLOW, &"South", Vector2(18 * 32, 7 * 32), "42c_hollow_seal")
+	await _show_room(HOLLOW, &"South", Vector2(384, 400), "")
 	var queen := _game.room.get_node(^"Actors/BurrowerQueen") as BurrowerQueen
 	queen.position = _game.player.position + Vector2(130, -10)
 	queen.surface()
@@ -108,6 +111,18 @@ func _take_all() -> void:
 	for _i: int in 8:
 		await get_tree().physics_frame
 	await _save("42b_burrower_queen")
+	# The old mine: the lift over the lava, the ledge up the shaft, and rotten
+	# planks breaking behind the hero.
+	await _show_room(MINE, &"West", Vector2(9 * 32, 16 * 32), "44_mine")
+	await _show_room(MINE, &"West", Vector2(29 * 32 + 8, 6 * 32), "44b_mine_ledge")
+	await _show_room(MINE, &"West", Vector2(27 * 32 + 16, 14 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	# Off the first plank just as it breaks, before falling into the lava.
+	await get_tree().create_timer(0.5).timeout
+	_game.player.position = Vector2(30 * 32 + 16, 14 * 32)
+	await get_tree().create_timer(0.32).timeout
+	await _save("44c_mine_planks")
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
 	# Under the brick shelf: the spider over the bow chest drops on the hero.

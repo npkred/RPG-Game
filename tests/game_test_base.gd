@@ -185,8 +185,9 @@ func _check_woods(village_path: String, woods_path: String) -> void:
 # The hollow north of the woods: the Burrower Queen cannot be hit and does not
 # hurt while buried, comes up near the hero, spits a fan of globs, is not sent
 # down by a hit, calls small burrowers on her next visit, takes her brood with
-# her when she falls and leaves a heart container. She stays beaten.
-func _check_hollow(woods_path: String, hollow_path: String) -> void:
+# her when she falls and leaves a heart container. She stays beaten, and her
+# seal on the tunnel east to the old mine is gone with her.
+func _check_hollow(woods_path: String, hollow_path: String, mine_path: String) -> void:
 	await _start_game(woods_path, &"North")
 	Input.action_press(&"move_up")
 	var arrived := await _wait_until(
@@ -202,6 +203,7 @@ func _check_hollow(woods_path: String, hollow_path: String) -> void:
 	if queen == null:
 		return
 	await _frames(2)
+	_check(_find_actor("EnergyGate") != null, "an alien seal closes the tunnel to the mine")
 	var boss_bar := game.get_hud().get_node(^"BossBar") as BossBar
 	_check(boss_bar.boss_shown() == "BURROWER QUEEN", "the queen has a boss bar")
 	queen.take_hit(5, queen.global_position + Vector2(10, 0), &"sword")
@@ -237,6 +239,62 @@ func _check_hollow(woods_path: String, hollow_path: String) -> void:
 	await _start_game(hollow_path, &"South", false)
 	await _frames(2)
 	_check(_find_actor("BurrowerQueen") == null, "a beaten queen does not come back")
+	_check(GameState.has_flag(&"hollow_seal"), "the seal breaks when the queen falls")
+	_check(_find_actor("EnergyGate") == null, "the broken seal stays gone")
+	game.player.global_position = Vector2(20 * 32, 8 * 32 + 8)
+	Input.action_press(&"move_right")
+	var in_mine := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == mine_path and not game.is_busy(), 200
+	)
+	Input.action_release(&"move_right")
+	_check(in_mine, "the tunnel east of the hollow leads to the old mine")
+
+
+# The old mine: the hero rides a lift over the lava and another up the shaft,
+# and a rotten plank shakes under the hero, breaks, and is back later.
+func _check_mine(mine_path: String) -> void:
+	await _start_game(mine_path, &"West")
+	_lots_of_hearts()
+	_remove_enemies()
+	var lifts: Array[MovingPlatform] = []
+	var planks: Array[CrumblingPlatform] = []
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is MovingPlatform:
+			lifts.append(node as MovingPlatform)
+		elif node is CrumblingPlatform:
+			planks.append(node as CrumblingPlatform)
+	_check(lifts.size() == 2 and planks.size() == 15, "the mine has two lifts and rotten planks")
+	if lifts.size() != 2 or planks.is_empty():
+		return
+	var lift := lifts[0]
+	var start := lift.global_position
+	game.player.global_position = start + Vector2(0, -2)
+	await _frames(150)
+	var moved := lift.global_position.x - start.x
+	var on_lift := absf(game.player.global_position.x - lift.global_position.x) < 30.0
+	_check(moved > 64.0 and on_lift, "the hero rides the lift over the lava (%.0f px)" % moved)
+	_check(GameState.health == GameState.max_health, "the lift keeps the hero out of the lava")
+	var shaft := lifts[1]
+	game.player.global_position = shaft.global_position + Vector2(0, -2)
+	var top := await _wait_until(func() -> bool: return shaft.progress() >= 1.0, 400)
+	await _frames(2)
+	var y := game.player.global_position.y
+	_check(top and y < 7 * 32, "the shaft lift carries the hero up to the ledge (y %.0f)" % y)
+	var plank := planks[planks.size() - 4]
+	game.player.global_position = plank.global_position + Vector2(0, -2)
+	var broke := await _wait_until(
+		func() -> bool: return plank.state == CrumblingPlatform.State.GONE, 120
+	)
+	_check(broke, "a rotten plank breaks under the hero")
+	var fell := await _wait_until(
+		func() -> bool: return game.player.global_position.y > plank.global_position.y + 40.0, 90
+	)
+	_check(fell, "the hero falls through the broken plank")
+	game.player.global_position = Vector2(37 * 32, 16 * 32)
+	var back := await _wait_until(
+		func() -> bool: return plank.state == CrumblingPlatform.State.SOLID, 300
+	)
+	_check(back, "a broken plank comes back after a while")
 
 
 # The shield: sold once in the cottage for 40 coins. It stops a shot flying at

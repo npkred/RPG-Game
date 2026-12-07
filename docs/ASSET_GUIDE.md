@@ -387,6 +387,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/cave_spider.png` (2 frames of 32 x 28: two poses of its legs) | drawn for the game by `raw_assets/sprites/make_spider_art.py` | the cave spider. Its thread is drawn by `cave_spider.gd`; the top middle of the picture is where the thread is tied. Place a spider exactly at the underside of the tile it hangs from |
 | `sprites/objects/forest_oak.png` (80 x 112), `forest_pine.png` (64 x 112) | drawn for the game by `raw_assets/sprites/make_woods_art.py` | the trees of the Whispering Woods (`src/entities/objects/forest_tree.tscn`; its Picture picks one) |
 | `sprites/enemies/alien_burrower.png` (4 frames of 52 x 60: a dirt mound, the head poking out, up, spitting) | the same script | the alien burrower |
+| `sprites/objects/mine_lift.png` (64 x 16), `crumbling_plank.png` (32 x 16) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | the lift and the rotten plank of the Old Mine; the top edge is where the hero stands |
 | `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
 | `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the cottage shop table, and in the HUD (left of the sword slot) once bought |
@@ -494,6 +495,18 @@ Rules that keep rooms working:
   `data/world/journal.json` (section 18).
 - In side-view rooms, put enemies and chests on top of a floor tile.
 
+**Lifts and rotten planks** (side-view rooms, under `Actors`). A **lift**
+(`src/entities/objects/moving_platform.tscn`) rides between where it is
+placed and that spot plus **Travel** (in pixels: `(192, 0)` is six tiles to
+the right, `(0, -320)` ten tiles up), taking **Trip Time** seconds each way
+and waiting **Wait Time** seconds at each end; **Start Offset** (0 to 1)
+sets lifts next to each other apart. In the editor a yellow line shows where
+it goes. Its position is the middle of its top edge, 64 pixels wide; the hero
+rides it and can jump up through it from below. A **rotten plank**
+(`crumbling_platform.tscn`, 32 pixels wide, position at the middle of its
+top edge) holds the hero for **Shake Time** seconds, then breaks and is back
+**Return Time** seconds later. The Old Mine uses both.
+
 **Clearing a room.** Give a room's top node a **Clear Flag** (for example
 `woods_cleared`) and the game sets that flag once every enemy in the room has
 been beaten in one visit; **Clear Message** is shown then. Use the flag for a
@@ -538,7 +551,7 @@ name.
 |---|---|
 | `village_theme.ogg` | Title screen, Meadow Village |
 | `fields_theme.ogg` | Corrupted Fields |
-| `cave_theme.ogg` | Crystal Cave, Sea Grotto |
+| `cave_theme.ogg` | Crystal Cave, Sea Grotto, the Old Mine |
 | `boss_theme.ogg` | Alien Lair, the Hollow |
 | `mothership_theme.ogg` | Alien Mothership |
 | `final_boss_theme.ogg` | The Core (the final boss) |
@@ -678,7 +691,10 @@ bottom middle. On the mothership the gate waits for `ship_crystal_west` and
 `ship_crystal_east`, the two power crystals. **Color** changes the field,
 **Label** is what the messages call it ("THE ENERGY GATE FLICKERS") and
 **Hint** is what the hero is told when hitting it; the old seal in the
-Forgotten Shrine is a gold gate with the label `OLD SEAL`.
+Forgotten Shrine is a gold gate with the label `OLD SEAL`. Turn **Announce**
+off for a gate that should open without a message of its own: the purple
+`ALIEN SEAL` in the Hollow waits for `burrower_queen`, and the queen's fall
+already says the seal breaks.
 
 **The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and
