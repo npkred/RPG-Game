@@ -112,7 +112,8 @@ there so far:
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals
    block the road east; a sword cannot break them. The cave in the north wall
-   is the way forward.
+   is the way forward. Farmer Bram's goat Bessie is hiding somewhere here:
+   find her and he pays you 50 coins.
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
    jump up through wooden planks), avoid the bats, the grey metal spikes on
    the brick shelf and the lava pit in the floor (the pool of water is safe).

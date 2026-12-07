@@ -428,7 +428,7 @@ by pressing the same buttons a player would, and checks the result:
 | one sword hit defeats a weak enemy and it is counted as a foe defeated; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts; a swing cuts tall grass in front of the hero and a spin cuts a bush beside him |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
-| talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |
+| talking to a villager opens the dialogue box and pauses the world; the villager says something new after the sword is found; talking to Bessie the goat sends her home and Farmer Bram pays 50 coins, once; every villager has a picture and words and stands clear of walls; every cracked wall has a Wall Id and a picture |
 | lava hurts in top-down and side-view rooms, metal spikes hurt |
 | the hero can wade into water, and water never hurts |
 | a sword cannot break the crystals, arrows can; the bomb button sets a bomb down, its blast breaks the cracked beach cliff and hurts a hero standing too close, and the opening leads into the Sea Grotto |

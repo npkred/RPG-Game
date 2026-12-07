@@ -81,6 +81,7 @@ func _take_all() -> void:
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)
 	await _show_room(FIELDS, &"West", Vector2(1000, 380), "06_fields_crystals")
+	await _show_room(FIELDS, &"West", Vector2(190, 590), "36_lost_goat")
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
 	await _show_map("08b_map_early")

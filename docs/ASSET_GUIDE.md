@@ -544,7 +544,8 @@ A villager is the scene `src/entities/npcs/villager.tscn` placed in a room
 (under its Actors node). Their pictures are in `assets/sprites/npcs/`: two
 48 x 80 pictures side by side (the second one breathing in), the feet at the
 bottom middle. The base game's villagers were drawn by
-`raw_assets/sprites/make_villagers.py`.
+`raw_assets/sprites/make_villagers.py`, Bessie the goat by
+`raw_assets/sprites/make_goat.py`.
 
 | Picture | Who |
 |---|---|
@@ -554,6 +555,7 @@ bottom middle. The base game's villagers were drawn by
 | `baker.png` | Baker Mira (village) |
 | `child.png` | Pip (village) |
 | `fisher.png` | Old Nell (Sunny Shore) |
+| `goat.png` | Bessie, Farmer Bram's goat (Corrupted Fields, then back on the farm) |
 
 **Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
 FileSystem dock onto the Actors node, move it where they should stand (the
@@ -570,6 +572,21 @@ node's position is their feet) and fill in the Inspector:
   done (`horned_brute`, `village_storehouse_door` ...), the villager says
   Later Talk instead of Talk.
 - **Last If** and **Last Talk:** the same, and they win over Later Talk.
+
+**Small quests** use the **Quest** group in the Inspector. Bessie the goat is
+the example: Farmer Bram asks you to find her; talking to her in the fields
+sets a flag, she leaves, appears on the farm, and the farmer pays you.
+
+- **Sets Flag:** talking to this villager sets this flag (`goat_found`).
+  Other villagers can then use it in Later If, Last If, Shown If ...
+- **Shown If:** the villager is only in the room once this has happened
+  (Bessie on the farm). **Hidden If:** the villager leaves in a puff once this
+  has happened, after the conversation ends (Bessie in the fields).
+- **Gift If, Gift Item, Gift Amount, Gift Id:** once Gift If has happened,
+  the next conversation hands over the gift (an item id such as `coins` or
+  `potion`, and how many), only once. Gift Id is the name the game remembers
+  that by, so no chest or other gift may use it. The gift comes without a
+  message of its own: say what it is in the lines the villager speaks then.
 
 The game tests check that every villager has a picture, has something to say
 and does not stand inside a wall.

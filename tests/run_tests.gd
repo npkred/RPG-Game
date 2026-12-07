@@ -525,6 +525,31 @@ func test_messages_stay_in_their_room() -> void:
 	_check(not get_tree().paused, "the world goes on after talking")
 	GameState.give_item(Items.SWORD, 1, false)
 	_check(elder.current_lines() == elder.later_talk, "the elder says more after the sword")
+	# A small quest: talking to Bessie the goat in the fields sends her home,
+	# and the farmer pays 50 coins for it, once.
+	game.load_room(FIELDS, &"West")
+	await _frames(2)
+	_remove_enemies()
+	var goat := _find_actor("Bessie") as Villager
+	_check(goat != null, "Bessie the goat waits in the fields")
+	if goat == null:
+		return
+	var goat_id := goat.get_instance_id()
+	goat.start_talking()
+	_check(GameState.has_flag(&"goat_found"), "talking to Bessie sends her home")
+	await _close_dialogue()
+	_check(not is_instance_id_valid(goat_id), "Bessie leaves the fields after the talk")
+	game.load_room(VILLAGE, &"Start")
+	await _frames(2)
+	_check(_find_actor("BessieHome") != null, "Bessie is back on the farm")
+	var farmer := _find_actor("FarmerBram") as Villager
+	var coins := GameState.coins
+	farmer.start_talking()
+	_check(GameState.coins == coins + 50, "the farmer pays 50 coins for finding Bessie")
+	await _close_dialogue()
+	farmer.start_talking()
+	await _close_dialogue()
+	_check(GameState.coins == coins + 50, "the farmer pays only once")
 
 
 func test_message_box_never_hides_the_hero() -> void:

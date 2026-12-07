@@ -10,11 +10,18 @@ extends StaticBody2D
 ## are item ids from src/core/items.gd (sword, bow ...) or the ids of chests,
 ## doors and bosses (horned_brute ...).
 ## Write {attack}, {jump}, {move} ... to name the player's buttons.
+##
+## Small quests use the Quest settings: talking to someone can set a flag
+## (Sets Flag), a villager can appear or leave once something has happened
+## (Shown If, Hidden If), and a villager can hand over a gift once (Gift If,
+## Gift Item, Gift Amount, Gift Id). Say what the gift is in the lines the
+## villager speaks then: it comes without a message of its own.
 
 ## How close (pixels, feet to feet) the hero must be to talk.
 const TALK_RANGE := 46.0
 ## Seconds per picture of the breathing animation.
 const BREATH_TIME := 0.7
+const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 
 ## Shown above the text in the dialogue box.
 @export var speaker_name: String = "VILLAGER"
@@ -29,6 +36,20 @@ const BREATH_TIME := 0.7
 @export var later_talk: PackedStringArray = PackedStringArray()
 @export var last_if: StringName = &""
 @export var last_talk: PackedStringArray = PackedStringArray()
+@export_group("Quest")
+## Talking to this villager sets this flag (for example &"goat_found").
+@export var sets_flag: StringName = &""
+## Only here once this has happened (an item id or a flag). Empty: always.
+@export var shown_if: StringName = &""
+## Leaves (in a puff) once this has happened, after the conversation ends.
+@export var hidden_if: StringName = &""
+## The gift is handed over in the first conversation after this happened.
+@export var gift_if: StringName = &""
+## An item id from src/core/items.gd (coins, potion ...) and how many.
+@export var gift_item: StringName = &""
+@export var gift_amount: int = 1
+## The name GameState remembers the gift by. No chest or other gift may use it.
+@export var gift_id: StringName = &""
 
 var _age: float = 0.0
 var _talk_cooldown: float = 0.0
@@ -38,6 +59,12 @@ var _talk_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	if shown_if != &"" and not _has_happened(shown_if):
+		queue_free()
+		return
+	if hidden_if != &"" and _has_happened(hidden_if):
+		queue_free()
+		return
 	add_to_group(&"villagers")
 	if picture != null:
 		_sprite.texture = picture
@@ -47,6 +74,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Runs only while the game goes on, so this waits for the end of the talk.
+	if hidden_if != &"" and _has_happened(hidden_if):
+		_leave()
+		return
 	_age += delta
 	_talk_cooldown = maxf(_talk_cooldown - delta, 0.0)
 	_sprite.frame = int(_age / BREATH_TIME) % 2
@@ -80,6 +111,13 @@ func start_talking() -> void:
 	for line: String in current_lines():
 		lines.append(Controls.fill_in(line))
 	GameState.start_dialogue(speaker_name, lines)
+	if sets_flag != &"":
+		GameState.set_flag(sets_flag)
+	var gift_ready := gift_if != &"" and _has_happened(gift_if)
+	if gift_ready and gift_item != &"" and gift_id != &"" and not GameState.has_flag(gift_id):
+		GameState.set_flag(gift_id)
+		GameState.give_item(gift_item, gift_amount, false)
+		Sound.play(&"item_get", 0.0)
 
 
 ## The villager next to the hero, or null when there is none.
@@ -95,6 +133,13 @@ static func next_to(hero: Node2D) -> Villager:
 			best = distance
 			nearest = villager
 	return nearest
+
+
+func _leave() -> void:
+	var poof := POOF_SCENE.instantiate() as Node2D
+	poof.position = position + Vector2(0, -20)
+	get_parent().add_child(poof)
+	queue_free()
 
 
 func _has_happened(id: StringName) -> bool:

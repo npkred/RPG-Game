@@ -142,6 +142,19 @@ func _find_actor(node_name: String) -> Node:
 	return game.room.get_node(^"Actors").find_child(node_name, false, false)
 
 
+# Presses Enter until the dialogue box has shown every line and closed.
+func _close_dialogue() -> void:
+	await get_tree().create_timer(DialogueBox.START_DELAY + 0.05).timeout
+	for _i: int in 40:
+		if not is_instance_valid(game.get_dialogue_box()):
+			break
+		_press_key(KEY_ENTER)
+		await _frames(1)
+	# The Game lets the world go on a moment after the box closes.
+	await get_tree().create_timer(0.2).timeout
+	await _frames(2)
+
+
 func _remove_enemies() -> void:
 	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
 		enemy.queue_free()
