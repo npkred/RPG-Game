@@ -139,6 +139,10 @@ there so far:
    the victory screen, which counts your hearts, coins and the secrets you
    found, and shows how long you played and how many foes you defeated.
 
+**Pieces of heart:** four are hidden around the kingdom (the villagers drop
+hints). Each one fills a quarter of an empty heart after your last heart in
+the HUD; the fourth gives you one more heart for good.
+
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts
 enemies and breaks cracked walls, and it costs you a heart if you are still
@@ -163,7 +167,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `sword_upgrade`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`) and Amount |
+| Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
@@ -172,7 +177,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
 | Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
-| Hearts at the start, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
+| Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The dialogue box | `src/ui/dialogue/` |

@@ -113,6 +113,9 @@ func test_rooms_are_wired_correctly() -> void:
 	for path: String in ROOMS:
 		checks.check_room(path)
 	_failures.append_array(checks.failures)
+	var pieces := checks.heart_pieces.size()
+	var whole := pieces > 0 and pieces % GameState.PIECES_PER_HEART == 0
+	_check(whole, "the pieces of heart make whole hearts (%d pieces)" % pieces)
 
 
 func test_menus_and_screens_load() -> void:
@@ -174,6 +177,20 @@ func test_new_game_starts_in_the_village() -> void:
 	await _frames(5)
 	var message := game.get_hud().current_message()
 	_check(message.contains("WELCOME"), 'the start sign shows its message (got "%s")' % message)
+	# A piece of heart is counted and taken for good; the fourth adds a heart.
+	var piece := _find_actor("HeartPiece") as HeartPiece
+	_check(piece != null, "a piece of heart is hidden in the village")
+	if piece == null:
+		return
+	var piece_id := piece.pickup_id
+	game.player.position = piece.position + Vector2(0, 4)
+	await _frames(3)
+	_check(GameState.heart_pieces == 1, "walking into the piece of heart picks it up")
+	_check(game.get_hud().current_message().contains("1 OF 4"), "the message counts the pieces")
+	_check(GameState.has_flag(piece_id), "the piece of heart is taken for good")
+	GameState.give_item(Items.HEART_PIECE, 3, false)
+	_check(GameState.max_health == 4, "four pieces of heart give one more heart")
+	_check(GameState.heart_pieces == 0, "the count starts again after four pieces")
 
 
 func test_hero_walks_in_top_down_rooms() -> void:
@@ -273,6 +290,7 @@ func test_chests_give_items() -> void:
 	# defeated are set first, so the save after the purchase holds them.)
 	GameState.play_time = 3725.0
 	GameState.foes_defeated = 7
+	GameState.heart_pieces = 2
 	GameState.add_coins(50)
 	for node: Node in game.room.get_node(^"Actors").get_children():
 		var item := node as ShopItem
@@ -291,6 +309,7 @@ func test_chests_give_items() -> void:
 	_check(GameState.has_item(Items.SWORD_UPGRADE), "it remembers the Golden Edge")
 	_check(GameState.play_time >= 3725.0, "it remembers the time played")
 	_check(GameState.foes_defeated == 7, "it remembers the foes defeated")
+	_check(GameState.heart_pieces == 2, "it remembers the pieces of heart")
 	_check(GameState.has_flag(&"cottage_key"), "it remembers opened chests")
 	_check(RoomManager.current_room_path == COTTAGE, "it continues in the room saved last")
 	await _start_game(RoomManager.current_room_path, RoomManager.current_entry, false)

@@ -368,6 +368,7 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
 | `ui/icons/icon_sword.png` (10 x 10) | drawn for the game: the crystal blade | the sword in the HUD and above the chest that holds it |
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
+| `sprites/items/heart_piece.png` (26 x 22), `ui/icons/icon_heart_piece.png` (10 x 10) | the top-left quarter of the heart container pictures, with the rest drawn faint, by `raw_assets/sprites/make_heart_piece_art.py` (run it again after redrawing a heart container) | a piece of heart lying in a room; the icon above a chest that holds one |
 | `ui/icons/icon_sword_upgrade.png` (10 x 10) | the sword icon with its blade turned gold by `raw_assets/sprites/make_upgrade_art.py` (run it again after redrawing the sword icon) | the Golden Edge on the cottage shop table, and in the HUD's sword slot once bought |
 | `ui/icons/cursor_crosshair.png` (13 x 13) | drawn for the game | the mouse pointer; the game draws it as big as its pixels on your screen, with the middle pixel as the point that aims |
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
@@ -459,14 +460,17 @@ Rules that keep rooms working:
 
 - Put each entry point at least two tiles away from the exits of its own
   room, so the hero does not walk straight back out.
-- Chests (**Chest Id**), crystals (**Barrier Id**), heart containers
-  (**Pickup Id**), locked doors (**Door Id**) and one-time shop items
+- Chests (**Chest Id**), crystals (**Barrier Id**), heart containers and
+  pieces of heart (**Pickup Id**), locked doors (**Door Id**) and one-time shop items
   (**Sold Id**) each need a name no other one uses. GameState remembers them
   by that name, so an opened chest stays open.
 - A chest's or shop item's **Item Id** is one of `sword`, `bow`, `coins`,
-  `key`, `potion`, `bombs`, `heart_container`, `sword_upgrade` (the Golden
-  Edge: the sword hits twice as hard); **Amount** says how many coins, keys,
-  potions or bombs.
+  `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`
+  (the Golden Edge: the sword hits twice as hard); **Amount** says how many
+  coins, keys, potions, bombs or pieces of heart.
+- Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
+  more heart, so keep their number in all rooms a multiple of four (the game
+  tests count them).
 - In side-view rooms, put enemies and chests on top of a floor tile.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its

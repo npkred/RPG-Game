@@ -1,7 +1,7 @@
 extends Node
-## Remembers the current adventure: hearts, items, coins, keys, potions, bombs,
-## everything already done (opened chests and doors, broken crystals, defeated
-## bosses), the time played and the number of foes defeated.
+## Remembers the current adventure: hearts, pieces of heart, items, coins, keys,
+## potions, bombs, everything already done (opened chests and doors, broken
+## crystals, defeated bosses), the time played and the number of foes defeated.
 ##
 ## save_game() writes all of it, with the room the hero entered last, into
 ## user://save_game.cfg; load_game() reads it back (CONTINUE on the title
@@ -34,6 +34,8 @@ const START_MAX_HEALTH := 3
 const MAX_COINS := 999
 ## The most bombs the hero can carry.
 const MAX_BOMBS := 20
+## Pieces of heart that make one more heart.
+const PIECES_PER_HEART := 4
 const DEFAULT_SAVE_PATH := "user://save_game.cfg"
 ## Written into the save file, so a later version of the game can tell old
 ## saves apart.
@@ -50,6 +52,8 @@ var coins: int = 0
 var keys: int = 0
 var potions: int = 0
 var bombs: int = 0
+## Pieces of heart towards the next heart (0 to PIECES_PER_HEART - 1).
+var heart_pieces: int = 0
 ## Seconds played in this adventure (the Game counts them, not while paused).
 var play_time: float = 0.0
 ## Enemies and bosses defeated in this adventure.
@@ -68,6 +72,7 @@ func new_game() -> void:
 	keys = 0
 	potions = 0
 	bombs = 0
+	heart_pieces = 0
 	play_time = 0.0
 	foes_defeated = 0
 	health_changed.emit(health, max_health)
@@ -79,7 +84,8 @@ func has_item(item_id: StringName) -> bool:
 
 
 ## Gives an item found in a chest and shows its message. amount: how many,
-## for counted items (coins, keys, potions, bombs). announce: off = no message.
+## for counted items (coins, keys, potions, bombs, pieces of heart). announce:
+## off = no message.
 func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> void:
 	match item_id:
 		Items.COINS:
@@ -95,6 +101,12 @@ func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> v
 			counters_changed.emit()
 		Items.HEART_CONTAINER:
 			add_heart_container()
+		Items.HEART_PIECE:
+			heart_pieces += amount
+			while heart_pieces >= PIECES_PER_HEART:
+				heart_pieces -= PIECES_PER_HEART
+				add_heart_container()
+			counters_changed.emit()
 		_:
 			items[item_id] = true
 	item_obtained.emit(item_id)
@@ -207,6 +219,7 @@ func save_game() -> void:
 	file.set_value("hero", "keys", keys)
 	file.set_value("hero", "potions", potions)
 	file.set_value("hero", "bombs", bombs)
+	file.set_value("hero", "heart_pieces", heart_pieces)
 	file.set_value("hero", "items", PackedStringArray(items.keys()))
 	file.set_value("world", "done", PackedStringArray(flags.keys()))
 	file.set_value("stats", "play_time", floori(play_time))
@@ -232,6 +245,8 @@ func load_game() -> bool:
 	keys = maxi(_number(file.get_value("hero", "keys"), 0), 0)
 	potions = maxi(_number(file.get_value("hero", "potions"), 0), 0)
 	bombs = clampi(_number(file.get_value("hero", "bombs"), 0), 0, MAX_BOMBS)
+	var pieces := _number(file.get_value("hero", "heart_pieces"), 0)
+	heart_pieces = clampi(pieces, 0, PIECES_PER_HEART - 1)
 	for item: String in _names(file.get_value("hero", "items")):
 		items[StringName(item)] = true
 	for flag: String in _names(file.get_value("world", "done")):

@@ -83,6 +83,9 @@ func _take_all() -> void:
 	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "11_storehouse")
 	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
 	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
+	# Two pieces of heart found: half a heart after the last one in the HUD.
+	GameState.heart_pieces = 2
+	await _show_room(VILLAGE, &"East", Vector2(1150, 470), "35_heart_piece")
 	_game.toggle_pause()
 	await _frames(5)
 	await _save("15_pause_menu")

@@ -3,10 +3,12 @@ extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls and energy gates set up. Used by tests/run_tests.gd.
+## walls, energy gates and pieces of heart set up. Used by tests/run_tests.gd.
 
 ## What is wrong, one line each. Empty when every room checked is fine.
 var failures: Array[String] = []
+## The Pickup Id of every piece of heart in the rooms checked so far.
+var heart_pieces: Array[StringName] = []
 
 
 func check_room(path: String) -> void:
@@ -63,6 +65,13 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		var what := "%s: energy gate %s" % [path, gate.name]
 		_check(gate.gate_id != &"", what + " has a Gate Id")
 		_check(not gate.opened_by.is_empty(), what + " is opened by something")
+	var piece := node as HeartPiece
+	if piece != null:
+		var what := "%s: heart piece %s" % [path, piece.name]
+		_check(piece.pickup_id != &"", what + " has a Pickup Id")
+		_check(not piece.pickup_id in heart_pieces, what + " has a Pickup Id of its own")
+		_check(not is_solid(tiles, piece.position + Vector2(0, -12)), what + " is inside a wall")
+		heart_pieces.append(piece.pickup_id)
 
 
 func _check_exit(path: String, room_exit: RoomExit, entries: Array[Node]) -> void:

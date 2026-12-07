@@ -419,12 +419,12 @@ by pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it |
+| every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts |
 | the title screen and the victory screen load and the victory screen shows the stats (time played reads 1:05 or 1:02:05); the title menu offers CONTINUE only when there is a saved game |
 | every sound effect loads, every room has music, and the volumes are applied and saved |
-| a new game starts in the village with 3 hearts and no sword, and entering a room saves the game |
+| a new game starts in the village with 3 hearts and no sword, and entering a room saves the game; walking into the village's piece of heart counts it and its message says 1 OF 4; four pieces give one more heart |
 | the hero walks and turns in top-down rooms |
-| the village chest opens and gives the sword; the cottage chests give a key and coins; the shop sells a potion for 20 coins and the Golden Edge once for 50; what was found, the time played and the foes defeated are saved and CONTINUE brings them back |
+| the village chest opens and gives the sword; the cottage chests give a key and coins; the shop sells a potion for 20 coins and the Golden Edge once for 50; what was found, the pieces of heart, the time played and the foes defeated are saved and CONTINUE brings them back |
 | one sword hit defeats a weak enemy and it is counted as a foe defeated; holding the sword button charges a spin attack that hits enemies on both sides; with the Golden Edge one swing takes two hearts |
 | the east exit of the village leads to the fields |
 | a message stays in its room and the message box never hides the hero |
