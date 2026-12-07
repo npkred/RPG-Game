@@ -13,7 +13,7 @@ signal chosen(id: StringName)
 ## Left or right was pressed on a line that shows a value: step is -1 or 1.
 signal adjusted(id: StringName, step: int)
 
-## Pixels from the top of one line to the next.
+## The usual distance from the top of one line to the next, in pixels.
 const LINE_HEIGHT := 13.0
 const COLOR := Color(0.85, 0.85, 0.95)
 const SELECTED_COLOR := Color(1.0, 0.99, 0.25)
@@ -21,6 +21,8 @@ const BAR_COLOR := Color(0.96, 0.56, 0.82, 0.35)
 
 ## Width of the bar behind the chosen line, in pixels.
 @export var bar_width: float = 150.0
+## Pixels from the top of one line to the next (less fits more lines).
+@export var line_height: float = LINE_HEIGHT
 
 ## The line chosen now (0 = the top one).
 var selected: int = 0
@@ -37,7 +39,7 @@ var _pressed_line: int = -1
 func add_item(id: StringName, label: String, value: String = "") -> void:
 	var text := PixelText.new()
 	text.centered = true
-	text.position = Vector2(0, _ids.size() * LINE_HEIGHT)
+	text.position = Vector2(0, _ids.size() * line_height)
 	add_child(text)
 	_ids.append(id)
 	_labels.append(label)
@@ -169,7 +171,7 @@ func _refresh() -> void:
 
 
 func _line_rect(line: int) -> Rect2:
-	return Rect2(-bar_width / 2.0, line * LINE_HEIGHT - 2.0, bar_width, 11.0)
+	return Rect2(-bar_width / 2.0, line * line_height - 2.0, bar_width, 11.0)
 
 
 func _line_under_mouse() -> int:
@@ -177,7 +179,7 @@ func _line_under_mouse() -> int:
 	for line: int in _ids.size():
 		var rect := _line_rect(line)
 		# The whole line height, so there is no gap between two lines.
-		rect.size.y = LINE_HEIGHT
+		rect.size.y = line_height
 		if rect.has_point(mouse):
 			return line
 	return -1

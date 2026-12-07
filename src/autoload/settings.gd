@@ -1,7 +1,7 @@
 extends Node
 ## Player settings that last between games: the buttons (see
-## src/core/controls.gd) and full screen. Settings (Project > Project Settings
-## > Globals lists it) loads them when the game starts.
+## src/core/controls.gd), full screen and screen shake. Settings (Project >
+## Project Settings > Globals lists it) loads them when the game starts.
 ##
 ## F11 or Alt+Enter switches between a window and full screen. The choice is
 ## saved in user://settings.cfg.
@@ -18,6 +18,9 @@ const GAME_SIZE := Vector2i(640, 360)
 
 ## True while the game fills the whole screen.
 var fullscreen: bool = false
+## False: the screen never shakes (bomb blasts, a boss landing). The pause
+## menu switches it.
+var screen_shake: bool = true
 
 var _cursor_image: Image = null
 var _cursor_scale: int = 0
@@ -29,6 +32,7 @@ func _ready() -> void:
 	var file := ConfigFile.new()
 	if file.load(SAVE_PATH) == OK:
 		fullscreen = file.get_value("display", "fullscreen", false) == true
+		screen_shake = file.get_value("display", "screen_shake", true) == true
 	if not _has_window():
 		return
 	if fullscreen:
@@ -55,9 +59,20 @@ func set_fullscreen(on: bool) -> void:
 	fullscreen = on
 	if _has_window():
 		_apply_window_mode()
+	_save_value("fullscreen", fullscreen)
+
+
+## Switches screen shake on or off, and saves the choice.
+func set_screen_shake(on: bool) -> void:
+	screen_shake = on
+	_save_value("screen_shake", screen_shake)
+
+
+# Saves one setting of the "display" section, keeping the others.
+func _save_value(key: String, value: Variant) -> void:
 	var file := ConfigFile.new()
 	file.load(SAVE_PATH)
-	file.set_value("display", "fullscreen", fullscreen)
+	file.set_value("display", key, value)
 	file.save(SAVE_PATH)
 
 

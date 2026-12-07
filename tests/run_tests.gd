@@ -779,10 +779,19 @@ func test_pause_stops_the_world() -> void:
 	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
 	_check(choices.item_text(&"music").contains("60%"), "the menu shows the new volume")
 	Sound.set_music_volume(volume)
-	_restore_file(Sound.SAVE_PATH, had_settings, settings)
-	# Down to CONTROLS and Enter opens the Controls menu; Esc closes it.
+	# Down to SCREEN SHAKE: right switches it, and the menu shows it.
+	var shaking := Settings.screen_shake
 	for _i: int in 3:
 		_press_key(KEY_DOWN)
+	_check(choices.selected_id() == &"shake", "down reaches SCREEN SHAKE")
+	_press_key(KEY_RIGHT)
+	var shown := "OFF" if shaking else "ON"
+	var switched := Settings.screen_shake != shaking and choices.item_text(&"shake").contains(shown)
+	_check(switched, "right switches screen shake")
+	Settings.set_screen_shake(shaking)
+	_restore_file(Sound.SAVE_PATH, had_settings, settings)
+	# Down to CONTROLS and Enter opens the Controls menu; Esc closes it.
+	_press_key(KEY_DOWN)
 	_check(choices.selected_id() == &"controls", "down reaches CONTROLS")
 	# The map shows the village, where the hero is, and a ? for the fields.
 	var world_map := pause_menu.open_map()
@@ -814,6 +823,13 @@ func test_pause_stops_the_world() -> void:
 	_check(not get_tree().paused, "Esc again continues the game")
 	_check(GameState.play_time > clock, "the clock runs again after the menu")
 	_check(game.get_pause_menu() == null, "the pause menu closes")
+	# With screen shake off, nothing shakes the camera.
+	Settings.screen_shake = false
+	game.player.shake_camera(8.0, 0.5)
+	await _frames(3)
+	var camera := game.player.get_node(^"Camera2D") as Camera2D
+	_check(camera.offset == Vector2.ZERO, "with screen shake off the screen keeps still")
+	Settings.screen_shake = shaking
 	# SAVE AND QUIT saves (the tests stay in this scene instead of the title).
 	GameState.delete_save()
 	game.toggle_pause()

@@ -64,7 +64,9 @@ it.
 
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
 NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, MAP, QUESTS,
-CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, CONTROLS and SAVE AND QUIT. The map shows every
+CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE (switch it
+off if the shaking of bomb blasts and boss landings bothers you), CONTROLS and
+SAVE AND QUIT. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
 yet, a blinking frame round the place you are in, and the time played.
 **Waystones**, old standing stones with a carved rune, stand in the village,
@@ -94,8 +96,8 @@ Choose a box with the arrow keys or the mouse, press Enter (or click), then
 press the new key or mouse button. Each action can have three. Delete clears a
 box, R puts every button back as it was at the start, Esc goes back. Your
 choices are saved on your computer (in Godot's `user://` folder, file
-`controls.cfg`) and kept for the next game, and so is full screen
-(`settings.cfg`). The starting buttons are the Input Map in Project Settings.
+`controls.cfg`) and kept for the next game, and so are full screen and
+screen shake (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
 Signs and item messages always name your own buttons: in a sign's message,
 write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
 in the buttons.

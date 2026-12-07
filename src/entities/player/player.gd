@@ -308,8 +308,11 @@ func is_dead() -> bool:
 	return _dead
 
 
-## Shakes the screen for a moment. strength is in pixels.
+## Shakes the screen for a moment (unless SCREEN SHAKE is off in the pause
+## menu). strength is in pixels.
 func shake_camera(strength: float, duration: float) -> void:
+	if not Settings.screen_shake:
+		return
 	if strength >= _shake_strength * (_shake_timer / maxf(_shake_time, 0.001)):
 		_shake_strength = strength
 		_shake_time = duration
