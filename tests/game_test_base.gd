@@ -342,6 +342,53 @@ func _check_doran(village_path: String, mine_path: String) -> void:
 	)
 
 
+# Waystones: walking up to one wakes it; the map then offers every awake
+# waystone, the arrow keys pick one and Enter travels there, to the entry in
+# front of it. No travel while a boss fights.
+func _check_waystones(village_path: String, woods_path: String, hollow_path: String) -> void:
+	await _start_game(village_path, &"Start")
+	var stone := _find_actor("Waystone") as Waystone
+	_check(stone != null, "a waystone stands in the village")
+	if stone == null:
+		return
+	_check(not stone.is_awake(), "a waystone sleeps at first")
+	game.player.position = game.room.get_entry_position(Waystone.ENTRY)
+	_check(await _wait_until(stone.is_awake, 30), "walking up to a waystone wakes it")
+	await _frames(2)
+	_check(game.get_hud().current_message().contains("WAYSTONE"), "a message tells how to travel")
+	# As if the woods stone was woken on an earlier visit.
+	GameState.set_flag(WorldMap.visited_flag(woods_path))
+	GameState.set_flag(Waystone.flag_of(&"woods"))
+	game.toggle_pause()
+	var world_map := game.get_pause_menu().open_map()
+	var targets := world_map.travel_targets()
+	var both := targets.size() == 2 and targets.has("village") and targets.has("woods")
+	_check(both, "the map offers the awake waystones (%s)" % [targets])
+	_check(world_map.selected_place() == "village", "the map picks the waystone nearest the hero")
+	_press_key(KEY_UP)
+	_check(world_map.selected_place() == "woods", "up picks the woods, north of the village")
+	_press_key(KEY_ENTER)
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == woods_path and not game.is_busy(), 120
+	)
+	_check(arrived, "Enter on the map travels to the woods")
+	_check(not get_tree().paused, "travelling goes back to the game")
+	var woods_stone := _find_actor("Waystone") as Waystone
+	if arrived and woods_stone != null:
+		var gap := game.player.position.distance_to(woods_stone.position)
+		_check(gap < 64.0, "the hero arrives in front of the waystone (%.0f px)" % gap)
+	await _stop_game()
+	# In the hollow with the queen still alive, the map offers no travel.
+	GameState.set_flag(Waystone.flag_of(&"hollow"))
+	await _start_game(hollow_path, Waystone.ENTRY, false)
+	game.toggle_pause()
+	world_map = game.get_pause_menu().open_map()
+	_check(world_map.travel_targets().is_empty(), "no travel while a boss fights")
+	_press_key(KEY_ENTER)
+	await _frames(2)
+	_check(game.room.scene_file_path == hollow_path, "Enter only closes the map then")
+
+
 # The shield: sold once in the cottage for 40 coins. It stops a shot flying at
 # the hero's front, but not one from behind, and not while the sword swings.
 func _check_shield(cottage_path: String) -> void:

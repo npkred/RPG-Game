@@ -65,6 +65,11 @@ NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, MAP, QUESTS, the
 MUSIC and SOUNDS volumes, FULL SCREEN, CONTROLS and SAVE AND QUIT. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
 yet, a blinking frame round the place you are in, and the time played.
+**Waystones**, old standing stones with a carved rune, stand in the village,
+the fields, on the shore, in the woods and in the Hollow: walk up to one to
+wake it. The map then marks every waystone you have woken; pick one with the
+arrow keys and press Enter (or click it) to travel there at once. There is no
+travelling while a boss is fighting you.
 QUESTS lists what to do next in the adventure and in every side quest you
 have heard of (finished ones last, ticked off), and counts the pieces of
 heart and secrets you have found.
@@ -235,6 +240,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The dialogue box | `src/ui/dialogue/` |
 | The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Waystones (fast travel from the map) | `src/entities/objects/waystone.tscn`; see "Waystones" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#19-waystones) |
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | Title screen, HUD, pause menu, Controls menu, map, QUESTS page, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |

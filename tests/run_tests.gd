@@ -135,6 +135,7 @@ func test_rooms_are_wired_correctly() -> void:
 	for path: String in ROOMS:
 		checks.check_room(path)
 	checks.check_journal()
+	checks.check_waystones()
 	_failures.append_array(checks.failures)
 	var pieces := checks.heart_pieces.size()
 	var whole := pieces > 0 and pieces % GameState.PIECES_PER_HEART == 0
@@ -850,6 +851,8 @@ func test_pause_stops_the_world() -> void:
 	await _frames(1)
 	_check(GameState.has_save(), "SAVE AND QUIT saves the game")
 	_check(not get_tree().paused, "SAVE AND QUIT leaves the pause")
+	await _stop_game()
+	await _check_waystones(VILLAGE, WOODS, HOLLOW)
 
 
 func test_game_over_restarts_the_room() -> void:

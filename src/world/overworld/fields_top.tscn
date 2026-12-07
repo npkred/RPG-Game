@@ -3,20 +3,21 @@
 [ext_resource type="Script" path="res://src/world/room.gd" id="1_room"]
 [ext_resource type="TileSet" path="res://assets/tilesets/overworld/overworld_top.tres" id="2_tiles"]
 [ext_resource type="Script" path="res://src/world/room_exit.gd" id="3_exit"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/hint_sign.tscn" id="4_sign"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/crystal_barrier.tscn" id="5_crystal"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_container.tscn" id="6_heart_container"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="7_heart_piece"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="8_walker"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/wisp.tscn" id="9_wisp"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="10_mage"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/boulder.tscn" id="11_boulder"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="12_heart"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="13_chest"]
-[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="14_villager"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/cave_entrance.png" id="15_cave_entrance"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="16_picture"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/fields_theme.ogg" id="17_music"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/waystone.tscn" id="4_waystone"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/hint_sign.tscn" id="5_sign"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/crystal_barrier.tscn" id="6_crystal"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_container.tscn" id="7_heart_container"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="8_heart_piece"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="9_walker"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/wisp.tscn" id="10_wisp"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="11_mage"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/boulder.tscn" id="12_boulder"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="13_heart"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="14_chest"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="15_villager"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/cave_entrance.png" id="16_cave_entrance"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="17_picture"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/fields_theme.ogg" id="18_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 64)
@@ -34,7 +35,7 @@ size = Vector2(64, 32)
 script = ExtResource("1_room")
 display_name = "CORRUPTED FIELDS"
 background_color = Color(0.25, 0.13, 0.3, 1)
-music = ExtResource("17_music")
+music = ExtResource("18_music")
 ambience = 2
 
 [node name="Tiles" type="TileMapLayer" parent="."]
@@ -43,7 +44,7 @@ tile_set = ExtResource("2_tiles")
 
 [node name="Decor1" type="Sprite2D" parent="."]
 position = Vector2(640, 46)
-texture = ExtResource("15_cave_entrance")
+texture = ExtResource("16_cave_entrance")
 
 [node name="Entries" type="Node2D" parent="."]
 
@@ -58,6 +59,9 @@ position = Vector2(1200, 376)
 
 [node name="Shrine" type="Marker2D" parent="Entries"]
 position = Vector2(736, 688)
+
+[node name="Waystone" type="Marker2D" parent="Entries"]
+position = Vector2(240, 472)
 
 [node name="Exits" type="Node2D" parent="."]
 
@@ -108,67 +112,71 @@ shape = SubResource("RectangleShape2D_ToShrine")
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="HintSign" parent="Actors" instance=ExtResource("4_sign")]
+[node name="Waystone" parent="Actors" instance=ExtResource("4_waystone")]
+position = Vector2(208, 440)
+stone_id = &"fields"
+
+[node name="HintSign" parent="Actors" instance=ExtResource("5_sign")]
 position = Vector2(784, 724)
 message = "SOUTH: THE FORGOTTEN SHRINE.\nTHE OLD KINGS SEALED SOMETHING\nAWAY IN THERE, LONG AGO."
 
-[node name="CrystalBarrier" parent="Actors" instance=ExtResource("5_crystal")]
+[node name="CrystalBarrier" parent="Actors" instance=ExtResource("6_crystal")]
 position = Vector2(1136, 384)
 barrier_id = &"fields_crystal_top"
 
-[node name="CrystalBarrier2" parent="Actors" instance=ExtResource("5_crystal")]
+[node name="CrystalBarrier2" parent="Actors" instance=ExtResource("6_crystal")]
 position = Vector2(1136, 416)
 barrier_id = &"fields_crystal_bottom"
 
-[node name="HintSign2" parent="Actors" instance=ExtResource("4_sign")]
+[node name="HintSign2" parent="Actors" instance=ExtResource("5_sign")]
 position = Vector2(976, 350)
 message = "PINK CRYSTALS BLOCK THE ROAD\nTO THE ALIEN LAIR. THE OLD CAVE\nTO THE NORTH MAY HOLD AN ANSWER."
 
-[node name="HeartContainer" parent="Actors" instance=ExtResource("6_heart_container")]
+[node name="HeartContainer" parent="Actors" instance=ExtResource("7_heart_container")]
 position = Vector2(240, 184)
 pickup_id = &"fields_heart"
 
-[node name="HeartPiece" parent="Actors" instance=ExtResource("7_heart_piece")]
+[node name="HeartPiece" parent="Actors" instance=ExtResource("8_heart_piece")]
 position = Vector2(1200, 120)
 pickup_id = &"fields_piece"
 
-[node name="AlienWalker" parent="Actors" instance=ExtResource("8_walker")]
+[node name="AlienWalker" parent="Actors" instance=ExtResource("9_walker")]
 position = Vector2(400, 312)
 
-[node name="AlienWalker2" parent="Actors" instance=ExtResource("8_walker")]
+[node name="AlienWalker2" parent="Actors" instance=ExtResource("9_walker")]
 position = Vector2(720, 472)
 
-[node name="AlienWalker3" parent="Actors" instance=ExtResource("8_walker")]
+[node name="AlienWalker3" parent="Actors" instance=ExtResource("9_walker")]
 position = Vector2(880, 344)
 
-[node name="Wisp" parent="Actors" instance=ExtResource("9_wisp")]
+[node name="Wisp" parent="Actors" instance=ExtResource("10_wisp")]
 position = Vector2(560, 216)
 
-[node name="Wisp2" parent="Actors" instance=ExtResource("9_wisp")]
+[node name="Wisp2" parent="Actors" instance=ExtResource("10_wisp")]
 position = Vector2(784, 664)
 
-[node name="GhostMage" parent="Actors" instance=ExtResource("10_mage")]
+[node name="GhostMage" parent="Actors" instance=ExtResource("11_mage")]
 position = Vector2(976, 248)
 
-[node name="Boulder" parent="Actors" instance=ExtResource("11_boulder")]
+[node name="Boulder" parent="Actors" instance=ExtResource("12_boulder")]
 position = Vector2(464, 408)
 
-[node name="Boulder2" parent="Actors" instance=ExtResource("11_boulder")]
+[node name="Boulder2" parent="Actors" instance=ExtResource("12_boulder")]
 position = Vector2(784, 312)
 
-[node name="HeartPickup" parent="Actors" instance=ExtResource("12_heart")]
+[node name="HeartPickup" parent="Actors" instance=ExtResource("13_heart")]
 position = Vector2(656, 568)
 
-[node name="Chest" parent="Actors" instance=ExtResource("13_chest")]
+[node name="Chest" parent="Actors" instance=ExtResource("14_chest")]
 position = Vector2(864, 664)
 chest_id = &"fields_coins"
 item_id = &"coins"
 amount = 20
 
-[node name="Bessie" parent="Actors" instance=ExtResource("14_villager")]
+[node name="Bessie" parent="Actors" instance=ExtResource("15_villager")]
 position = Vector2(112, 632)
 speaker_name = "BESSIE"
 talk = PackedStringArray("MEEEH? (A GOAT WITH A RED COLLAR AND A LITTLE BELL. THIS MUST BE BESSIE.)", "(SHE SNIFFS YOUR HAND, JINGLES HER BELL, AND TROTS OFF WEST, BACK TOWARDS THE VILLAGE.)")
 sets_flag = &"goat_found"
 hidden_if = &"goat_found"
-picture = ExtResource("16_picture")
+picture = ExtResource("17_picture")

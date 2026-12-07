@@ -174,6 +174,14 @@ func _take_all() -> void:
 	_game.get_hud().hide_message()
 	await _frames(2)
 	await _save("45b_doran")
+	# A waystone awake by the village road, and the map offering travel.
+	for id: StringName in [&"village", &"fields", &"woods"]:
+		GameState.set_flag(Waystone.flag_of(id))
+	await _show_room(VILLAGE, &"Start", Vector2(13 * 32, 15 * 32 + 20), "")
+	_game.get_hud().hide_message()
+	await _frames(2)
+	await _save("46_waystone")
+	await _show_map("46b_waystone_map")
 
 	# The cracked cliff on the beach: lit bomb, the blast, the cave mouth.
 	GameState.give_item(Items.BOMBS, 5, false)

@@ -25,6 +25,7 @@ Contents:
 16. [Portals and energy gates](#16-portals-and-energy-gates)
 17. [Push-block puzzles](#17-push-block-puzzles)
 18. [The quest journal](#18-the-quest-journal)
+19. [Waystones](#19-waystones)
 
 ## 1. Where does my file go?
 
@@ -395,6 +396,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/npcs/miner.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Doran the miner in the village, with his helmet lamp and lantern |
 | `sprites/items/lucky_pickaxe.png` (20 x 18) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky pickaxe, a quest item in the Old Mine |
+| `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
 | `ui/icons/icon_lucky_charm.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky charm, in the HUD (left of the sword slot, after the shield) once he has given it |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
@@ -539,7 +541,8 @@ line under `paths` for each way to a neighbour (`"a"` and `"b"` are the two
 ids). The map has room for four columns and five rows (`y` from -2 to 2
 today); keep new places inside that, or the boxes run into the text under
 the map. A house or other room inside a place goes under `inside` instead, with
-the id of the place it is in. Finally add its path to the `ROOMS` list at the
+the id of the place it is in. A place whose room has a waystone also gets
+`"waystone"` with the stone's Stone Id (section 19). Finally add its path to the `ROOMS` list at the
 top of `tests/run_tests.gd`: the game tests then check that its entry points
 are not inside walls, that its exits lead to real rooms and entry points, that
 it has a Music track and that it is on the map.
@@ -787,3 +790,29 @@ The game tests check that every id in the file is an item or a flag that
 something in the rooms sets, that every text fits, and that `heart_pieces`
 lists every piece of heart in the rooms. They also check that a quest shows
 up once heard of, moves on step by step and moves to the end when done.
+
+## 19. Waystones
+
+A waystone (`src/entities/objects/waystone.tscn`) is an old standing stone
+the hero wakes by walking up to it. Once awake, the map in the pause menu
+marks its place, and picking it there (arrow keys and Enter, or a click)
+sends the hero to it from anywhere, except while a boss is fighting in the
+room. The base game has one in the village, the fields, on the shore, in the
+woods and in the Hollow.
+
+**Adding a waystone:** in Godot, open the room, drag `waystone.tscn` onto
+the Actors node and move it where it should stand (the node's position is
+its foot). Then:
+
+- Give it a **Stone Id** no other waystone uses, such as `mine`.
+- Add an entry point named `Waystone` under the room's `Entries` node, a
+  tile below the stone and one to the side (so the hero does not hide the
+  stone), clear of trees and walls: the hero arrives there.
+- In `data/world/world_map.json`, add `"waystone": "mine"` (its Stone Id) to
+  the place of that room.
+
+The game remembers an awake stone by the flag `waystone_` plus its Stone Id
+(`waystone_mine`). The game tests check that every waystone has an id of its
+own, stands clear of walls, has its `Waystone` entry (with nothing solid
+on it) and is listed for its
+place on the map, and that waking one and travelling by the map works.

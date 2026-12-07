@@ -4,13 +4,20 @@ extends CanvasLayer
 ## been, lines for the ways between them, a ? for a way not taken yet, and a
 ## blinking frame round the place the hero is in now.
 ##
+## Places with a waystone the hero has woken (src/entities/objects/waystone.gd)
+## get a glowing mark: the arrow keys pick one and Enter (or a click on it)
+## travels there, unless a boss is fighting in the room.
+##
 ## The places, where they sit and the ways between them are in
 ## data/world/world_map.json. Put every new room there too: the game tests
-## check that each room is on the map. Esc, Enter, the pause button or a click
-## goes back. Laid out on a 320 x 180 grid and drawn twice as big, like the HUD.
+## check that each room is on the map. Esc, the pause button or a click
+## elsewhere goes back (Enter too, with no waystone to travel to). Laid out on
+## a 320 x 180 grid and drawn twice as big, like the HUD.
 
 ## The map was closed.
 signal closed
+## The player chose to travel to the waystone in this room.
+signal travel_chosen(room_path: String)
 
 const MAP_DATA := "res://data/world/world_map.json"
 ## Distance between two places on the map, and the size of a box.
@@ -26,6 +33,9 @@ const PORTAL_COLOR := Color(0.7, 0.45, 1.0)
 const FRAME_COLOR := Color(1, 1, 1, 0.55)
 const HERE_FRAME_COLOR := Color(1.0, 0.99, 0.3)
 const NAME_COLOR := Color(0.9, 0.9, 1.0)
+const STONE_COLOR := Waystone.GLOW_COLOR
+const TRAVEL_HELP := "ARROWS: PICK A WAYSTONE  ENTER: GO  ESC: BACK"
+const BOSS_HELP := "NO TRAVEL WHILE A BOSS FIGHTS  ESC: BACK"
 
 var _places: Dictionary[String, Dictionary] = {}
 var _paths: Array[Dictionary] = []
@@ -34,9 +44,14 @@ var _shown: Dictionary[String, String] = {}
 var _here: String = ""
 var _origin: Vector2 = Vector2.ZERO
 var _age: float = 0.0
+## Places with an awake waystone, and the one picked for travel ("" when
+## travel is not possible now).
+var _targets: Array[String] = []
+var _selected: String = ""
 
 @onready var _canvas: Node2D = $Canvas
 @onready var _summary: PixelText = $Summary
+@onready var _help: PixelText = $Help
 
 
 func _ready() -> void:
@@ -58,6 +73,7 @@ func _ready() -> void:
 		"PLACES FOUND %d OF %d   TIME %s"
 		% [found, _places.size(), PlayStats.time_text(GameState.play_time)]
 	)
+	_find_targets()
 	_canvas.draw.connect(_draw_map)
 
 
@@ -69,11 +85,32 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	var click := event as InputEventMouseButton
-	var clicked := click != null and click.pressed
-	if clicked or event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
+	if click != null:
+		if click.pressed:
+			var place := _place_under(_canvas.get_local_mouse_position())
+			if _selected != "" and _targets.has(place):
+				select(place)
+				travel()
+			else:
+				close()
+	elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
 		close()
 	elif event.is_action_pressed(&"ui_accept"):
-		close()
+		if _selected != "":
+			travel()
+		else:
+			close()
+	elif _selected != "":
+		for pair: Array in [
+			[&"ui_left", Vector2.LEFT],
+			[&"ui_right", Vector2.RIGHT],
+			[&"ui_up", Vector2.UP],
+			[&"ui_down", Vector2.DOWN]
+		]:
+			var action := StringName(pair[0])
+			var move := StringName(str(action).replace("ui_", "move_"))
+			if event.is_action_pressed(action, true) or event.is_action_pressed(move, true):
+				_move_selection(pair[1] as Vector2)
 
 
 func close() -> void:
@@ -85,6 +122,34 @@ func close() -> void:
 ## The id of the place the hero is in now ("" when the room is not on the map).
 func current_place() -> String:
 	return _here
+
+
+## The places the hero can travel to now: each has an awake waystone. Empty
+## while a boss is fighting.
+func travel_targets() -> Array[String]:
+	return _targets if _selected != "" else ([] as Array[String])
+
+
+## The place picked for travel ("" when travel is not possible now).
+func selected_place() -> String:
+	return _selected
+
+
+## Picks a place to travel to, if its waystone is awake.
+func select(place_id: String) -> void:
+	if _selected != "" and _targets.has(place_id) and place_id != _selected:
+		_selected = place_id
+		Sound.play(&"menu_move", 0.0)
+
+
+## Travels to the waystone of the picked place: asks for the room change and
+## closes the map.
+func travel() -> void:
+	if _selected == "":
+		return
+	Sound.play(&"waystone_travel", 0.0)
+	travel_chosen.emit(str(_places[_selected].get("room", "")))
+	queue_free()
 
 
 ## True when the map shows the place as visited.
@@ -148,6 +213,53 @@ func _work_out_what_is_shown() -> void:
 					_shown[to] = "unknown"
 
 
+# Lists the places with an awake waystone and picks the one nearest to the
+# hero, unless a boss is fighting.
+func _find_targets() -> void:
+	for id: String in _places:
+		var stone := StringName(str(_places[id].get("waystone", "")))
+		if stone != &"" and GameState.has_flag(Waystone.flag_of(stone)) and is_shown(id):
+			_targets.append(id)
+	if _targets.is_empty():
+		return
+	if not Waystone.can_travel(get_tree()):
+		_help.text = BOSS_HELP
+		return
+	_help.text = TRAVEL_HELP
+	var here := _cell_of(_here)
+	_selected = _targets[0]
+	for id: String in _targets:
+		if _cell_of(id).distance_to(here) < _cell_of(_selected).distance_to(here):
+			_selected = id
+
+
+# Picks the nearest waystone place in a direction on the map.
+func _move_selection(direction: Vector2) -> void:
+	var from := _cell_of(_selected)
+	var best := ""
+	var best_score := INF
+	for id: String in _targets:
+		var offset := _cell_of(id) - from
+		var ahead := offset.dot(direction)
+		if id == _selected or ahead <= 0.0:
+			continue
+		# Straight ahead counts more than off to the side.
+		var score := ahead + 2.0 * absf(offset.cross(direction))
+		if score < best_score:
+			best_score = score
+			best = id
+	if best != "":
+		select(best)
+
+
+# The place whose box holds a point of the canvas, or "".
+func _place_under(point: Vector2) -> String:
+	for id: String in _shown:
+		if Rect2(_centre_of(id) - BOX / 2.0, BOX).has_point(point):
+			return id
+	return ""
+
+
 # Centres the shown part of the map in the middle of the screen.
 func _place_map() -> void:
 	var low := Vector2(INF, INF)
@@ -195,6 +307,15 @@ func _draw_map() -> void:
 		if id == _here and fmod(_age, 0.8) < 0.5:
 			frame = HERE_FRAME_COLOR
 		_canvas.draw_rect(box, frame, false, 1.0)
+	# A small glowing stone on each place with an awake waystone, and a frame
+	# round the one picked for travel.
+	var pulse := 0.5 + 0.5 * sin(_age * 6.0)
+	for id: String in _targets:
+		var left := _centre_of(id) + Vector2(-BOX.x / 2.0 + 3.0, -3.0)
+		_canvas.draw_rect(Rect2(left, Vector2(3, 6)), STONE_COLOR)
+		if id == _selected:
+			var box := Rect2(_centre_of(id) - BOX / 2.0, BOX).grow(2.0)
+			_canvas.draw_rect(box, Color(STONE_COLOR, 0.5 + 0.5 * pulse), false, 1.0)
 
 
 func _cell_of(id: String) -> Vector2:

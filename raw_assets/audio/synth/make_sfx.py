@@ -543,6 +543,41 @@ def shield_block():
     return out
 
 
+def waystone_wake():
+    # An old stone waking: a low hum swells under a slow, rising chime.
+    n = n_of(1.3)
+    t = times(n, SR)
+    swell = np.clip(t / 0.5, 0, 1) * np.exp(-np.clip(t - 0.6, 0, None) / 0.3)
+    hum = (wave("sine", np.full(n, 110.0), SR) + 0.5 * wave("sine", np.full(n, 165.0), SR))
+    out = hum * swell * 0.35
+    for i, name in enumerate(("A4", "E5", "A5", "C#6", "E6")):
+        m = n_of(0.6)
+        ping = wave("triangle", np.full(m, freq(midi(name))), SR) * exp_decay(m, SR, 0.18)
+        place(out, ping * attack_ramp(m, SR, 0.005) * 0.25, n_of(0.15 + i * 0.12))
+    shimmer = notes([("A6", 0.12), ("E7", 0.4)], "sine", decay=0.15, tail=0.3)
+    place(out, shimmer * 0.1, n_of(0.75))
+    return out
+
+
+def waystone_travel():
+    # Whisked away: a rising airy sweep with sparkles on top.
+    n = n_of(0.7)
+    t = times(n, SR)
+    shape = np.sin(np.pi * np.clip(t / 0.7, 0, 1)) ** 1.2
+    low = filtered_noise(n, SR, RNG, 300, 1200)
+    high = filtered_noise(n, SR, RNG, 1500, 6000)
+    rise = np.clip(t / 0.7, 0, 1)
+    out = (low * (1.0 - rise) + high * rise) * shape * 0.5
+    sweep = tone("sine", 300, 1800, 0.7) * shape * 0.25
+    out = out + sweep
+    for _ in range(6):
+        f = RNG.uniform(2500, 5000)
+        m = n_of(0.08)
+        spark = wave("sine", np.full(m, f), SR) * exp_decay(m, SR, 0.025)
+        place(out, spark * 0.2, n_of(RNG.uniform(0.2, 0.6)))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -591,6 +626,8 @@ SOUNDS = {
     "ui/low_health": low_health,
     "enemies/burrow": burrow,
     "weapons/shield_block": shield_block,
+    "objects/waystone_wake": waystone_wake,
+    "objects/waystone_travel": waystone_travel,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -617,6 +654,8 @@ LEVEL = {
     "ui/low_health": 0.4,
     "enemies/burrow": 0.7,
     "weapons/shield_block": 0.7,
+    "objects/waystone_wake": 0.8,
+    "objects/waystone_travel": 0.7,
 }
 
 

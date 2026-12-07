@@ -76,6 +76,7 @@ func open_map() -> WorldMap:
 	if _map == null:
 		_map = WORLD_MAP.instantiate() as WorldMap
 		_map.closed.connect(_on_map_closed)
+		_map.travel_chosen.connect(_on_map_travel_chosen)
 		add_child(_map)
 	return _map
 
@@ -157,6 +158,13 @@ func _on_controls_menu_closed() -> void:
 
 func _on_map_closed() -> void:
 	_map = null
+
+
+# Travel by waystone: back to the game, which fades to the room.
+func _on_map_travel_chosen(room_path: String) -> void:
+	_map = null
+	resume()
+	RoomManager.go_to(room_path, Waystone.ENTRY)
 
 
 func _on_journal_closed() -> void:

@@ -3,8 +3,8 @@ extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls, energy gates, pieces of heart and push-block puzzles set up, and
-## that every id data/world/journal.json names can happen. Used by
+## walls, energy gates, pieces of heart, waystones and push-block puzzles set
+## up, and that every id data/world/journal.json names can happen. Used by
 ## tests/run_tests.gd.
 
 ## The properties that name a flag the game sets once something happened.
@@ -30,6 +30,8 @@ var failures: Array[String] = []
 var heart_pieces: Array[StringName] = []
 ## Every flag something in the rooms checked so far can set, visits included.
 var flags: Dictionary[StringName, bool] = {}
+## The Stone Id of every waystone in the rooms checked so far, and its room.
+var waystones: Dictionary[StringName, String] = {}
 
 
 func check_room(path: String) -> void:
@@ -64,6 +66,7 @@ func check_room(path: String) -> void:
 		_check_actor(path, node, tiles, entries)
 		_check_puzzle_piece(path, node, tiles)
 		_check_quest_item(path, node, tiles)
+		_check_waystone(path, node, tiles, entries)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -149,6 +152,50 @@ func _check_quest_item(path: String, node: Node, tiles: TileMapLayer) -> void:
 	_check(item.item_flag != &"", what + " has an Item Flag")
 	_check(item.message != "", what + " has a message")
 	_check(not is_solid(tiles, item.position + Vector2(0, -3)), what + " is inside a wall")
+
+
+## Checks data/world/world_map.json against the rooms checked: every place
+## that names a waystone has that waystone in its room.
+func check_waystones() -> void:
+	for place: Dictionary in WorldMap.load_data().get("places", []):
+		var stone := StringName(str(place.get("waystone", "")))
+		if stone != &"":
+			var where := "the map's waystone %s" % stone
+			_check(
+				waystones.get(stone, "") == str(place.get("room", "")), where + " is in its room"
+			)
+
+
+# A waystone has an id of its own, listed for its place on the map, stands
+# clear of walls and has the entry point where the hero arrives.
+func _check_waystone(path: String, node: Node, tiles: TileMapLayer, entries: Array[Node]) -> void:
+	var stone := node as Waystone
+	if stone == null:
+		return
+	var what := "%s: waystone %s" % [path, stone.name]
+	_check(stone.stone_id != &"", what + " has a Stone Id")
+	_check(not waystones.has(stone.stone_id), what + " has a Stone Id of its own")
+	waystones[stone.stone_id] = path
+	flags[Waystone.flag_of(stone.stone_id)] = true
+	_check(not is_solid(tiles, stone.position + Vector2(0, -3)), what + " is inside a wall")
+	var arrival := entries.filter(func(n: Node) -> bool: return n.name == Waystone.ENTRY)
+	_check(arrival.size() == 1, what + " has an entry point named Waystone")
+	if arrival.size() == 1:
+		# Nothing solid (a tree, a sign ...) where the hero arrives.
+		var spot := (arrival[0] as Node2D).position
+		for other: Node in stone.get_parent().get_children():
+			var body := other as StaticBody2D
+			if (
+				body != null
+				and body.collision_layer != 0
+				and body.position.distance_to(spot) < 24.0
+			):
+				failures.append("%s: %s stands where the hero arrives" % [what, body.name])
+	var listed := ""
+	for place: Dictionary in WorldMap.load_data().get("places", []):
+		if str(place.get("room", "")) == path:
+			listed = str(place.get("waystone", ""))
+	_check(listed == str(stone.stone_id), what + " is the waystone of its place on the map")
 
 
 static func _on_grid(point: Vector2) -> bool:

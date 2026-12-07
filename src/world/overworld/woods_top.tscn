@@ -3,18 +3,19 @@
 [ext_resource type="Script" path="res://src/world/room.gd" id="1_room"]
 [ext_resource type="TileSet" path="res://assets/tilesets/overworld/overworld_top.tres" id="2_tiles"]
 [ext_resource type="Script" path="res://src/world/room_exit.gd" id="3_exit"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/forest_tree.tscn" id="4_forest_tree"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/hint_sign.tscn" id="5_sign"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="6_chest"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="7_pot"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="8_heart_piece"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_burrower.tscn" id="9_burrower"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="10_walker"]
-[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="11_villager"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/forest_pine.png" id="12_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/forest_oak.png" id="13_picture"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/hunter.png" id="14_picture"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/woods_theme.ogg" id="15_music"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/waystone.tscn" id="4_waystone"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/forest_tree.tscn" id="5_forest_tree"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/hint_sign.tscn" id="6_sign"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="7_chest"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="8_pot"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="9_heart_piece"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_burrower.tscn" id="10_burrower"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="11_walker"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="12_villager"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/forest_pine.png" id="13_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/forest_oak.png" id="14_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/hunter.png" id="15_picture"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/woods_theme.ogg" id="16_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(64, 32)
@@ -26,7 +27,7 @@ size = Vector2(64, 32)
 script = ExtResource("1_room")
 display_name = "WHISPERING WOODS"
 background_color = Color(0.05, 0.16, 0.08, 1)
-music = ExtResource("15_music")
+music = ExtResource("16_music")
 ambience = 6
 clear_flag = &"woods_cleared"
 clear_message = "THE WOODS FALL QUIET.\nROWAN WILL WANT TO HEAR OF THIS."
@@ -42,6 +43,9 @@ position = Vector2(576, 632)
 
 [node name="North" type="Marker2D" parent="Entries"]
 position = Vector2(576, 88)
+
+[node name="Waystone" type="Marker2D" parent="Entries"]
+position = Vector2(720, 472)
 
 [node name="Exits" type="Node2D" parent="."]
 
@@ -70,186 +74,190 @@ shape = SubResource("RectangleShape2D_ToHollow")
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="ForestTree" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="Waystone" parent="Actors" instance=ExtResource("4_waystone")]
+position = Vector2(688, 440)
+stone_id = &"woods"
+
+[node name="ForestTree" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(80, 56)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree2" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree2" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(176, 56)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree3" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree3" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(304, 56)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree4" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree4" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(432, 56)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree5" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree5" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(528, 88)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree6" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree6" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(656, 56)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree7" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree7" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(752, 88)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree8" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree8" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(944, 56)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree9" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree9" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(1040, 56)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree10" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree10" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(48, 152)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree11" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree11" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(48, 312)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree12" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree12" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(48, 472)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree13" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree13" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(80, 600)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree14" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree14" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(176, 664)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree15" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree15" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(304, 664)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree16" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree16" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(432, 664)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree17" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree17" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(720, 664)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree18" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree18" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(880, 664)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree19" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree19" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(1008, 664)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree20" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree20" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(1104, 664)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree21" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree21" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(1104, 344)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree22" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree22" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(1104, 472)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree23" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree23" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(368, 216)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree24" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree24" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(336, 376)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree25" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree25" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(464, 504)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree26" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree26" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(176, 408)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree27" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree27" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(688, 568)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree28" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree28" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(752, 408)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree29" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree29" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(944, 408)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree30" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree30" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(1040, 504)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree31" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree31" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(144, 536)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree32" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree32" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(624, 152)
-picture = ExtResource("12_picture")
+picture = ExtResource("13_picture")
 
-[node name="ForestTree33" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree33" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(496, 600)
-picture = ExtResource("13_picture")
+picture = ExtResource("14_picture")
 
-[node name="ForestTree34" parent="Actors" instance=ExtResource("4_forest_tree")]
+[node name="ForestTree34" parent="Actors" instance=ExtResource("5_forest_tree")]
 position = Vector2(368, 536)
-picture = ExtResource("12_picture")
-
-[node name="ForestTree35" parent="Actors" instance=ExtResource("4_forest_tree")]
-position = Vector2(272, 88)
 picture = ExtResource("13_picture")
 
-[node name="HintSign" parent="Actors" instance=ExtResource("5_sign")]
+[node name="ForestTree35" parent="Actors" instance=ExtResource("5_forest_tree")]
+position = Vector2(272, 88)
+picture = ExtResource("14_picture")
+
+[node name="HintSign" parent="Actors" instance=ExtResource("6_sign")]
 position = Vector2(528, 632)
 message = "THE WHISPERING WOODS. MIND THE\nHEAPS OF FRESH DIRT: SOMETHING\nDIGS UNDER THIS FOREST."
 
-[node name="HintSign2" parent="Actors" instance=ExtResource("5_sign")]
+[node name="HintSign2" parent="Actors" instance=ExtResource("6_sign")]
 position = Vector2(516, 152)
 message = "NORTH: THE HOLLOW. ALL THE\nDIGGING SEEMS TO COME FROM\nTHERE. TURN BACK, TRAVELLER!"
 
-[node name="Chest" parent="Actors" instance=ExtResource("6_chest")]
+[node name="Chest" parent="Actors" instance=ExtResource("7_chest")]
 position = Vector2(1024, 152)
 chest_id = &"woods_bombs"
 item_id = &"bombs"
 amount = 5
 
-[node name="Pot" parent="Actors" instance=ExtResource("7_pot")]
+[node name="Pot" parent="Actors" instance=ExtResource("8_pot")]
 position = Vector2(176, 152)
 
-[node name="Pot2" parent="Actors" instance=ExtResource("7_pot")]
+[node name="Pot2" parent="Actors" instance=ExtResource("8_pot")]
 position = Vector2(240, 152)
 
-[node name="HeartPiece" parent="Actors" instance=ExtResource("8_heart_piece")]
+[node name="HeartPiece" parent="Actors" instance=ExtResource("9_heart_piece")]
 position = Vector2(1104, 568)
 pickup_id = &"woods_piece"
 
-[node name="AlienBurrower" parent="Actors" instance=ExtResource("9_burrower")]
+[node name="AlienBurrower" parent="Actors" instance=ExtResource("10_burrower")]
 position = Vector2(496, 280)
 
-[node name="AlienBurrower2" parent="Actors" instance=ExtResource("9_burrower")]
+[node name="AlienBurrower2" parent="Actors" instance=ExtResource("10_burrower")]
 position = Vector2(688, 376)
 
-[node name="AlienBurrower3" parent="Actors" instance=ExtResource("9_burrower")]
+[node name="AlienBurrower3" parent="Actors" instance=ExtResource("10_burrower")]
 position = Vector2(1008, 184)
 
-[node name="AlienBurrower4" parent="Actors" instance=ExtResource("9_burrower")]
+[node name="AlienBurrower4" parent="Actors" instance=ExtResource("10_burrower")]
 position = Vector2(272, 568)
 
-[node name="AlienWalker" parent="Actors" instance=ExtResource("10_walker")]
+[node name="AlienWalker" parent="Actors" instance=ExtResource("11_walker")]
 position = Vector2(400, 408)
 
-[node name="HunterRowan" parent="Actors" instance=ExtResource("11_villager")]
+[node name="HunterRowan" parent="Actors" instance=ExtResource("12_villager")]
 position = Vector2(208, 216)
 speaker_name = "ROWAN THE HUNTER"
 talk = PackedStringArray("THE NAME IS ROWAN. I HUNT THESE WOODS... OR I DID, UNTIL THOSE BURROWING THINGS CAME.", "THEY TUNNEL UNDER THE GROUND. WATCH FOR A HEAP OF FRESH DIRT CREEPING YOUR WAY.", "WHEN ONE POPS UP, STRIKE! A HIT SENDS IT BACK UNDER, BUT IT COMES BACK. STAND YOUR GROUND.", "CLEAR EVERY CREATURE OUT OF THESE WOODS, AND MY BEST STEEL ARROWHEADS ARE YOURS.")
@@ -259,4 +267,4 @@ gift_id = &"rowan_reward"
 sets_flag = &"woods_hunt_asked"
 last_if = &"woods_cleared"
 last_talk = PackedStringArray("THE WOODS ARE QUIET AGAIN! I CAN HEAR THE BIRDS.", "AS PROMISED: MY STEEL ARROWHEADS. ONCE YOU HAVE A BOW, YOUR ARROWS WILL HIT TWICE AS HARD.", "THE ALIENS SPOILED THE GROVE ACROSS THE STREAM. THERE IS A CHEST IN THERE I NEVER DARED TO OPEN.", "BUT THE DIGGING STILL COMES FROM THE HOLLOW UP NORTH. THEIR QUEEN MUST NEST THERE. BE CAREFUL.")
-picture = ExtResource("14_picture")
+picture = ExtResource("15_picture")
