@@ -1,7 +1,7 @@
 extends Node
 ## Takes pictures of the title screen, the Controls menu, every room, the
-## pause menu, a conversation, a bomb, the portal, the final boss and the
-## victory screen, to look at the game without opening it. GitHub runs it
+## pause menu, the map, a conversation, a bomb, the portal, the final boss and
+## the victory screen, to look at the game without opening it. GitHub runs it
 ## after every push and offers the pictures as a download called
 ## "screenshots" on the run's page.
 ##
@@ -75,6 +75,7 @@ func _take_all() -> void:
 	await _show_room(FIELDS, &"West", Vector2(1000, 380), "06_fields_crystals")
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
+	await _show_map("08b_map_early")
 	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)
@@ -137,6 +138,7 @@ func _take_all() -> void:
 	overmind.open_eye()
 	await get_tree().create_timer(0.4).timeout
 	await _save("32_overmind_eye")
+	await _show_map("34_world_map")
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()
@@ -153,6 +155,17 @@ func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: 
 	_game.player.position = spot
 	await _frames(40)
 	await _save(file_name)
+
+
+# Opens the map from the pause menu, takes a picture, and goes back.
+func _show_map(file_name: String) -> void:
+	_game.toggle_pause()
+	await _frames(3)
+	_game.get_pause_menu().open_map()
+	await _frames(5)
+	await _save(file_name)
+	_game.toggle_pause()
+	await _frames(3)
 
 
 func _frames(count: int) -> void:

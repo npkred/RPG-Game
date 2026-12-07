@@ -15,6 +15,7 @@ func check_room(path: String) -> void:
 	if room == null:
 		return
 	_check(room.music != null, path + ": has a music track")
+	_check(WorldMap.place_of(path) != "", path + ": is on the map (data/world/world_map.json)")
 	var tiles := room.get_node(^"Tiles") as TileMapLayer
 	var entries := room.get_node(^"Entries").get_children()
 	_check(not entries.is_empty(), path + ": has no entry points")

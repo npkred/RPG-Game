@@ -677,6 +677,7 @@ func test_pause_stops_the_world() -> void:
 	var volume := Sound.music_volume
 	Sound.set_music_volume(0.5)
 	_press_key(KEY_DOWN)
+	_press_key(KEY_DOWN)
 	_press_key(KEY_RIGHT)
 	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
 	_check(choices.item_text(&"music").contains("60%"), "the menu shows the new volume")
@@ -686,6 +687,15 @@ func test_pause_stops_the_world() -> void:
 	for _i: int in 3:
 		_press_key(KEY_DOWN)
 	_check(choices.selected_id() == &"controls", "down reaches CONTROLS")
+	# The map shows the village, where the hero is, and a ? for the fields.
+	var world_map := pause_menu.open_map()
+	_check(world_map.current_place() == "village", "the map marks the village as here")
+	_check(world_map.is_shown("village"), "the map shows the village as visited")
+	_check(world_map.is_unknown("fields"), "the map shows a ? for the fields")
+	_check(not world_map.is_unknown("grotto"), "the map keeps the secret grotto hidden")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(world_map), "Esc closes the map")
 	_press_key(KEY_ENTER)
 	var controls := pause_menu.open_controls_menu()
 	_check(controls.get_parent() == pause_menu, "Enter opens the Controls menu")

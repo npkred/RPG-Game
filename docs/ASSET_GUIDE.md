@@ -53,6 +53,7 @@ Contents:
 | A shader, or a picture a shader uses (noise, palette) | `assets/shaders/` | `.gdshader`, PNG |
 | Item, ability or enemy numbers (stats) | `data/items/`, `data/abilities/`, `data/enemies/` | `.tres` |
 | Dialogue or story text | `data/dialogue/` | `.json` |
+| The map in the pause menu | `data/world/world_map.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
 | A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
 | Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
@@ -479,10 +480,15 @@ screen is shown in the middle with the Background Color around it.
 and choose **Duplicate**, give it a name ending in `_top.tscn` or
 `_side.tscn` (for example `cave_02_lake_side.tscn`), change the Display Name, repaint the Tiles, and move the
 entries and exits. Then add an exit to it from an existing room, and an exit
-back. Finally add its path to the `ROOMS` list at the top of
-`tests/run_tests.gd`: the game tests then check that its entry points are not
-inside walls, that its exits lead to real rooms and entry points, and that it
-has a Music track.
+back. Put it on the map: open `data/world/world_map.json` in a text editor
+and add a place for it under `places` (an `id`, a short `name` in capitals,
+its grid position `x` to the right and `y` down, and its `room` path), plus a
+line under `paths` for each way to a neighbour (`"a"` and `"b"` are the two
+ids). A house or other room inside a place goes under `inside` instead, with
+the id of the place it is in. Finally add its path to the `ROOMS` list at the
+top of `tests/run_tests.gd`: the game tests then check that its entry points
+are not inside walls, that its exits lead to real rooms and entry points, that
+it has a Music track and that it is on the map.
 
 ## 13. Sound and music
 

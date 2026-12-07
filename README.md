@@ -57,8 +57,10 @@ jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
-NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, the MUSIC and
-SOUNDS volumes, FULL SCREEN, CONTROLS and SAVE AND QUIT. Choose with the arrow
+NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, MAP, the MUSIC and
+SOUNDS volumes, FULL SCREEN, CONTROLS and SAVE AND QUIT. The map shows every
+place you have been, the ways between them, a ? for a way you have not taken
+yet, and a blinking frame round the place you are in. Choose with the arrow
 keys, W/S, the gamepad or the mouse; Enter or a click picks a line; left and
 right (or a click on the left or right half) change a volume.
 
@@ -172,7 +174,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The dialogue box | `src/ui/dialogue/` |
-| Title screen, HUD, pause menu, Controls menu, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Title screen, HUD, pause menu, Controls menu, map, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the
 hero posed into animation frames, the monsters enlarged to match the hero) and

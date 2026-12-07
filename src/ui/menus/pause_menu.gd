@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu: RESUME, the MUSIC and SOUNDS volumes, FULL SCREEN, CONTROLS
-## and SAVE AND QUIT. The Game opens it when the pause button is pressed.
+## The pause menu: RESUME, MAP, the MUSIC and SOUNDS volumes, FULL SCREEN,
+## CONTROLS and SAVE AND QUIT. The Game opens it when the pause button is pressed.
 ##
 ## Up/down or the mouse choose, Enter or a click picks, left/right change a
 ## volume, the pause button or Esc goes back to the game. Laid out on a
@@ -13,10 +13,12 @@ signal resumed
 signal quit_requested
 
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
+const WORLD_MAP: PackedScene = preload("res://src/ui/menus/world_map.tscn")
 ## How much one press of left or right changes a volume.
 const VOLUME_STEP := 0.1
 
 var _controls_menu: ControlsMenu = null
+var _map: WorldMap = null
 
 @onready var _choices: MenuList = $Menu
 
@@ -24,6 +26,7 @@ var _controls_menu: ControlsMenu = null
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_choices.add_item(&"resume", "RESUME")
+	_choices.add_item(&"map", "MAP")
 	_choices.add_item(&"music", "MUSIC", "-")
 	_choices.add_item(&"sounds", "SOUNDS", "-")
 	_choices.add_item(&"fullscreen", "FULL SCREEN", "-")
@@ -35,7 +38,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _controls_menu != null:
+	if _controls_menu != null or _map != null:
 		return
 	# F11 / Alt+Enter still switch full screen (the Settings autoload).
 	if event.is_action_pressed(&"toggle_fullscreen"):
@@ -65,6 +68,15 @@ func open_controls_menu() -> ControlsMenu:
 	return _controls_menu
 
 
+## Opens the map on top of this menu.
+func open_map() -> WorldMap:
+	if _map == null:
+		_map = WORLD_MAP.instantiate() as WorldMap
+		_map.closed.connect(_on_map_closed)
+		add_child(_map)
+	return _map
+
+
 ## The list of choices (for the tests).
 func get_choices() -> MenuList:
 	return _choices
@@ -85,6 +97,8 @@ func _on_chosen(id: StringName) -> void:
 		&"fullscreen":
 			Settings.set_fullscreen(not Settings.fullscreen)
 			_refresh_values()
+		&"map":
+			open_map()
 		&"controls":
 			open_controls_menu()
 		&"quit":
@@ -125,3 +139,7 @@ func _percent(volume: float) -> String:
 
 func _on_controls_menu_closed() -> void:
 	_controls_menu = null
+
+
+func _on_map_closed() -> void:
+	_map = null

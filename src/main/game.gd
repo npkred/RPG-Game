@@ -137,6 +137,8 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	room.add_actor(player)
 	player.set_camera_limits(room.get_bounds())
 	_hud.show_room_name(room.display_name)
+	# Remembered for the map in the pause menu.
+	GameState.set_flag(WorldMap.visited_flag(room_path))
 	if room.music != null:
 		Sound.play_music(room.music)
 	_save()
