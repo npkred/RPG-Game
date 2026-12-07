@@ -172,7 +172,8 @@ func _check_hollow(woods_path: String, hollow_path: String, mine_path: String) -
 
 
 # The old mine: the hero rides a lift over the lava and another up the shaft,
-# and a rotten plank shakes under the hero, breaks, and is back later.
+# a rotten plank shakes under the hero, breaks, and is back later, and heat
+# from the lava carries a gliding hero up to a hidden nook.
 func _check_mine(mine_path: String) -> void:
 	await _start_game(mine_path, &"West")
 	_lots_of_hearts()
@@ -216,6 +217,21 @@ func _check_mine(mine_path: String) -> void:
 		func() -> bool: return plank.state == CrumblingPlatform.State.SOLID, 300
 	)
 	_check(back, "a broken plank comes back after a while")
+	# Heat rises over the first pit: with the cloak the hero rides it up and
+	# glides into the nook in the rock, where Doran hid his savings.
+	var heat := _find_actor("RisingHeat") as Updraft
+	_check(heat != null, "heat rises over the mine's first lava pit")
+	if heat == null:
+		return
+	GameState.give_item(Items.FEATHER_CLOAK, 1, false)
+	await _drop_from(heat.global_position + Vector2(0, -6 * 32), 1, true)
+	var up := await _ride_up(heat)
+	_check(up, "the heat carries a gliding hero up (y %.0f)" % game.player.global_position.y)
+	Input.action_press(&"move_left")
+	var got := await _wait_until(func() -> bool: return GameState.has_flag(&"mine_savings"), 240)
+	Input.action_release(&"move_left")
+	Input.action_release(&"jump")
+	_check(got, "from the top of the heat the hero glides into the nook with the savings")
 
 
 # Doran the miner asks for his lucky pickaxe, which lies in the old mine. Once
@@ -889,17 +905,7 @@ func _check_glide_route(draft: Updraft) -> void:
 	Input.action_press(&"jump")
 	var reached := await _wait_until(func() -> bool: return draft.covers(_hero_spot()), 300)
 	_check(reached, "a glide from the outcrop reaches the wind over the vent")
-	var top_y := draft.global_position.y - draft.size.y + 32.0
-	var up := reached
-	for _i: int in 400:
-		if not up or game.player.global_position.y < top_y:
-			break
-		var x := game.player.global_position.x - draft.global_position.x
-		_hold(&"move_left", x > 8.0)
-		_hold(&"move_right", x < -8.0)
-		await _frames(1)
-	up = up and game.player.global_position.y < top_y
-	_hold(&"move_right", false)
+	var up := reached and await _ride_up(draft)
 	_check(up, "the wind carries the hero up to its top")
 	Input.action_press(&"move_left")
 	var cliff_y := 8 * 32.0
@@ -909,6 +915,27 @@ func _check_glide_route(draft: Updraft) -> void:
 	Input.action_release(&"move_left")
 	Input.action_release(&"jump")
 	_check(got, "the chest on the cliff top can be reached")
+
+
+# Keeps a gliding hero in the middle of the wind until they are near its top
+# (or a ceiling stops them); true if they got there. Lets go of left and right.
+func _ride_up(draft: Updraft) -> bool:
+	var top_y := draft.global_position.y - draft.size.y + 32.0
+	var last_y := INF
+	var still := 0
+	for _i: int in 400:
+		var y := game.player.global_position.y
+		if y < top_y or still >= 20:
+			break
+		still = still + 1 if absf(y - last_y) < 0.5 else 0
+		last_y = y
+		var x := game.player.global_position.x - draft.global_position.x
+		_hold(&"move_left", x > 8.0)
+		_hold(&"move_right", x < -8.0)
+		await _frames(1)
+	_hold(&"move_left", false)
+	_hold(&"move_right", false)
+	return game.player.global_position.y < top_y + 32.0
 
 
 # Where the hero is, a little above the feet (the middle of the body).

@@ -573,8 +573,13 @@ held, it does nothing. Gliding, the hero sinks about 3 tiles a second while
 moving about 5 tiles across, so a glide covers a gap about one and a half
 times as wide as the drop. How slowly a gliding hero sinks and how hard the
 wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`.
-The game tests check that updrafts, like springboards, are only in
-side-view rooms and stand on something. The Gull Cliffs use one.
+Switch **Show Vent** off for wind that rises from the floor itself, and set
+**Streak Color** for the colour of the rising streaks: the Old Mine's
+"RisingHeat" over its first lava pit is an updraft with no vent and orange
+streaks (the lava has no collision, so the updraft stands on the basalt
+under it). The game tests check that updrafts, like springboards, are only
+in side-view rooms and stand on something. The Gull Cliffs use one, and the
+Old Mine one.
 
 **Clearing a room.** Give a room's top node a **Clear Flag** (for example
 `woods_cleared`) and the game sets that flag once every enemy in the room has
@@ -914,7 +919,8 @@ item's Item Flag, or `visited_` plus a room's file name without `.tscn`
 letters.
 
 `secrets` lists the ids counted as SECRETS on the QUESTS page and on the
-victory screen (cracked walls that hide places, and the shrine's seal), and
+victory screen (cracked walls that hide places, the shrine's seal, and
+hidden chests such as `mine_savings`), and
 `heart_pieces` the Pickup Id of every piece of heart. Add a new secret or
 piece of heart there too. The victory screen's COMPLETE percentage counts
 every quest, every secret and every piece of heart in this file the same,

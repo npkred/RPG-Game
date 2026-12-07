@@ -410,7 +410,8 @@ func _show_fishing() -> void:
 
 
 # The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,
-# the hero gliding up in its wind with the feather cloak, and the cliff top.
+# the hero gliding up in its wind with the feather cloak, the cliff top, and
+# the heat over the old mine's lava lifting the hero too.
 func _show_cliffs() -> void:
 	await _show_room(BEACH, &"Cliffs", Vector2(3 * 32, 10 * 32), "55_beach_west_gap")
 	await _show_room(CLIFFS, &"Shore", Vector2(28 * 32, 22 * 32), "55b_gull_cliffs")
@@ -427,6 +428,18 @@ func _show_cliffs() -> void:
 	await _save("55c_gliding_updraft")
 	Input.action_release(&"jump")
 	await _show_room(CLIFFS, &"Shore", Vector2(7 * 32, 8 * 32), "55d_cliff_top")
+	# With the cloak, heat from the old mine's first lava pit lifts the hero
+	# towards the nook in the rock.
+	await _show_room(MINE, &"West", Vector2(15 * 32, 9 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.player.position = Vector2(15 * 32, 9 * 32)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	Input.action_press(&"jump")
+	await _frames(30)
+	await _save("55e_mine_heat")
+	Input.action_release(&"jump")
 
 
 # Opens the map (or the QUESTS page) from the pause menu, takes a picture,

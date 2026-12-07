@@ -187,7 +187,10 @@ there so far:
    wait there, with a chest of bombs and a chest of coins, and the lucky
    pickaxe that Doran the miner (in the village, by the well) left behind:
    bring it back to him for his lucky charm, and beaten foes, cut plants and
-   broken pots leave hearts twice as often.
+   broken pots leave hearts twice as often. Doran also hid his savings in a
+   nook high over the first lava pit, where heat rises like a chimney: once
+   you have the feather cloak (from the Gull Cliffs), glide in the heat to
+   ride it up.
 2. **Corrupted Fields** (top-down). Aliens, floating wisps, a ghost mage
    that shoots orbs, and alien drones: small flying saucers that circle you,
    stop and turn red, then dive straight through where you stood (step
@@ -257,7 +260,8 @@ there so far:
    arrows or a bomb. Below half health it attacks faster. Destroy it to reach
    the victory screen, which counts your hearts, coins, the quests you
    finished, the secrets you found (the four cracked walls that hide
-   places, the shrine's seal and the big bomb bag in the Old Well) and the
+   places, the shrine's seal, the big bomb bag in the Old Well and Doran's
+   savings in the Old Mine) and the
    pieces of heart, says how much of
    the adventure you completed (every quest, secret and piece of heart
    counts the same), and shows how long you played and how many foes you
@@ -297,7 +301,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`, `quiver`, `bomb_bag`, `fishing_rod`, `feather_cloak`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
-| Updrafts and the feather cloak (side-view rooms) | `src/entities/objects/updraft.tscn`; select an Updraft in its room for its **Size** (the wind's width and height; the node sits at the vent, in the middle of the bottom edge) and **Lift**. How slowly a gliding hero sinks and how hard the wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`. See "Updrafts" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Updrafts and the feather cloak (side-view rooms) | `src/entities/objects/updraft.tscn`; select an Updraft in its room for its **Size** (the wind's width and height; the node sits at the vent, in the middle of the bottom edge), **Lift**, **Show Vent** (off: no vent, as for the heat over the Old Mine's lava) and **Streak Color**. How slowly a gliding hero sinks and how hard the wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`. See "Updrafts" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Springboards (side-view rooms) | `src/entities/objects/springboard.tscn`; select one in its room for **Bounce Speed** and **Jump Boost**. See "Springboards" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Lifts and rotten planks (side-view rooms) | `src/entities/objects/moving_platform.tscn` (select a MovingPlatform in its room: **Travel**, Trip Time, Wait Time) and `crumbling_platform.tscn` (Shake Time, Return Time). See "Lifts and rotten planks" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The Burrower Queen (health, speed, how long she stays up, how many burrowers she calls) | `src/entities/bosses/burrower_queen.tscn`: the values are in the Inspector. What the screen says when a boss falls: `BOSS_MESSAGES` in `src/main/game.gd` |
