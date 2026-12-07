@@ -511,6 +511,13 @@ def block_lock():
     return out
 
 
+def low_health():
+    # Two soft, high beeps: the warning for the last heart.
+    beep = notes([("B5", 0.07), ("r", 0.05), ("B5", 0.07)], "square", 0.25, decay=0.05,
+                 tail=0.05, brightness=3000)
+    return beep
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -556,6 +563,7 @@ SOUNDS = {
     "objects/pot_break": pot_break,
     "objects/block_push": block_push,
     "objects/block_lock": block_lock,
+    "ui/low_health": low_health,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -579,6 +587,7 @@ LEVEL = {
     "objects/pot_break": 0.7,
     "objects/block_push": 0.6,
     "objects/block_lock": 0.8,
+    "ui/low_health": 0.4,
 }
 
 

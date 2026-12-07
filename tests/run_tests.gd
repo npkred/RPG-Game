@@ -831,7 +831,10 @@ func test_game_over_restarts_the_room() -> void:
 	_check(GameState.potions == 0, "the potion is used up")
 	_check(not game.player.is_dead(), "the potion keeps the hero alive")
 	# Without a potion, losing the last heart ends the game.
+	var bar := game.get_hud().get_node(^"Bar") as HudBar
+	_check(not bar.is_warning(), "no low-heart warning with full hearts")
 	GameState.damage(GameState.health - 1)
+	_check(bar.is_warning(), "the last heart blinks and beeps")
 	var old_player := game.player
 	var old_id := old_player.get_instance_id()
 	old_player.take_damage(1, old_player.position + Vector2(10, 0))

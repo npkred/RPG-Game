@@ -2,7 +2,9 @@ class_name HudBar
 extends Node2D
 ## Draws the hearts (top left) and the item slots (top right). Pieces of heart
 ## found so far fill an empty heart after the last one, a quarter each.
-## The Hud redraws it whenever hearts or items change.
+## The Hud redraws it whenever hearts or items change. Down to the last heart
+## (with at least three heart containers), that heart blinks and a soft
+## warning beeps now and then.
 
 const HEART_FULL: Texture2D = preload("res://assets/ui/hud/heart_full.png")
 const HEART_EMPTY: Texture2D = preload("res://assets/ui/hud/heart_empty.png")
@@ -17,16 +19,43 @@ const SLOT_SIZE := Vector2(14, 14)
 ## Top-left corners of the sword slot and the bow slot.
 const SWORD_SLOT := Vector2(284, 3)
 const BOW_SLOT := Vector2(302, 3)
+## The warning starts at this many hearts or fewer.
+const LOW_HEALTH := 1
+## Seconds between two warning beeps, and for one blink of the heart.
+const BEEP_GAP := 2.5
+const BLINK_TIME := 0.6
 
 # The item pictures, kept here: a picture loaded only for one draw call is
 # freed before the screen is drawn, and then shows as a white box.
 var _icons: Dictionary[StringName, Texture2D] = {}
+var _warning_time: float = 0.0
+
+
+func _process(delta: float) -> void:
+	if not is_warning():
+		_warning_time = 0.0
+		return
+	# The first beep comes at once, then one every BEEP_GAP seconds, but not
+	# while the game is paused (menus, conversations).
+	if not get_tree().paused:
+		if is_zero_approx(_warning_time) or fmod(_warning_time, BEEP_GAP) < delta:
+			Sound.play(&"low_health", 0.0)
+		_warning_time += delta
+	queue_redraw()
+
+
+## True while the hearts are low enough for the blinking and the beeps.
+func is_warning() -> bool:
+	var health := GameState.health
+	return health > 0 and health <= LOW_HEALTH and GameState.max_health >= 3
 
 
 func _draw() -> void:
+	var dim := is_warning() and fmod(_warning_time, BLINK_TIME) > BLINK_TIME / 2.0
 	for i: int in GameState.max_health:
 		var texture := HEART_FULL if i < GameState.health else HEART_EMPTY
-		draw_texture(texture, _heart_spot(i))
+		var faded := dim and i == GameState.health - 1
+		draw_texture(texture, _heart_spot(i), Color(1, 1, 1, 0.3) if faded else Color.WHITE)
 	if GameState.heart_pieces > 0:
 		var spot := _heart_spot(GameState.max_health)
 		draw_texture(HEART_EMPTY, spot)

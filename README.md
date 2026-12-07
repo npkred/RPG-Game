@@ -164,7 +164,8 @@ The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts
 enemies and breaks cracked walls, and it costs you a heart if you are still
 standing next to it. Enemies
-sometimes drop a coin. A potion is drunk by itself the moment you lose your
+sometimes drop a coin. Down to your last heart, it blinks in the HUD and a
+soft double beep warns you every few seconds. A potion is drunk by itself the moment you lose your
 last heart and fills every heart again. Without a potion, losing every heart
 shows GAME OVER, and you start again at the entrance of the room with full
 hearts. Items, coins, opened chests and doors, and broken crystals stay.
