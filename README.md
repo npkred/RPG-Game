@@ -155,7 +155,9 @@ there so far:
    the rod away.
    A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
    optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
-   bats and a wisp. Ledges climb from the shore to a high outcrop where a
+   a wisp and alien skimmers: flat fliers that sweep to and fro and, when
+   you are below one, stop with a red eye and dive at you, then climb back
+   up (strike then). Ledges climb from the shore to a high outcrop where a
    chest holds the **feather cloak**: in side-view rooms, hold the jump
    button while falling and the cloak spreads, so you sink slowly and can
    glide far. Warm wind rises from an alien vent on a rock in the sea;

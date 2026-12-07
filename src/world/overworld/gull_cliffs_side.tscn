@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/pickups/heart_pickup.tscn" id="7_heart"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_hopper.tscn" id="8_hopper"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="9_walker"]
-[ext_resource type="PackedScene" path="res://src/entities/enemies/blood_bat.tscn" id="10_bat"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_skimmer.tscn" id="10_skimmer"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/wisp.tscn" id="11_wisp"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="12_pot"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/beach_theme.ogg" id="13_music"]
@@ -81,11 +81,11 @@ position = Vector2(1104, 800)
 [node name="AlienWalker" parent="Actors" instance=ExtResource("9_walker")]
 position = Vector2(1232, 416)
 
-[node name="BloodBat" parent="Actors" instance=ExtResource("10_bat")]
-position = Vector2(800, 352)
+[node name="AlienSkimmer" parent="Actors" instance=ExtResource("10_skimmer")]
+position = Vector2(832, 416)
 
-[node name="BloodBat2" parent="Actors" instance=ExtResource("10_bat")]
-position = Vector2(384, 416)
+[node name="AlienSkimmer2" parent="Actors" instance=ExtResource("10_skimmer")]
+position = Vector2(1184, 608)
 
 [node name="Wisp" parent="Actors" instance=ExtResource("11_wisp")]
 position = Vector2(192, 128)

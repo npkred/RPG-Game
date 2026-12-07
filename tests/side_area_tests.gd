@@ -835,6 +835,7 @@ func _check_cliffs(beach_path: String, cliffs_path: String) -> void:
 		return
 	_lots_of_hearts()
 	_remove_enemies()
+	await _check_alien_skimmer()
 	var draft := _find_actor("Updraft") as Updraft
 	var glide := game.player.get_node(^"Glide") as HeroGlide
 	_check(draft != null and glide != null, "the cliffs have an updraft, and the hero can glide")

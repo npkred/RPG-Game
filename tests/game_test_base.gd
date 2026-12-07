@@ -11,6 +11,7 @@ const DRONE_SCENE: PackedScene = preload("res://src/entities/enemies/alien_drone
 const POT_SCENE: PackedScene = preload("res://src/entities/objects/pot.tscn")
 const SPIDER_SCENE: PackedScene = preload("res://src/entities/enemies/cave_spider.tscn")
 const HOPPER_SCENE: PackedScene = preload("res://src/entities/enemies/alien_hopper.tscn")
+const SKIMMER_SCENE: PackedScene = preload("res://src/entities/enemies/alien_skimmer.tscn")
 const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
@@ -204,6 +205,41 @@ func _check_alien_drone() -> void:
 	drone.take_hit(1, game.player.global_position, &"sword")
 	await _frames(2)
 	_check(not is_instance_valid(drone), "two hits beat a drone")
+
+
+# An alien skimmer flies to and fro, and never dives at a hero above it. Once
+# the hero is below it, it stops and aims (eye red), dives at the hero, climbs
+# back up and flies on. A hit while it aims sends it climbing, and two hits
+# beat it. Needs a running game, with the hero standing on a floor.
+func _check_alien_skimmer() -> void:
+	var skimmer := SKIMMER_SCENE.instantiate() as AlienSkimmer
+	skimmer.heart_drop_chance = 0.0
+	skimmer.coin_drop_chance = 0.0
+	skimmer.contact_damage = 0
+	skimmer.position = game.player.position + Vector2(-60, -200)
+	game.room.add_actor(skimmer)
+	await _frames(2)
+	var above := skimmer.global_position + Vector2(0, -60)
+	_check(not skimmer.can_see(above), "a skimmer does not dive at a hero above it")
+	var is_in := func(state: AlienSkimmer.State) -> bool: return skimmer.state == state
+	var aiming := await _wait_until(is_in.bind(AlienSkimmer.State.AIM), 60)
+	_check(aiming, "a skimmer stops and aims at a hero below it")
+	var diving := await _wait_until(is_in.bind(AlienSkimmer.State.DIVE), 60)
+	await _frames(2)
+	var down := skimmer.velocity.y
+	_check(diving and down > 100.0, "then it dives at the hero (%.0f)" % down)
+	var climbing := await _wait_until(is_in.bind(AlienSkimmer.State.CLIMB), 90)
+	_check(climbing, "after the dive it climbs back up")
+	var back := await _wait_until(is_in.bind(AlienSkimmer.State.PATROL), 240)
+	_check(back, "and flies on at its own height")
+	var again := await _wait_until(is_in.bind(AlienSkimmer.State.AIM), 240)
+	skimmer.take_hit(1, game.player.global_position, &"sword")
+	var sent_up := again and skimmer.state == AlienSkimmer.State.CLIMB
+	_check(sent_up, "a hit while it aims sends it climbing")
+	await _frames(10)
+	skimmer.take_hit(1, game.player.global_position, &"sword")
+	await _frames(2)
+	_check(not is_instance_valid(skimmer), "two hits beat a skimmer")
 
 
 # A pot breaks at one sword hit and, with a sure chance, leaves a coin. Needs

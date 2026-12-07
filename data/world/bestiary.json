@@ -13,6 +13,7 @@
 		{"id": "alien_drone", "name": "ALIEN DRONE", "scene": "res://src/entities/enemies/alien_drone.tscn", "frame": 0, "text": "IT CIRCLES YOU, TURNS RED, THEN DIVES. STEP ASIDE AND STRIKE AFTER."},
 		{"id": "alien_hopper", "name": "ALIEN HOPPER", "scene": "res://src/entities/enemies/alien_hopper.tscn", "frame": 0, "text": "IT CROUCHES LOW, THEN LEAPS AT YOU. STRIKE IT WHILE IT SITS AFTER LANDING."},
 		{"id": "alien_hatchling", "name": "HATCHLING", "scene": "res://src/entities/enemies/alien_hatchling.tscn", "frame": 0, "text": "FRESH OUT OF ITS EGG. IT SCUTTLES AT YOU IN QUICK BURSTS."},
+		{"id": "alien_skimmer", "name": "ALIEN SKIMMER", "scene": "res://src/entities/enemies/alien_skimmer.tscn", "frame": 0, "text": "IT SKIMS THE SEA WIND. ITS EYE TURNS RED WHEN YOU ARE BELOW IT, THEN IT DIVES."},
 		{"id": "horned_brute", "name": "HORNED BRUTE", "scene": "res://src/entities/bosses/horned_brute.tscn", "frame": 0, "text": "THE LAIR'S BOSS. AFTER IT CHARGES INTO A WALL IT IS DIZZY: STRIKE THEN."},
 		{"id": "burrower_queen", "name": "BURROWER QUEEN", "scene": "res://src/entities/bosses/burrower_queen.tscn", "frame": 2, "text": "SHE TUNNELS LIKE HER BROOD, SPITS FANS OF GLOBS AND CALLS BURROWERS."},
 		{"id": "great_hopper", "name": "GREAT HOPPER", "scene": "res://src/entities/bosses/great_hopper.tscn", "frame": 0, "text": "ITS LANDING SENDS SHOCKWAVES ALONG THE FLOOR. JUMP THEM, THEN STRIKE."},
