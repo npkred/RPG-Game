@@ -6,6 +6,8 @@ Needs Pillow and numpy. Writes into assets/ (overwriting the old pictures):
   assets/sprites/bosses/overmind.png              2 frames of 128 x 128
                                                   (eye shut and shielded, eye open)
   assets/sprites/objects/cracked_alien_wall.png   64 x 32, alien bricks with cracks
+  assets/sprites/enemies/alien_sentry.png         2 frames of 32 x 40
+                                                  (watching, about to fire)
 
 The portal and the energy gate are drawn by their scripts, not pictures.
 """
@@ -148,12 +150,63 @@ def cracked_alien_wall():
     return img
 
 
+def sentry(charging):
+    """A squat alien gun turret: metal feet, a round head with one big lens."""
+    img = np.zeros((40, 32, 4), np.uint8)
+    yy, xx = np.mgrid[0:40, 0:32]
+    # Three stubby legs.
+    for lx in (6, 16, 26):
+        leg = (np.abs(xx - lx) <= 2) & (yy >= 30) & (yy <= 38)
+        img[leg] = METAL_DARK
+        img[(np.abs(xx - lx) <= 3) & (yy >= 37) & (yy <= 38)] = METAL
+    # The body: a wide drum under the head.
+    drum = (np.abs(xx - 16) <= 12) & (yy >= 24) & (yy <= 32)
+    img[drum] = METAL
+    img[drum & (yy >= 30)] = METAL_DARK
+    img[drum & (yy <= 25)] = METAL_LIGHT
+    for lx in (8, 13, 19, 24):
+        img[(np.abs(xx - lx) <= 1) & (np.abs(yy - 28) <= 1)] = (255, 120, 80, 255) \
+            if charging else LIGHT
+    # The head: a ball of metal with a band round it.
+    d = np.hypot(xx - 16, yy - 15)
+    head = d <= 10.5
+    img[head] = METAL
+    img[head & (xx + yy < 26)] = METAL_LIGHT
+    img[head & (xx + yy > 38)] = METAL_DARK
+    img[head & (np.abs(yy - 19) <= 0)] = METAL_DARK
+    # The lens: cyan while watching, red and glowing when about to fire.
+    ring = np.hypot(xx - 16, yy - 14) <= 6.0
+    lens = np.hypot(xx - 16, yy - 14) <= 4.5
+    img[ring] = OUTLINE
+    if charging:
+        img[lens] = (255, 70, 60, 255)
+        img[lens & (np.hypot(xx - 16, yy - 14) <= 2.5)] = (255, 220, 120, 255)
+    else:
+        img[lens] = (40, 170, 160, 255)
+        img[lens & (np.hypot(xx - 16, yy - 14) <= 2.5)] = LIGHT
+    img[(xx == 14) & (yy == 12)] = GLASS_SHINE
+    # An antenna with a light on top.
+    img[(xx == 16) & (yy >= 2) & (yy <= 4)] = METAL_DARK
+    img[(np.abs(xx - 16) <= 1) & (yy >= 0) & (yy <= 1)] = (255, 90, 70, 255) if charging \
+        else LIGHT
+    # Dark outline round everything.
+    solid = img[:, :, 3] > 0
+    edge = solid & ~(np.roll(solid, 1, 0) & np.roll(solid, -1, 0) & np.roll(solid, 1, 1)
+                     & np.roll(solid, -1, 1))
+    img[edge & ~ring] = OUTLINE
+    return Image.fromarray(img, "RGBA")
+
+
 def main():
     sheet = Image.new("RGBA", (256, 128), (0, 0, 0, 0))
     sheet.paste(overmind(False), (0, 0))
     sheet.paste(overmind(True), (128, 0))
     sheet.save(ROOT + "assets/sprites/bosses/overmind.png")
     cracked_alien_wall().save(ROOT + "assets/sprites/objects/cracked_alien_wall.png")
+    turret = Image.new("RGBA", (64, 40), (0, 0, 0, 0))
+    turret.paste(sentry(False), (0, 0))
+    turret.paste(sentry(True), (32, 0))
+    turret.save(ROOT + "assets/sprites/enemies/alien_sentry.png")
     print("Mothership pictures written.")
 
 

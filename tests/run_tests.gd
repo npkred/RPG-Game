@@ -721,6 +721,9 @@ func test_bosses_portal_and_ending() -> void:
 	if boss == null or portal == null:
 		return
 	_check(not portal.is_open(), "the portal stays shut while the brute lives")
+	var boss_bar := game.get_hud().get_node(^"BossBar") as BossBar
+	await _frames(2)
+	_check(boss_bar.visible and boss_bar.boss_shown() == "HORNED BRUTE", "the brute has a bar")
 	_victory_seen = false
 	game.victory_reached.connect(_on_victory_reached)
 	for _hit: int in boss.max_health:
@@ -731,6 +734,7 @@ func test_bosses_portal_and_ending() -> void:
 	_check(GameState.has_flag(&"horned_brute"), "the brute is remembered as beaten")
 	await _frames(5)
 	_check(portal.is_open(), "beating the brute opens the portal")
+	_check(boss_bar.boss_shown() == "", "the boss bar goes away with the brute")
 	_check(Sound.current_music() != Game.VICTORY_MUSIC, "the brute is not the end of the game")
 	# Through the portal: the alien mothership. The energy gate blocks the
 	# way to the core until both power crystals are shattered.
@@ -741,6 +745,20 @@ func test_bosses_portal_and_ending() -> void:
 	_check(arrived, "the portal leads to the alien mothership")
 	if not arrived:
 		return
+	# A sentry fires at the hero it can see, not through a wall.
+	var sentry := _find_actor("AlienSentry") as AlienSentry
+	_check(sentry != null, "the mothership has an alien sentry")
+	if sentry != null:
+		game.player.position = sentry.position + Vector2(0, -3.5 * T)
+		await _frames(2)
+		_check(not sentry.can_see_hero(), "a wall hides the hero from the sentry")
+		game.player.position = sentry.position + Vector2(0, 110)
+		var fired := await _wait_until(func() -> bool: return sentry.shots_fired > 0, 240)
+		_check(fired, "the sentry fires at the hero it can see")
+		for _hit: int in sentry.max_health:
+			sentry.take_hit(1, game.player.position, &"sword")
+		await _frames(2)
+		_check(not is_instance_valid(sentry), "three sword hits destroy the sentry")
 	_remove_enemies()
 	var gate := _find_actor("EnergyGate") as EnergyGate
 	var crystals: Array[CrystalBarrier] = []
@@ -779,6 +797,7 @@ func test_bosses_portal_and_ending() -> void:
 	if overmind == null:
 		return
 	_check(game.room.music == Sound.current_music(), "the final boss music plays")
+	_check(boss_bar.boss_shown() == "THE OVERMIND", "the Overmind has a boss bar")
 	var full := overmind.health
 	overmind.take_hit(3, overmind.position + Vector2(0, 40), &"sword")
 	_check(overmind.health == full, "the shield stops the sword")

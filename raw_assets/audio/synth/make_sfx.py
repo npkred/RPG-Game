@@ -429,6 +429,14 @@ def secret():
     return mix(1.2, (lead, 0.0, 0.3), (echo, 0.0, 0.3), (shimmer, 0.0, 0.12))
 
 
+def sentry_warn():
+    # Three quick rising beeps: a sentry is about to fire.
+    beeps = notes([("A5", 0.08), ("r", 0.04), ("C6", 0.08), ("r", 0.04), ("E6", 0.12)],
+                  "square", 0.3, decay=0.08, tail=0.05, brightness=4000)
+    whine = tone("sine", 600, 1500, 0.4) * attack_ramp(n_of(0.4), SR, 0.3)
+    return mix(0.45, (beeps, 0.0, 0.35), (whine, 0.0, 0.12))
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -467,6 +475,7 @@ SOUNDS = {
     "weapons/bomb_explode": bomb_explode,
     "objects/wall_crumble": wall_crumble,
     "ui/secret": secret,
+    "enemies/sentry_warn": sentry_warn,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -483,6 +492,7 @@ LEVEL = {
     "items/coin": 0.75,
     "weapons/bomb_fuse": 0.45,
     "weapons/bomb_explode": 1.0,
+    "enemies/sentry_warn": 0.55,
 }
 
 

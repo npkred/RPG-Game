@@ -30,6 +30,9 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 @export var coin_value: int = 1
 ## On: ignores gravity in side-view rooms (bats, ghosts).
 @export var flying: bool = false
+## Bosses only: the name over the health bar at the top of the screen. An
+## enemy with a Boss Name gets that bar; leave it empty for normal enemies.
+@export var boss_name: String = ""
 
 var health: int = 0
 ## True in side-view rooms. Read from the room when the enemy appears.
@@ -46,6 +49,8 @@ var _dead: bool = false
 func _ready() -> void:
 	health = max_health
 	add_to_group(&"enemies")
+	if boss_name != "":
+		add_to_group(&"bosses")
 	var room := Room.find_room(self)
 	if room != null:
 		side_view = room.side_view

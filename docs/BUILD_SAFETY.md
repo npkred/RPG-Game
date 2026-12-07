@@ -436,7 +436,7 @@ by pressing the same buttons a player would, and checks the result:
 | the cave chest gives the bow |
 | pausing stops the world; the pause menu changes the volume, opens the Controls menu, and SAVE AND QUIT saves |
 | losing every heart shows GAME OVER and restarts the room |
-| beating the Horned Brute opens the portal to the alien mothership; the energy gate blocks the way until both power crystals are shattered; the Overmind's shield stops hits until its eye opens; beating it reaches the victory screen |
+| both bosses show a health bar; beating the Horned Brute opens the portal to the alien mothership; a sentry fires at a hero it can see, not through a wall, and three hits break it; the energy gate blocks the way until both power crystals are shattered; the Overmind's shield stops hits until its eye opens; beating it reaches the victory screen |
 
 The tests never touch your own saved game or settings: they save into
 `user://test_save_game.cfg` (deleted at the end) and put back any setting

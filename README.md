@@ -122,7 +122,10 @@ there so far:
    closet behind cracked bricks in the south-west (a bomb; the chest near the
    portal holds five), the other on an island in a lava lake in the
    north-east (arrows, from the walkway). Cracked bricks in the north-west
-   hide a heart container. The portal at the bottom leads back to the lair.
+   hide a heart container. Alien sentries guard the hall: they never move,
+   and their lens glows red just before they fire a burst of orbs. Three
+   hits break one; a wall keeps you out of their sight. The portal at the
+   bottom leads back to the lair.
 7. **The Core** (top-down). The Overmind, the mind behind the invasion, sits
    in a glass dome behind a shield, firing rings and volleys of orbs and
    calling up wisps. Every few seconds it tires: the shield drops and its
@@ -151,6 +154,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
 | The final boss (shield and eye times, attacks, health) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
+| The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
