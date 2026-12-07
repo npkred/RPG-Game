@@ -20,8 +20,6 @@ const CUT_PLANT_TILE := Vector2i(0, 0)
 ## or a coin.
 const PLANT_HEART_CHANCE := 0.1
 const PLANT_COIN_CHANCE := 0.08
-const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
-const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
 
 ## Shown at the top of the screen when the hero enters.
 @export var display_name: String = ""
@@ -152,20 +150,14 @@ func _after_plant_cut(spot: Vector2) -> void:
 	leaves.lifetime = 0.5
 	leaves.position = to_local(spot)
 	add_child(leaves)
-	var drop: Node2D = null
-	if GameState.health < GameState.max_health and randf() < PLANT_HEART_CHANCE:
-		var heart := HEART_SCENE.instantiate() as HeartPickup
-		heart.lifetime = 8.0
-		drop = heart
-	elif randf() < PLANT_COIN_CHANCE:
-		var coin := COIN_SCENE.instantiate() as CoinPickup
-		coin.lifetime = 10.0
-		drop = coin
-	if drop != null:
-		drop.position = to_local(spot) + Vector2(0, 8)
-		# Deferred: plants are cut in the middle of a swing, when new
-		# collision areas must not be added yet.
-		add_actor.call_deferred(drop)
+	var heart_chance := PLANT_HEART_CHANCE if GameState.health < GameState.max_health else 0.0
+	var actors := get_node_or_null(^"Actors")
+	Loot.drop(
+		actors if actors != null else self,
+		to_local(spot) + Vector2(0, 8),
+		heart_chance,
+		PLANT_COIN_CHANCE
+	)
 
 
 func _tile_data_at(world_position: Vector2) -> TileData:

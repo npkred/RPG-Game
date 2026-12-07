@@ -141,6 +141,12 @@ func _take_all() -> void:
 	await _show_room(SHIP, &"Portal", Vector2(640, 440), "26_energy_gate")
 	await _show_room(SHIP, &"Portal", Vector2(1056, 330), "27_lava_crystal")
 	await _show_room(SHIP, &"Portal", Vector2(250, 640), "28_closet_wall")
+	# A sword swing breaking the alien canister in the south-east corner.
+	await _show_room(SHIP, &"Portal", Vector2(1160, 792), "37_canister")
+	_game.player.facing = Vector2.RIGHT
+	_game.player.start_attack()
+	await _frames(4)
+	await _save("37b_canister_break")
 	GameState.set_flag(&"ship_gate")
 	await _show_room(SHIP, &"Core", Vector2(640, 200), "29_antechamber")
 	await _show_room(CORE, &"South", Vector2(320, 330), "30_overmind_shield")
@@ -161,12 +167,15 @@ func _take_all() -> void:
 	get_tree().quit()
 
 
+# Shows a room with the hero at spot and takes a picture (none when
+# file_name is empty).
 func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: String) -> void:
 	GameState.restore_full_health()
 	_game.load_room(room_path, entry)
 	_game.player.position = spot
 	await _frames(40)
-	await _save(file_name)
+	if file_name != "":
+		await _save(file_name)
 
 
 # Opens the map from the pause menu, takes a picture, and goes back.

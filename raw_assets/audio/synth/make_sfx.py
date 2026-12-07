@@ -465,6 +465,23 @@ def grass_cut():
     return mix(0.14, (a, 0.0, 0.6), (b, 0.035, 0.5))
 
 
+def pot_break():
+    # Clay shattering: a dull knock, a crunchy burst, then a few shards
+    # tinkling down.
+    out = np.zeros(n_of(0.5))
+    knock = tone("sine", 260, 110, 0.09) * exp_decay(n_of(0.09), SR, 0.025)
+    place(out, knock * 0.6, 0)
+    crunch = noise(0.12, 900, 5000) * exp_decay(n_of(0.12), SR, 0.03)
+    place(out, crunch * 0.55, 0)
+    for _ in range(7):
+        f = RNG.uniform(900, 2400)
+        length = RNG.uniform(0.04, 0.09)
+        n = n_of(length)
+        shard = wave("triangle", np.full(n, f), SR) * exp_decay(n, SR, length / 3)
+        place(out, shard * RNG.uniform(0.1, 0.2), n_of(RNG.uniform(0.04, 0.32)))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -507,6 +524,7 @@ SOUNDS = {
     "weapons/spin_ready": spin_ready,
     "weapons/sword_spin": sword_spin,
     "environment/grass_cut": grass_cut,
+    "objects/pot_break": pot_break,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -527,6 +545,7 @@ LEVEL = {
     "weapons/spin_ready": 0.6,
     "weapons/sword_spin": 0.8,
     "environment/grass_cut": 0.6,
+    "objects/pot_break": 0.7,
 }
 
 

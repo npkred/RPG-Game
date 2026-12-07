@@ -421,6 +421,7 @@ func test_sword_and_mouse_aiming() -> void:
 	game.player.spin_attack()
 	_check(tiles.get_cell_atlas_coords(beside) == Room.CUT_PLANT_TILE, "a spin cuts a bush")
 	await _check_alien_guard()
+	await _check_pot()
 
 
 func test_exits_and_doors_lead_to_other_rooms() -> void:

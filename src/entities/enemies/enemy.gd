@@ -13,8 +13,6 @@ signal died(enemy: Enemy)
 ## Pull of gravity in side-view rooms (pixels per second, per second).
 const GRAVITY := 1100.0
 const MAX_FALL_SPEED := 520.0
-const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
-const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 
 @export var max_health: int = 2
@@ -118,17 +116,7 @@ func die() -> void:
 	# Deferred: die() can run in the middle of a physics step, when new
 	# collision areas (the heart) must not be added yet.
 	parent.add_child.call_deferred(poof)
-	if randf() < heart_drop_chance:
-		var heart := HEART_SCENE.instantiate() as HeartPickup
-		heart.position = position + Vector2(0, -4)
-		heart.lifetime = 8.0
-		parent.add_child.call_deferred(heart)
-	elif randf() < coin_drop_chance:
-		var coin := COIN_SCENE.instantiate() as CoinPickup
-		coin.position = position + Vector2(0, -4)
-		coin.value = coin_value
-		coin.lifetime = 10.0
-		parent.add_child.call_deferred(coin)
+	Loot.drop(parent, position + Vector2(0, -4), heart_drop_chance, coin_drop_chance, coin_value)
 	queue_free()
 
 

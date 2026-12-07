@@ -6,6 +6,7 @@ extends Node
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
+const POT_SCENE: PackedScene = preload("res://src/entities/objects/pot.tscn")
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
 ## Device number of the keyboard, for made-up key presses.
@@ -86,6 +87,27 @@ func _check_alien_guard() -> void:
 	_check(absf(turned) > PI / 2.0, "the guard turns slowly (%.2f)" % turned)
 	guard.queue_free()
 	await _frames(1)
+
+
+# A pot breaks at one sword hit and, with a sure chance, leaves a coin. Needs
+# a running game.
+func _check_pot() -> void:
+	var pot := POT_SCENE.instantiate() as Pot
+	pot.heart_chance = 0.0
+	pot.coin_chance = 1.0
+	pot.position = game.player.position + Vector2(-90, 0)
+	game.room.add_actor(pot)
+	await _frames(1)
+	var coins_before := _coins_in_room()
+	pot.take_hit(1, game.player.global_position, &"sword")
+	await _frames(2)
+	_check(not is_instance_valid(pot), "one hit breaks a pot")
+	_check(_coins_in_room() == coins_before + 1, "a broken pot can leave a coin")
+
+
+func _coins_in_room() -> int:
+	var actors := game.room.get_node(^"Actors")
+	return actors.get_children().filter(func(n: Node) -> bool: return n is CoinPickup).size()
 
 
 # Changes buttons in the Controls menu, the way a player would, then puts

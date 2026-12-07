@@ -53,7 +53,10 @@ With the mouse, the sword swings towards the crosshair (in the nearest of the
 four directions; left or right in side-view rooms) and arrows fly towards it
 (in one of eight directions). Keys and gamepad buttons use the direction the
 hero faces. The sword (and the spin attack) also cuts tall grass and bushes;
-now and then a heart or a coin is hiding in them. Walking into the corner of a wall slides the hero around it, and a
+now and then a heart or a coin is hiding in them. Pots (and the glowing
+alien canisters on the mothership) break at any hit, from the sword, an arrow
+or a bomb, and often hold a heart or a coin; they are back when you return.
+Walking into the corner of a wall slides the hero around it, and a
 jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 
@@ -177,6 +180,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`) and Amount |
 | Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
+| Pots and alien canisters | `src/entities/objects/pot.tscn`. Select a Pot in its room to change its Picture, shard colour and the chances of a heart or a coin. Every heart and coin that enemies, plants and pots leave behind comes from `src/core/loot.gd` |
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
 | Items and their messages | `src/core/items.gd` |
