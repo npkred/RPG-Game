@@ -19,8 +19,9 @@ const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
 const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
 const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
 const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
+const BEACH := "res://src/world/overworld/beach_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
-const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE]
+const ROOMS := [VILLAGE, FIELDS, CAVE, LAIR, COTTAGE, STOREHOUSE, BEACH]
 const ACTIONS := [
 	&"move_left", &"move_right", &"move_up", &"move_down", &"jump", &"attack", &"shoot", &"dash"
 ]
@@ -348,6 +349,21 @@ func test_exits_and_doors_lead_to_other_rooms() -> void:
 	)
 	Input.action_release(&"move_down")
 	_check(back, "walking out of the storehouse leads back to the village")
+	# The path south of the village leads to the beach, and the stairs lead
+	# down its cliff to the sand.
+	game.player.position = Vector2(5 * T, 21 * T)
+	await _frames(1)
+	Input.action_press(&"move_down")
+	var at_beach := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == BEACH and not game.is_busy(), 200
+	)
+	_check(at_beach, "the path south of the village leads to the beach")
+	if at_beach:
+		var top := game.player.position.y
+		await _frames(90)
+		var y := game.player.position.y
+		_check(y > 8 * T, "the stairs lead down the cliff (y from %.1f to %.1f)" % [top, y])
+	Input.action_release(&"move_down")
 
 
 func test_messages_stay_in_their_room() -> void:

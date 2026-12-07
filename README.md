@@ -6,7 +6,8 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-base game: four rooms, two items to find, five kinds of enemies and a boss.
+base game: five rooms and two houses to explore, two items to find, five kinds
+of enemies and a boss.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
 
@@ -71,7 +72,10 @@ there so far:
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
    potions are for sale (walk into one to buy it). The key opens the locked
    right house, the **Old Storehouse**, where a heart container and a potion
-   wait. The road east leads out of the village.
+   wait. The road east leads out of the village, and a path south leads to
+   the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
+   sandy beach and a shallow sea you can wade in, the place where something
+   alien crashed, and two chests (coins and a potion).
 2. **Corrupted Fields** (top-down). Aliens, floating wisps and a ghost mage
    that shoots orbs. Glowing orange lava hurts; blue water is safe to wade
    through. A heart container sits inside a ring of lava. Two pink crystals

@@ -36,7 +36,7 @@ const NO_WATER_LINE := 100000.0
 const WADING_DEPTH := 10.0
 ## Walking into a wall corner that overlaps the hero by up to this many pixels
 ## slides him past it.
-const CORNER_SLIDE := 9
+const CORNER_SLIDE := 11
 ## How fast that slide is, in pixels per second.
 const CORNER_SLIDE_SPEED := 150.0
 ## The middle of the hero's body, from his feet. Aiming starts here.
