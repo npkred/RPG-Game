@@ -1,0 +1,20 @@
+{
+	"pages": [
+		{
+			"picture": "res://assets/ui/menus/story_01_kingdom.png",
+			"text": "LONG AGO, THE KINGDOM WAS A QUIET LAND OF GREEN FIELDS, OLD WOODS AND STONE SHRINES, AND ITS PEOPLE LIVED IN PEACE."
+		},
+		{
+			"picture": "res://assets/ui/menus/story_02_star.png",
+			"text": "THEN, ONE NIGHT, A GREEN STAR FELL FROM THE SKY. IT WAS NO STAR: IT WAS A SHIP, AND IT CRASHED ON THE SUNNY SHORE."
+		},
+		{
+			"picture": "res://assets/ui/menus/story_03_invasion.png",
+			"text": "BY MORNING THE FIELDS HAD TURNED PURPLE. STRANGE CREATURES WALKED THE LAND, AND FROM BEYOND THE SKY A GREAT MIND SENT MORE."
+		},
+		{
+			"picture": "res://assets/ui/menus/story_04_hero.png",
+			"text": "THE KNIGHTS ARE GONE. ONLY ONE YOUNG HERO IS LEFT IN MEADOW VILLAGE. ELDER WREN, BY THE OLD RUINS, WILL KNOW WHERE TO BEGIN."
+		}
+	]
+}

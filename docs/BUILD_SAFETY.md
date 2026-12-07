@@ -422,7 +422,7 @@ by pressing the same buttons a player would, and checks the result:
 | Test checks that ... |
 |---|
 | every room exit and portal leads to a room and an entry that exist; every room is on the map; every energy gate has a Gate Id and something that opens it; every piece of heart has a Pickup Id of its own, lies clear of walls, and the pieces make whole hearts; no enemy or pot starts inside a wall and every cave spider hangs from something; every quest item has an Item Flag and a message; a room with a Clear Flag has enemies; every id in `data/world/journal.json` is an item or a flag something in the rooms sets, every quest text fits in two lines, and its list of pieces of heart matches the rooms; every stone and socket of a push-block puzzle has an id and stands on the tile grid, and no room has more sockets than stones; every waystone has a Stone Id of its own, stands clear of walls, has a Waystone entry point with nothing solid on it and is the waystone of its place on the map; every brazier has a Brazier Id of its own and stands clear of walls |
-| the title screen and the victory screen load and the victory screen shows the stats (time played reads 1:05 or 1:02:05), counts the quests and pieces of heart and says how much is complete (0 percent for a new game, 100 once everything in the journal has happened); the title menu offers CONTINUE only when there is a saved game |
+| the title screen and the victory screen load and the victory screen shows the stats (time played reads 1:05 or 1:02:05), counts the quests and pieces of heart and says how much is complete (0 percent for a new game, 100 once everything in the journal has happened); the title menu offers CONTINUE only when there is a saved game; NEW GAME opens the opening story, whose pictures load at 300 x 130 and whose texts fit in three lines; Enter shows a whole page and then turns it, and Escape skips the rest of the story |
 | every sound effect loads, every room has music, and the volumes are applied and saved |
 | a new game starts in the village with 3 hearts and no sword, fireflies float over it, and entering a room saves the game; walking into the village's piece of heart counts it and its message says 1 OF 4; four pieces give one more heart |
 | the hero walks and turns in top-down rooms |
@@ -480,7 +480,7 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
 
 **Screenshots.** After the tests, GitHub starts the game once more in a
 virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
-title screen, every room, the pause menu, the map, the QUESTS page, the CREATURES page, a conversation, a bomb going off,
+title screen, the first page of the opening story, every room, the pause menu, the map, the QUESTS page, the CREATURES page, a conversation, a bomb going off,
 a cave spider dropping, the shield stopping a shot, the Whispering Woods, Rowan's archery range with its clock running, a burrower bursting out, the Hollow, its alien seal and the Burrower Queen spitting, the Old Mine with its lift, ledge and breaking planks, Doran's pickaxe in the mine and Doran in the village, a waystone and the map offering travel, the portal, the Alien Hatchery with a fresh hatchling and its back chamber, the Sunken Crypt in the dark, by lantern light and at the cracked stone of its hidden tomb, the Proving Ring before its trial and during the second wave, the mothership, an alien canister breaking, the Forgotten Shrine before and
 after its puzzle, the final boss and the victory
 screen. Open the run on the

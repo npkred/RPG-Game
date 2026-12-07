@@ -5,9 +5,11 @@ extends Node2D
 ## and QUIT. Arrow keys, W/S or the mouse choose; Enter, Space, a click or the
 ## gamepad's A button pick. C opens the Controls menu too. NEW GAME over a
 ## saved adventure asks to be picked twice, as it starts from the beginning.
+## A new game opens with the story (src/ui/menus/story_intro.tscn) first.
 
 const GAME_SCENE := "res://src/main/game.tscn"
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
+const STORY_INTRO: PackedScene = preload("res://src/ui/menus/story_intro.tscn")
 
 ## The music of the title screen.
 @export var music: AudioStream = null
@@ -15,6 +17,7 @@ const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tsc
 var _starting: bool = false
 var _menu: ControlsMenu = null
 var _new_game_asked: bool = false
+var _intro: StoryIntro = null
 
 @onready var _title: PixelText = $Title
 @onready var _choices: MenuList = $Menu
@@ -104,7 +107,13 @@ func get_choices() -> MenuList:
 	return _choices
 
 
-## Starts the adventure: the saved one (continue_saved on), or a new one.
+## The opening story while it is shown, else null (for the tests).
+func get_intro() -> StoryIntro:
+	return _intro
+
+
+## Starts the adventure: the saved one (continue_saved on), or a new one,
+## which tells the story first.
 func start_game(continue_saved: bool) -> void:
 	if _starting:
 		return
@@ -112,6 +121,16 @@ func start_game(continue_saved: bool) -> void:
 		_status.text = "THE SAVED GAME COULD NOT BE READ."
 		return
 	_starting = true
+	if continue_saved:
+		_launch(true)
+		return
+	_intro = STORY_INTRO.instantiate() as StoryIntro
+	_intro.finished.connect(_launch.bind(false))
+	add_child(_intro)
+
+
+func _launch(continue_saved: bool) -> void:
+	_intro = null
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as Game
 	game.start_new_game = not continue_saved
 	get_tree().change_scene_to_node(game)

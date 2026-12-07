@@ -6,7 +6,7 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-game: fifteen places and two houses to explore, many items to find, ten
+game: fifteen places and two houses to explore, many items to find, eleven
 kinds of enemies, a mini-boss and two bosses, from the village all the way to
 the alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
@@ -20,7 +20,9 @@ the mistakes that usually break a Godot project.
 2. Start Godot. In the Project Manager click **Import**, choose the file
    `project.godot` in this folder, and confirm with **Import**.
 3. Press F5 (Cmd+B on a Mac) to run the game. The title screen appears;
-   press Enter on NEW GAME to start.
+   press Enter on NEW GAME to start. A short story is told first, in four
+   pictures: Enter (or the sword button) shows a page's text at once, then
+   turns the page, and Escape skips the rest.
 
 Why exactly 4.7.2? The version is written in the file `.godot-version`, and
 the automatic checks on GitHub test the project with exactly that version. A
@@ -285,6 +287,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | Title screen, HUD, pause menu, Controls menu, map, QUESTS and CREATURES pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the
 hero posed into animation frames, the monsters enlarged to match the hero) and

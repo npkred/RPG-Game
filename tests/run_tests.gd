@@ -131,6 +131,7 @@ func test_menus_and_screens_load() -> void:
 	_check(Sound.current_music() == title_music, "the title screen plays its music")
 	_check_sounds()
 	await _check_controls_menu(title.call(&"open_controls_menu") as ControlsMenu)
+	await _check_story_intro(title)
 	title.queue_free()
 	# With a saved adventure, CONTINUE comes first and NEW GAME asks twice.
 	GameState.save_game()

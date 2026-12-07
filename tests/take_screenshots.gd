@@ -12,6 +12,7 @@ extends Node
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const TITLE_SCENE: PackedScene = preload("res://src/main/main.tscn")
 const VICTORY_SCENE: PackedScene = preload("res://src/ui/menus/victory_screen.tscn")
+const STORY_SCENE: PackedScene = preload("res://src/ui/menus/story_intro.tscn")
 const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 const VILLAGE := "res://src/world/overworld/village_top.tscn"
 const FIELDS := "res://src/world/overworld/fields_top.tscn"
@@ -52,6 +53,14 @@ func _take_all() -> void:
 	await _frames(5)
 	await _save("02_controls_menu")
 	title.queue_free()
+	var story := STORY_SCENE.instantiate() as StoryIntro
+	add_child(story)
+	# Long enough for the picture to fade in.
+	await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
+	story.advance()
+	await _frames(5)
+	await _save("02b_story")
+	story.queue_free()
 
 	GameState.new_game()
 	GameState.max_health = 6

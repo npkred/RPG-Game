@@ -130,6 +130,45 @@ func _check_alien_guard() -> void:
 	await _frames(1)
 
 
+# The opening story: NEW GAME on the title opens it; every page has a picture
+# and text that fits under it; Enter shows a whole page, then turns it;
+# Escape skips to the end, and then the story says finished. Needs the title
+# screen, without a saved game.
+func _check_story_intro(title: Node) -> void:
+	title.call(&"choose", &"new_game")
+	var intro := title.call(&"get_intro") as StoryIntro
+	_check(intro != null, "NEW GAME opens the opening story")
+	if intro == null:
+		return
+	var pages := StoryIntro.pages()
+	_check(pages.size() >= 3 and intro.page_count() == pages.size(), "the story has its pages")
+	for page: Dictionary in pages:
+		var path := str(page.get("picture", ""))
+		var picture := load(path) as Texture2D
+		var right_size := picture != null and picture.get_size() == Vector2(300, 130)
+		_check(right_size, "a story picture is 300 x 130 pixels (%s)" % path)
+		var lines := Journal.wrap(str(page.get("text", "")), StoryIntro.MAX_LETTERS).split("\n")
+		var fits := lines.size() <= StoryIntro.MAX_LINES
+		for line: String in lines:
+			fits = fits and line.length() <= StoryIntro.MAX_LETTERS
+		_check(fits, "a story text fits in %d lines (%s)" % [StoryIntro.MAX_LINES, path])
+	await get_tree().create_timer(StoryIntro.START_DELAY + 0.05).timeout
+	var typing := intro.page_index() == 0 and not intro.is_page_complete()
+	_check(typing, "the first page of the story types out its text")
+	_press_key(KEY_ENTER)
+	_check(intro.is_page_complete(), "Enter shows the whole page of the story")
+	_press_key(KEY_ENTER)
+	_check(intro.page_index() == 1, "Enter again turns the page")
+	# Not on to the game from here: the test only listens for the end.
+	for connection: Dictionary in intro.finished.get_connections():
+		intro.finished.disconnect(connection["callable"] as Callable)
+	var ended: Array[bool] = [false]
+	intro.finished.connect(func() -> void: ended[0] = true)
+	_press_key(KEY_ESCAPE)
+	await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
+	_check(ended[0], "Escape skips the rest of the story")
+
+
 # An alien drone circles the hero once they come close, stops and turns red,
 # then dives fast through where the hero stood. A hit stops a dive, and two
 # hits beat it. Needs a running game.

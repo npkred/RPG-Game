@@ -27,6 +27,7 @@ Contents:
 18. [The quest journal](#18-the-quest-journal)
 19. [Waystones](#19-waystones)
 20. [The creature book](#20-the-creature-book)
+21. [The opening story](#21-the-opening-story)
 
 ## 1. Where does my file go?
 
@@ -407,6 +408,7 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the cottage shop table, and in the HUD once bought |
 | `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
+| `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
@@ -904,3 +906,22 @@ row). Each entry has:
 in `src/entities/enemies/` and `src/entities/bosses/` is listed, that each
 entry's `id` matches its scene's file name and has a picture, and that every
 tip fits.
+
+## 21. The opening story
+
+After NEW GAME the game tells a short story before the first room
+(`src/ui/menus/story_intro.tscn`). Its pages are in
+`data/dialogue/story_intro.json`, a list of `pages` shown in order. Each page
+has:
+
+- `picture`: a `res://` path to a PNG of exactly 300 x 130 pixels. The game
+  shows it twice as big, so one pixel of the picture is a 2 x 2 block on the
+  screen, the same size as a pixel of the menu text. Put new pictures in
+  `assets/ui/menus/`.
+- `text`: the story under the picture. The game breaks it into lines by
+  itself, between words: it must fit in three lines of 48 letters (about
+  140 letters).
+
+To change the story, edit the text; to add a page, add an entry. The game
+tests check that every picture loads and has the right size, and that every
+text fits.
