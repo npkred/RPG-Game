@@ -81,7 +81,7 @@ func check_room(path: String) -> void:
 		_check_brazier(path, node, tiles)
 		_check_gong(path, node, tiles)
 		_check_range(path, node, tiles)
-		_check_springboard(path, node, tiles, room.side_view)
+		_check_side_view_object(path, node, tiles, room.side_view)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -268,16 +268,18 @@ func _check_brazier(path: String, node: Node, tiles: TileMapLayer) -> void:
 	_check(not is_solid(tiles, brazier.position + Vector2(0, -3)), what + " stands inside a wall")
 
 
-# A springboard is for side-view rooms, and its foot stands on a floor or a
-# plank, with room above it.
-func _check_springboard(path: String, node: Node, tiles: TileMapLayer, side_view: bool) -> void:
-	var board := node as Springboard
-	if board == null:
+# A springboard or an updraft is for side-view rooms, and its foot (the
+# updraft's vent) stands on a floor or a plank, with room above it.
+func _check_side_view_object(
+	path: String, node: Node, tiles: TileMapLayer, side_view: bool
+) -> void:
+	if not (node is Springboard or node is Updraft):
 		return
-	var what := "%s: springboard %s" % [path, board.name]
-	_check(side_view, what + " is in a top-down room (springboards are for side view)")
-	_check(is_solid(tiles, board.position + Vector2(0, 8)), what + " has no floor under it")
-	_check(not is_solid(tiles, board.position + Vector2(0, -8)), what + " is inside a wall")
+	var spot := (node as Node2D).position
+	var what := "%s: %s" % [path, node.name]
+	_check(side_view, what + " is in a top-down room (it is for side view)")
+	_check(is_solid(tiles, spot + Vector2(0, 8)), what + " has no floor under it")
+	_check(not is_solid(tiles, spot + Vector2(0, -8)), what + " is inside a wall")
 
 
 ## True when the tile under point (in room pixels) has a collision shape.

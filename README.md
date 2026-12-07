@@ -153,6 +153,14 @@ there so far:
    Catch a minnow, a perch, a silver eel and an alien guppy, and the
    **golden carp** may bite: it pulls hard and is worth 100 coins. Esc puts
    the rod away.
+   A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
+   optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
+   bats and a wisp. Ledges climb from the shore to a high outcrop where a
+   chest holds the **feather cloak**: in side-view rooms, hold the jump
+   button while falling and the cloak spreads, so you sink slowly and can
+   glide far. Warm wind rises from an alien vent on a rock in the sea;
+   glide into it and it carries you up. Ride it to the top, then glide over
+   to the tall west cliff, where a heart container waits.
    A path north, past the ruins, leads to the **Whispering Woods** (top-down,
    optional): a forest with a stream, Rowan the hunter's camp and a grove
    the aliens spoiled, where a chest holds five bombs. Alien burrowers tunnel
@@ -282,9 +290,10 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`, `quiver`, `bomb_bag`, `fishing_rod`, `feather_cloak`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
+| Updrafts and the feather cloak (side-view rooms) | `src/entities/objects/updraft.tscn`; select an Updraft in its room for its **Size** (the wind's width and height; the node sits at the vent, in the middle of the bottom edge) and **Lift**. How slowly a gliding hero sinks and how hard the wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`. See "Updrafts" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Springboards (side-view rooms) | `src/entities/objects/springboard.tscn`; select one in its room for **Bounce Speed** and **Jump Boost**. See "Springboards" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Lifts and rotten planks (side-view rooms) | `src/entities/objects/moving_platform.tscn` (select a MovingPlatform in its room: **Travel**, Trip Time, Wait Time) and `crumbling_platform.tscn` (Shake Time, Return Time). See "Lifts and rotten planks" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The Burrower Queen (health, speed, how long she stays up, how many burrowers she calls) | `src/entities/bosses/burrower_queen.tscn`: the values are in the Inspector. What the screen says when a boss falls: `BOSS_MESSAGES` in `src/main/game.gd` |

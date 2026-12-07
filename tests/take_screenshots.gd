@@ -33,6 +33,7 @@ const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
 const RING := "res://src/world/overworld/ring_top.tscn"
 const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 const DEN := "res://src/world/caves/cave_05_den_side.tscn"
+const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -205,6 +206,7 @@ func _take_all() -> void:
 	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
 	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
 	await _show_fishing()
+	await _show_cliffs()
 	# Two pieces of heart found: half a heart after the last one in the HUD.
 	GameState.heart_pieces = 2
 	await _show_room(VILLAGE, &"East", Vector2(1150, 470), "35_heart_piece")
@@ -405,6 +407,26 @@ func _show_fishing() -> void:
 	await _save("54c_golden_carp")
 	fishing.stop()
 	await get_tree().create_timer(0.2).timeout
+
+
+# The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,
+# the hero gliding up in its wind with the feather cloak, and the cliff top.
+func _show_cliffs() -> void:
+	await _show_room(BEACH, &"Cliffs", Vector2(3 * 32, 10 * 32), "55_beach_west_gap")
+	await _show_room(CLIFFS, &"Shore", Vector2(28 * 32, 22 * 32), "55b_gull_cliffs")
+	GameState.give_item(Items.FEATHER_CLOAK, 1, false)
+	await _show_room(CLIFFS, &"Shore", Vector2(17 * 32 + 16, 13 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.get_hud().hide_message()
+	_game.player.position = Vector2(17 * 32 + 16, 13 * 32)
+	_game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	Input.action_press(&"jump")
+	await _frames(24)
+	await _save("55c_gliding_updraft")
+	Input.action_release(&"jump")
+	await _show_room(CLIFFS, &"Shore", Vector2(7 * 32, 8 * 32), "55d_cliff_top")
 
 
 # Opens the map (or the QUESTS page) from the pause menu, takes a picture,

@@ -40,6 +40,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"bite": "res://assets/audio/sfx/objects/bite.wav",
 	&"reel": "res://assets/audio/sfx/objects/reel.wav",
 	&"line_snap": "res://assets/audio/sfx/objects/line_snap.wav",
+	&"glide": "res://assets/audio/sfx/player/glide.wav",
 	&"shield_block": "res://assets/audio/sfx/weapons/shield_block.wav",
 	&"player_hurt": "res://assets/audio/sfx/player/player_hurt.wav",
 	&"jump": "res://assets/audio/sfx/player/jump.wav",

@@ -35,6 +35,7 @@ const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
 const RING := "res://src/world/overworld/ring_top.tscn"
 const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 const DEN := "res://src/world/caves/cave_05_den_side.tscn"
+const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	VILLAGE,
@@ -56,6 +57,7 @@ const ROOMS := [
 	RING,
 	WELL,
 	DEN,
+	CLIFFS,
 ]
 
 var game: Game = null

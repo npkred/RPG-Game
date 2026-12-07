@@ -30,7 +30,8 @@ const PASSIVE_ITEMS: Array[StringName] = [
 	Items.WIND_BOOTS,
 	Items.LANTERN,
 	Items.QUIVER,
-	Items.FISHING_ROD
+	Items.FISHING_ROD,
+	Items.FEATHER_CLOAK
 ]
 const SLOT_STEP := 18.0
 ## The warning starts at this many hearts or fewer.

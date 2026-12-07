@@ -422,6 +422,9 @@ smoothed); redraw any of them at full detail when you like.
 | `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
 | `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
 | `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on the Sunny Shore |
+| `sprites/player/feather_cloak.png` (2 frames of 64 x 24: the wings a little up, then a little down) | drawn for the game by `raw_assets/sprites/make_cliffs_art.py` | the feather cloak spread behind the hero's shoulders while gliding (the `Glide/Cloak` node in `player.tscn`, drawn behind the hero) |
+| `sprites/objects/alien_vent.png` (48 x 16) | the same script | the alien vent an updraft rises from; its bottom edge sits on the floor. The rising streaks of wind are drawn by `src/entities/objects/updraft.gd` |
+| `ui/icons/icon_feather_cloak.png` (10 x 10) | the same script | the feather cloak, above its chest when opened and in the HUD once found |
 | `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
@@ -499,7 +502,7 @@ Every room is one scene in `src/world/` whose top node uses
 
 | Node | What it is |
 |---|---|
-| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS or LEAVES; NONE for nothing; drawn by `src/effects/ambience.gd`), **Dark** (see below), **Clear Flag** and **Clear Message** (see below) |
+| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS, LEAVES or WIND; NONE for nothing; drawn by `src/effects/ambience.gd`), **Dark** (see below), **Clear Flag** and **Clear Message** (see below) |
 | `Background` | only in side-view rooms: a TileMapLayer with tiles far behind, no collision |
 | `Tiles` | the TileMapLayer you paint walls, floors and hazards on. The camera stays inside the painted area |
 | `Entries` | one Marker2D per way in, named in PascalCase (`Start`, `West`, `Cave`). The hero appears there, standing on that point |
@@ -521,8 +524,11 @@ Rules that keep rooms working:
   fly at the hero's front), `lucky_charm` (foes, plants and pots leave
   hearts twice as often), `wind_boots` (the hero runs faster and can dash
   again sooner), `lantern` (the hero sees further in dark rooms and can
-  light braziers), `fishing_rod` (the sword button at a fishing spot starts
-  the fishing game); **Amount** says how many
+  light braziers), `quiver` (the bow shoots three arrows at once),
+  `bomb_bag` (the hero carries 40 bombs), `fishing_rod` (the sword button at
+  a fishing spot starts the fishing game), `feather_cloak` (in side-view
+  rooms, holding jump while falling glides, and updrafts carry the hero up);
+  **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
@@ -553,6 +559,21 @@ them about 3. Put a plank above a springboard and the hero flies up through
 it and lands on top. The hero can jump through the board from below, like a
 plank. The game tests check that springboards are only in side-view rooms
 and stand on something. The Old Well uses five.
+
+**Updrafts** (side-view rooms, under `Actors`). An updraft
+(`src/entities/objects/updraft.tscn`) is warm wind rising from an alien vent.
+Its position is the vent, at the middle of the wind's bottom edge: put it on
+a floor. **Size** is the wind's width and how far up it reaches, in pixels
+(`(96, 672)` is three tiles wide and 21 tiles high); rising streaks show it
+in the game. A hero gliding with the `feather_cloak` (holding the jump
+button while falling) inside it is carried up at **Lift** pixels per second
+and hovers near its top; without the cloak, or without the jump button
+held, it does nothing. Gliding, the hero sinks about 3 tiles a second while
+moving about 5 tiles across, so a glide covers a gap about one and a half
+times as wide as the drop. How slowly a gliding hero sinks and how hard the
+wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`.
+The game tests check that updrafts, like springboards, are only in
+side-view rooms and stand on something. The Gull Cliffs use one.
 
 **Clearing a room.** Give a room's top node a **Clear Flag** (for example
 `woods_cleared`) and the game sets that flag once every enemy in the room has

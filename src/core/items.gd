@@ -38,6 +38,9 @@ extends RefCounted
 ## - Fishing rod (from Maren the angler on the Sunny Shore): the sword button
 ##   at a fishing spot starts the fishing mini-game
 ##   (src/entities/objects/fishing_spot.gd).
+## - Feather cloak (on a ledge high on the Gull Cliffs): in side-view rooms,
+##   holding the jump button while falling glides; rising wind from alien
+##   vents carries a gliding hero up (src/entities/player/hero_glide.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -56,6 +59,7 @@ const LANTERN := &"lantern"
 const QUIVER := &"quiver"
 const BOMB_BAG := &"bomb_bag"
 const FISHING_ROD := &"fishing_rod"
+const FEATHER_CLOAK := &"feather_cloak"
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
 ## ...and the dash is ready again in this part of the usual time.
@@ -84,6 +88,7 @@ const LANTERN_ICON_PATH := "res://assets/ui/icons/icon_lantern.png"
 const QUIVER_ICON_PATH := "res://assets/ui/icons/icon_quiver.png"
 const BOMB_BAG_ICON_PATH := "res://assets/ui/icons/icon_bomb_bag.png"
 const FISHING_ROD_ICON_PATH := "res://assets/ui/icons/icon_fishing_rod.png"
+const FEATHER_CLOAK_ICON_PATH := "res://assets/ui/icons/icon_feather_cloak.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
@@ -128,6 +133,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(BOMB_BAG_ICON_PATH) as Texture2D
 		FISHING_ROD:
 			return load(FISHING_ROD_ICON_PATH) as Texture2D
+		FEATHER_CLOAK:
+			return load(FEATHER_CLOAK_ICON_PATH) as Texture2D
 	return null
 
 
@@ -175,6 +182,10 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 		FISHING_ROD:
 			return Controls.fill_in(
 				"A FISHING ROD! STAND BY A FISHING\nSPOT AND PRESS {attack} TO FISH."
+			)
+		FEATHER_CLOAK:
+			return Controls.fill_in(
+				"A FEATHER CLOAK! HOLD {jump} WHILE\nFALLING TO GLIDE. RISING WIND\nCARRIES YOU UP."
 			)
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.

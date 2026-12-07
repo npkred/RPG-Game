@@ -160,6 +160,16 @@
 				{"until": "caught_golden_carp", "text": "NOW THE GOLDEN CARP MAY BITE AT MAREN'S FISHING POST. IT PULLS HARD."}
 			],
 			"done": "YOU CAUGHT THE GOLDEN CARP. MAREN CAN HARDLY BELIEVE IT."
+		},
+		{
+			"id": "cliffs",
+			"title": "THE GULL CLIFFS",
+			"known_if": "visited_gull_cliffs_side",
+			"steps": [
+				{"until": "feather_cloak", "text": "CLIMB THE LEDGES ABOVE THE SHORE TO THE GULLS' NEST ON THE HIGH OUTCROP."},
+				{"until": "cliffs_heart", "text": "GLIDE INTO THE WIND OVER THE ALIEN VENT, RIDE IT UP, THEN GLIDE ONTO THE WEST CLIFF TOP."}
+			],
+			"done": "YOU RODE THE WIND TO THE TOP OF THE GULL CLIFFS."
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall"],

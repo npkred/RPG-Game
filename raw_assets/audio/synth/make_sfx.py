@@ -739,6 +739,19 @@ def line_snap():
     return out * 0.7
 
 
+def cloak_glide():
+    # The feather cloak spreads: a soft rising whoosh and a flap of cloth.
+    n = n_of(0.4)
+    t = times(n, SR)
+    air = filtered_noise(n, SR, RNG, 400, 2400)
+    shape = np.sin(np.pi * np.clip(t / 0.4, 0.0, 1.0)) ** 1.5
+    out = air * shape * 0.6
+    for start in (0.0, 0.07):
+        flap = filtered_noise(n_of(0.05), SR, RNG, 150, 900) * exp_decay(n_of(0.05), SR, 0.015)
+        place(out, flap * 0.9, int(start * SR))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -800,6 +813,7 @@ SOUNDS = {
     "objects/bite": bite,
     "objects/reel": reel,
     "objects/line_snap": line_snap,
+    "player/glide": cloak_glide,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -839,6 +853,7 @@ LEVEL = {
     "objects/bite": 0.6,
     "objects/reel": 0.5,
     "objects/line_snap": 0.6,
+    "player/glide": 0.5,
 }
 
 

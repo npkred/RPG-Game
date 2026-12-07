@@ -31,8 +31,8 @@ const PLANT_COIN_CHANCE := 0.08
 ## The music played in this room (a track from assets/audio/music/). Empty:
 ## the music that is playing goes on.
 @export var music: AudioStream = null
-## Small specks floating over the room: fireflies, spores, dust, embers or
-## sparks (src/effects/ambience.gd). NONE: nothing.
+## Small specks floating over the room: fireflies, spores, dust, embers,
+## sparks, leaves or wind (src/effects/ambience.gd). NONE: nothing.
 @export var ambience: Ambience.Kind = Ambience.Kind.NONE
 ## On: the room is pitch dark except round the hero, lit braziers and other
 ## lights (src/effects/darkness.gd). The lantern lets the hero see further.

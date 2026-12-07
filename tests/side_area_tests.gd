@@ -2,7 +2,7 @@ class_name SideAreaTests
 extends GameTestBase
 ## The longer game checks of the areas off the main path: the woods, the
 ## hollow, the old mine, the hatchery, the crypt, the Proving Ring, the
-## Old Well and fishing on the Sunny Shore.
+## Old Well, fishing on the Sunny Shore and the Gull Cliffs.
 ## tests/run_tests.gd extends this script; this one extends
 ## tests/game_test_base.gd, which holds what every test shares.
 
@@ -285,6 +285,8 @@ func _check_side_areas() -> void:
 	await _check_den(WELL, DEN)
 	await _stop_game()
 	await _check_fishing(BEACH)
+	await _stop_game()
+	await _check_cliffs(BEACH, CLIFFS)
 
 
 # The alien hatchery east of the lair: its door opens once the horned brute is
@@ -813,3 +815,109 @@ func _bites(fishing: FishingGame, fish_id: String) -> bool:
 		if str(fishing.pick_fish().get("id", "")) == fish_id:
 			return true
 	return false
+
+
+# The Gull Cliffs, through the gap in the shore's west cliff. Rising wind over
+# the alien vent does nothing without the feather cloak. The cloak waits in a
+# chest on the high outcrop; with it, holding jump while falling glides, and
+# the wind carries a gliding hero up. The way to the west cliff top: glide
+# from the outcrop into the wind, ride it up, and glide over to the cliff.
+func _check_cliffs(beach_path: String, cliffs_path: String) -> void:
+	await _start_game(beach_path, &"Cliffs")
+	_remove_enemies()
+	Input.action_press(&"move_left")
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == cliffs_path and not game.is_busy(), 120
+	)
+	Input.action_release(&"move_left")
+	_check(arrived, "the gap in the shore's west cliff leads to the Gull Cliffs")
+	if not arrived:
+		return
+	_lots_of_hearts()
+	_remove_enemies()
+	var draft := _find_actor("Updraft") as Updraft
+	var glide := game.player.get_node(^"Glide") as HeroGlide
+	_check(draft != null and glide != null, "the cliffs have an updraft, and the hero can glide")
+	if draft == null or glide == null:
+		return
+	var in_wind := draft.global_position + Vector2(0, -8 * 32)
+	# Without the cloak the wind does nothing: the hero just falls.
+	var fell := await _drop_from(in_wind, 30, true) > 60.0
+	_check(fell and not glide.gliding, "without the feather cloak the wind does not lift the hero")
+	Input.action_release(&"jump")
+	game.player.global_position = Vector2(38 * 32, 13 * 32 - 2)
+	game.player.velocity = Vector2.ZERO
+	Input.action_press(&"move_right")
+	var got := await _wait_until(func() -> bool: return GameState.has_flag(&"cliffs_cloak"), 120)
+	Input.action_release(&"move_right")
+	_check(got and GameState.has_item(Items.FEATHER_CLOAK), "the outcrop's chest holds the cloak")
+	await _wait_until(func() -> bool: return not game.is_busy(), 120)
+	# Gliding: a slow fall while jump is held, a fast one without.
+	var open_air := Vector2(12 * 32 + 16, 3 * 32)
+	var plain := await _drop_from(open_air, 40, false)
+	var slow := await _drop_from(open_air, 40, true)
+	var spread := glide.gliding
+	var text := "with jump held the cloak glides (%.0f px, not %.0f)" % [slow, plain]
+	_check(spread and slow < plain * 0.6, text)
+	var rise := -await _drop_from(in_wind, 60, true)
+	Input.action_release(&"jump")
+	_check(rise > 64.0, "the wind carries a gliding hero up (%.0f px)" % rise)
+	await _check_glide_route(draft)
+
+
+# The hero drops from this spot (a few frames, so a jump press cannot start a
+# jump), then jump is held or not, and the hero falls (or rises) for some
+# frames; returns how far down they went then, in pixels.
+func _drop_from(spot: Vector2, frames: int, hold_jump: bool) -> float:
+	game.player.global_position = spot
+	game.player.velocity = Vector2.ZERO
+	await _frames(8)
+	_hold(&"jump", hold_jump)
+	var start := game.player.global_position.y
+	await _frames(frames)
+	return game.player.global_position.y - start
+
+
+# From the outcrop's edge: a jump and a glide into the wind, a ride up to its
+# top, and a glide onto the west cliff top with the heart container's chest.
+func _check_glide_route(draft: Updraft) -> void:
+	game.player.global_position = Vector2(33 * 32 + 12, 13 * 32 - 2)
+	game.player.velocity = Vector2.ZERO
+	await _frames(20)
+	Input.action_press(&"move_left")
+	Input.action_press(&"jump")
+	var reached := await _wait_until(func() -> bool: return draft.covers(_hero_spot()), 300)
+	_check(reached, "a glide from the outcrop reaches the wind over the vent")
+	var top_y := draft.global_position.y - draft.size.y + 32.0
+	var up := reached
+	for _i: int in 400:
+		if not up or game.player.global_position.y < top_y:
+			break
+		var x := game.player.global_position.x - draft.global_position.x
+		_hold(&"move_left", x > 8.0)
+		_hold(&"move_right", x < -8.0)
+		await _frames(1)
+	up = up and game.player.global_position.y < top_y
+	_hold(&"move_right", false)
+	_check(up, "the wind carries the hero up to its top")
+	Input.action_press(&"move_left")
+	var cliff_y := 8 * 32.0
+	var landed := await _wait_until(func() -> bool: return _standing_at(cliff_y), 240)
+	_check(landed, "from there the hero glides onto the west cliff top")
+	var got := await _wait_until(func() -> bool: return GameState.has_flag(&"cliffs_heart"), 180)
+	Input.action_release(&"move_left")
+	Input.action_release(&"jump")
+	_check(got, "the chest on the cliff top can be reached")
+
+
+# Where the hero is, a little above the feet (the middle of the body).
+func _hero_spot() -> Vector2:
+	return game.player.global_position + Vector2(0, -16)
+
+
+# Presses or lets go of an action.
+func _hold(action: StringName, down: bool) -> void:
+	if down:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)

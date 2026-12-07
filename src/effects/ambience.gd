@@ -1,10 +1,10 @@
 class_name Ambience
 extends Node2D
 ## Small floating specks that make a room feel alive: fireflies, alien spores,
-## cave dust, embers, ship sparks or falling leaves. A Room adds one when its Ambience setting
-## is not NONE. Drawn over the room; nothing can touch them.
+## cave dust, embers, ship sparks, falling leaves or gusts of sea wind. A Room adds one when its
+## Ambience setting is not NONE. Drawn over the room; nothing can touch them.
 
-enum Kind { NONE, FIREFLIES, SPORES, DUST, EMBERS, SPARKS, LEAVES }
+enum Kind { NONE, FIREFLIES, SPORES, DUST, EMBERS, SPARKS, LEAVES, WIND }
 
 ## One speck for every this many square pixels of the room.
 const AREA_PER_SPECK := 5000.0
@@ -80,6 +80,14 @@ func _draw() -> void:
 				colour = Color(0.93, 0.6, 0.24, 0.85) if autumn else Color(0.56, 0.84, 0.36, 0.85)
 				# A leaf turns as it falls: wide, then tall.
 				size = Vector2(3, 2) if flutter > 0.0 else Vector2(2, 3)
+				glows = false
+			Kind.WIND:
+				# Thin streaks blowing across, each one coming and going.
+				var across := spot.x - area.position.x + _time * 110.0 * speed
+				spot.x = area.position.x + fposmod(across, area.size.x)
+				spot.y += sin(_time * 1.5 + phase) * 4.0
+				colour = Color(1.0, 1.0, 1.0, 0.4 * maxf(0.0, sin(_time * 0.8 * speed + phase)))
+				size = Vector2(roundf(6.0 + 6.0 * speed), 1)
 				glows = false
 		if colour.a <= 0.02:
 			continue
