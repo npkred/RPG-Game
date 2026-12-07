@@ -7,6 +7,7 @@ extends Node
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
 const POT_SCENE: PackedScene = preload("res://src/entities/objects/pot.tscn")
+const SPIDER_SCENE: PackedScene = preload("res://src/entities/enemies/cave_spider.tscn")
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
 ## Device number of the keyboard, for made-up key presses.
@@ -108,6 +109,23 @@ func _check_pot() -> void:
 func _coins_in_room() -> int:
 	var actors := game.room.get_node(^"Actors")
 	return actors.get_children().filter(func(n: Node) -> bool: return n is CoinPickup).size()
+
+
+# A cave spider hung from the ceiling above the hero drops down, then climbs
+# back up its thread. Needs a running side-view room with ceiling over the hero.
+func _check_cave_spider(anchor: Vector2) -> void:
+	_lots_of_hearts()
+	var spider := SPIDER_SCENE.instantiate() as CaveSpider
+	spider.position = anchor
+	game.room.add_actor(spider)
+	var dropped := await _wait_until(func() -> bool: return spider.position.y > anchor.y + 60.0, 90)
+	_check(dropped, "a cave spider drops when the hero walks under it")
+	var back := await _wait_until(
+		func() -> bool: return spider.state == CaveSpider.State.HANGING, 400
+	)
+	_check(back, "the spider climbs back up its thread")
+	spider.queue_free()
+	await _frames(1)
 
 
 # The push-block puzzle in the old shrine: walking into a stone pushes it a

@@ -94,6 +94,11 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 	var enemy := node as Enemy
 	if enemy != null:
 		var spot := enemy.position + Vector2(0, -3)
+		if enemy is CaveSpider:
+			# A spider sits at the underside of the tile it hangs from.
+			var hangs := is_solid(tiles, spot)
+			_check(hangs, "%s: spider %s hangs from nothing" % [path, enemy.name])
+			spot = enemy.position + Vector2(0, 3)
 		_check(not is_solid(tiles, spot), "%s: enemy %s is inside a wall" % [path, enemy.name])
 	var pot := node as Pot
 	if pot != null:

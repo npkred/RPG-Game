@@ -7,7 +7,7 @@ and written in GDScript.
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
 game: eight areas, two houses and a secret cave to explore, two items to find,
-six kinds of enemies and two bosses, from the village all the way to the
+seven kinds of enemies and two bosses, from the village all the way to the
 alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
@@ -123,7 +123,9 @@ there so far:
    behind it holds a heart container. A block stuck in a corner goes back to
    where it started when you leave the shrine and come back.
 3. **Crystal Cave** (side view). Jump down the planks and ledges (you can
-   jump up through wooden planks), avoid the bats, the grey metal spikes on
+   jump up through wooden planks), avoid the bats, the spiders that drop on
+   their threads when you walk under them (one hangs right over the chest),
+   the grey metal spikes on
    the brick shelf and the lava pit in the floor (the pool of water is safe).
    The chest at the bottom right, under the brick shelf, holds the
    bow (drop through the gap at the shelf's right end). Climb back up the
@@ -151,7 +153,8 @@ there so far:
    eye opens, marked by yellow corners. Strike it then, with the sword,
    arrows or a bomb. Below half health it attacks faster. Destroy it to reach
    the victory screen, which counts your hearts, coins and the secrets you
-   found, and shows how long you played and how many foes you defeated.
+   found (the three cracked walls that hide places, and the shrine's seal),
+   and shows how long you played and how many foes you defeated.
 
 **Pieces of heart:** four are hidden around the kingdom (the villagers drop
 hints). Each one fills a quarter of an empty heart after your last heart in

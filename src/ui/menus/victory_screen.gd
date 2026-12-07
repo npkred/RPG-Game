@@ -3,8 +3,11 @@ extends Node2D
 ## title screen.
 
 const TITLE_SCENE := "res://src/main/main.tscn"
-## The ids of the hidden places, counted as SECRETS (cracked walls).
-const SECRETS: Array[StringName] = [&"beach_cliff_wall", &"grotto_wall", &"ship_secret_wall"]
+## The ids of the hidden places, counted as SECRETS: cracked walls, and the
+## old seal in the Forgotten Shrine.
+const SECRETS: Array[StringName] = [
+	&"beach_cliff_wall", &"grotto_wall", &"ship_secret_wall", &"shrine_seal"
+]
 
 var _age: float = 0.0
 var _leaving: bool = false

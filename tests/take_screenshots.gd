@@ -85,6 +85,8 @@ func _take_all() -> void:
 	await _show_room(FIELDS, &"West", Vector2(190, 590), "36_lost_goat")
 	await _show_room(CAVE, &"Top", Vector2(112, 192), "07_cave_top")
 	await _show_room(CAVE, &"Top", Vector2(1200, 640), "08_cave_bottom")
+	# Under the brick shelf: the spider over the bow chest drops on the hero.
+	await _show_room(CAVE, &"Top", Vector2(1110, 640), "39_cave_spider")
 	await _show_map("08b_map_early")
 	await _show_room(SHRINE, &"North", Vector2(352, 190), "38_shrine")
 	# The puzzle solved: every stone in its socket and the seal gone.

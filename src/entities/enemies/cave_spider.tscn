@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/enemies/cave_spider.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/cave_spider.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(22, 20)
+
+[node name="CaveSpider" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+max_health = 2
+knockback_speed = 120.0
+heart_drop_chance = 0.25
+flying = true
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+hframes = 2
+offset = Vector2(0, 14)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 15)
+shape = SubResource("RectangleShape2D_body")

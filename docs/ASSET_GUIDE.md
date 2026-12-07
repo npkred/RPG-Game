@@ -382,6 +382,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/alien_sentry.png` (2 frames of 32 x 40: watching, about to fire) | the same script | the alien sentry, a gun turret on the mothership |
 | `sprites/enemies/alien_guard.png` (2 frames of 54 x 64: two steps of its walk) | drawn for the game by `raw_assets/sprites/make_guard_art.py` | the alien guard. Its energy shield is drawn by `alien_guard.gd`, not a picture |
 | `sprites/objects/pot.png`, `alien_canister.png` (28 x 30) | drawn for the game by `raw_assets/sprites/make_pot_art.py` | a breakable clay pot, and the alien canister used on the mothership (a Pot with this Picture) |
+| `sprites/enemies/cave_spider.png` (2 frames of 32 x 28: two poses of its legs) | drawn for the game by `raw_assets/sprites/make_spider_art.py` | the cave spider. Its thread is drawn by `cave_spider.gd`; the top middle of the picture is where the thread is tied. Place a spider exactly at the underside of the tile it hangs from |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `fonts/pixel_font_5x7.png` | placeholder | all text in the game |

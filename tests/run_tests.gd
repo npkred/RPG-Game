@@ -699,6 +699,7 @@ func test_cave_has_gravity_and_jumping() -> void:
 	Input.action_release(&"jump")
 	var back := await _wait_until(func() -> bool: return game.player.is_on_floor(), 120)
 	_check(back, "the hero lands again after a jump")
+	await _check_cave_spider(Vector2(game.player.position.x, 32))
 
 
 func test_planks_can_be_jumped_through() -> void:
