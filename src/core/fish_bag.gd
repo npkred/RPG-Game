@@ -5,9 +5,15 @@ extends RefCounted
 ## who buys fish (a villager with Buys Catch on, such as Maren on the Sunny
 ## Shore). The BAG screen (Tab, src/ui/menus/bag_menu.gd) shows the catch
 ## and what it is worth. What each fish is worth: data/items/fish.json.
+##
+## Each day (DayNight.day()) one kind of fish is the catch of the day: it
+## sells for DAY_BONUS times its worth. Never junk, and never a fish that
+## needs others caught first (the golden carp, the starfin).
 
 ## The most fish of one kind the bag holds.
 const MAX_PER_KIND := 99
+## The catch of the day sells for this many times its worth.
+const DAY_BONUS := 3
 ## What each kind of water is called on the BAG screen.
 const WATER_NAMES: Dictionary[String, String] = {
 	"fresh": "PONDS AND RIVERS",
@@ -34,9 +40,39 @@ static func fish_data(fish_id: StringName) -> Dictionary:
 	return {}
 
 
-## What one fish of this kind sells for.
+## What one fish of this kind is worth (data/items/fish.json).
 static func value_of(fish_id: StringName) -> int:
 	return int(fish_data(fish_id).get("coins", 0))
+
+
+## What one fish of this kind sells for today: DAY_BONUS times its worth if
+## it is the catch of the day.
+static func price_of(fish_id: StringName) -> int:
+	var bonus := DAY_BONUS if fish_id == catch_of_the_day() else 1
+	return value_of(fish_id) * bonus
+
+
+## The kind of fish that sells for DAY_BONUS times its worth today. A new one
+## every day, going through them all.
+static func catch_of_the_day() -> StringName:
+	var kinds: Array[StringName] = []
+	for entry: Dictionary in all_fish():
+		if int(entry.get("coins", 0)) > 0 and not entry.has("needs"):
+			kinds.append(StringName(str(entry.get("id", ""))))
+	if kinds.is_empty():
+		return &""
+	return kinds[posmod(DayNight.day() * 5 + 2, kinds.size())]
+
+
+## What a buyer of fish says about the catch of the day.
+static func day_line() -> String:
+	var fish := fish_data(catch_of_the_day())
+	if fish.is_empty():
+		return ""
+	return (
+		"TODAY'S CATCH OF THE DAY IS THE %s: I PAY THREE TIMES ITS WORTH FOR EVERY ONE!"
+		% str(fish.get("name", ""))
+	)
 
 
 ## How many fish of this kind are in the bag.
@@ -66,7 +102,7 @@ static func total() -> int:
 static func worth() -> int:
 	var coins := 0
 	for fish_id: StringName in GameState.catches:
-		coins += count(fish_id) * value_of(fish_id)
+		coins += count(fish_id) * price_of(fish_id)
 	return coins
 
 
@@ -86,7 +122,7 @@ static func sell_all() -> PackedStringArray:
 	var coins := 0
 	for entry: Dictionary in all_fish():
 		var fish_id := StringName(str(entry.get("id", "")))
-		var value := value_of(fish_id)
+		var value := price_of(fish_id)
 		while count(fish_id) > 0 and GameState.coins + coins + value <= GameState.MAX_COINS:
 			GameState.catches[fish_id] = count(fish_id) - 1
 			sold += 1

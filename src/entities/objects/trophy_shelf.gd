@@ -3,7 +3,8 @@ extends StaticBody2D
 ## The trophy cabinet in the hero's cottage. A trophy stands in it for each
 ## boss the hero has beaten, and a golden cup once the Champion's Trial is
 ## won. A new trophy twinkles until the hero walks up to the cabinet, which
-## then names it; otherwise walking up says how many of the six are there.
+## then names it with a chime; otherwise walking up says how many of the six
+## are there.
 ## The pictures are drawn by raw_assets/sprites/make_trophy_art.py.
 
 ## What puts each trophy in the cabinet: the id of a boss (saved when it is
@@ -103,6 +104,8 @@ func _on_read_zone_body_entered(body: Node2D) -> void:
 	if not body.is_in_group(&"player"):
 		return
 	GameState.show_message(current_message())
+	if not new_trophies().is_empty():
+		Sound.play(&"item_get", 0.0)
 	for index: int in new_trophies():
 		GameState.set_flag(_seen_flag(index))
 	set_process(false)

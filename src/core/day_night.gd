@@ -25,6 +25,12 @@ static func hour() -> float:
 	return fposmod(START_HOUR + clock * 24.0 / DAY_LENGTH, 24.0)
 
 
+## Which day of the adventure it is: 0 until the first midnight, then 1 ...
+static func day() -> int:
+	var clock := GameState.play_time + GameState.time_slept
+	return floori((START_HOUR + clock * 24.0 / DAY_LENGTH) / 24.0)
+
+
 ## How dark it is outdoors: 0 by day, 1 at night, in between at dusk and dawn.
 static func darkness() -> float:
 	if not enabled:

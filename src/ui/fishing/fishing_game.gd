@@ -357,7 +357,7 @@ func _land() -> void:
 	GameState.set_flag(StringName(CAUGHT_PREFIX + id))
 	if kinds_caught().x >= Items.FISH_LOG_FOR_LINE:
 		GameState.set_flag(Items.FISH_LOG_FLAG)
-	var coins := int(fish.get("coins", 0))
+	var coins := FishBag.price_of(StringName(id))
 	var kept := FishBag.add(StringName(id))
 	if bool(fish.get("once", false)):
 		Sound.play(&"fanfare", 0.0)
@@ -365,6 +365,8 @@ func _land() -> void:
 		Sound.play(&"item_get" if first else &"coin", 0.0)
 	_title.text = "%s!%s" % [str(fish.get("name", "A FISH")), "  NEW!" if first else ""]
 	var fate := "INTO THE BAG: WORTH %d COINS." % coins
+	if StringName(id) == FishBag.catch_of_the_day():
+		fate = "CATCH OF THE DAY! WORTH %d COINS." % coins
 	if coins <= 0:
 		fate = "NOT WORTH KEEPING. YOU TOSS IT BACK."
 	elif not kept:

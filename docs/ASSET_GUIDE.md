@@ -763,7 +763,10 @@ golden carp); the deep-sea fish and the starfin list `deep`. A new fish
 needs a picture: add a frame at the end of
 `fishing_fish.png` (`raw_assets/sprites/make_fishing_art.py`). Fish go into
 the hero's bag (Tab shows it) and are sold to a villager with **Buys
-Catch** ticked (Maren on the Sunny Shore, Tobin in Meadow Harbor).
+Catch** ticked (Maren on the Sunny Shore, Tobin in Meadow Harbor). Each
+day one kind of fish (never one worth nothing, never one with `needs`) is
+the catch of the day and sells for `FishBag.DAY_BONUS` (3) times its
+worth; buyers name it after they talk.
 
 **Fishing spots.** Maren's post on the Sunny Shore shows how. Put a
 **fishing spot** (`src/entities/objects/fishing_spot.tscn`) in `Actors` at

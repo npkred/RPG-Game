@@ -313,7 +313,7 @@ there so far:
    you beat (the Horned Brute's horn, the Burrower Queen's fang, the Great
    Hopper's crest, the Crypt Warden's broken blade and the Overmind's eye)
    and a golden cup for the Champion's Crest. A new trophy twinkles until
-   you walk up to the cabinet, which names it. The key opens
+   you walk up to the cabinet, which names it with a chime. The key opens
    the locked right house, the **Old Storehouse**, where a heart container, a
    potion and five bombs wait. Walk into the old well by the road (Pip has
    heard something in it) to climb down its rope into **the Old Well** (side
@@ -362,7 +362,9 @@ there so far:
    **Tab** to see it, with a box for every kind of fish, what each is worth
    and where it bites (a kind never caught shows only where it bites), the
    coins your whole catch would fetch, and the fish log. Bring the catch to
-   Maren: talking to her sells it all. Old boots are tossed back.
+   Maren: talking to her sells it all. Old boots are tossed back. Every day
+   one kind of fish is the **catch of the day** and sells for three times
+   its worth: whoever buys fish names it, and its box in the bag says 3X.
    Catch a minnow, a perch, a silver eel and an alien guppy, and the
    **golden carp** may bite: it pulls hard and is worth 100 coins. Fish
    bite best in the rain: silver eels and glowing guppies come more often,

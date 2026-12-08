@@ -3,8 +3,9 @@ extends SideAreaTests
 ## Game checks of everyday life in the kingdom: wading in water, fishing (at
 ## Maren's post, by any water and off the docks of Meadow Harbor), the
 ## deep-sea fish, Captain Corwin's sturdy line and Tobin's shiny lure, the bag
-## of fish (Tab) and selling the catch, the harbor's store, tavern and inn,
-## and saved games brought over from the game's old name.
+## of fish (Tab), selling the catch and the catch of the day, the harbor's
+## store, tavern and inn, and saved games brought over from the game's old
+## name.
 ## tests/run_tests.gd extends this script; this one extends
 ## tests/side_area_tests.gd.
 
@@ -588,3 +589,57 @@ func _count_picks(fishing: FishingGame, fish_id: String) -> int:
 	for _i: int in 3000:
 		count += int(str(fishing.pick_fish().get("id", "")) == fish_id)
 	return count
+
+
+# Each day one kind of fish is the catch of the day: it sells for three times
+# its worth, whoever buys fish names it, the BAG marks its box and the next
+# day it is another fish.
+func test_catch_of_the_day() -> void:
+	await _start_game(STORE, &"Door")
+	_remove_enemies()
+	var today := FishBag.catch_of_the_day()
+	var fish := FishBag.fish_data(today)
+	var worth := FishBag.value_of(today)
+	var fair := worth > 0 and not fish.has("needs")
+	_check(fair, "the catch of the day is a fish worth coins (%s)" % today)
+	_check(FishBag.price_of(today) == worth * 3, "it sells for three times its worth")
+	var other := &"giant_tuna" if today != &"giant_tuna" else &"perch"
+	_check(FishBag.price_of(other) == FishBag.value_of(other), "other fish sell for their worth")
+	FishBag.add(today)
+	FishBag.add(today)
+	GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + today))
+	_press_key(KEY_TAB)
+	await _frames(2)
+	var bag := game.get_bag()
+	if bag != null:
+		_check(bag.has_node(^"Board/DayBadge"), "the BAG marks the catch of the day")
+		bag.pick(FishBag.all_fish().find(fish))
+		_check(bag.shown_text().contains("CATCH OF THE DAY"), "and says so: " + bag.shown_text())
+		_press_key(KEY_TAB)
+		await get_tree().create_timer(0.25).timeout
+	var tobin := _find_actor("TobinShopkeeper") as Villager
+	GameState.coins = 0
+	tobin.start_talking()
+	var heard := await _hear_all()
+	_check(GameState.coins == worth * 6, "two of them fetch %d coins" % GameState.coins)
+	var named := heard.contains("CATCH OF THE DAY") and heard.contains(str(fish.get("name")))
+	_check(named, "Tobin names the catch of the day")
+	DayNight.wait_until_hour(DayNight.START_HOUR)
+	_check(FishBag.catch_of_the_day() != today, "the next day it is another fish")
+	await _stop_game()
+
+
+# Reads every box of the dialogue shown now, closing it. Returns all of it.
+func _hear_all() -> String:
+	var heard := ""
+	await get_tree().create_timer(DialogueBox.START_DELAY + 0.05).timeout
+	for _i: int in 40:
+		var box := game.get_dialogue_box()
+		if not is_instance_valid(box):
+			break
+		heard += box.current_text() + "\n"
+		box.advance()
+		box.advance()
+		await _frames(1)
+	await get_tree().create_timer(0.2).timeout
+	return heard

@@ -421,8 +421,8 @@ of the stray dog and the hero's dog in `tests/dog_tests.gd`,
 of Hedda the smith, alien scrap, the steel plates of the mail and the Starmetal Edge in
 `tests/smithy_tests.gd`,
 of the trophy cabinet in the cottage in `tests/trophy_tests.gd`,
-of wading, fishing by any water and off the docks, the deep-sea fish, Corwin's line and
-Tobin's lure, the bag of fish (Tab), selling the catch,
+of wading, fishing by any water and off the docks, the deep-sea fish, Corwin's line,
+Tobin's lure, the catch of the day, the bag of fish (Tab), selling the catch,
 Meadow Harbor's store, tavern and inn, and saves brought over from the game's old name in
 `tests/life_tests.gd`,
 of the story (the Kingstones, the Crypt Warden, Captain Aldric, the knights in pods,
@@ -466,6 +466,7 @@ by pressing the same buttons a player would, and checks the result:
 | the path west of the village leads to Meadow Harbor; the doors of the store, the tavern and the inn lead inside, and the inn's door back out by the inn; Tobin of the general store buys fish and talking to him sells the catch; Greta sells fish stew, a bowl costs 10 coins, fills every heart and is not kept, and there is always more; the inn has three beds that save; with 5 coins there is no bed and a message says what a night costs; a night costs 10 coins, the hero wakes with full hearts, a message says the journey is saved, and the game is saved at the inn after paying |
 | the shallows by the harbor are the sea and past them the water is deep and too deep to wade; a dock goes out over it; from the dock the hero casts into the deep water and the fishing game knows it is deep; the fish of the sea bite there and pond trout do not; Captain Corwin keeps the docks |
 | off the docks sea bass, lanternfish and giant tuna bite; deep-sea fish stay out of the sea and fresh water; sea fish bite less often in deep water; the starfin bites only once the three deep fish are caught; Captain Corwin offers his line for eight kinds of fish, seven are not enough and the eighth landed makes a seasoned angler; a plain line snaps after two misses, Corwin hands over his sturdy line and then tells of the starfin, and with it three misses snap the line; Tobin sells one shiny lure for 40 coins; with it fish bite sooner, two misses do not snap the line, the starfin can be landed (worth 150 coins, once) and giant tunas bite more often |
+| the catch of the day is a fish worth coins and sells for three times its worth while other fish sell for their worth; the BAG marks it and says so; selling two to Tobin fetches six times its worth and he names the catch of the day; the next day it is another fish |
 | a trophy cabinet stands in the cottage, empty in a new game, and walking up to it says so; beating the Burrower Queen puts her fang in it, which twinkles as it is new; walking up names it and it stops twinkling; after that the cabinet counts its trophies; every boss and the Champion's Crest add one, several new ones are counted, a full cabinet says so, and the trophies and which ones the hero has seen are kept in a saved game |
 | by day no alien prowler hunts in the fields, at night two do; a prowler's eyes glow over the dark; it stalks the hero, then crouches with its eyes red, pounces at the hero and rests after the pounce; it takes three blows and the creature book counts it; in the morning the prowlers are gone |
 | the ITEMS page lists every item the hero can keep, each with an icon and a text that fits; it is third in the pause menu; a found item shows its name and what it does, one not found yet ???, potions how many; right, then down, picks the box below; Esc closes it |

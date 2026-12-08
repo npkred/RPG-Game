@@ -66,7 +66,7 @@ const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 @export var faces_hero: bool = true
 ## On: the villager buys fish (src/core/fish_bag.gd). While the hero's bag
 ## holds fish, talking sells them all, and the villager says what they paid
-## instead of the usual lines.
+## instead of the usual lines. Last, they name the catch of the day.
 @export var buys_catch: bool = false
 @export_group("Quest")
 ## Talking to this villager sets this flag (for example &"goat_found").
@@ -175,6 +175,8 @@ func start_talking() -> void:
 	var sale := FishBag.sell_all() if buys_catch else PackedStringArray()
 	for line: String in sale if not sale.is_empty() else current_lines():
 		lines.append(Controls.fill_in(line))
+	if buys_catch and FishBag.day_line() != "":
+		lines.append(FishBag.day_line())
 	GameState.start_dialogue(speaker_name, lines, portrait_texture())
 	if sets_flag != &"":
 		GameState.set_flag(sets_flag)
