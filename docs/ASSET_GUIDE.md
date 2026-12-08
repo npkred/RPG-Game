@@ -629,6 +629,21 @@ quest: as a villager's Gift If and Last If, as an `until` in the journal
 for Rowan the hunter, and the Alien Hatchery opens its back chamber this way.
 The game tests check that a room with a Clear Flag has enemies in it.
 
+**A room that changes later.** A **RoomChange** node (the script
+`src/world/room_change.gd` on a plain Node straight under the room's top
+node) changes the room once **After** has happened (an item id or a saved
+flag). **Tile Swaps** lists tiles by their place in the tile sheet (column,
+row, counted from 0) and the tile that takes each one's place; **New Name**,
+**New Background Color**, **New Ambience** (tick **Changes Ambience**) and
+**New Music** change the room too. The Corrupted Fields have one: after the
+end (`ship_escaped`) the pink and blue corrupted ground turns to grass and
+dirt, the alien walls to mossy stone, the tentacle plants, crystals and pods
+to rocks, and the room is called GREEN FIELDS, with a green colour and
+fireflies. The Whispering Woods and the Hollow have one for their purple
+ground too. Swap a solid tile for a solid one and a walkable tile for a
+walkable one, so that no way opens or closes: the game tests check that
+(lava stays lava and water stays water too), and that After can happen.
+
 **Dark rooms and braziers.** Tick **Dark** on a room's top node and the room
 is pitch dark (`src/effects/darkness.gd` draws it with
 `assets/shaders/darkness.gdshader`): the hero sees a small circle round

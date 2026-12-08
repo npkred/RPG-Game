@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/forest_oak.png" id="10_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/forest_pine.png" id="11_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/boss_theme.ogg" id="12_music"]
+[ext_resource type="Script" path="res://src/world/room_change.gd" id="13_change"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToWoods"]
 size = Vector2(64, 32)
@@ -160,3 +161,10 @@ message = "EAST: THE OLD MINE. CLOSED SINCE\nTHE LIFTS STOPPED. KEEP OUT!"
 [node name="HeartPiece" parent="Actors" instance=ExtResource("9_heart_piece")]
 position = Vector2(656, 88)
 pickup_id = &"hollow_piece"
+
+[node name="RoomChange" type="Node" parent="."]
+script = ExtResource("13_change")
+tile_swaps = Dictionary[Vector2i, Vector2i]({
+Vector2i(6, 0): Vector2i(0, 0),
+Vector2i(6, 8): Vector2i(3, 4)
+})

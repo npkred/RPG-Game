@@ -522,6 +522,8 @@ func _show_champion() -> void:
 		await get_tree().physics_frame
 	await _frames(40)
 	await _save("50d_champion_crest")
+	# The purple has faded from the fields.
+	await _show_room(FIELDS, &"West", Vector2(520, 380), "05b_green_fields")
 
 
 # The five ending pages, each with its whole text.

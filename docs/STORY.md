@@ -158,8 +158,10 @@ shield and shatter it; then its eye opens only once its wisps are gone.
 - After the end. **done**: CONTINUE goes on at home in the village, where
   the five knights now stand and the villagers talk about the victory
   (Elder Wren keeps an eye on the second star). The portal in the lair has
-  closed, so what is left is finishing the quests, secrets and pieces of
-  heart, and the **Champion's Trial**: the knights hang a silver gong in the
+  closed, and the purple has faded: the Corrupted Fields are the Green
+  Fields again, and the woods and the Hollow are green. What is left is
+  finishing the quests, secrets and pieces of heart, and the **Champion's
+  Trial**: the knights hang a silver gong in the
   Proving Ring, and striking it brings the Horned Brute, the Burrower Queen
   and the Crypt Warden back one after another. The prize is the Champion's
   Crest (hearts mend while the hero is not hurt).

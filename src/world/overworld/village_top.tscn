@@ -141,6 +141,8 @@ later_message = "WELCOME HOME, HERO OF THE REALM!\nTHE SKY IS CLEAR AND THE KNIG
 [node name="HintSign2" parent="Actors" instance=ExtResource("5_sign")]
 position = Vector2(1136, 350)
 message = "DANGER! THE FIELDS TO THE EAST\nARE OVERRUN BY ALIENS."
+later_if = &"ship_escaped"
+later_message = "EAST: THE GREEN FIELDS.\nTHE PURPLE BLIGHT IS GONE!"
 
 [node name="HintSign3" parent="Actors" instance=ExtResource("5_sign")]
 position = Vector2(208, 480)

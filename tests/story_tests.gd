@@ -378,6 +378,7 @@ func _check_after_the_end() -> void:
 	var welcome := _find_actor("HintSign") as HintSign
 	var home := welcome != null and welcome.current_message().contains("WELCOME HOME")
 	_check(home, "the sign at the start welcomes the hero home")
+	await _check_healed_fields()
 	game.load_room(LAIR, &"West")
 	await _frames(2)
 	var portal := _find_actor("Portal") as Portal
@@ -445,6 +446,19 @@ func test_the_champion_trial() -> void:
 	var mended := await _wait_until(func() -> bool: return GameState.health == 6, 120)
 	_check(mended, "with the crest the hearts mend")
 	HeroStats.mend_time = 8.0
+
+
+## After the end the Corrupted Fields are green again: a new name, and no
+## purple ground or alien walls left.
+func _check_healed_fields() -> void:
+	game.load_room(FIELDS, &"West")
+	await _frames(2)
+	_check(game.room.display_name == "GREEN FIELDS", "the fields have a new name")
+	var blighted := 0
+	for cell: Vector2i in game.room.tiles.get_used_cells():
+		if game.room.tiles.get_cell_atlas_coords(cell) in [Vector2i(6, 0), Vector2i(8, 0)]:
+			blighted += 1
+	_check(blighted == 0, "no purple ground or alien wall is left in the fields (%d)" % blighted)
 
 
 ## Gives the hero the three Kingstones, without messages.

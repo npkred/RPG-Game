@@ -92,7 +92,36 @@ func check_room(path: String) -> void:
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
+	for node: Node in room.get_children():
+		if node is RoomChange:
+			_check_room_change(path, node as RoomChange, tiles)
 	room.free()
+
+
+# A room change waits for something that can happen, and swaps every tile for
+# one that is just as solid, just as harmful and just as wet, so no way opens
+# or closes.
+func _check_room_change(path: String, change: RoomChange, tiles: TileMapLayer) -> void:
+	var what := "%s: %s" % [path, change.name]
+	if change.after != &"":
+		awaited[change.after] = what
+	var source := tiles.tile_set.get_source(0) as TileSetAtlasSource
+	for old: Vector2i in change.tile_swaps:
+		var new: Vector2i = change.tile_swaps[old]
+		var known := source.has_tile(old) and source.has_tile(new)
+		_check(known, "%s: %s and %s are tiles of the tile sheet" % [what, old, new])
+		if not known:
+			continue
+		var before := source.get_tile_data(old, 0)
+		var after := source.get_tile_data(new, 0)
+		var same := (
+			(before.get_collision_polygons_count(0) > 0)
+			== (after.get_collision_polygons_count(0) > 0)
+		)
+		for layer: String in ["hazard", "water"]:
+			if tiles.tile_set.has_custom_data_layer_by_name(layer):
+				same = same and before.get_custom_data(layer) == after.get_custom_data(layer)
+		_check(same, "%s: tile %s becomes %s, which is not just as solid" % [what, old, new])
 
 
 ## Checks data/world/journal.json against the rooms checked: every id it

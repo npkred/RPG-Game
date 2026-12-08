@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/cave_entrance.png" id="17_cave_entrance"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="18_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/fields_theme.ogg" id="19_music"]
+[ext_resource type="Script" path="res://src/world/room_change.gd" id="20_change"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 64)
@@ -187,3 +188,18 @@ talk = PackedStringArray("MEEEH? (A GOAT WITH A RED COLLAR AND A LITTLE BELL. TH
 sets_flag = &"goat_found"
 hidden_if = &"goat_found"
 picture = ExtResource("18_picture")
+
+[node name="RoomChange" type="Node" parent="."]
+script = ExtResource("20_change")
+tile_swaps = Dictionary[Vector2i, Vector2i]({
+Vector2i(6, 0): Vector2i(0, 0),
+Vector2i(6, 8): Vector2i(3, 4),
+Vector2i(7, 0): Vector2i(0, 4),
+Vector2i(8, 0): Vector2i(3, 0),
+Vector2i(8, 5): Vector2i(3, 4),
+Vector2i(9, 5): Vector2i(3, 4)
+})
+new_name = "GREEN FIELDS"
+new_background_color = Color(0.08, 0.31, 0.16, 1)
+changes_ambience = true
+new_ambience = 1

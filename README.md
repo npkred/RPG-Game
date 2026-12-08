@@ -380,7 +380,9 @@ Village to finish what is left (quests, secrets, pieces of heart). The five
 knights are home, standing on the village road; Elder Wren, Mira, Pip and
 Orla talk about the victory (and that second green star), the sign by the
 start welcomes you home, and the portal in the lair has closed for good.
-Dame Brenna tells of a new **silver gong** in the Proving Ring: strike it
+The purple has faded: the Corrupted Fields are the Green Fields now, and
+the spoiled grove in the woods and the Hollow are green again. Dame Brenna
+tells of a new **silver gong** in the Proving Ring: strike it
 for **the Champion's Trial**, the Horned Brute, the Burrower Queen and the
 Crypt Warden again, one after another, with no rest between them. Win it for
 the **Champion's Crest**: while no foe hurts you, a heart mends every few
@@ -463,6 +465,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The dialogue box | `src/ui/dialogue/` (how fast the mouth moves and how often the portraits blink: the constants at the top of `dialogue_box.gd`) |
 | The villagers' portraits | `assets/ui/portraits/`, drawn by `raw_assets/ui/make_portraits.py`; a portrait has the file name of the villager's picture. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| A room that changes after the end (the Green Fields) | the RoomChange node in `src/world/overworld/fields_top.tscn` (also in the woods and the Hollow): **After**, **Tile Swaps**, **New Name**, **New Background Color**, **New Ambience** and **New Music**; the script is `src/world/room_change.gd`. See "A room that changes later" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Waystones (fast travel from the map) | `src/entities/objects/waystone.tscn`; see "Waystones" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#19-waystones) |
 | The creature book (names, tips, which picture is shown) | `data/world/bestiary.json`; see "The creature book" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#20-the-creature-book) |
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
