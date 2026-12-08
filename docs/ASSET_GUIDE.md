@@ -359,15 +359,17 @@ the hero cut out of it and cleaned up is `raw_assets/sprites/hero_master.png`),
 and placeholder pieces drawn for the project in the same colours. Replace any
 of them by saving a new picture over the old one, with the same name. Godot
 picks up the change by itself. The tile sheets are drawn at full 32-pixel
-detail. Most objects and monsters were drawn for 16-pixel tiles and have been
-enlarged to fit the 32-pixel world (each pixel doubled, with the corners
-smoothed); redraw any of them at full detail when you like.
+detail. Most objects were drawn for 16-pixel tiles and have been enlarged to
+fit the 32-pixel world (each pixel doubled, with the corners smoothed); redraw
+any of them at full detail when you like. Your first five creatures (the
+walker, the wisp, the ghost mage, the blood bat and the horned brute) have
+been drawn again at full detail from your designs, with animation frames.
 
 | Picture | From | Used for |
 |---|---|---|
 | `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame | the hero's animations (see below) |
-| `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
-| `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
+| `sprites/enemies/alien_walker.png` (4 frames of 48 x 64: a walk cycle, frame 0 standing), `wisp.png` (4 frames of 28 x 40: the flame flickering), `ghost_mage.png` (5 frames of 48 x 64: 4 of the robe waving, then casting with a hand raised), `blood_bat.png` (4 frames of 58 x 40: the wings flapping) | your designs from your sheets (the one-eyed hammer-headed walker, the flame wisp, the hatted mage, the red bat), drawn again at full detail with shading and animation by `raw_assets/sprites/make_original_enemies_art.py` | the four enemies. The walker and the mage face left; the game mirrors them |
+| `sprites/bosses/horned_brute.png` (4 frames of 80 x 96: two of walking, head down to charge, dizzy) | your design from your first sheet, drawn again at full detail by `raw_assets/sprites/make_original_enemies_art.py` | the boss of the lair. It faces right; the game mirrors it |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` (the crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show his sword and bow |
 | `sprites/weapons/arrow_diagonal.png` (13 x 13) | the same arrow drawn pointing up and to the right, pixel by pixel, by `raw_assets/sprites/make_arrow_art.py` | arrows flying diagonally (the game turns it by quarter turns for the other diagonals, so it stays crisp). After redrawing `arrow.png`, redraw this one to match |
 | `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |

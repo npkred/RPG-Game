@@ -40,10 +40,12 @@ offset = Vector2(0, -46)
 position = Vector2(474, 224)
 texture = ExtResource("4_alien")
 flip_h = true
+hframes = 4
 
 [node name="Wisp" type="Sprite2D" parent="."]
 position = Vector2(520, 150)
 texture = ExtResource("5_wisp")
+hframes = 4
 
 [node name="Title" type="Node2D" parent="."]
 position = Vector2(320, 60)

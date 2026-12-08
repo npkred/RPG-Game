@@ -1,10 +1,11 @@
 class_name SideAreaTests
-extends GameTestBase
+extends CreatureTests
 ## The longer game checks of the areas off the main path: the woods, the
 ## hollow, the old mine, the hatchery, the crypt, the Proving Ring, the
 ## Old Well, fishing on the Sunny Shore and the Gull Cliffs.
 ## tests/run_tests.gd extends this script; this one extends
-## tests/game_test_base.gd, which holds what every test shares.
+## tests/creature_tests.gd, which extends tests/game_test_base.gd (what every
+## test shares).
 
 
 # The Whispering Woods, through the path north of the village: a burrower

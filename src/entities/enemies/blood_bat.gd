@@ -2,6 +2,7 @@ class_name BloodBat
 extends Enemy
 ## A cave bat. Hangs still until the hero comes close, swoops at the hero,
 ## then flutters back to its perch.
+## Its picture has 4 frames of its wings flapping (faster in a swoop).
 
 @export var swoop_speed: float = 160.0
 @export var return_speed: float = 85.0
@@ -41,6 +42,7 @@ func _move(delta: float) -> void:
 	move_and_slide()
 	if velocity.x != 0.0:
 		_sprite.flip_h = velocity.x > 0.0
+	_sprite.frame = int(_age * (16.0 if _swoop_timer > 0.0 else 10.0)) % 4
 
 
 func _is_close(player: Player) -> bool:

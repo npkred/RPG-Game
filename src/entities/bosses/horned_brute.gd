@@ -4,8 +4,13 @@ extends Enemy
 ## charges in a straight line. Charging into a wall leaves it dizzy for a
 ## moment: the best time to strike. Below half health it also fires a ring of
 ## orbs after each charge.
+## Its picture has 4 frames: two walking, head down (winding up and
+## charging), and dizzy.
 
 enum State { WALK, WIND_UP, CHARGE, DIZZY }
+
+const HEAD_DOWN_FRAME := 2
+const DIZZY_FRAME := 3
 
 const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 const HEART_CONTAINER_SCENE: PackedScene = preload(
@@ -25,6 +30,7 @@ const HEART_CONTAINER_SCENE: PackedScene = preload(
 var state: State = State.WALK
 var _state_timer: float = 0.0
 var _charge_direction: Vector2 = Vector2.RIGHT
+var _age: float = 0.0
 
 
 func _enemy_ready() -> void:
@@ -66,6 +72,18 @@ func _move(delta: float) -> void:
 		_enter(State.DIZZY)
 	if velocity.x != 0.0:
 		_sprite.flip_h = velocity.x < 0.0
+	_show_frame(delta)
+
+
+func _show_frame(delta: float) -> void:
+	_age += delta
+	match state:
+		State.WALK:
+			_sprite.frame = int(_age * 5.0) % 2
+		State.WIND_UP, State.CHARGE:
+			_sprite.frame = HEAD_DOWN_FRAME
+		State.DIZZY:
+			_sprite.frame = DIZZY_FRAME
 
 
 func _enter(new_state: State) -> void:

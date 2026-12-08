@@ -375,7 +375,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the
-hero posed into animation frames, the monsters enlarged to match the hero) and
+hero posed into animation frames, your first five monsters drawn again at full
+detail with animation frames) and
 placeholder pieces drawn in the same colours. Replace any picture by saving a
 new one over it with the same name and size;
 [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) lists

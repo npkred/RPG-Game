@@ -105,6 +105,25 @@ func _take_all() -> void:
 		_game.player.shoot_arrow(diagonal)
 	await _frames(7)
 	await _save("04d_diagonal_arrows")
+	# The five first creatures, drawn in detail, standing round the hero.
+	var lineup: Array[Enemy] = []
+	for kind: Array in [
+		["enemies/alien_walker", Vector2(-80, 10), 1],
+		["enemies/wisp", Vector2(0, -80), 2],
+		["enemies/ghost_mage", Vector2(80, 10), GhostMage.CAST_FRAME],
+		["enemies/blood_bat", Vector2(170, -30), 0],
+		["bosses/horned_brute", Vector2(-180, 20), HornedBrute.HEAD_DOWN_FRAME]
+	]:
+		var foe := (load("res://src/entities/%s.tscn" % kind[0]) as PackedScene).instantiate()
+		foe.position = _game.player.position + (kind[1] as Vector2)
+		_game.room.add_actor(foe)
+		foe.set_physics_process(false)
+		(foe.get_node(^"Sprite") as Sprite2D).frame = kind[2]
+		lineup.append(foe as Enemy)
+	await _frames(3)
+	await _save("04g_first_creatures")
+	for foe: Enemy in lineup:
+		foe.free()
 	# Blood and gore: an alien walker, a blood bat and a ghost mage beaten.
 	for kind: Array in [
 		["alien_walker", Vector2(70, 10)],

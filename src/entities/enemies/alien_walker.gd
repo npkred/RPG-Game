@@ -3,6 +3,10 @@ extends Enemy
 ## A clawed alien on foot.
 ## Top-down rooms: wanders, and chases the hero who comes close.
 ## Side-view rooms: walks back and forth and turns at walls and ledges.
+## Its picture has 4 frames: a walk cycle, frame 0 standing.
+
+## Pixels walked per frame of the walk cycle.
+const STRIDE := 7.0
 
 @export var wander_speed: float = 55.0
 @export var chase_speed: float = 95.0
@@ -13,6 +17,7 @@ var _wander_direction: Vector2 = Vector2.ZERO
 var _wander_timer: float = 0.0
 var _patrol_direction: float = -1.0
 var _turn_cooldown: float = 0.0
+var _walked: float = 0.0
 
 
 func _move(delta: float) -> void:
@@ -23,6 +28,16 @@ func _move(delta: float) -> void:
 	move_and_slide()
 	if velocity.x != 0.0:
 		_sprite.flip_h = velocity.x > 0.0
+	_walk_cycle(delta)
+
+
+func _walk_cycle(delta: float) -> void:
+	var speed := absf(get_real_velocity().x) if side_view else get_real_velocity().length()
+	if speed < 5.0:
+		_sprite.frame = 0
+		return
+	_walked += speed * delta
+	_sprite.frame = int(_walked / STRIDE) % 4
 
 
 func _roam(delta: float) -> void:

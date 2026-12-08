@@ -2,6 +2,10 @@ class_name Wisp
 extends Enemy
 ## A floating alien spark. Drifts slowly towards the hero on a wavy path.
 ## It glows: in a dark room it lights up a little of the dark round it.
+## Its picture has 4 frames of the flame flickering.
+
+## Frames of the flicker per second.
+const FLICKER_SPEED := 9.0
 
 @export var speed: float = 60.0
 ## The hero is followed once closer than this many pixels.
@@ -30,3 +34,4 @@ func _move(delta: float) -> void:
 	var wobble := Vector2(cos(_age * 3.0), sin(_age * 4.0)) * 24.0
 	velocity = direction * speed + wobble
 	move_and_slide()
+	_sprite.frame = int(_age * FLICKER_SPEED) % 4
