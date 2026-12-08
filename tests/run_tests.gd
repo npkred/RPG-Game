@@ -57,6 +57,7 @@ func _run_all() -> void:
 		test_sword_and_mouse_aiming,
 		test_creatures_animate,
 		test_levels_and_character_screen,
+		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
 		test_message_box_never_hides_the_hero,

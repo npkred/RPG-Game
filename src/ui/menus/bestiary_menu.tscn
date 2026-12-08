@@ -21,18 +21,19 @@ script = ExtResource("2_text")
 text = "CREATURES"
 centered = true
 color = Color(1, 0.82, 0.93, 1)
+big = true
 
 [node name="Board" type="Node2D" parent="."]
 
 [node name="Name" type="Node2D" parent="."]
-position = Vector2(160, 138)
+position = Vector2(160, 134)
 script = ExtResource("2_text")
 text = "???"
 centered = true
 color = Color(1, 0.86, 0.45, 1)
 
 [node name="Text" type="Node2D" parent="."]
-position = Vector2(160, 154)
+position = Vector2(160, 152)
 script = ExtResource("2_text")
 text = "BEAT ONE TO LEARN ABOUT IT."
 centered = true

@@ -2,7 +2,8 @@ class_name LevelTests
 extends CreatureTests
 ## Game checks of the hero's level and stats (src/autoload/hero_stats.gd):
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
-## pause menu, stamina for dashes, critical hits, blocked blows, and saving.
+## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
+## and of the pixel text every page uses (src/ui/pixel_text.gd).
 ## tests/side_area_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
@@ -35,6 +36,42 @@ func test_levels_and_character_screen() -> void:
 	await _check_stamina(bars)
 	_check_attack_and_defense()
 	_check_level_save()
+
+
+# Letters are spaced by their real widths, big letters are twice as big,
+# and a character the font does not have is shown as "?".
+func test_pixel_text() -> void:
+	var words := PixelText.new()
+	add_child(words)
+	words.text = "IIII"
+	var narrow := words.get_text_size()
+	words.text = "MMMM"
+	var wide := words.get_text_size()
+	_check(narrow.x < wide.x, "an I is narrower than an M (%d, %d)" % [narrow.x, wide.x])
+	_check(narrow == Vector2(15, PixelText.LINE_HEIGHT), "four Is: 3 pixels each and gaps")
+	words.text = "A B"
+	_check(words.get_text_size().x == 12.0, "a space is 3 pixels wide")
+	words.text = "AB\nCD"
+	var small := words.get_text_size()
+	words.big = true
+	_check(words.get_text_size() == small * 2.0, "big letters are twice as wide and tall")
+	words.big = false
+	words.text = "?"
+	var question := words.get_text_size()
+	words.text = "\u00e9"
+	_check(words.get_text_size() == question, "a letter the font lacks shows as ?")
+	words.text = "ab"
+	var lower := words.get_text_size()
+	words.text = "AB"
+	_check(lower == words.get_text_size(), "small letters are shown as capitals")
+	words.queue_free()
+	await _start_game(VILLAGE, &"Start")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	var title := game.get_pause_menu().get_node(^"Title") as PixelText
+	_check(title.big, "the pause menu's title uses the big letters")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
 
 
 # The CHARACTER page: second in the pause menu; it shows the hero, the level

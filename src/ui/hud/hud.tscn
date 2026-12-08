@@ -112,6 +112,7 @@ position = Vector2(160, 86)
 script = ExtResource("3_text")
 text = "BIG TEXT"
 centered = true
+big = true
 
 [node name="BigHint" type="Node2D" parent="."]
 position = Vector2(160, 102)

@@ -32,11 +32,11 @@ color = Color(1, 0.82, 0.93, 1)
 
 [node name="Complete" type="Node2D" parent="."]
 position = Vector2(320, 44)
-scale = Vector2(2, 2)
 script = ExtResource("2_text")
 text = "COMPLETE 0%"
 centered = true
 color = Color(1, 0.84, 0.35, 1)
+big = true
 
 [node name="Stats" type="Node2D" parent="."]
 position = Vector2(320, 84)

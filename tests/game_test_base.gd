@@ -737,6 +737,10 @@ func _check_bestiary(pause_menu: PauseMenu) -> void:
 	var ids: Array[String] = []
 	for creature: Dictionary in Bestiary.creatures():
 		ids.append(str(creature["id"]))
+	var rows := ceili(float(ids.size()) / BestiaryMenu.COLUMNS)
+	var bottom := BestiaryMenu.ORIGIN.y + rows * BestiaryMenu.CELL.y
+	var name_top := (book.get_node(^"Name") as PixelText).position.y - PixelText.LINE_HEIGHT / 2.0
+	_check(bottom <= name_top, "every creature box fits above the name and the words")
 	book.pick(ids.find("alien_guard"))
 	_check(book.shown_text().contains("ALIEN GUARD   BEATEN 1"), "the page shows a beaten kind")
 	book.pick(ids.find("overmind"))

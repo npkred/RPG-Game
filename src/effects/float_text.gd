@@ -21,13 +21,15 @@ func _ready() -> void:
 	tween.tween_callback(queue_free)
 
 
-## Shows text at spot (in the room), in the room of node.
-static func spawn(node: Node, spot: Vector2, text: String, color: Color) -> void:
+## Shows text at spot (in the room), in the room of node. big: the big
+## title letters.
+static func spawn(node: Node, spot: Vector2, text: String, color: Color, big: bool = false) -> void:
 	var room := Room.find_room(node)
 	if room == null:
 		return
 	var word := FloatText.new()
 	word.text = text
 	word.color = color
+	word.big = big
 	room.add_child(word)
 	word.global_position = spot.round()

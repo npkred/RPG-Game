@@ -393,6 +393,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The creature book (names, tips, which picture is shown) | `data/world/bestiary.json`; see "The creature book" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#20-the-creature-book) |
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| The letters of all text (the font, its outline and shading, the big title letters) | `assets/fonts/pixel_font_5x7.png`, drawn by `raw_assets/ui/make_font.py`; how it is drawn: `src/ui/pixel_text.gd`. See "The font" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md). Big letters on a text node: tick **Big** in the Inspector |
 | Title screen, HUD, pause menu, Controls menu, map, CHARACTER, QUESTS and CREATURES pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 

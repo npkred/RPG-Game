@@ -271,7 +271,7 @@ func _on_leveled_up(new_level: int) -> void:
 	Sound.play(&"level_up", 0.0)
 	if player != null:
 		var spot := player.global_position + Vector2(0, -88)
-		FloatText.spawn(player, spot, "LEVEL UP!", LEVEL_UP_COLOR)
+		FloatText.spawn(player, spot, "LEVEL UP!", LEVEL_UP_COLOR, true)
 	var hint := "PAUSE AND PICK CHARACTER TO\nRAISE HEALTH, STAMINA, ATTACK OR DEFENSE."
 	_hud.show_message("LEVEL %d! YOU HAVE A POINT TO SPEND.\n" % new_level + hint)
 	_on_progress()

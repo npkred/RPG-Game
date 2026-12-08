@@ -21,6 +21,7 @@ script = ExtResource("2_text")
 text = "MAP"
 centered = true
 color = Color(1, 0.82, 0.93, 1)
+big = true
 
 [node name="Canvas" type="Node2D" parent="."]
 

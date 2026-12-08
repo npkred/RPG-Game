@@ -11,10 +11,10 @@ extends CanvasLayer
 ## The page was closed.
 signal closed
 
-const COLUMNS := 5
+const COLUMNS := 6
 ## Where the first box is, and the space each box takes.
-const ORIGIN := Vector2(22, 24)
-const CELL := Vector2(56, 36)
+const ORIGIN := Vector2(18, 24)
+const CELL := Vector2(48, 34)
 ## The gap between two boxes.
 const GAP := 4.0
 const BOX_COLOR := Color(0.14, 0.11, 0.22)

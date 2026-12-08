@@ -434,7 +434,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
-| `fonts/pixel_font_5x7.png` | placeholder | all text in the game |
+| `fonts/pixel_font_5x7.png` | drawn for the game by `raw_assets/ui/make_font.py` | all text in the game; the outline, the shading and the big title letters are made from it while the game runs |
 
 **A picture with a different size.** Characters and objects stand on their
 feet: the node's position is the bottom middle of the picture, and the
@@ -503,8 +503,17 @@ tiles), then add it in the TileSet panel. Do not move tiles that are already
 used: rooms find a tile by its square in the sheet.
 
 **The font.** `pixel_font_5x7.png` holds the characters from space to `_` in
-the order of the ASCII table, 16 per row, each in a 6 x 8 cell. Small letters
-are shown as capitals. Redraw a character in its cell to change it.
+the order of the ASCII table, 16 per row, each in a 6 x 8 cell, drawn in
+white from the cell's top left corner. Capitals are 7 pixels tall; most are
+4 wide, wide ones (M, W, T ...) 5, narrow signs 1 to 3. Small letters are
+shown as capitals. Redraw a character in its cell (white on transparent) to
+change it, or change it in `raw_assets/ui/make_font.py` and run that script.
+The game measures every letter, so text is spaced by the letters' real
+widths (a space is 3 pixels), and it makes the rest from the same picture
+when it starts (`src/ui/pixel_text.gd`): a soft shading from top to bottom,
+a dark outline with a shadow (the **Shadow** box of a text node), and the
+big title letters (tick **Big** on a text node: twice as big, with rounded
+corners).
 
 ## 12. How a room is built
 
