@@ -198,6 +198,26 @@
 			"done": "YOU CAUGHT THE GOLDEN CARP. MAREN CAN HARDLY BELIEVE IT."
 		},
 		{
+			"id": "line",
+			"title": "CORWIN'S STURDY LINE",
+			"known_if": "corwin_asked",
+			"steps": [
+				{"where": "village", "until": "seasoned_angler", "text": "LAND EIGHT KINDS OF FISH, IN ANY WATER. THE FISH LOG IN YOUR BAG COUNTS THEM."},
+				{"where": "village", "until": "corwin_line", "text": "EIGHT KINDS! CAPTAIN CORWIN ON THE HARBOR DOCKS PROMISED YOU HIS STURDY LINE."}
+			],
+			"done": "CORWIN GAVE YOU HIS STURDY LINE. A FISH CAN SLIP AWAY ONE MORE TIME."
+		},
+		{
+			"id": "starfin",
+			"title": "THE STARFIN",
+			"known_if": "starfin_told",
+			"steps": [
+				{"where": "village", "until": ["caught_sea_bass", "caught_lanternfish", "caught_giant_tuna"], "text": "CATCH A SEA BASS, A LANTERNFISH AND A GIANT TUNA IN THE DEEP WATER OFF THE DOCKS."},
+				{"where": "village", "until": "caught_starfin", "text": "NOW THE STARFIN MAY RISE FROM THE DEEP WATER. IT FIGHTS LIKE A STORM."}
+			],
+			"done": "YOU LANDED THE STARFIN, THE FISH WITH A STAR INSIDE. CORWIN IS AMAZED."
+		},
+		{
 			"id": "cliffs",
 			"title": "THE GULL CLIFFS",
 			"known_if": "visited_gull_cliffs_side",

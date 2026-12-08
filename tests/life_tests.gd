@@ -520,6 +520,12 @@ func test_deep_sea_fish() -> void:
 		_check(GameState.has_item(Items.STURDY_LINE), "Captain Corwin hands over his sturdy line")
 		var story := "\n".join(corwin.current_lines()).contains("STARFIN")
 		_check(story, "and then tells of the starfin")
+		var line_done := bool(_quest_entry("line").get("done", false))
+		_check(line_done, "the QUESTS page ticks off Corwin's line")
+		corwin.start_talking()
+		await _close_dialogue()
+		var tale := str(_quest_entry("starfin").get("text", ""))
+		_check(tale.contains("STARFIN MAY RISE"), "his tale starts the starfin quest: " + tale)
 	_check(FishingGame.misses_allowed() == 3, "the sturdy line takes one more miss")
 	await _test_shiny_lure(tunas)
 
@@ -643,3 +649,11 @@ func _hear_all() -> String:
 		await _frames(1)
 	await get_tree().create_timer(0.2).timeout
 	return heard
+
+
+# What the QUESTS page shows for the quest with this id ({} while unknown).
+func _quest_entry(quest_id: String) -> Dictionary:
+	for quest: Dictionary in Journal.load_data().get("quests", []):
+		if str(quest.get("id", "")) == quest_id:
+			return Journal.entry_for(quest)
+	return {}

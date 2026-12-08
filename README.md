@@ -389,7 +389,8 @@ there so far:
    Land **eight kinds** of fish (any water counts) and he gives you his
    **sturdy line**: a fish can slip away one more time before it snaps.
    Tobin sells a **shiny lure** for 40 coins: fish bite sooner, and the
-   rare ones twice as often. Both show on the ITEMS page of the pause menu.
+   rare ones twice as often. Both show on the ITEMS page of the pause menu,
+   and the QUESTS page follows Corwin's line and the hunt for the starfin.
    On the map the harbor counts as part of the village.
    A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
    optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
