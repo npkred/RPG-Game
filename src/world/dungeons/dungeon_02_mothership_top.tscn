@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_gareth.png" id="25_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_brenna.png" id="26_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_osric.png" id="27_picture"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/ship_wreck.tscn" id="28_wreck"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToCore"]
 size = Vector2(64, 32)
@@ -255,3 +256,35 @@ speaker_name = "SIR OSRIC"
 picture = ExtResource("27_picture")
 talk = PackedStringArray("I HAVE SERVED THREE KINGS AND NEVER SEEN THE LIKE. THAT HEART WAS MY LUCK. NOW IT IS YOURS.", "BEYOND THE NORTH DOOR WAITS THE MIND OF THEM ALL. YOUR KINGSTONES WILL BREAK ITS SHIELD. THEN CUT DOWN ITS WISPS!")
 shown_if = &"pod_osric"
+
+[node name="ShipWreck1" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(157, 496)
+size = Vector2(250, 32)
+
+[node name="ShipWreck2" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(402, 496)
+size = Vector2(256, 36)
+
+[node name="ShipWreck3" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(650, 496)
+size = Vector2(256, 30)
+
+[node name="ShipWreck4" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(897, 496)
+size = Vector2(254, 34)
+
+[node name="ShipWreck5" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(381, 592)
+size = Vector2(250, 34)
+
+[node name="ShipWreck6" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(626, 592)
+size = Vector2(256, 30)
+
+[node name="ShipWreck7" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(874, 592)
+size = Vector2(256, 36)
+
+[node name="ShipWreck8" parent="Actors" instance=ExtResource("28_wreck")]
+position = Vector2(1121, 592)
+size = Vector2(254, 32)

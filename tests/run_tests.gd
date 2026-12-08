@@ -994,6 +994,4 @@ func test_bosses_portal_and_ending() -> void:
 	_check(was_enraged, "below half health the Overmind gets angry")
 	var beaten := await _wait_until(func() -> bool: return GameState.has_flag(&"overmind"), 300)
 	_check(beaten, "the Overmind is beaten after enough hits on its eye")
-	_check(Sound.current_music() == Game.VICTORY_MUSIC, "the victory fanfare plays")
-	var won := await _wait_until(func() -> bool: return _victory_seen, 400)
-	_check(won, "beating the Overmind leads to the victory screen")
+	await _check_escape()

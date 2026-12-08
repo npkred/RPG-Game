@@ -16,7 +16,8 @@
 				{"where": "crypt", "until": "sun_stone", "text": "THE SUN KINGSTONE LIES IN THE DARK SUNKEN CRYPT, UNDER THE OLD SHRINE. TAKE A LANTERN."},
 				{"where": "lair", "until": "visited_dungeon_02_mothership_top", "text": "THE KINGSTONES SHIELD YOUR MIND. STEP THROUGH THE PORTAL IN THE ALIEN LAIR."},
 				{"where": "ship", "until": "ship_gate", "text": "AN ENERGY GATE BARS THE WAY NORTH. BREAK THE TWO POWER CRYSTALS THAT FEED IT."},
-				{"where": "core", "until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."}
+				{"where": "core", "until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."},
+				{"where": "ship", "until": "ship_escaped", "text": "THE SHIP IS FALLING! RUN BACK TO THE PORTAL IN THE GREAT HALL BEFORE THE CLOCK RUNS OUT."}
 			],
 			"done": "THE OVERMIND IS DESTROYED. THE KINGDOM IS SAFE AGAIN."
 		},

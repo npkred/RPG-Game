@@ -417,7 +417,7 @@ The engine test proves that every file loads. The game tests go further: they
 `tests/room_checks.gd`, the longer checks of the side areas in
 `tests/side_area_tests.gd`, of levels, stats and text in `tests/level_tests.gd`,
 of the story (the Kingstones, the Crypt Warden, Captain Aldric, the knights in pods,
-the Overmind's shield, the ending pages) in
+the Overmind's shield, the escape, the ending pages) in
 `tests/story_tests.gd`,
 of the creatures' animations in `tests/creature_tests.gd`, and what the tests
 share in `tests/game_test_base.gd`). Each test starts a room, moves the hero
@@ -449,7 +449,7 @@ by pressing the same buttons a player would, and checks the result:
 | the cave chest gives the bow |
 | pausing stops the world and the clock for the time played; the pause menu changes the volume, switches screen shake (and with it off the screen keeps still) and blood, opens the map (the village marked as here and as where the main quest goes on, a ? for the fields, the secret grotto hidden), the QUESTS page (a quest shows up once heard of, names the place where it goes on, moves on step by step, goes to the end when done; the secrets are counted), the CREATURES page (every enemy scene is listed with a picture and a tip that fits, every box fits above the name and the words; beating an enemy counts its kind, the counts are saved, a beaten kind shows its name and count, an unbeaten one only ???) and the Controls menu, and SAVE AND QUIT saves; walking up to a waystone wakes it, the map then offers every awake waystone, the arrow keys pick one and Enter travels there, and the map offers no travel while a boss fights |
 | with one heart left the last heart blinks and beeps; losing every heart shows GAME OVER and restarts the room |
-| both bosses show a health bar; beating the Horned Brute opens the portal to the alien mothership; a sentry fires at a hero it can see, not through a wall, and three hits break it; the energy gate blocks the way until both power crystals are shattered; the Overmind's shield stops hits until its eye opens; beating it reaches the victory screen |
+| both bosses show a health bar; beating the Horned Brute opens the portal to the alien mothership; a sentry fires at a hero it can see, not through a wall, and three hits break it; the energy gate blocks the way until both power crystals are shattered; the Overmind's shield stops hits until its eye opens; beating it starts the escape from the falling ship: a clock runs and the screen says to run, the escape has its own music, there is no waystone travel, a piece of the ceiling that lands on the hero hurts, when the clock runs out the hero tries again from the core with the full time, a saved game goes on with the escape, the aliens in the great hall have fled, eight heaps of wreckage lie across it and block the straight way down, and the portal home ends the adventure, is remembered and plays the victory fanfare |
 
 The tests never touch your own saved game or settings: they save into
 `user://test_save_game.cfg` (deleted at the end) and put back any setting
@@ -493,8 +493,9 @@ GODOT="/c/path/to/godot.exe" bash tools/godot_tests.sh
 virtual screen (`tests/take_screenshots.tscn`) and takes a picture of the
 title screen, the first page of the opening story, every room, the pause menu, the map, the QUESTS page, the CREATURES page, the CHARACTER page, the burst of light at a new level, the level and stamina bars in the HUD, a conversation, a bomb going off,
 a cave spider dropping, the shield stopping a shot, the Whispering Woods, Rowan's archery range with its clock running, a burrower bursting out, the Hollow, its alien seal and the Burrower Queen spitting, the Old Mine with its lift, ledge and breaking planks, Doran's pickaxe in the mine and Doran in the village, a waystone and the map offering travel, Orla the seer telling a hint, the portal, the Alien Hatchery with a fresh hatchling and its back chamber, the Sunken Crypt in the dark, by lantern light and at the cracked stone of its hidden tomb, its kneeling knight, the Crypt Warden raising its sword, Captain Aldric talking and then in the village, the Proving Ring before its trial and during the second wave, the Old Well and a springboard throwing the hero up, the cracked wall at its foot, the Great Hopper's shockwaves and the Great Hopper angry with its brood, Maren's fishing post on the Sunny Shore, the fishing game while the golden carp is reeled in and the golden carp landed, the gap in the shore's west cliff, the Gull Cliffs, the hero gliding up the wind over the alien vent and the west cliff top, the heat over the Old Mine's lava lifting the hero towards the nook, the Crystal Cave's alien vent and its piece of heart, the mothership, a captured knight in an alien pod, the pod's glass cracking and breaking, the five freed knights guarding the portal and one of them talking, an alien canister breaking, the Forgotten Shrine before and
-after its puzzle, the final boss, the Kingstones flying into its shield and shattering it, the wisps that guard its shut eye, the five ending pages, and the victory
-screen. Open the run on the
+after its puzzle, the final boss, the Kingstones flying into its shield and shattering it, the wisps that guard its shut eye, the escape starting in the core and the
+great hall with its wreckage and a falling piece, the five ending pages, and
+the victory screen. Open the run on the
 **Actions** tab and download **screenshots** under "Artifacts" to look at the
 game without opening Godot. This step never turns the check red.
 

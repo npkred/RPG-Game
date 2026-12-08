@@ -356,7 +356,12 @@ there so far:
    down and the eye opens, marked by yellow corners. Strike it then, with
    the sword, arrows or a bomb, before it shuts again behind new wisps.
    Below half health it attacks faster and calls more wisps. Destroy it and
-   the ending is told in five pictures (the ship falls into the sea, the
+   the mothership starts to fall: a clock at the top gives you 40 seconds to
+   run back to the portal in the great hall. The ship shakes, pieces of the
+   ceiling crash down (a red ring marks where), the aliens have fled, and
+   heaps of wreckage block the straight way, so run east, back west and
+   down. Too slow, and you try again from the core. Through the portal, the
+   ending is told in five pictures (the ship falls into the sea, the
    knights come home, a feast, Elder Wren knights the hero, and far away a
    second green star). Then comes
    the victory screen, which counts your hearts, coins, the quests you
@@ -395,6 +400,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The hero (speed, jump height, sword, spin attack, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
+| The escape from the falling ship (time, how often the ceiling falls, the shakes) | `src/main/ship_escape.gd`: Escape Time, Wreck Gap, Wreck Spread and Shake Gap at the top; the wreckage heaps are the ShipWreck nodes in `src/world/dungeons/dungeon_02_mothership_top.tscn` (move them, or change their Size) |
 | The final boss (shield and eye times, attacks, wisps, health, the Kingstones breaking its shield) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
 | The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
 | Sealing a boss room's exits (the red seal, its colour and message) | `src/world/room.gd` (`SEAL_COLOR`, `SEAL_MESSAGE`): every exit of a room with a living boss (a **Boss Name** and a **Boss Id**) gets a seal by itself |

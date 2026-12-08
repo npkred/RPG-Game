@@ -6,10 +6,14 @@ extends Node
 ##
 ## The adventure is saved by itself (GameState.save_game()) each time a room
 ## is entered and whenever the hero finds something.
+##
+## When the final boss falls, the escape from the falling ship begins
+## (src/main/ship_escape.gd); reaching the portal home then opens the ending.
 
 ## A room finished loading and the hero is in it.
 signal room_loaded(room: Room)
-## The final boss is beaten and the ending (then the victory screen) is next.
+## The hero escaped the falling ship: the ending (then the victory screen)
+## is next.
 signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
@@ -27,7 +31,7 @@ const VICTORY_MUSIC: AudioStream = preload("res://assets/audio/music/victory_fan
 const FADE_TIME := 0.15
 ## Seconds GAME OVER stays on screen before the hero tries again.
 const GAME_OVER_TIME := 2.0
-## Seconds between beating the final boss and the ending.
+## Seconds between escaping the falling ship and the ending.
 const VICTORY_DELAY := 3.0
 ## The boss whose defeat ends the adventure. Other bosses only open the way
 ## on (the Horned Brute opens the portal to the mothership) or leave a
@@ -68,6 +72,7 @@ var player: Player = null
 var _changing_room: bool = false
 var _game_over_running: bool = false
 var _victory_running: bool = false
+var _escape: ShipEscape = null
 var _pause_menu: PauseMenu = null
 var _dialogue: DialogueBox = null
 
@@ -173,6 +178,8 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	GameState.set_flag(WorldMap.visited_flag(room_path))
 	if room.music != null:
 		Sound.play_music(room.music)
+	if ShipEscape.is_due() and ShipEscape.SHIP_ROOMS.has(room_path):
+		_start_escape()
 	_save()
 	room_loaded.emit(room)
 
@@ -184,6 +191,11 @@ func get_hud() -> Hud:
 ## True while a room change, game over or victory is still playing out.
 func is_busy() -> bool:
 	return _changing_room or _game_over_running or _victory_running
+
+
+## The escape from the falling ship while it is on, or null.
+func get_escape() -> ShipEscape:
+	return _escape
 
 
 func _save() -> void:
@@ -227,7 +239,10 @@ func _on_pause_menu_resumed() -> void:
 
 
 func _on_room_change_requested(room_path: String, entry_name: StringName) -> void:
-	if _changing_room:
+	if _changing_room or _victory_running:
+		return
+	if _escape != null and not ShipEscape.SHIP_ROOMS.has(room_path):
+		_escaped()
 		return
 	_changing_room = true
 	# Deferred: exits ask for a room change in the middle of a physics step,
@@ -245,17 +260,25 @@ func _change_room(room_path: String, entry_name: StringName) -> void:
 
 
 func _on_player_died() -> void:
+	_game_over("GAME OVER", RoomManager.current_room_path, RoomManager.current_entry)
+
+
+# The hero falls (or the falling ship takes them): text on the screen, then
+# they try again in room_path at entry_name with full hearts.
+func _game_over(text: String, room_path: String, entry_name: StringName) -> void:
 	_game_over_running = true
 	if player != null:
 		player.die()
 	Sound.stop_music(0.3)
 	Sound.play(&"game_over", 0.0)
-	_hud.show_big_text("GAME OVER")
+	_hud.show_big_text(text)
 	await get_tree().create_timer(GAME_OVER_TIME).timeout
 	_hud.hide_big_text()
 	GameState.restore_full_health()
+	if _escape != null:
+		_escape.restart()
 	_changing_room = true
-	await _change_room(RoomManager.current_room_path, RoomManager.current_entry)
+	await _change_room(room_path, entry_name)
 	_game_over_running = false
 
 
@@ -266,8 +289,35 @@ func _on_boss_defeated(boss_id: StringName) -> void:
 		_hud.show_message(BOSS_MESSAGES.get(boss_id, "THE BOSS FALLS!"))
 		_save()
 		return
-	_victory_running = true
 	Sound.play(&"boss_roar", 0.0)
+	_save()
+	_start_escape()
+	_hud.show_message(ShipEscape.START_MESSAGE)
+
+
+# The escape from the falling ship starts (or goes on in a new room of it).
+func _start_escape() -> void:
+	if _escape == null:
+		_escape = ShipEscape.new()
+		_escape.time_up.connect(_on_escape_time_up)
+		add_child(_escape)
+	_escape.enter_room(room)
+
+
+func _on_escape_time_up() -> void:
+	if not is_busy():
+		_game_over(ShipEscape.TIME_UP_TEXT, ShipEscape.RETRY_ROOM, ShipEscape.RETRY_ENTRY)
+
+
+# Through the portal home from the falling ship: the adventure is won.
+func _escaped() -> void:
+	_victory_running = true
+	_escape.queue_free()
+	_escape = null
+	GameState.set_flag(ShipEscape.ESCAPED_FLAG)
+	if player != null:
+		player.input_enabled = false
+	_hud.show_big_text(ShipEscape.ESCAPED_TEXT)
 	Sound.play_music(VICTORY_MUSIC, false)
 	_save()
 	await get_tree().create_timer(VICTORY_DELAY).timeout

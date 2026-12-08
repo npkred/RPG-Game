@@ -42,6 +42,7 @@ const GOAL_COLOR := Color(1.0, 0.8, 0.2)
 const SIDE_GOAL_COLOR := Color(0.85, 0.85, 1.0)
 const TRAVEL_HELP := "ARROWS: PICK A WAYSTONE  ENTER: GO  ESC: BACK"
 const BOSS_HELP := "NO TRAVEL WHILE A BOSS FIGHTS  ESC: BACK"
+const ESCAPE_HELP := "NO TRAVEL NOW: RUN FOR THE PORTAL!  ESC: BACK"
 
 var _places: Dictionary[String, Dictionary] = {}
 var _paths: Array[Dictionary] = []
@@ -238,7 +239,7 @@ func _find_targets() -> void:
 	if _targets.is_empty():
 		return
 	if not Waystone.can_travel(get_tree()):
-		_help.text = BOSS_HELP
+		_help.text = ESCAPE_HELP if ShipEscape.find(get_tree()) != null else BOSS_HELP
 		return
 	_help.text = TRAVEL_HELP
 	var here := _cell_of(_here)

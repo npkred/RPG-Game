@@ -5,7 +5,9 @@ extends CreatureTests
 ## Wren who tells where they are, each stone in its place (the Sun stone
 ## from Captain Aldric, once the Crypt Warden falls), the HUD and the QUESTS
 ## page following along, the five knights in pods on the mothership, the
-## Kingstones shattering the Overmind's shield, and the ending pages.
+## Kingstones shattering the Overmind's shield, the escape from the falling
+## ship (run from tests/run_tests.gd once the Overmind falls), and the ending
+## pages.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
@@ -292,6 +294,66 @@ func _check_story_ending() -> void:
 		ending.advance()
 	await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
 	_check(ended[0], "turning its last page ends it")
+
+
+# Once the Overmind falls the ship starts to fall: a clock runs, pieces of
+# the ceiling hurt, no waystone travel, too slow means trying again from the
+# core, a saved game goes on with it, the aliens in the hall have fled and
+# wreckage blocks the straight way. The portal home wins. Needs the game
+# from tests/run_tests.gd standing in the core with the Overmind just beaten.
+func _check_escape() -> void:
+	var escape := game.get_escape()
+	_check(escape != null and escape.is_running(), "the ship starts to fall when the Overmind dies")
+	if escape == null:
+		return
+	_check(game.get_hud().current_message().contains("PORTAL"), "and the screen says to run")
+	_check(Sound.current_music() == ShipEscape.MUSIC, "the escape has its own music")
+	_check(not Waystone.can_travel(get_tree()), "no waystone travel during the escape")
+	# Only the pieces the test drops from here on.
+	escape.wreck_gap = 1000.0
+	await _wait_until(func() -> bool: return not game.player.is_invincible(), 120)
+	var health := GameState.health
+	var piece := escape.drop_wreck(game.player.global_position)
+	await _wait_until(func() -> bool: return not is_instance_valid(piece) or piece.has_landed())
+	_check(GameState.health < health, "a piece of the ceiling that lands on the hero hurts")
+	escape.time_left = 0.05
+	var lost := await _wait_until(
+		func() -> bool: return game.get_hud().current_big_text() == ShipEscape.TIME_UP_TEXT, 30
+	)
+	_check(lost, "when the clock runs out the ship goes down with the hero")
+	var again := await _wait_until(func() -> bool: return not game.is_busy(), 400)
+	again = again and game.room.scene_file_path == CORE
+	_check(again and escape.time_left > escape.escape_time - 2.0, "who tries again from the core")
+	await _stop_game()
+	await _start_game(CORE, &"South", false)
+	game.victory_reached.connect(_on_victory_reached)
+	escape = game.get_escape()
+	_check(escape != null and escape.is_running(), "a saved game goes on with the escape")
+	if escape == null:
+		return
+	escape.wreck_gap = 1000.0
+	game.load_room(SHIP, &"Core")
+	await _frames(2)
+	var aliens := 0
+	var wrecks := 0
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if not node.is_queued_for_deletion():
+			aliens += 1 if node is Enemy else 0
+			wrecks += 1 if node is ShipWreck else 0
+	_check(aliens == 0, "the aliens in the great hall have fled")
+	_check(wrecks == 8, "wreckage lies across the great hall")
+	game.player.position = Vector2(20 * 32, 14 * 32)
+	Input.action_press(&"move_down")
+	await _frames(60)
+	Input.action_release(&"move_down")
+	var y := game.player.position.y
+	_check(y < 16 * 32, "it blocks the straight way down to the portal (hero at y %.0f)" % y)
+	var portal := _find_actor("Portal") as Portal
+	game.player.global_position = portal.global_position
+	var won := await _wait_until(func() -> bool: return _victory_seen, 400)
+	_check(won and game.get_escape() == null, "the portal home ends the adventure")
+	_check(GameState.has_flag(ShipEscape.ESCAPED_FLAG), "the escape is remembered")
+	_check(Sound.current_music() == Game.VICTORY_MUSIC, "the victory fanfare plays")
 
 
 ## Gives the hero the three Kingstones, without messages.

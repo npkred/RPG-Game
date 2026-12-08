@@ -454,6 +454,7 @@ func _take_all() -> void:
 	_game.toggle_pause()
 	await _frames(3)
 	await _save("49c_hud_level")
+	await _show_escape()
 
 	_game.queue_free()
 	await _show_ending()
@@ -463,6 +464,28 @@ func _take_all() -> void:
 	await _save("14_victory")
 	print("Screenshots saved in " + ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
+
+
+# The escape from the falling ship: the Overmind falls and the clock starts,
+# then the great hall with its wreckage and the ceiling coming down.
+func _show_escape() -> void:
+	await _show_room(CORE, &"South", Vector2(320, 300), "")
+	var overmind := _game.room.get_node(^"Actors/Overmind") as Overmind
+	overmind.open_eye()
+	overmind.take_hit(overmind.health, overmind.position + Vector2(0, 40), &"arrow")
+	for _i: int in 400:
+		if _game.get_escape() != null:
+			break
+		await get_tree().physics_frame
+	for _i: int in 40:
+		await get_tree().physics_frame
+	await _save("32b_escape_starts")
+	_game.get_hud().hide_message()
+	_game.load_room(SHIP, &"Core")
+	_game.player.position = Vector2(640, 430)
+	for _i: int in 100:
+		await get_tree().physics_frame
+	await _save("32c_escape_hall")
 
 
 # The five ending pages, each with its whole text.

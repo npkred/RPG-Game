@@ -84,8 +84,10 @@ static func flag_of(id: StringName) -> StringName:
 
 
 ## Whether the hero may travel by waystone now: not while a boss is still
-## fighting in the room.
+## fighting in the room, nor during the escape from the falling ship.
 static func can_travel(tree: SceneTree) -> bool:
+	if ShipEscape.find(tree) != null:
+		return false
 	for node: Node in tree.get_nodes_in_group(&"enemies"):
 		var enemy := node as Enemy
 		if enemy != null and enemy.boss_name != "" and enemy.is_alive():

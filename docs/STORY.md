@@ -141,9 +141,11 @@ shield and shatter it; then its eye opens only once its wisps are gone.
 
 ### The ending
 
-- The Overmind dies. The mothership shakes and starts to fall. **new**: a
+- The Overmind dies. The mothership shakes and starts to fall. **done**: a
   short escape: the hero runs back to the portal through the falling ship
-  before a timer runs out (the freed knights hold the doors).
+  before a 40 second clock runs out, while pieces of the ceiling crash down
+  and heaps of wreckage block the straight way (the freed knights wait by
+  the portal).
 - The ship falls into the sea off the Sunny Shore. **done**: an ending in
   pictures, like the opening pages: the ship falls, the purple fades from
   the fields, the knights come home, a feast in the village, Elder Wren
@@ -197,8 +199,8 @@ Each step leaves the game playable from start to finish.
    **Done.**
 6. **The knights in pods** on the mothership. **Done.**
 7. **The Overmind's shield** breaks for good with the stones. **Done.**
-8. **The escape and the ending pages**, then the victory screen. The
-   ending pages are **done**; the escape is next.
+8. **The escape and the ending pages**, then the victory screen.
+   **Done.**
 9. **A title**: "RPG Game" is a working name. Some ideas, all original:
    *Starfall Kingdom*, *The Kingstone Squire*, *Purple Blight*,
    *Green Star Falling*.
@@ -209,4 +211,5 @@ Each step leaves the game playable from start to finish.
 - Is Captain Aldric married to Mira the baker, or someone else's family?
 - Should the Kingstones be found in any order (as above), or one after
   another?
-- Should the escape at the end be timed, or just a run?
+- Should the escape at the end be timed, or just a run? (It is timed now:
+  40 seconds. Escape Time in `src/main/ship_escape.gd` changes it.)

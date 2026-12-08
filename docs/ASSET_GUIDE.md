@@ -998,10 +998,26 @@ In the Inspector: Shield Time and Open Time (seconds the shield stays up and
 the eye stays open), Attack Gap, Shot Speed, Max Wisps (the wisps that guard
 its shut eye) and, under Enemy, Max Health and Boss Name (the name over its health bar at the top of the screen;
 any enemy with a Boss Name gets that bar). Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
-ending pages (section 21) and then the victory screen; any other boss only opens the way on (the Horned Brute opens
+the escape from the falling ship, then the ending pages (section 21) and the
+victory screen; any other boss only opens the way on (the Horned Brute opens
 the portal) or leaves a heart container (the Burrower Queen in the Hollow).
 What the screen says when one of them falls is in `BOSS_MESSAGES` in
 `src/main/game.gd`, by the boss's **Boss Id**.
+
+**The escape.** When the Overmind falls, `src/main/ship_escape.gd` takes
+over: a clock at the top counts down, the ship shakes, pieces of the ceiling
+crash down round the hero (`src/effects/falling_wreck.gd`: a shadow and a red
+ring, then a hit of one heart), and the aliens in the ship's rooms have fled.
+Through the portal home the adventure is won; when the clock runs out the hero
+tries again from the core. Its settings are the `@export` lines at the top of
+`ship_escape.gd`: Escape Time (seconds), Wreck Gap (seconds between falling
+pieces), Wreck Spread (how far from the hero they land) and Shake Gap. The
+heaps of wreckage in the great hall are **ShipWreck** nodes
+(`src/entities/objects/ship_wreck.tscn`) in
+`src/world/dungeons/dungeon_02_mothership_top.tscn`: they show only during the
+escape. Move one, or set its **Size** (width and height in pixels) in the
+Inspector; the editor draws it. Keep a way round them to the portal. A saved
+game that stopped in the middle of the escape starts it again.
 
 The game tests check that every portal leads to a room and an entry point
 that exist and that every energy gate has a Gate Id and an Opened By list,
