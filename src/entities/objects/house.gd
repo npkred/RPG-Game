@@ -1,9 +1,13 @@
 class_name House
 extends StaticBody2D
-## A village house. Walking into its door takes the hero inside, to the room
-## named in Interior Room. A locked house needs a key: the first touch with a
-## key opens the door for good. At night a warm light shines by its door
+## A house. Walking into its door takes the hero inside, to the room named in
+## Interior Room. A locked house needs a key: the first touch with a key opens
+## the door for good. At night a warm light shines by its door
 ## (src/effects/night.gd).
+##
+## house.tscn is the village house; general_store.tscn, tavern.tscn and
+## inn.tscn are the buildings of Meadow Harbor, each with its own picture,
+## walls and door (the Door node, at the bottom edge of the walls).
 
 ## The room inside the house, a scene in src/world/interiors/. Empty = the
 ## door stays shut.
@@ -27,6 +31,7 @@ var light_warmth: float = 1.0
 
 func _ready() -> void:
 	add_to_group(&"lights")
+	light_offset = _door.position + Vector2(0, -24)
 	if locked and door_id != &"" and GameState.has_flag(door_id):
 		locked = false
 	_padlock.visible = locked

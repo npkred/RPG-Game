@@ -89,6 +89,8 @@ func _run_all() -> void:
 		test_fishing_on_the_shore,
 		test_fishing_anywhere,
 		test_bag_screen,
+		test_meadow_harbor,
+		test_fishing_off_the_docks,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,

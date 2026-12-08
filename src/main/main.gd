@@ -102,7 +102,7 @@ func show_controls() -> void:
 	var lines := PackedStringArray(
 		[
 			"MOVE: %s  JUMP: %s  DASH: %s",
-			"SWORD: %s  BOW: %s  BOMB: %s",
+			"SWORD: %s  BOW: %s  BOMB: %s  BAG: %s",
 			"PAUSE: %s   C: CONTROLS   F11: FULL SCREEN",
 		]
 	)
@@ -115,6 +115,7 @@ func show_controls() -> void:
 			Controls.describe(&"attack", 2, "/"),
 			Controls.describe(&"shoot", 2, "/"),
 			Controls.describe(&"bomb", 2, "/"),
+			Controls.describe(&"bag", 1),
 			Controls.describe(&"pause", 2, "/"),
 		]
 	)

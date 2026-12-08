@@ -1,11 +1,13 @@
 class_name Bed
 extends Villager
-## A bed to sleep in (the one in the Cozy Cottage). The sword button next to
-## it puts the hero to sleep: the screen goes dark, the clock of the day moves
-## on (src/core/day_night.gd) and every heart is full again. Sleeping by day
-## wakes the hero after dark (Night Hour), sleeping at dusk or at night wakes
-## them in the morning (Morning Hour). The bed itself is drawn by the room's
-## tiles: this node only marks where it is, by its side.
+## A bed to sleep in (the one in the Cozy Cottage, the beds of the inn in
+## Meadow Harbor). The sword button next to it puts the hero to sleep: the
+## screen goes dark, the clock of the day moves on (src/core/day_night.gd) and
+## every heart is full again. Sleeping by day wakes the hero after dark (Night
+## Hour), sleeping at dusk or at night wakes them in the morning (Morning
+## Hour). A bed with a Price costs that many coins a night, and a bed with
+## Saves on saves the adventure when the hero wakes. The bed itself is drawn
+## by the room's tiles: this node only marks where it is, by its side.
 
 ## Sent once the hero wakes up (the tests).
 signal woke_up
@@ -19,6 +21,10 @@ const DARK_TIME := 1.2
 @export var night_hour: float = 22.0
 ## The hour the hero wakes at after sleeping at dusk or at night.
 @export var morning_hour: float = 7.0
+## Coins for a night in this bed. 0: free.
+@export_range(0, 99) var price: int = 0
+## On: the adventure is saved when the hero wakes (an inn's bed).
+@export var saves: bool = false
 
 var _sleeping: bool = false
 
@@ -37,6 +43,13 @@ func wake_hour() -> float:
 func start_talking() -> void:
 	if _sleeping or get_tree().paused:
 		return
+	if price > 0 and not GameState.spend_coins(price):
+		_talk_cooldown = 1.0
+		Sound.play(&"locked", 0.0)
+		GameState.show_message(
+			"A NIGHT HERE COSTS %d COINS.\nYOU HAVE %d." % [price, GameState.coins]
+		)
+		return
 	_sleeping = true
 	_talk_cooldown = 1.0
 	get_tree().paused = true
@@ -54,7 +67,11 @@ func start_talking() -> void:
 	_sleeping = false
 	_talk_cooldown = 1.0
 	var woke := "YOU SLEEP UNTIL NIGHTFALL." if to_night else "YOU SLEEP UNTIL MORNING."
-	GameState.show_message(woke + "\nYOUR HEARTS ARE FULL AGAIN.")
+	if saves:
+		GameState.save_game()
+		GameState.show_message(woke + "\nHEARTS FULL. YOUR JOURNEY IS SAVED.")
+	else:
+		GameState.show_message(woke + "\nYOUR HEARTS ARE FULL AGAIN.")
 	woke_up.emit()
 
 

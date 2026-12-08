@@ -2,7 +2,7 @@ class_name SideAreaTests
 extends LevelTests
 ## The longer game checks of the areas off the main path: the woods, the
 ## hollow, the old mine, the hatchery, the crypt, the Proving Ring, the
-## Old Well and the Gull Cliffs.
+## Old Well, the Gull Cliffs and the push-block puzzle in the old shrine.
 ## tests/life_tests.gd extends this script; this one extends
 ## tests/level_tests.gd; the whole chain is told in tests/game_test_base.gd
 ## (what every test shares).
@@ -856,3 +856,37 @@ func _gates() -> Array[String]:
 			names.append(String(node.name))
 	names.sort()
 	return names
+
+
+# The push-block puzzle in the old shrine: walking into a stone pushes it a
+# tile, a pillar stops it, a stone pushed onto a socket drops in for good,
+# and filling every socket breaks the seal. Starts the shrine room.
+func _check_shrine_puzzle(shrine_path: String) -> void:
+	await _stop_game()
+	await _start_game(shrine_path, &"North")
+	_remove_enemies()
+	var west := _find_actor("PushBlock") as PushBlock
+	var east := _find_actor("PushBlock2") as PushBlock
+	var start := west.position
+	game.player.position = start + Vector2(0, -24)
+	Input.action_press(&"move_down")
+	var moved := await _wait_until(func() -> bool: return west.position.y > start.y + 31.0, 120)
+	Input.action_release(&"move_down")
+	_check(moved, "walking into a stone pushes it one tile")
+	await _frames(20)
+	_check(east.push(Vector2.RIGHT), "a stone slides along the floor")
+	await _wait_until(func() -> bool: return not east.is_busy(), 60)
+	_check(not east.push(Vector2.RIGHT), "a pillar stops a stone")
+	for _i: int in 4:
+		await _wait_until(func() -> bool: return not west.is_busy(), 60)
+		west.push(Vector2.LEFT)
+	await _frames(40)
+	_check(GameState.has_flag(&"shrine_socket_west"), "a stone pushed onto a socket drops in")
+	_check(not is_instance_valid(west), "the stone sinks into the socket")
+	for node: Node in get_tree().get_nodes_in_group(&"block_sockets"):
+		(node as BlockSocket).fill()
+	await _frames(5)
+	_check(GameState.has_flag(&"shrine_seal"), "filling every socket breaks the old seal")
+	await _stop_game()
+	await _start_game(shrine_path, &"North", false)
+	_check(_find_actor("PushBlock") == null, "a stone in a socket stays there")

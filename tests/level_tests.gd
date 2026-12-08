@@ -421,7 +421,9 @@ func test_items_page() -> void:
 	var constants := (load("res://src/core/items.gd") as Script).get_script_constant_map()
 	for constant_name: String in constants:
 		var value: Variant = constants[constant_name]
-		var keepable: bool = value is StringName and value != Items.HEART_CONTAINER
+		var keepable: bool = (
+			value is StringName and value != Items.HEART_CONTAINER and value != Items.MEAL
+		)
 		if keepable and not constant_name.ends_with("_FLAG") and not value in listed:
 			missing.append(value as StringName)
 	_check(missing.is_empty(), "the ITEMS page lists every item %s" % [missing])

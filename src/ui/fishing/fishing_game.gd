@@ -231,9 +231,12 @@ func marker_in_zone() -> bool:
 
 
 ## True if this fish bites in this kind of water (its "waters"; a fish
-## without them bites anywhere).
+## without them bites anywhere). Every sea fish bites in deep water too.
 static func bites_in(entry: Dictionary, water: String) -> bool:
-	return not entry.has("waters") or water in entry["waters"]
+	if not entry.has("waters"):
+		return true
+	var waters: Array = entry["waters"]
+	return water in waters or (water == "deep" and "sea" in waters)
 
 
 ## The fish that bites now, by chance (as data/items/fish.json says): one of

@@ -140,6 +140,8 @@ func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> v
 			counters_changed.emit()
 		Items.HEART_CONTAINER:
 			add_heart_container()
+		Items.MEAL:
+			restore_full_health()
 		Items.MAIL:
 			# New mail (or mail tempered by Hedda): every plate in place.
 			items[item_id] = true

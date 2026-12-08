@@ -1,8 +1,9 @@
 class_name LifeTests
 extends SideAreaTests
 ## Game checks of everyday life in the kingdom: wading in water, fishing (at
-## Maren's post and by any water), the bag of fish (Tab) and selling the
-## catch, and saved games brought over from the game's old name.
+## Maren's post, by any water and off the docks of Meadow Harbor), the bag of
+## fish (Tab) and selling the catch, the harbor's store, tavern and inn, and
+## saved games brought over from the game's old name.
 ## tests/run_tests.gd extends this script; this one extends
 ## tests/side_area_tests.gd.
 
@@ -329,4 +330,143 @@ func test_bag_screen() -> void:
 	FishBag.sell_all()
 	var full := FishBag.count(&"perch") == 1 and GameState.coins == GameState.MAX_COINS
 	_check(full, "only the fish whose coins fit are sold")
+	await _stop_game()
+
+
+# Meadow Harbor, west of the village: the path at the village's west edge
+# leads there, and the doors of its general store, tavern and inn lead in
+# and out again. Tobin buys the catch, Greta's fish stew fills every heart
+# and a night in one of Fenwick's beds saves the journey.
+func test_meadow_harbor() -> void:
+	await _start_game(VILLAGE, &"Harbor")
+	_remove_enemies()
+	Input.action_press(&"move_left")
+	var arrived := await _wait_until(_arrived_in.bind(HARBOR), 200)
+	Input.action_release(&"move_left")
+	_check(arrived, "the path west of the village leads to Meadow Harbor")
+	var doors := {&"Store": STORE, &"Tavern": TAVERN, &"Inn": INN}
+	for entry: StringName in doors:
+		game.load_room(HARBOR, entry)
+		await _frames(2)
+		Input.action_press(&"move_up")
+		var inside := await _wait_until(_arrived_in.bind(str(doors[entry])), 200)
+		Input.action_release(&"move_up")
+		_check(inside, "the door by the %s entry leads inside" % entry)
+	Input.action_press(&"move_down")
+	var out := await _wait_until(_arrived_in.bind(HARBOR), 200)
+	Input.action_release(&"move_down")
+	_check(out, "the inn's door leads back out to the harbor")
+	if out:
+		var by_door := game.room.get_entry_position(&"Inn")
+		_check(game.player.position.distance_to(by_door) < 24.0, "the hero comes out by the inn")
+	await _test_store_and_tavern()
+	await _test_inn_beds()
+	await _stop_game()
+
+
+# True once the game shows the room at this path and is done changing rooms.
+func _arrived_in(path: String) -> bool:
+	return game.room.scene_file_path == path and not game.is_busy()
+
+
+# Tobin buys every fish in the bag; Greta's stew costs 10 coins, fills every
+# heart and is never kept.
+func _test_store_and_tavern() -> void:
+	game.load_room(STORE, &"Door")
+	await _frames(2)
+	var tobin := _find_actor("TobinShopkeeper") as Villager
+	_check(tobin != null and tobin.buys_catch, "Tobin of the general store buys fish")
+	if tobin != null:
+		for _i: int in 2:
+			FishBag.add(&"perch")
+		GameState.coins = 0
+		tobin.start_talking()
+		await _close_dialogue()
+		var sold := FishBag.total() == 0 and GameState.coins == 6
+		_check(sold, "talking to Tobin sells him the catch (%d coins)" % GameState.coins)
+	game.load_room(TAVERN, &"Door")
+	await _frames(2)
+	var stew := _find_actor("FishStew") as ShopItem
+	_check(stew != null and stew.item_id == Items.MEAL, "Greta sells fish stew in the tavern")
+	if stew == null:
+		return
+	GameState.health = 1
+	GameState.coins = 15
+	game.player.global_position = stew.global_position
+	await _frames(3)
+	var fed := GameState.health == GameState.max_health and GameState.coins == 5
+	_check(fed, "a bowl of stew costs 10 coins and fills every heart")
+	_check(not GameState.has_item(Items.MEAL), "the stew is eaten, not kept")
+	_check(is_instance_valid(stew), "and there is always more")
+
+
+# A night in one of Fenwick's beds costs 10 coins: the hero wakes with every
+# heart full and the journey saved. Without the coins, there is no bed.
+func _test_inn_beds() -> void:
+	game.load_room(INN, &"Door")
+	await _frames(2)
+	var beds := game.room.get_node(^"Actors").get_children().filter(
+		func(node: Node) -> bool: return node is Bed and (node as Bed).saves
+	)
+	_check(beds.size() == 3, "the inn has three beds that save")
+	var bed := _find_actor("InnBed") as Bed
+	if bed == null:
+		return
+	game.player.global_position = bed.global_position + Vector2(8, 10)
+	await _frames(10)
+	_check(Villager.next_to(game.player) == bed, "the hero can lie down in an inn bed")
+	GameState.coins = 5
+	GameState.health = 1
+	bed.start_talking()
+	await _frames(2)
+	_check(not bed.is_sleeping() and GameState.coins == 5, "with 5 coins there is no bed")
+	var told := game.get_hud().current_message()
+	_check(told.contains("COSTS 10 COINS"), "a message says what a night costs: " + told)
+	await get_tree().create_timer(1.1).timeout
+	GameState.coins = 25
+	GameState.delete_save()
+	bed.start_talking()
+	await _frames(2)
+	_check(bed.is_sleeping() and GameState.coins == 15, "a night costs 10 coins")
+	var woke := await _wait_until(func() -> bool: return not bed.is_sleeping(), 400)
+	_check(woke and GameState.health == GameState.max_health, "the hero wakes with full hearts")
+	told = game.get_hud().current_message()
+	_check(told.contains("SAVED"), "a message says the journey is saved: " + told)
+	var file := ConfigFile.new()
+	var saved := file.load(GameState.save_path) == OK
+	_check(saved and str(file.get_value("game", "room", "")) == INN, "the game is saved at the inn")
+	_check(int(file.get_value("hero", "coins", 0)) == 15, "after paying for the night")
+
+
+# Past the shallows of Meadow Harbor the sea is deep: too deep to wade, but
+# from a dock the hero casts into it, and the fish of the sea bite there.
+func test_fishing_off_the_docks() -> void:
+	await _start_game(HARBOR, &"Docks")
+	_remove_enemies()
+	var room := game.room
+	var shallow := Vector2(4.5 * T, 15.5 * T)
+	var deep := Vector2(4.5 * T, 20.5 * T)
+	var dock := Vector2(8.5 * T, 20.5 * T)
+	var sea := room.is_water_at(shallow) and room.water_kind_at(shallow) == "sea"
+	_check(sea, "the shallows by the harbor are the sea")
+	_check(room.water_kind_at(deep) == "deep", "past them the water is deep")
+	_check(room.is_solid_at(deep), "too deep to wade into")
+	var walkway := not room.is_solid_at(dock) and not room.is_water_at(dock)
+	_check(walkway, "a dock goes out over it")
+	var hero := game.player
+	hero.position = dock
+	hero.facing = Vector2.RIGHT
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _frames(2)
+	_check(FishingLine.try_cast(hero), "from the dock the hero casts into the deep water")
+	var line := get_tree().get_first_node_in_group(&"fishing_lines") as FishingLine
+	var fishing := line.get_game() if line != null else null
+	_check(fishing != null and fishing.water_kind == "deep", "the float lands in deep water")
+	if fishing != null:
+		for id: String in ["flounder", "red_crab"]:
+			_check(_bites(fishing, id), "the fish of the sea bite in deep water: " + id)
+		_check(not _bites(fishing, "brook_trout"), "trout of the ponds do not")
+		_press_key(KEY_ESCAPE)
+		await get_tree().create_timer(0.25).timeout
+	_check(_find_actor("CaptainCorwin") is Villager, "Captain Corwin keeps the docks")
 	await _stop_game()

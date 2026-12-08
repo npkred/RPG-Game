@@ -42,6 +42,10 @@ const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 const DEN := "res://src/world/caves/cave_05_den_side.tscn"
 const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 const FALLEN_SHIP := "res://src/world/overworld/fallen_ship_top.tscn"
+const HARBOR := "res://src/world/overworld/harbor_top.tscn"
+const STORE := "res://src/world/interiors/house_03_store_top.tscn"
+const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
+const INN := "res://src/world/interiors/house_05_inn_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	VILLAGE,
@@ -65,6 +69,10 @@ const ROOMS := [
 	DEN,
 	CLIFFS,
 	FALLEN_SHIP,
+	HARBOR,
+	STORE,
+	TAVERN,
+	INN,
 ]
 
 var game: Game = null
@@ -802,40 +810,6 @@ func _check_lucky_shell() -> void:
 		func() -> bool: return GameState.has_flag(&"lucky_shell_found"), 30
 	)
 	_check(found, "walking over the lucky shell picks it up")
-
-
-# The push-block puzzle in the old shrine: walking into a stone pushes it a
-# tile, a pillar stops it, a stone pushed onto a socket drops in for good,
-# and filling every socket breaks the seal. Starts the shrine room.
-func _check_shrine_puzzle(shrine_path: String) -> void:
-	await _stop_game()
-	await _start_game(shrine_path, &"North")
-	_remove_enemies()
-	var west := _find_actor("PushBlock") as PushBlock
-	var east := _find_actor("PushBlock2") as PushBlock
-	var start := west.position
-	game.player.position = start + Vector2(0, -24)
-	Input.action_press(&"move_down")
-	var moved := await _wait_until(func() -> bool: return west.position.y > start.y + 31.0, 120)
-	Input.action_release(&"move_down")
-	_check(moved, "walking into a stone pushes it one tile")
-	await _frames(20)
-	_check(east.push(Vector2.RIGHT), "a stone slides along the floor")
-	await _wait_until(func() -> bool: return not east.is_busy(), 60)
-	_check(not east.push(Vector2.RIGHT), "a pillar stops a stone")
-	for _i: int in 4:
-		await _wait_until(func() -> bool: return not west.is_busy(), 60)
-		west.push(Vector2.LEFT)
-	await _frames(40)
-	_check(GameState.has_flag(&"shrine_socket_west"), "a stone pushed onto a socket drops in")
-	_check(not is_instance_valid(west), "the stone sinks into the socket")
-	for node: Node in get_tree().get_nodes_in_group(&"block_sockets"):
-		(node as BlockSocket).fill()
-	await _frames(5)
-	_check(GameState.has_flag(&"shrine_seal"), "filling every socket breaks the old seal")
-	await _stop_game()
-	await _start_game(shrine_path, &"North", false)
-	_check(_find_actor("PushBlock") == null, "a stone in a socket stays there")
 
 
 # Changes buttons in the Controls menu, the way a player would, then puts

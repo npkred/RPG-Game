@@ -71,6 +71,14 @@ EXTRA = {
     # Hedda the smith, sooty from the forge, its glow behind her.
     "smith": dict(eyes=(96, 70, 48), back=(150, 66, 40), soot=True, glow=True,
                   brows_thick=True, freckles=True),
+    # The keepers of Meadow Harbor and the harbor master.
+    "shopkeeper": dict(eyes=(90, 110, 70), back=(70, 120, 90), old=1, brows_thick=True),
+    "barkeep": dict(eyes=(70, 110, 160), back=(150, 90, 50), lashes=True, freckles=True,
+                    glow=True),
+    "innkeeper": dict(eyes=(100, 90, 140), back=(70, 60, 110), old=2),
+    "sailor": dict(eyes=(80, 120, 150), back=(40, 90, 130), old=2, stubble=True, scar=True),
+    "bard": dict(eyes=(120, 90, 160), back=(120, 70, 40), lashes=True, freckles=True,
+                 sparkles=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

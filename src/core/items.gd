@@ -53,6 +53,9 @@ extends RefCounted
 ##   scrap): steel plates after the hearts take blows for the hero and mend
 ##   by themselves; Hedda can temper it into starmetal mail with more plates
 ##   (src/core/armor.gd). Its picture shows which mail it is.
+## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern in Meadow
+##   Harbor): every heart is full again at once. Eaten on the spot, not kept,
+##   so it is not on the ITEMS page.
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -81,6 +84,7 @@ const CHAMPION_CREST := &"champion_crest"
 const SCOUT_EYE := &"scout_eye"
 const MOON_PENDANT := &"moon_pendant"
 const MAIL := &"mail"
+const MEAL := &"meal"
 const EARTH_STONE := &"earth_stone"
 const SEA_STONE := &"sea_stone"
 const SUN_STONE := &"sun_stone"
@@ -121,6 +125,7 @@ const SCOUT_EYE_ICON_PATH := "res://assets/ui/icons/icon_scout_eye.png"
 const MOON_PENDANT_ICON_PATH := "res://assets/ui/icons/icon_moon_pendant.png"
 const MAIL_ICON_PATH := "res://assets/ui/icons/icon_mail.png"
 const STAR_MAIL_ICON_PATH := "res://assets/ui/icons/icon_star_mail.png"
+const MEAL_ICON_PATH := "res://assets/ui/icons/icon_meal.png"
 const EARTH_STONE_ICON_PATH := "res://assets/ui/icons/icon_earth_stone.png"
 const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
 const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
@@ -185,6 +190,8 @@ static func icon(item_id: StringName) -> Texture2D:
 		MAIL:
 			var tempered := GameState.has_flag(Armor.TEMPERED_FLAG)
 			return load(STAR_MAIL_ICON_PATH if tempered else MAIL_ICON_PATH) as Texture2D
+		MEAL:
+			return load(MEAL_ICON_PATH) as Texture2D
 		EARTH_STONE:
 			return load(EARTH_STONE_ICON_PATH) as Texture2D
 		SEA_STONE:
@@ -254,6 +261,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 				"IRON MAIL! A STEEL PLATE GUARDS\nYOUR HEARTS. IT TAKES A BLOW\n"
 				+ "FOR YOU, THEN MENDS BY ITSELF."
 			)
+		MEAL:
+			return "A HOT BOWL OF FISH STEW!\nEVERY HEART IS FULL AGAIN."
 		SCOUT_EYE:
 			return (
 				"THE ALIENS' SCOUT EYE! YOUR MAP\nNOW MARKS WHERE PIECES OF HEART\n"

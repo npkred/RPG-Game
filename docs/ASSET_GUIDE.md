@@ -468,6 +468,10 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `sprites/effects/birds.png` (frames of 8 x 8, five across: standing, hopping, pecking, flying with the wings up and down; one row each for a sparrow, a robin and a bluebird) | drawn for the game by `raw_assets/sprites/make_bird_art.py` | the birds that peck about in the outdoor areas (`src/effects/birds.gd`, set by a room's **Birds**) |
+| `sprites/objects/general_store.png` (160 x 120), `tavern.png` (176 x 128), `inn.png` (176 x 152) | drawn for the game by `raw_assets/sprites/make_harbor_art.py` | the three buildings of Meadow Harbor: Tobin's Goods (blue slate roof, an awning and a window of goods, a sack sign), the Salty Gull tavern (red tiles, lit windows, a double door, a mug sign) and the Rose and Anchor inn (green slate roof with dormers, flower boxes, an INN sign). Each stands on the bottom of its picture |
+| `ui/icons/icon_meal.png` (10 x 10) | the same script | Greta's bowl of fish stew, on the tavern floor |
+| rows 9 and 10 of `tilesets/overworld/overworld_top.png`, rows 6 to 10 of `tilesets/interiors/interior_top.png` | the same script (it keeps the rows above as they are) | deep water, docks and harbor things outdoors; the tavern, store and inn furniture indoors (see the sheet layouts below) |
+| `sprites/npcs/shopkeeper.png`, `barkeep.png`, `innkeeper.png`, `sailor.png`, `bard.png` (2 frames of 48 x 80) and the portraits with the same names in `ui/portraits/` | drawn for the game by `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py`, like the other villagers | Tobin the shopkeeper, Greta the barkeep, Fenwick the innkeeper, Captain Corwin the harbor master and Lyra the bard in Meadow Harbor |
 | `fonts/pixel_font_5x7.png` | drawn for the game by `raw_assets/ui/make_font.py` | all text in the game; the outline, the shading and the big title letters are made from it while the game runs |
 
 **A picture with a different size.** Characters and objects stand on their
@@ -527,8 +531,8 @@ redraw them.
 
 | Sheet | Layout |
 |---|---|
-| `tilesets/overworld/overworld_top.png` (320 x 288, a grid of 10 x 9 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts. Row 5: dirt, tall grass, bush, rock, tree stump, wooden fence (left-right), wooden fence (up-down), fence post, wooden bridge (left-right), wooden bridge (up-down). Row 6: lily pads, red and yellow flowers, wooden floor, stone floor, farm field, crate, alien floor plate, alien vent, alien crystals, alien pod. Rows 7 to 9, on the left: two more 3 x 3 squares laid out like the ones above, grass with a sand edge and water with a sand shore (a beach; safe to wade through). On the right, row 7: sand, sand with shells, stone stairs (walkable), rock cliff. Row 8: hedge, flower bed, well, haystack. Row 9: alien tentacle plant, broken alien machine, alien light pylon, cracked alien floor plate. Solid (the hero cannot walk through): bush, rock, stump, the fences, crate, alien crystals, alien pod, cliff, hedge, well, haystack, tentacle plant, alien machine, pylon |
-| `tilesets/interiors/interior_top.png` (256 x 192, a grid of 8 x 6 tiles) | Row 1: wooden floor, wooden floor (other joints), stone floor, wall top (the dark beam along the side and bottom walls), wall, wall with a window, wall with a bookshelf, wall with a fireplace. Row 2: rug top-left, rug top, rug top-right, doormat, wall with a painting, wall with a shelf, wall with a clock, striped wall. Row 3: rug left, rug middle, rug right, bed (top half), table with a candle, chair, barrel, potted plant. Row 4: rug bottom-left, rug bottom, rug bottom-right, bed (bottom half), dresser, clay jars, crate, stool. Row 5: iron stove, cauldron, bookcase, armour stand, wall with a weapon rack, wall with a banner, wall with a lit sconce, wall with a round shield. Row 6: table with bread and apples, sacks of grain, small round rug, candelabra, workbench, side table with flowers, stone floor with a drain, wooden floor with a trapdoor. Solid: the wall top, all walls, bed, table, barrel, plant, dresser, jars, crate, stove, cauldron, bookcase, armour stand, food table, sacks, candelabra, workbench, side table |
+| `tilesets/overworld/overworld_top.png` (320 x 352, a grid of 10 x 11 tiles) | Top row, left to right: grass, grass with flowers, stone path, mossy stone wall, grey stone wall, water (safe to walk through), pink corrupted ground, blue corrupted ground, alien brick wall, lava (hurts). Below it, three 3 x 3 squares (96 x 96 pixels each): grass with a dirt edge, water with a dirt shore, water with a grass shore. In each square the middle tile is the plain inside and the outer tiles have the edge on their outer sides; put them around grass that meets a path, or around a pond. The hero can walk through all of them: water never blocks or hurts. Row 5: dirt, tall grass, bush, rock, tree stump, wooden fence (left-right), wooden fence (up-down), fence post, wooden bridge (left-right), wooden bridge (up-down). Row 6: lily pads, red and yellow flowers, wooden floor, stone floor, farm field, crate, alien floor plate, alien vent, alien crystals, alien pod. Rows 7 to 9, on the left: two more 3 x 3 squares laid out like the ones above, grass with a sand edge and water with a sand shore (a beach; safe to wade through). On the right, row 7: sand, sand with shells, stone stairs (walkable), rock cliff. Row 8: hedge, flower bed, well, haystack. Row 9: alien tentacle plant, broken alien machine, alien light pylon, cracked alien floor plate. Row 10: deep water with its shallow edge above (left, middle, right), deep water with its edge at the left, deep water, deep water with its edge at the right, a dock running up and down, the end of a dock, a dock running left and right, a mooring post. Row 11: deep water with its edge below (left, middle, right), a rowing boat (left half, right half), a coil of rope, crab pots, a rack of drying fish, a street lamp, a barrel of fish. Solid (the hero cannot walk through): bush, rock, stump, the fences, crate, alien crystals, alien pod, cliff, hedge, well, haystack, tentacle plant, alien machine, pylon, deep water (but for a strip along its shallow edge), the end of a dock, posts, the boat, crab pots, the rack, the lamp and the barrel. The docks and the rope are not |
+| `tilesets/interiors/interior_top.png` (256 x 352, a grid of 8 x 11 tiles) | Row 1: wooden floor, wooden floor (other joints), stone floor, wall top (the dark beam along the side and bottom walls), wall, wall with a window, wall with a bookshelf, wall with a fireplace. Row 2: rug top-left, rug top, rug top-right, doormat, wall with a painting, wall with a shelf, wall with a clock, striped wall. Row 3: rug left, rug middle, rug right, bed (top half), table with a candle, chair, barrel, potted plant. Row 4: rug bottom-left, rug bottom, rug bottom-right, bed (bottom half), dresser, clay jars, crate, stool. Row 5: iron stove, cauldron, bookcase, armour stand, wall with a weapon rack, wall with a banner, wall with a lit sconce, wall with a round shield. Row 6: table with bread and apples, sacks of grain, small round rug, candelabra, workbench, side table with flowers, stone floor with a drain, wooden floor with a trapdoor. Row 7: the bar (left end, middle, right end), a bar stool, kegs on a rack, wall with bottles, a round table, wall with a ship's wheel. Row 8: the shop counter (left end with scales, middle, right end with a cash box), wall with shelves of goods, a barrel of apples, sacks of flour, wall with fishing rods, a crate of fish. Row 9: an inn bed (head, foot), a night stand, the inn desk with a bell, wall with room keys, stone floor, wall with a mounted fish, a wash stand. Row 10: dark plank floor (plain, with a knot), a bench (left half, right half), wall with a dartboard, an upright keg, a lute on a stand, wall with a window on the sea. Row 11: the inn desk's left end (a candle) and right end (flowers), a table with cards, a barrel table, wall with a chalk menu, wall with a notice board, a potted fern, a crate of bottles. The tavern's furniture (rows 7 and 10, and row 11 from the card table on) stands on the dark floor, the rest on the plain floor. Solid: the wall top, all walls, bed, table, barrel, plant, dresser, jars, crate, stove, cauldron, bookcase, armour stand, food table, sacks, candelabra, workbench, side table, and all of rows 7 to 11 but the floors |
 | `tilesets/caves/cave_side.png` (256 x 160, a grid of 8 x 5 tiles) | Row 1: grey stone, mossy stone, alien brick (all three solid), wooden plank (can be jumped through from below), cave wall and dark stone (background, no collision), lava with its surface (hurts), water (safe: the hero sinks to the bottom of a pool and walks on). Row 2: stone with moss on top, stone with crystals, earth, earth with grass on top (all four solid), metal grate (can be jumped through from below, like the plank), crate (solid), water surface (the top of a pool: safe), deep lava without a surface (hurts). Row 3, background pictures for the Background layer (no collision): stalactites, stalagmites, glowing crystals, mushrooms, torch, wooden beam (up-down), wooden beam (left-right), alien symbol. Row 4: cracked stone, dark basalt, castle bricks, castle bricks with ivy, stone with gold ore, ice (all six solid), wooden bridge and thin stone ledge (both can be jumped through from below, like the plank). Row 5, more background pictures (no collision): hanging chains, roots, waterfall, carved pillar, cobwebs, old bones, alien egg pods, alien wall panel |
 
 What each tile does is stored in the tile set next to the sheet (the `.tres`
@@ -536,8 +540,9 @@ file with the same name). Open it in Godot to change it: double-click the
 `.tres`, then use the **TileSet** panel at the bottom. **Physics** is the
 collision shape (walls, floors, planks; a plank's shape is marked *one way*).
 **Custom Data > hazard** marks tiles that hurt the hero, **water** the tiles
-the hero wades through, and **cuttable** (overworld only: tall grass and
-bushes) the tiles a sword swing or spin attack cuts. A cut tile turns into the
+the hero wades through (and can fish in), **deep** (overworld only) the deep
+sea off Meadow Harbor's docks, and **cuttable** (overworld only: tall grass
+and bushes) the tiles a sword swing or spin attack cuts. A cut tile turns into the
 plain grass tile (`CUT_PLANT_TILE` in `src/world/room.gd`) and sometimes leaves
 a heart or a coin. To add a tile, draw
 it in an empty 32 x 32 square of the sheet (or make the sheet bigger by whole
@@ -738,17 +743,23 @@ next to it a hint says SLEEP, and the sword button puts the hero to sleep
 while the world waits. By day they wake at **Night Hour**, at dusk or at
 night at **Morning Hour**, with every heart full. The hours slept move the
 time of day on (`GameState.time_slept`, saved with the game) but are not
-counted as time played. The game tests check that a bed stands clear of
-walls and beside the bed tiles, and that its hours make sense.
+counted as time played. A bed with a **Price** (the inn's beds in Meadow
+Harbor ask 10) takes that many coins a night and is refused without them;
+with **Saves** ticked the game is saved when the hero wakes. Its **Prompt
+Word** (REST 10) is the hint shown next to it. The game tests check that a
+bed stands clear of walls and beside the bed tiles, and that its hours make
+sense.
 
 **Water for fishing.** With the rod the hero can fish by any water tile
 (tiles with "water" on). What bites depends on the room's **Water Kind**
 (on its top node): `fresh` (ponds and rivers, the default), `sea`, `alien`
 (glowing pools) or `deep`; each fish in `data/items/fish.json` lists the
-`waters` it bites in. A new fish needs a picture: add a frame at the end of
+`waters` it bites in. Tiles with **deep** on are `deep` whatever the room
+says (`Room.water_kind_at()`): they are too deep to wade (they are solid),
+so docks lead out over them, and the fish of the sea bite there too. A new fish needs a picture: add a frame at the end of
 `fishing_fish.png` (`raw_assets/sprites/make_fishing_art.py`). Fish go into
 the hero's bag (Tab shows it) and are sold to a villager with **Buys
-Catch** ticked (Maren on the Sunny Shore).
+Catch** ticked (Maren on the Sunny Shore, Tobin in Meadow Harbor).
 
 **Fishing spots.** Maren's post on the Sunny Shore shows how. Put a
 **fishing spot** (`src/entities/objects/fishing_spot.tscn`) in `Actors` at
@@ -770,6 +781,11 @@ own room in `src/world/interiors/`. Select the house and set **Interior Room**
 key. The door is the arched door in the house picture, 20 pixels left of the
 house's middle. Put an entry point in the outside room just below the door,
 and an exit in the gap of the interior's bottom wall that leads back to it.
+The harbor's buildings (`general_store.tscn`, `tavern.tscn`, `inn.tscn` in
+`src/entities/objects/`) are houses too, with their own pictures: their
+**Door** node sits on the door of the picture (48 pixels left of the middle
+for the store, in the middle for the tavern and the inn), and the lamp by the
+door follows it.
 Interiors use `tilesets/interiors/interior_top.tres`; a room smaller than the
 screen is shown in the middle with the Background Color around it.
 

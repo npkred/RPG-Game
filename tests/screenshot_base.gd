@@ -30,6 +30,10 @@ const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 const DEN := "res://src/world/caves/cave_05_den_side.tscn"
 const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 const FALLEN_SHIP := "res://src/world/overworld/fallen_ship_top.tscn"
+const HARBOR := "res://src/world/overworld/harbor_top.tscn"
+const STORE := "res://src/world/interiors/house_03_store_top.tscn"
+const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
+const INN := "res://src/world/interiors/house_05_inn_top.tscn"
 const SENTRY_PATH := "res://src/entities/enemies/alien_sentry.tscn"
 
 var _out_dir: String = "user://screenshots"
@@ -450,6 +454,30 @@ func _show_pond_fishing() -> void:
 		await _save("54g_bag")
 		bag.close()
 	await get_tree().create_timer(0.3).timeout
+
+
+# Meadow Harbor: the street with the general store, the tavern and the inn,
+# the docks and Captain Corwin, a line cast into deep water off a dock, and
+# inside Tobin's store, the Salty Gull (talking to Greta) and the inn (next to
+# a bed).
+func _show_harbor() -> void:
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _show_room(HARBOR, &"East", Vector2(19 * 32, 12 * 32), "57_harbor")
+	await _show_room(HARBOR, &"East", Vector2(25 * 32 + 16, 17 * 32), "57b_harbor_docks")
+	await _show_room(HARBOR, &"East", Vector2(8 * 32 + 16, 20 * 32 + 16), "")
+	_game.player.facing = Vector2.RIGHT
+	if FishingLine.try_cast(_game.player):
+		await _frames(20)
+		await _save("57c_deep_water_fishing")
+		var line := get_tree().get_first_node_in_group(&"fishing_lines") as FishingLine
+		if line != null and line.get_game() != null:
+			line.get_game().stop()
+		await get_tree().create_timer(0.3).timeout
+	await _show_room(STORE, &"Door", Vector2(6 * 32, 4 * 32 + 24), "57d_general_store")
+	await _show_room(TAVERN, &"Door", Vector2(6 * 32 + 16, 4 * 32 + 16), "57e_tavern")
+	var greta := _game.room.get_node(^"Actors/GretaBarkeep") as Villager
+	await _show_talk(greta, "57f_tavern_greta")
+	await _show_room(INN, &"Door", Vector2(10 * 32 + 20, 5 * 32 + 14), "57g_inn")
 
 
 # The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,

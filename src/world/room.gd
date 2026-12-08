@@ -57,7 +57,8 @@ const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK 
 @export_range(0, 20) var birds: int = 0
 ## What bites when the hero fishes in this room's water (the "waters" of
 ## data/items/fish.json): fresh (ponds and rivers), sea, alien (glowing
-## pools) or deep.
+## pools) or deep. Tiles with "deep" on in the tile set (the dark water off
+## the end of a dock) are always deep: see water_kind_at().
 @export_enum("fresh", "sea", "alien", "deep") var water_kind: String = "fresh"
 ## Set once every enemy in the room has been beaten in one visit, for a quest
 ## (a villager's Gift If, the journal). Empty: nothing happens.
@@ -227,6 +228,12 @@ func is_hazard_at(world_position: Vector2) -> bool:
 ## Tiles are water when their "water" custom data is on in the tile set.
 func is_water_at(world_position: Vector2) -> bool:
 	return _tile_flag(_tile_data_at(world_position), "water")
+
+
+## What bites in the water at this point: "deep" on a deep water tile (its
+## "deep" custom data on), otherwise the room's Water Kind.
+func water_kind_at(world_position: Vector2) -> String:
+	return "deep" if _tile_flag(_tile_data_at(world_position), "deep") else water_kind
 
 
 ## The height (y) of the water surface above this point, or INF when the

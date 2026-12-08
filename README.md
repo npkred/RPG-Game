@@ -248,7 +248,8 @@ volume.
 
 **Saving:** the game saves by itself each time you enter a room and whenever
 you find something, so CONTINUE puts you back at the last room entrance with
-everything you had, including the time played and the foes defeated.
+everything you had, including the time played and the foes defeated. A night
+at the inn in Meadow Harbor saves too.
 There are three **save slots**, so up to three adventures can be kept side by
 side. Each slot line shows the hero's level, the time played and the place,
 and a star once that adventure has been won. CONTINUE lists the slots that
@@ -368,6 +369,18 @@ there so far:
    old boots less, and the golden carp more often too. Silver eels feed at
    night: they bite more than twice as often after dark. Esc puts the rod
    away.
+   A path off the village's west edge leads to **Meadow Harbor** (top-down):
+   a cobbled street by the sea with three buildings to walk into. **Tobin's
+   Goods**, the general store, sells potions and bombs, and Tobin buys any
+   fish you catch (talk to him to sell your bag). **The Salty Gull** is the
+   tavern: a bowl of Greta's fish stew fills every heart for 10 coins (walk
+   into the bowl by the bar), and Lyra the bard sings of glowing fish in the
+   deep. At **the Rose and Anchor**, Fenwick's inn, a night costs 10 coins:
+   stand by a bed and press the sword button, and you wake with every heart
+   full and your journey saved. Three wooden docks run out over the shallows
+   to **deep water**, too deep to wade; from a dock you can cast into it
+   (the fishing box says DEEP SEA). Captain Corwin, the harbor master, keeps
+   the middle dock. On the map the harbor counts as part of the village.
    A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
    optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
    a wisp and alien skimmers: flat fliers that sweep to and fro and, when

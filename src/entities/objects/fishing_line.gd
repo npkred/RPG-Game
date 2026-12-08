@@ -5,8 +5,9 @@ extends Node2D
 ## and facing the water, the sword button casts a line: try_cast() puts a
 ## FishingLine into the room. It draws the rod and the line out to a bobbing
 ## float, and opens the fishing mini-game (src/ui/fishing/fishing_game.tscn)
-## for the room's kind of water (the room's Water Kind). The world waits
-## until the rod is put away. A click on water near the hero casts there.
+## for the kind of water where the float lands (Room.water_kind_at(): the
+## room's Water Kind, or deep water off a dock). The world waits until the rod
+## is put away. A click on water near the hero casts there.
 ##
 ## While a cast is possible a hint ("J: FISH") shows over the hero
 ## (update_prompt(), which the hero calls every frame). Never with a creature
@@ -49,7 +50,7 @@ func _ready() -> void:
 	get_tree().paused = true
 	_game = GAME_SCENE.instantiate() as FishingGame
 	var room := Room.find_room(self)
-	_game.water_kind = room.water_kind if room != null else "fresh"
+	_game.water_kind = room.water_kind_at(target) if room != null else "fresh"
 	_game.at_top = get_global_transform_with_canvas().origin.y > LOW_ON_SCREEN
 	_game.finished.connect(_on_game_finished)
 	add_child(_game)

@@ -590,6 +590,39 @@ def draw_held(c, held, hx, y, b, foot, arm_bottom):
         c.pixels([(i, top + 5) for i in range(hx - 1, hx + 2)], shade(brass, 0.5))
         c.pixels([(hx - 1, i) for i in range(arm_bottom + b, arm_bottom + 6 + b, 2)],
                  light(brass))
+    elif held == "mug":
+        # A wooden tankard of cider held at the hand, foam on top.
+        wood = (176, 118, 62)
+        top = arm_bottom - 2 + b
+        c.part(c.rect(hx - 2, top, hx + 2, top + 6), wood, shading=False)
+        c.pixels([(hx + 3, top + 1), (hx + 3, top + 4), (hx + 4, top + 2), (hx + 4, top + 3)],
+                 shade(wood, 0.7))
+        c.pixels([(i, top + 2) for i in range(hx - 2, hx + 3)], shade(wood, 0.7))
+        c.part(c.rect(hx - 2, top - 2, hx + 2, top - 1), WHITE, shading=False)
+        c.pixels([(hx - 1, top - 3), (hx + 1, top - 3)], WHITE)
+    elif held == "ledger":
+        # A shopkeeper's ledger held under the hand: a red cover, cream pages.
+        top = arm_bottom - 1 + b
+        c.part(c.rect(hx - 2, top, hx + 3, top + 8), (150, 52, 52), shading=False)
+        c.pixels([(hx + 3, i) for i in range(top + 1, top + 8)], (240, 230, 200))
+        c.pixels([(hx - 1, top + 3), (hx, top + 3), (hx + 1, top + 3)], GOLD)
+    elif held == "key":
+        # A big brass key hanging from the hand on a ring.
+        brass = (214, 172, 70)
+        top = arm_bottom + 2 + b
+        c.part(c.ellipse(hx + 0.5, top + 1, 2, 2), brass, shading=False)
+        c.part(c.rect(hx, top + 3, hx + 1, top + 10), brass, shading=False)
+        c.pixels([(hx + 2, top + 8), (hx + 2, top + 10), (hx + 3, top + 10)], brass)
+        c.pixels([(hx, top + 4)], light(brass, 1.3))
+    elif held == "lute":
+        # A lute held across the body at the hand: a round wooden belly, a
+        # dark sound hole, the neck pointing up and out.
+        wood = (196, 136, 70)
+        cy = arm_bottom + 1 + b
+        c.part(c.ellipse(hx - 0.5, cy, 4, 4.5), wood, gloss=True)
+        c.pixels([(hx - 1, cy), (hx, cy)], (60, 36, 26))
+        c.part(c.rect(hx + 2, cy - 12, hx + 3, cy - 4), shade(wood, 0.75), shading=False)
+        c.pixels([(hx + 2, cy - 13), (hx + 3, cy - 13), (hx + 4, cy - 13)], shade(wood, 0.5))
     elif held == "hammer":
         # A smith's hammer hanging from the hand: a short handle and an iron
         # head with a bright striking face.
@@ -717,6 +750,41 @@ VILLAGERS = {
         skin=(206, 144, 104), shirt=(150, 62, 46), sleeves=(206, 144, 104),
         legs=(72, 62, 58), shoes=(50, 38, 30), apron=(112, 76, 48), belt=(70, 50, 36),
         hair=(58, 40, 36), hair_style="short", held="hammer", shoulders=25, waist=21,
+    ),
+    # Tobin, who keeps the general store in Meadow Harbor: a green apron
+    # over a cream shirt and his ledger.
+    "shopkeeper": dict(
+        skin=(226, 176, 136), shirt=(236, 226, 200), sleeves=(236, 226, 200),
+        legs=(96, 80, 64), shoes=(70, 50, 40), apron=(80, 128, 88), belt=(110, 76, 46),
+        hair=(120, 80, 50), hair_style="short", beard=(120, 80, 50), held="ledger",
+        shoulders=24, waist=23,
+    ),
+    # Greta, who runs the Salty Gull tavern, a tankard in her hand.
+    "barkeep": dict(
+        skin=(236, 190, 150), shirt=(120, 50, 64), sleeves=(240, 236, 226),
+        skirt=(100, 42, 54), legs=(80, 60, 60), shoes=(70, 50, 40), dress=True,
+        apron=(236, 228, 210), hair=(222, 170, 84), hair_style="bun", blush=True,
+        held="mug", shoulders=21, waist=18,
+    ),
+    # Old Fenwick, who keeps the inn, the brass key of a room in his hand.
+    "innkeeper": dict(
+        skin=(220, 170, 130), shirt=(104, 68, 120), sleeves=(230, 226, 214),
+        legs=(70, 60, 70), shoes=(50, 40, 36), belt=(90, 60, 40), hair=(206, 206, 212),
+        hair_style="bald", beard=(206, 206, 212), held="key", shoulders=22, waist=21,
+    ),
+    # Captain Corwin, the old harbor master out on the docks.
+    "sailor": dict(
+        skin=(196, 136, 96), shirt=(54, 74, 130), sleeves=(54, 74, 130),
+        legs=(84, 74, 62), shoes=(50, 40, 30), belt=(120, 84, 50), hat="cap",
+        hat_color=(36, 44, 74), beard=(196, 196, 202), hair=(196, 196, 202),
+        hair_style="short", shoulders=24, waist=21,
+    ),
+    # Lyra, the bard who sings for coins in the Salty Gull.
+    "bard": dict(
+        skin=(240, 200, 160), shirt=(56, 120, 112), sleeves=(232, 222, 194),
+        legs=(92, 60, 84), shoes=(66, 44, 40), hat="cap", hat_color=(150, 42, 62),
+        belt=(120, 84, 50), hair=(70, 44, 80), hair_style="messy", blush=True,
+        held="lute", shoulders=21, waist=18,
     ),
 }
 
