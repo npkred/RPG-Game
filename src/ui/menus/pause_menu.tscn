@@ -38,6 +38,13 @@ script = ExtResource("3_list")
 bar_width = 164.0
 line_height = 11.0
 
+[node name="HelpBack" type="ColorRect" parent="."]
+offset_top = 151.0
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+color = Color(0.08, 0.05, 0.14, 0.96)
+
 [node name="Help" type="Node2D" parent="."]
 position = Vector2(160, 158)
 script = ExtResource("2_text")
