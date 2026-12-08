@@ -1,0 +1,198 @@
+# The story
+
+A plan for the whole game, from the first screen to the last. The game you
+can play today is the playtest: most of its places, people and bosses are
+already here, and the story below ties them together, with a few new pieces
+to build. Nothing in the game has been changed to match it yet. The list at
+the end says what to build, in order.
+
+Keep it simple: every chapter has one goal, one place, one thing to find
+and one boss. Side quests stay optional.
+
+## In one paragraph
+
+A green star falls on the kingdom one night. It is an alien ship, and by
+morning the fields have turned purple and strange creatures walk the land.
+The knights rode out to the crash and never came back. Only one young squire
+is left in Meadow Village: the hero. Elder Wren remembers an old story. Long
+ago the first kings beat an invader like this one with three **Kingstones**,
+and they hid the stones around the kingdom. The hero finds the old knight's
+sword and a bow, breaks into the aliens' lair, and learns where the knights
+went. Then the hero finds the three Kingstones, walks through the portal into
+the mothership, frees the captured knights, and destroys the **Overmind**,
+the great alien mind behind the invasion. The ship falls into the sea, the
+fields turn green again, and the hero is knighted.
+
+## The world
+
+| Place | What it is in the story |
+|---|---|
+| Meadow Village | The hero's home and the hub: people, the shop, the well |
+| Corrupted Fields | The first purple land; the road east is blocked by pink crystals |
+| Crystal Cave | The bow lies deep inside |
+| Alien Lair | The aliens' first nest on the ground; the Horned Brute guards it |
+| Sunny Shore, Sea Grotto, Gull Cliffs | Where the green star crashed; Old Nell and Maren live here |
+| Whispering Woods, the Hollow | Burrowers dig everywhere; the Burrower Queen nests in the Hollow |
+| Old Mine | Doran's mine, behind the queen's seal; the **Earth Kingstone** lies at its far end |
+| Old Well, Hopper Den | Under the village; the Great Hopper has swallowed the **Sea Kingstone** |
+| Forgotten Shrine, Sunken Crypt | The old kings' shrine; the **Sun Kingstone** lies in the crypt's tomb |
+| Proving Ring | The knights' old arena: a trial for a prize |
+| Alien Mothership, Hatchery, Core | Through the portal, high above the kingdom; the Overmind waits in the core |
+
+## The people
+
+| Who | Role |
+|---|---|
+| The hero | The last squire of Meadow Village. Silver armour, blue hair. Says nothing; the player decides who they are |
+| Elder Wren | Keeps the old stories. Sends the hero out and explains the Kingstones |
+| Guard Oswin | The only guard left. Warns about the road east, cheers the hero on |
+| Farmer Bram and Bessie | Bram's goat ran into the fields (side quest) |
+| Mira the baker | Feeds the hero; her husband was one of the knights who never came back |
+| Pip | A child who saw the green star fall. Always first with news |
+| Old Nell | Lost her lucky shell in the cliff (side quest) |
+| Maren the angler | Fishing, and the golden carp (side quest) |
+| Rowan the hunter | Fights the burrowers in the woods; the archery range |
+| Doran the miner | Knows the mine; tells the hero where the Earth Kingstone lies |
+| Orla the seer | Sells hints. Reads the stars: she knows the Overmind is the head of the swarm |
+| Captain Aldric (new) | Leader of the lost knights. Found in the crypt, taken over by an alien parasite |
+| The Overmind | The great alien mind. It turns living lands into nests, and its creatures are its hands |
+
+## The story, chapter by chapter
+
+Status: **ready** means it is in the game now and only its words change,
+**change** means it is in the game but works a little differently, **new**
+means it has to be built.
+
+### Prologue: the green star
+
+- The opening pages: the peaceful kingdom, the falling star, the purple
+  fields, the knights who never came back. **ready**
+- The hero wakes in Meadow Village. Elder Wren says an old blade rests in the
+  stone ruins to the north. **ready**
+
+### Act 1: the road east
+
+**Chapter 1: the blade in the ruins.** The hero takes the sword from the
+ruins. Villagers teach the basics (a sign for each button). **ready**
+
+**Chapter 2: the purple fields.** Pink crystals block the road east. The bow
+lies deep in the Crystal Cave north of the fields. Shoot both crystals.
+**ready**
+
+**Chapter 3: the Brute's lair.** The Horned Brute guards the Alien Lair. Boss 1.
+After it falls, the hero finds Captain Aldric's broken shield and learns
+that the aliens carry people up through a portal. The portal tears open, but
+it burns with alien light: anyone who walks in is taken over by the
+Overmind. **change**: the portal opens but cannot be used yet.
+
+Back in the village, Elder Wren tells the old story: the first kings beat
+an invader like this with three Kingstones. Carried together, they shield
+their bearer's mind, and they break the Overmind's shield. The main quest
+now lists the three stones. They can be found in any order. **new**: the
+elder's words and the three journal steps.
+
+### Act 2: the three Kingstones
+
+**The Earth Kingstone (woods, Hollow, mine).** Burrowers dig under the
+Whispering Woods. Their queen nests in the Hollow to the north: the
+Burrower Queen, boss 2. Her seal breaks and opens the tunnel to the Old
+Mine. Doran says the old kings hid something at the bottom of his mine. The
+stone lies in a chest at the far end. **change**: the stone goes into a
+chest at the far end of the mine.
+
+**The Sea Kingstone (the Old Well).** Pip hears croaking from the village
+well. Under it, behind a cracked wall (bombs from the shop), the Great
+Hopper has swallowed the Sea Kingstone. Boss 3. It drops the stone when it
+falls. **change**: the Hopper drops the stone.
+
+**The Sun Kingstone (shrine and crypt).** The Forgotten Shrine's old seal
+needs the push-block puzzle. Stairs lead down into the Sunken Crypt, pitch
+dark (lantern from the shop). Light the four braziers and the crypt fills
+with light. In the tomb waits Captain Aldric, taken over by an alien
+parasite: the **Crypt Warden**, boss 4. Beaten, the parasite dies and Aldric
+wakes. He gives the hero the Sun Kingstone he was guarding, tells the hero
+that the other knights are held on the mothership, and walks home to Mira's
+bakery. **new**: the Crypt Warden boss and Aldric.
+
+With all three stones, the portal's light turns gold: the hero can go
+through. **change**: the portal waits for the three stones.
+
+### Act 3: the mothership
+
+**Chapter 1: the great hall.** The portal leads into the mothership. An energy
+gate bars the way north; break the two power crystals that feed it. **ready**
+
+**Chapter 2: the captured knights.** Along the way, five knights hang
+asleep in alien pods. Break a pod to free a knight; each one gives something
+(a potion, arrows, a heart) and stands guard by the portal. **new**: five
+pods.
+
+**Chapter 3: the core.** The Overmind waits in the core. Boss 5, the last.
+The Kingstones crack its shield for good, so the fight is about its eye and
+its wisps. **change**: the shield breaks with the stones.
+
+### The ending
+
+- The Overmind dies. The mothership shakes and starts to fall. **new**: a
+  short escape: the hero runs back to the portal through the falling ship
+  before a timer runs out (the freed knights hold the doors).
+- The ship falls into the sea off the Sunny Shore. **new**: an ending in
+  pictures, like the opening pages: the purple fades from the fields, the
+  knights come home, a feast in the village, Elder Wren knights the hero.
+- The victory screen with the time played, the quests and the secrets.
+  **ready**
+- After the credits, one last picture: far away, a second green star
+  blinks. (A hook for a second game, or the post-game.)
+
+## Optional on the way
+
+These stay as they are: side quests reward exploring, never block the story.
+
+- Bram's lost goat, Nell's lucky shell, Rowan's hunt and archery range,
+  Doran's lucky pickaxe, the golden carp, the Gull Cliffs (feather cloak),
+  the Proving Ring, the Alien Hatchery (wind boots).
+- Sixteen pieces of heart and the secrets Orla can hint at.
+
+## The order a player meets things
+
+1. Village, the sword (ruins), the fields, the Crystal Cave (bow)
+2. The fields' crystals, the Alien Lair, **Horned Brute**
+3. Back to Elder Wren: the three Kingstones
+4. Any order: woods and Hollow (**Burrower Queen**) then the mine; the Old
+   Well (**Great Hopper**); the shrine and crypt (**Crypt Warden**)
+5. The portal, the mothership, the knights in their pods
+6. The core, **the Overmind**, the escape, the ending
+
+The bow comes before the lair, bombs before the well, the lantern before the
+crypt, so the shop and the side quests are the way to get ready.
+
+## What to build, in order
+
+Each step leaves the game playable from start to finish.
+
+1. **The three Kingstones as items** (three icons and messages, saved like
+   other items), and three new steps in the main quest in
+   `data/world/journal.json`.
+2. **Elder Wren's story** after the Brute falls (Later Talk), and new lines
+   for the villagers who should react (Pip, Mira, Orla).
+3. **The portal waits for the stones**: it opens after the Brute but sends
+   the hero back with a message until all three stones are carried.
+4. **The stones in their places**: a chest at the end of the Old Mine, the
+   Great Hopper drops one.
+5. **The Crypt Warden**: a new boss in the crypt's tomb (a knight in purple
+   alien growths: sword swings, a charge, parasites at half health), and
+   Captain Aldric who wakes after it. He then lives in the bakery.
+6. **The knights in pods** on the mothership.
+7. **The Overmind's shield** breaks for good with the stones.
+8. **The escape and the ending pages**, then the victory screen.
+9. **A title**: "RPG Game" is a working name. Some ideas, all original:
+   *Starfall Kingdom*, *The Kingstone Squire*, *Purple Blight*,
+   *Green Star Falling*.
+
+## Questions for you
+
+- Should the hero have a name, or stay nameless so the player can be them?
+- Is Captain Aldric married to Mira the baker, or someone else's family?
+- Should the Kingstones be found in any order (as above), or one after
+  another?
+- Should the escape at the end be timed, or just a run?

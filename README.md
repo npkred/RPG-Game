@@ -12,6 +12,9 @@ the alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
 
+The plan for the whole story, from the first screen to the ending, and what
+to build next to get there, is in [docs/STORY.md](docs/STORY.md).
+
 ## Open the project
 
 1. Download **Godot 4.7.2 (stable)** from the official release page:

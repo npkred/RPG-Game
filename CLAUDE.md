@@ -64,4 +64,4 @@ When deleting a file, delete its sidecar and remove every reference too.
 - Every `res://` path must match the real file exactly, including letter case.
 - Game data is `.tres` or `.json` (plus `.csv` / `.po` translations in `data/localization/`). Plain `.txt` / `.cfg` are rejected in `data/` (PLACE001) because Godot leaves them out of exported builds; the engine check's export step proves it.
 
-Owner-facing docs: `README.md`, `docs/ASSET_GUIDE.md`, `docs/BUILD_SAFETY.md`, `docs/CREDITS.md`, the folder READMEs, and the generated `docs/PROJECT_STRUCTURE.md`. Keep them true when behaviour changes.
+Owner-facing docs: `README.md`, `docs/ASSET_GUIDE.md`, `docs/BUILD_SAFETY.md`, `docs/CREDITS.md`, `docs/STORY.md` (the story plan and build order), the folder READMEs, and the generated `docs/PROJECT_STRUCTURE.md`. Keep them true when behaviour changes.
