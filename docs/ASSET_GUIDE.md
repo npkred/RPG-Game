@@ -987,9 +987,15 @@ a puff when the glass breaks. A broken pod stays broken. The QUESTS page
 has "THE CAPTURED KNIGHTS", done once all five pod ids are set.
 
 **The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
+When the hero carries the three Kingstones, they fly into its shield a
+moment after the fight starts and shatter it for good; from then on its eye
+stays shut while its wisps live and opens once they are gone (a hero
+without the stones, which the portal does not let through, would meet the
+old shield that drops every few seconds). The stones' timing is in the
+`STONE_` constants at the top of `src/entities/bosses/overmind.gd`.
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and
-the eye stays open), Attack Gap, Shot Speed, Max Wisps and, under Enemy, Max
-Health and Boss Name (the name over its health bar at the top of the screen;
+the eye stays open), Attack Gap, Shot Speed, Max Wisps (the wisps that guard
+its shut eye) and, under Enemy, Max Health and Boss Name (the name over its health bar at the top of the screen;
 any enemy with a Boss Name gets that bar). Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
 victory screen; any other boss only opens the way on (the Horned Brute opens
 the portal) or leaves a heart container (the Burrower Queen in the Hollow).

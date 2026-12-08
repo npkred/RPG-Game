@@ -349,10 +349,13 @@ there so far:
    bomb (a blast goes round the shield). Close up, a guard bashes forward
    with its shield. The portal at the bottom leads back to the lair.
 7. **The Core** (top-down). The Overmind, the mind behind the invasion, sits
-   in a glass dome behind a shield, firing rings and volleys of orbs and
-   calling up wisps. Every few seconds it tires: the shield drops and its
-   eye opens, marked by yellow corners. Strike it then, with the sword,
-   arrows or a bomb. Below half health it attacks faster. Destroy it to reach
+   in a glass dome behind a shield, firing rings and volleys of orbs. A
+   moment after you walk in, your three Kingstones rise over your head, fly
+   into the shield one by one and shatter it for good. From then on its eye
+   stays shut while its wisps live (purple threads tie them to it): cut them
+   down and the eye opens, marked by yellow corners. Strike it then, with
+   the sword, arrows or a bomb, before it shuts again behind new wisps.
+   Below half health it attacks faster and calls more wisps. Destroy it to reach
    the victory screen, which counts your hearts, coins, the quests you
    finished, the secrets you found (the four cracked walls that hide
    places, the shrine's seal, the big bomb bag in the Old Well and Doran's
@@ -389,7 +392,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The hero (speed, jump height, sword, spin attack, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
-| The final boss (shield and eye times, attacks, health) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
+| The final boss (shield and eye times, attacks, wisps, health, the Kingstones breaking its shield) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
 | The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
 | Sealing a boss room's exits (the red seal, its colour and message) | `src/world/room.gd` (`SEAL_COLOR`, `SEAL_MESSAGE`): every exit of a room with a living boss (a **Boss Name** and a **Boss Id**) gets a seal by itself |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |

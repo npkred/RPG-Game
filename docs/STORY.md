@@ -136,7 +136,8 @@ them.
 
 **Chapter 3: the core.** The Overmind waits in the core. Boss 5, the last.
 The Kingstones crack its shield for good, so the fight is about its eye and
-its wisps. **change**: the shield breaks with the stones.
+its wisps. **done**: the three stones rise over the hero, fly into the
+shield and shatter it; then its eye opens only once its wisps are gone.
 
 ### The ending
 
@@ -193,7 +194,7 @@ Each step leaves the game playable from start to finish.
    Captain Aldric who wakes after it. He then lives in the village.
    **Done.**
 6. **The knights in pods** on the mothership. **Done.**
-7. **The Overmind's shield** breaks for good with the stones.
+7. **The Overmind's shield** breaks for good with the stones. **Done.**
 8. **The escape and the ending pages**, then the victory screen.
 9. **A title**: "RPG Game" is a working name. Some ideas, all original:
    *Starfall Kingdom*, *The Kingstone Squire*, *Purple Blight*,

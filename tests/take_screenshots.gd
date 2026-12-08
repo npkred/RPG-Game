@@ -404,9 +404,24 @@ func _take_all() -> void:
 	GameState.set_flag(&"ship_gate")
 	await _show_room(SHIP, &"Core", Vector2(640, 200), "29_antechamber")
 	await _show_room(CORE, &"South", Vector2(320, 330), "30_overmind_shield")
-	await get_tree().create_timer(1.6).timeout
-	await _save("31_overmind_attacks")
+	# The hero's Kingstones fly into the shield and shatter it; then wisps
+	# guard the shut eye, until it opens (counted in physics frames).
 	var overmind := _game.room.get_node(^"Actors/Overmind") as Overmind
+	_game.get_hud().hide_message()
+	for _i: int in 110:
+		await get_tree().physics_frame
+	await _save("31_kingstones_fly")
+	for _i: int in 400:
+		if overmind.is_shield_broken():
+			break
+		await get_tree().physics_frame
+	await _frames(6)
+	await _save("31b_shield_shatters")
+	GameState.restore_full_health()
+	_game.get_hud().hide_message()
+	for _i: int in 70:
+		await get_tree().physics_frame
+	await _save("31c_overmind_wisps")
 	overmind.open_eye()
 	await get_tree().create_timer(0.4).timeout
 	await _save("32_overmind_eye")

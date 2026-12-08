@@ -4,7 +4,8 @@ extends CreatureTests
 ## Alien Lair that burns until the hero carries the three Kingstones, Elder
 ## Wren who tells where they are, each stone in its place (the Sun stone
 ## from Captain Aldric, once the Crypt Warden falls), the HUD and the QUESTS
-## page following along, and the five knights in pods on the mothership.
+## page following along, the five knights in pods on the mothership, and
+## the Kingstones shattering the Overmind's shield.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
@@ -42,6 +43,7 @@ func test_the_three_kingstones() -> void:
 	portal = _find_actor("Portal") as Portal
 	_check(portal != null and portal.is_safe(), "with all three stones the portal is safe")
 	await _check_knights()
+	await _check_overmind_stones()
 
 
 # After the brute, Elder Wren tells of the Kingstones: the QUESTS page and
@@ -234,6 +236,34 @@ func _check_knights() -> void:
 	_check(guards == 5, "all five knights guard the portal after leaving (%d)" % guards)
 	pod = _find_actor("AlienPodCedric") as AlienPod
 	_check(pod != null and pod.is_broken(), "and their pods stay broken")
+
+
+# In the core the three Kingstones fly into the Overmind's shield and break
+# it for good. Then its eye stays shut while its wisps live.
+func _check_overmind_stones() -> void:
+	game.load_room(CORE, &"South")
+	await _frames(2)
+	_lots_of_hearts()
+	var overmind := _find_actor("Overmind") as Overmind
+	if overmind == null:
+		_check(false, "the core has the Overmind")
+		return
+	_check(overmind.is_shielded(), "the Overmind starts behind its shield")
+	var broken := await _wait_until(func() -> bool: return overmind.is_shield_broken(), 300)
+	_check(broken and not overmind.is_shielded(), "the hero's Kingstones shatter its shield")
+	_check(game.get_hud().current_message().contains("SHATTERS"), "and the screen says so")
+	await _frames(3)
+	_check(overmind.living_wisps() > 0, "wisps come to guard its shut eye")
+	var full := overmind.health
+	overmind.take_hit(3, overmind.position + Vector2(0, 40), &"sword")
+	_check(overmind.health == full and not overmind.is_eye_open(), "a shut eye cannot be hurt")
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if node != overmind and node is Enemy:
+			(node as Enemy).die()
+	var opened := await _wait_until(func() -> bool: return overmind.is_eye_open(), 120)
+	_check(opened, "with its wisps gone, its eye opens")
+	overmind.take_hit(3, overmind.position + Vector2(0, 40), &"arrow")
+	_check(overmind.health < full, "and an arrow in the open eye hurts it")
 
 
 ## Gives the hero the three Kingstones, without messages.
