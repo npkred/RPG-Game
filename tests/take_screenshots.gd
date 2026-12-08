@@ -105,6 +105,26 @@ func _take_all() -> void:
 		_game.player.shoot_arrow(diagonal)
 	await _frames(7)
 	await _save("04d_diagonal_arrows")
+	# Blood and gore: an alien walker, a blood bat and a ghost mage beaten.
+	for kind: Array in [
+		["alien_walker", Vector2(70, 10)],
+		["blood_bat", Vector2(-80, -20)],
+		["ghost_mage", Vector2(10, 70)]
+	]:
+		var path := "res://src/entities/enemies/%s.tscn" % kind[0]
+		var foe := (load(path) as PackedScene).instantiate() as Enemy
+		foe.heart_drop_chance = 0.0
+		foe.coin_drop_chance = 0.0
+		foe.position = _game.player.position + (kind[1] as Vector2)
+		_game.room.add_actor(foe)
+		foe.set_physics_process(false)
+	await _frames(2)
+	for foe: Node in get_tree().get_nodes_in_group(&"enemies"):
+		(foe as Enemy).take_hit(9, _game.player.global_position, &"sword")
+	await _frames(5)
+	await _save("04e_gore_burst")
+	await _frames(120)
+	await _save("04f_gore_after")
 
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)

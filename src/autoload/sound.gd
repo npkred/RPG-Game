@@ -36,6 +36,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"burrow": "res://assets/audio/sfx/enemies/burrow.wav",
 	&"egg_hatch": "res://assets/audio/sfx/enemies/egg_hatch.wav",
 	&"hop": "res://assets/audio/sfx/enemies/hop.wav",
+	&"gore_splat": "res://assets/audio/sfx/enemies/gore_splat.wav",
 	&"cast": "res://assets/audio/sfx/objects/cast.wav",
 	&"bite": "res://assets/audio/sfx/objects/bite.wav",
 	&"reel": "res://assets/audio/sfx/objects/reel.wav",

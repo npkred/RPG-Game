@@ -1,6 +1,6 @@
 extends Node
 ## Player settings that last between games: the buttons (see
-## src/core/controls.gd), full screen and screen shake. Settings (Project >
+## src/core/controls.gd), full screen, screen shake and blood. Settings (Project >
 ## Project Settings > Globals lists it) loads them when the game starts.
 ##
 ## F11 or Alt+Enter switches between a window and full screen. The choice is
@@ -21,6 +21,8 @@ var fullscreen: bool = false
 ## False: the screen never shakes (bomb blasts, a boss landing). The pause
 ## menu switches it.
 var screen_shake: bool = true
+## False: no blood or gore (src/effects/gore.gd). The pause menu switches it.
+var blood: bool = true
 
 var _cursor_image: Image = null
 var _cursor_scale: int = 0
@@ -33,6 +35,7 @@ func _ready() -> void:
 	if file.load(SAVE_PATH) == OK:
 		fullscreen = file.get_value("display", "fullscreen", false) == true
 		screen_shake = file.get_value("display", "screen_shake", true) == true
+		blood = file.get_value("display", "blood", true) == true
 	if not _has_window():
 		return
 	if fullscreen:
@@ -66,6 +69,12 @@ func set_fullscreen(on: bool) -> void:
 func set_screen_shake(on: bool) -> void:
 	screen_shake = on
 	_save_value("screen_shake", screen_shake)
+
+
+## Switches blood and gore on or off, and saves the choice.
+func set_blood(on: bool) -> void:
+	blood = on
+	_save_value("blood", blood)
 
 
 # Saves one setting of the "display" section, keeping the others.

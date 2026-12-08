@@ -752,6 +752,22 @@ def cloak_glide():
     return out
 
 
+def gore_splat():
+    # A creature bursting: a low wet thud, a squelchy splash that wobbles and
+    # falls, then a few drips.
+    n = n_of(0.25)
+    thud = tone("sine", 150, 45, 0.25) * exp_decay(n, SR, 0.07) * attack_ramp(n, SR, 0.002)
+    m = n_of(0.32)
+    t = times(m, SR)
+    squelch = filtered_noise(m, SR, RNG, 250, 2600) * exp_decay(m, SR, 0.09)
+    squelch = lowpass(squelch * (0.55 + 0.45 * np.sin(2 * np.pi * 34 * t)), SR, 1900)
+    parts = [(thud, 0.0, 0.9), (squelch, 0.0, 0.8)]
+    for start, pitch in ((0.2, 950), (0.29, 720), (0.38, 1150)):
+        drip = tone("sine", pitch, pitch * 0.45, 0.05) * exp_decay(n_of(0.05), SR, 0.012)
+        parts.append((drip, start, 0.22))
+    return mix(0.46, *parts)
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -814,6 +830,7 @@ SOUNDS = {
     "objects/reel": reel,
     "objects/line_snap": line_snap,
     "player/glide": cloak_glide,
+    "enemies/gore_splat": gore_splat,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -854,6 +871,7 @@ LEVEL = {
     "objects/reel": 0.5,
     "objects/line_snap": 0.6,
     "player/glide": 0.5,
+    "enemies/gore_splat": 0.85,
 }
 
 

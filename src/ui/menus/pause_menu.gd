@@ -1,8 +1,8 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The pause menu: RESUME, MAP, QUESTS, CREATURES, the MUSIC and SOUNDS volumes,
-## FULL SCREEN, SCREEN SHAKE, CONTROLS and SAVE AND QUIT. The Game opens it when
-## the pause button is pressed.
+## FULL SCREEN, SCREEN SHAKE, BLOOD, CONTROLS and SAVE AND QUIT. The Game opens
+## it when the pause button is pressed.
 ##
 ## Up/down or the mouse choose, Enter or a click picks, left/right change a
 ## volume, the pause button or Esc goes back to the game. Laid out on a
@@ -38,6 +38,7 @@ func _ready() -> void:
 	_choices.add_item(&"sounds", "SOUNDS", "-")
 	_choices.add_item(&"fullscreen", "FULL SCREEN", "-")
 	_choices.add_item(&"shake", "SCREEN SHAKE", "-")
+	_choices.add_item(&"blood", "BLOOD", "-")
 	_choices.add_item(&"controls", "CONTROLS")
 	_choices.add_item(&"quit", "SAVE AND QUIT")
 	_choices.chosen.connect(_on_chosen)
@@ -127,6 +128,9 @@ func _on_chosen(id: StringName) -> void:
 		&"shake":
 			Settings.set_screen_shake(not Settings.screen_shake)
 			_refresh_values()
+		&"blood":
+			Settings.set_blood(not Settings.blood)
+			_refresh_values()
 		&"map":
 			open_map()
 		&"quests":
@@ -150,6 +154,8 @@ func _on_adjusted(id: StringName, step: int) -> void:
 			Settings.set_fullscreen(not Settings.fullscreen)
 		&"shake":
 			Settings.set_screen_shake(not Settings.screen_shake)
+		&"blood":
+			Settings.set_blood(not Settings.blood)
 	if id != &"sounds":
 		Sound.play(&"menu_move", 0.0)
 	_refresh_values()
@@ -168,6 +174,7 @@ func _refresh_values() -> void:
 	_choices.set_value(&"sounds", _percent(Sound.sound_volume))
 	_choices.set_value(&"fullscreen", "ON" if Settings.fullscreen else "OFF")
 	_choices.set_value(&"shake", "ON" if Settings.screen_shake else "OFF")
+	_choices.set_value(&"blood", "ON" if Settings.blood else "OFF")
 
 
 func _percent(volume: float) -> String:

@@ -443,6 +443,7 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	_knockback_timer = knockback_time
 	_walk_velocity = Vector2.ZERO
 	_lunge = Vector2.ZERO
+	Gore.spurt(self, global_position + BODY_CENTRE, global_position, away, Gore.RED, 8)
 	shake_camera(4.0, 0.25)
 	Sound.play(&"player_hurt")
 	hurt.emit()
@@ -458,6 +459,8 @@ func die() -> void:
 	_sprite.visible = true
 	_sprite.flip_h = facing.x < 0.0
 	_sprite.play(&"fall_side")
+	Gore.spurt(self, global_position + BODY_CENTRE, global_position, Vector2.ZERO, Gore.RED, 24)
+	Gore.pool(self, global_position, Gore.RED, 18.0)
 	# Falls over backwards (around the feet) and fades away.
 	var backwards := -1.0 if facing.x >= 0.0 else 1.0
 	var tween := create_tween()

@@ -418,6 +418,7 @@ func test_sword_and_mouse_aiming() -> void:
 	await _check_alien_drone()
 	await _check_alien_hopper(Vector2(-120, 0))
 	await _check_pot()
+	await _check_gore()
 
 
 func test_exits_and_doors_lead_to_other_rooms() -> void:
@@ -790,6 +791,11 @@ func test_pause_stops_the_world() -> void:
 	var switched := Settings.screen_shake != shaking and choices.item_text(&"shake").contains(shown)
 	_check(switched, "right switches screen shake")
 	Settings.set_screen_shake(shaking)
+	# Then BLOOD: right switches it off.
+	_press_key(KEY_DOWN)
+	_press_key(KEY_RIGHT)
+	_check(not Settings.blood and choices.item_text(&"blood").contains("OFF"), "BLOOD: OFF")
+	Settings.set_blood(true)
 	_restore_file(Sound.SAVE_PATH, had_settings, settings)
 	# Down to CONTROLS and Enter opens the Controls menu; Esc closes it.
 	_press_key(KEY_DOWN)

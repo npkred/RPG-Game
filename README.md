@@ -58,7 +58,19 @@ way the hero faces, and arrows fly the way he walks, diagonals too: hold up
 and right together and the arrow flies up and to the right. Let go of the two
 keys and the hero keeps aiming that way, even if one key comes up a moment
 before the other. In side-view rooms arrows fly left or right, or
-diagonally up (or down) while up (or down) is held. The sword (and the spin attack) also cuts tall grass and bushes;
+diagonally up (or down) while up (or down) is held.
+
+**Blood and gore:** every hit makes blood spurt out of a creature, the way
+the blow pushes it, and the hero bleeds when hurt. A beaten creature bursts
+in a mist and a spray of blood with a wet splat, is torn into pieces of
+itself and bits of flesh, and leaves a pool of blood that spreads out. The
+blood that lands stays on the floor (and runs down the walls in side-view
+rooms) until you leave the room. The kingdom's creatures bleed red, the
+aliens green, the ghostly ones glowing ectoplasm; the alien gun turret is a
+machine and only goes up in a puff. Switch BLOOD off in the pause menu for
+none of it.
+
+The sword (and the spin attack) also cuts tall grass and bushes;
 now and then a heart or a coin is hiding in them. Pots (and the glowing
 alien canisters on the mothership) break at any hit, from the sword, an arrow
 or a bomb, and often hold a heart or a coin; they are back when you return.
@@ -69,8 +81,8 @@ it.
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
 NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, MAP, QUESTS,
 CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE (switch it
-off if the shaking of bomb blasts and boss landings bothers you), CONTROLS and
-SAVE AND QUIT. The map shows every
+off if the shaking of bomb blasts and boss landings bothers you), BLOOD
+(switch it off for no blood or gore), CONTROLS and SAVE AND QUIT. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
 yet, a blinking frame round the place you are in, and the time played. A
 gold diamond marks the place where the main quest goes on, and a small dot
@@ -102,8 +114,8 @@ Choose a box with the arrow keys or the mouse, press Enter (or click), then
 press the new key or mouse button. Each action can have three. Delete clears a
 box, R puts every button back as it was at the start, Esc goes back. Your
 choices are saved on your computer (in Godot's `user://` folder, file
-`controls.cfg`) and kept for the next game, and so are full screen and
-screen shake (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
+`controls.cfg`) and kept for the next game, and so are full screen,
+screen shake and blood (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
 Signs and item messages always name your own buttons: in a sign's message,
 write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
 in the buttons.
@@ -344,6 +356,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
 | Aiming the bow in eight directions (how long a diagonal is kept after its keys are let go) | `src/entities/player/hero_bow.gd`. The diagonal arrow picture: `assets/sprites/weapons/arrow_diagonal.png` |
 | Walking smoothly (sliding round wall corners, even diagonal steps) | `src/entities/player/hero_walk.gd` |
+| Blood and gore (how much blood, how many pieces, how far it flies, the hero's blood) | `src/effects/gore.gd`; the flying drops and pieces: `src/effects/blood_spray.gd`; the stains left in a room (how many at most): `src/effects/blood_stains.gd`. Each enemy's blood: select the enemy's top node in its scene, **Blood Color** in the Inspector (Alpha 0: no blood) |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |

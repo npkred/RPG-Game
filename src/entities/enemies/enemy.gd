@@ -1,7 +1,8 @@
 class_name Enemy
 extends CharacterBody2D
 ## Shared code for every enemy: health, getting hit, knockback, flashing,
-## dropping hearts or coins and dying.
+## bleeding, dropping hearts or coins and dying (in a burst of blood and
+## gore, see src/effects/gore.gd).
 ##
 ## Each enemy type extends this script and only writes how it moves, in
 ## _move(). An enemy scene needs a Sprite2D called "Sprite" and a collision
@@ -28,6 +29,9 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 @export var coin_value: int = 1
 ## On: ignores gravity in side-view rooms (bats, ghosts).
 @export var flying: bool = false
+## The colour of its blood (red for the kingdom's creatures, green for the
+## aliens). Alpha 0: it does not bleed (a machine), and it vanishes in a puff.
+@export var blood_color: Color = Gore.RED
 ## Bosses only: the name over the health bar at the top of the screen. An
 ## enemy with a Boss Name gets that bar; leave it empty for normal enemies.
 @export var boss_name: String = ""
@@ -91,6 +95,9 @@ func take_hit(damage: int, from_position: Vector2, kind: StringName) -> void:
 	if side_view and not flying:
 		velocity.y = -knockback_speed * 0.4
 	_knockback_timer = 0.12
+	Gore.spurt(
+		self, body_centre(), global_position, away, blood_color, 16 if kind == &"sword" else 12
+	)
 	_on_hit(kind)
 	if health <= 0:
 		die()
@@ -118,18 +125,47 @@ func die() -> void:
 	died.emit(self)
 	_on_death()
 	var parent := get_parent()
-	var poof := POOF_SCENE.instantiate() as Node2D
-	poof.position = position + Vector2(0, -24)
-	# Deferred: die() can run in the middle of a physics step, when new
-	# collision areas (the heart) must not be added yet.
-	parent.add_child.call_deferred(poof)
+	if Gore.shows(blood_color):
+		_burst()
+	else:
+		var poof := POOF_SCENE.instantiate() as Node2D
+		poof.position = position + Vector2(0, -24)
+		# Deferred: die() can run in the middle of a physics step, when new
+		# collision areas (the heart) must not be added yet.
+		parent.add_child.call_deferred(poof)
 	Loot.drop(parent, position + Vector2(0, -4), heart_drop_chance, coin_drop_chance, coin_value)
 	queue_free()
+
+
+## The middle of its picture, in the room: where blood spurts from.
+func body_centre() -> Vector2:
+	return _sprite.to_global(_sprite.get_rect().get_center())
+
+
+## How big it looks, in pixels (the longer side of its picture).
+func body_size() -> float:
+	var size := _sprite.get_rect().size * _sprite.global_scale.abs()
+	return maxf(size.x, size.y)
 
 
 ## The hero, or null when there is none.
 func find_player() -> Player:
 	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+# Bursts in blood and gore, torn into pieces of its picture.
+func _burst() -> void:
+	var frame := Rect2()
+	if _sprite.texture != null:
+		var whole := Rect2(Vector2.ZERO, _sprite.texture.get_size())
+		if _sprite.region_enabled:
+			whole = _sprite.region_rect
+		var size := whole.size / Vector2(_sprite.hframes, _sprite.vframes)
+		var row := floorf(float(_sprite.frame) / float(_sprite.hframes))
+		var cell := Vector2(_sprite.frame - row * _sprite.hframes, row)
+		frame = Rect2(whole.position + cell * size, size)
+	var spot := body_centre()
+	Gore.burst(self, spot, global_position, blood_color, body_size(), _sprite.texture, frame)
 
 
 ## Override in an enemy script: runs once when the enemy appears.

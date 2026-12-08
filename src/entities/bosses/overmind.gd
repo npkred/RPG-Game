@@ -210,6 +210,8 @@ func _explode_once(index: int) -> void:
 	var angle := index * 2.4
 	explosion.position = position + DOME_CENTRE + Vector2.from_angle(angle) * (10.0 + index * 5.0)
 	get_parent().add_child(explosion)
+	var spot := explosion.global_position
+	Gore.burst(self, spot, spot + Vector2(0, 30), blood_color, 48.0)
 	Sound.play(&"bomb_explode", 0.1, -4.0)
 	var hero := find_player()
 	if hero != null:
@@ -218,6 +220,8 @@ func _explode_once(index: int) -> void:
 
 func _finish_dying() -> void:
 	GameState.defeat_boss(boss_id)
+	if Gore.shows(blood_color):
+		_burst()
 	var poof := POOF_SCENE.instantiate() as Poof
 	poof.end_scale = 8.0
 	poof.position = position + DOME_CENTRE

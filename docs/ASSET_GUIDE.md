@@ -443,6 +443,13 @@ size of a picture, open its scene (for example
 Offset again. If the new picture is much bigger or smaller, also resize the
 CollisionShape2D nodes so they match.
 
+**Blood and gore.** When a creature is beaten, the game tears the picture it
+shows into squares (the well filled-in ones) and throws them about with its
+blood (`src/effects/gore.gd`), so there is nothing extra to draw: a redrawn
+monster is torn up the same way. The drops, bits of flesh and pools are drawn
+by code. The colour of a creature's blood is its **Blood Color** in the
+Inspector.
+
 **The hero's animations.** Each `hero_*.png` is a strip of frames side by
 side, every frame 120 x 96 pixels, facing right (the game mirrors them to face
 left). In every frame the hero's boots stand at pixel (60, 94), so the hero

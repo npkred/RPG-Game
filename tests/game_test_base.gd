@@ -154,6 +154,73 @@ func _check_diagonals() -> void:
 	_check(arrow != null and arrow.direction.is_equal_approx(forward), "side view: up aims up")
 
 
+# Blood and gore (a running game in a top-down room): a hit makes drops fly
+# that land as stains, a beaten alien bursts into bits of flesh and leaves a
+# spreading pool of green blood; with BLOOD off a hit leaves nothing; a
+# machine does not bleed.
+func _check_gore() -> void:
+	# Earlier checks may have left stains in this room: count from none.
+	var old_stains := game.room.get_node_or_null(BloodStains.NODE_NAME)
+	if old_stains != null:
+		old_stains.free()
+	var walker_scene := load("res://src/entities/enemies/alien_walker.tscn") as PackedScene
+	var walker := walker_scene.instantiate() as Enemy
+	walker.max_health = 3
+	walker.heart_drop_chance = 0.0
+	walker.coin_drop_chance = 0.0
+	walker.position = game.player.position + Vector2(90, 0)
+	game.room.add_actor(walker)
+	await _frames(2)
+	var earlier := _sprays()
+	walker.take_hit(1, game.player.global_position, &"sword")
+	var spurt := _new_sprays(earlier)
+	var flying := spurt.size() == 1 and (spurt[0] as BloodSpray).drops_flying() > 0
+	_check(flying, "a hit spurts blood")
+	var stains := func() -> int:
+		var layer := game.room.get_node_or_null(BloodStains.NODE_NAME) as BloodStains
+		return 0 if layer == null else layer.count()
+	_check(await _wait_until(func() -> bool: return stains.call() > 0, 120), "blood stains land")
+	var before: int = stains.call()
+	var spot := walker.position
+	earlier = _sprays()
+	walker.take_hit(5, game.player.global_position, &"arrow")
+	await _frames(2)
+	var burst := _new_sprays(earlier)
+	var bits := 0
+	for node: Node in burst:
+		bits += (node as BloodSpray).drops_flying()
+	_check(bits > 20, "a beaten alien bursts in blood and bits (%d)" % bits)
+	await _frames(150)
+	_check(stains.call() > before + 10, "the burst leaves a pool and stains")
+	var landed := true
+	for i: int in burst.size():
+		landed = landed and not is_instance_valid(burst[i])
+	_check(landed, "all has landed")
+	Settings.blood = false
+	var other := walker_scene.instantiate() as Enemy
+	other.position = spot
+	game.room.add_actor(other)
+	await _frames(2)
+	earlier = _sprays()
+	other.take_hit(1, game.player.global_position, &"sword")
+	_check(_new_sprays(earlier).is_empty(), "with BLOOD off a hit leaves no blood")
+	Settings.blood = true
+	other.queue_free()
+	_check(not Gore.shows(Color(0, 0, 0, 0)), "a machine does not bleed")
+
+
+# The blood sprays flying in the room now.
+func _sprays() -> Array[Node]:
+	return game.room.find_children("*", "BloodSpray", false, false)
+
+
+# The blood sprays in the room that are not in earlier.
+func _new_sprays(earlier: Array[Node]) -> Array[Node]:
+	var found: Array[Node] = []
+	found.assign(_sprays().filter(func(node: Node) -> bool: return not earlier.has(node)))
+	return found
+
+
 # Shoots (pressing the action, or calling shoot_arrow() when it is empty) and
 # returns the hero's new arrow, or null.
 func _arrow_from(action: StringName) -> Arrow:
