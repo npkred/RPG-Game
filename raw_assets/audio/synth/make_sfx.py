@@ -843,6 +843,46 @@ def flap():
     return out
 
 
+def crickets():
+    # Four seconds of crickets on a warm night: three crickets, each at its
+    # own pitch and pace, trilling in short bursts of quick pulses. Like the
+    # rain it fades in and out, so the game overlaps two into one long night.
+    n = n_of(4.0)
+    out = np.zeros(n)
+    for pitch, pulses, pulse_gap, burst_gap, level in [
+        (4300, 3, 0.022, 0.62, 1.0),
+        (4750, 4, 0.019, 0.83, 0.7),
+        (3900, 2, 0.026, 0.51, 0.55),
+    ]:
+        start = RNG.uniform(0.0, burst_gap)
+        while start < 3.9:
+            for i in range(pulses):
+                length = 0.012
+                m = n_of(length)
+                shape = np.sin(np.pi * np.linspace(0.0, 1.0, m)) ** 2
+                pulse = wave("sine", np.full(m, float(pitch)), SR) * shape * level
+                place(out, pulse, n_of(start + i * pulse_gap))
+            start += burst_gap * RNG.uniform(0.85, 1.15)
+    edge = n_of(0.9)
+    out[:edge] *= np.linspace(0.0, 1.0, edge)
+    out[-edge:] *= np.linspace(1.0, 0.0, edge)
+    return out
+
+
+def owl():
+    # A tawny owl far off: a short hoo, a pause, then a long wavering hoooo.
+    out = np.zeros(n_of(1.6))
+    for start, f0, f1, length in [(0.0, 410, 380, 0.22), (0.5, 420, 360, 0.9)]:
+        m = n_of(length)
+        t = times(m, SR)
+        shape = np.sin(np.pi * np.linspace(0.0, 1.0, m)) ** 0.8
+        wobble = 1.0 + 0.012 * np.sin(2 * np.pi * 7.0 * t)
+        hoot = wave("sine", glide(f0, f1, m, SR, curve="lin") * wobble, SR)
+        breath = lowpass(noise(length), SR, 900) * 0.15
+        place(out, (hoot + breath) * shape, n_of(start))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -911,6 +951,8 @@ SOUNDS = {
     "environment/rain": rain,
     "environment/chirp": chirp,
     "environment/flap": flap,
+    "environment/crickets": crickets,
+    "environment/owl": owl,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -957,6 +999,8 @@ LEVEL = {
     "environment/rain": 0.4,
     "environment/chirp": 0.35,
     "environment/flap": 0.4,
+    "environment/crickets": 0.3,
+    "environment/owl": 0.45,
 }
 
 

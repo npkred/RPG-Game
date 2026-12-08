@@ -42,6 +42,7 @@ func test_day_and_night() -> void:
 		DayNight.is_night() and is_equal_approx(night.strength, Night.DEEPEST),
 		"and it is dark at night"
 	)
+	_check(night.crickets_heard(), "crickets chirp at night")
 	var flies := night.fireflies()
 	_check(
 		flies != null and flies.visible and flies.speck_count() > 0, "fireflies come out at night"
@@ -79,6 +80,7 @@ func test_day_and_night() -> void:
 	DayNight.wait_until_hour(9.0)
 	await _frames(10)
 	_check(night.strength == 0.0, "and the morning is light again")
+	_check(not night.crickets_heard(), "and the crickets are quiet")
 	game.load_room(CAVE, &"Top")
 	await _frames(10)
 	_check(game.room.get_node_or_null(^"Night") == null, "caves have no night")
