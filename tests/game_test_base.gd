@@ -291,12 +291,13 @@ func _check_alien_guard() -> void:
 	await _frames(1)
 
 
-# The opening story: NEW GAME on the title opens it; every page has a picture
-# and text that fits under it; Enter shows a whole page, then turns it;
-# Escape skips to the end, and then the story says finished. Needs the title
-# screen, without a saved game.
+# The opening story: NEW GAME in an empty slot on the title opens it; every
+# page has a picture and text that fits under it; Enter shows a whole page,
+# then turns it; Escape skips to the end, and then the story says finished.
+# Needs the title screen, without a saved game.
 func _check_story_intro(title: Node) -> void:
 	title.call(&"choose", &"new_game")
+	title.call(&"choose", &"slot_1")
 	var intro := title.call(&"get_intro") as StoryIntro
 	_check(intro != null, "NEW GAME opens the opening story")
 	if intro == null:

@@ -29,8 +29,8 @@ const T := 32
 ## Overworld tiles that the sword cuts (atlas cells in overworld_top.tres).
 const TALL_GRASS_TILE := Vector2i(1, 4)
 const BUSH_TILE := Vector2i(2, 4)
-## The tests save into this file, never into the player's own save.
-const TEST_SAVE_PATH := "user://test_save_game.cfg"
+## The tests save into these files, never into the player's own saves.
+const TEST_SAVE_BASE := "user://test_save_game"
 
 var _passed: int = 0
 var _failed: int = 0
@@ -46,7 +46,8 @@ func _run_all() -> void:
 	# The starting buttons, even if the player changed theirs (their saved
 	# choices in user://controls.cfg stay as they are).
 	InputMap.load_from_project_settings()
-	GameState.save_path = TEST_SAVE_PATH
+	SaveSlots.base = TEST_SAVE_BASE
+	SaveSlots.use(1)
 	GameState.delete_save()
 	var tests: Array[Callable] = [
 		test_rooms_are_wired_correctly,
@@ -81,7 +82,8 @@ func _run_all() -> void:
 	for test: Callable in tests:
 		await _run(test)
 	GameState.delete_save()
-	GameState.save_path = GameState.DEFAULT_SAVE_PATH
+	SaveSlots.base = SaveSlots.DEFAULT_BASE
+	SaveSlots.use(1)
 	print("GAME TESTS: %d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(0 if _failed == 0 else 1)
 
@@ -141,19 +143,7 @@ func test_menus_and_screens_load() -> void:
 	await _check_controls_menu(title.call(&"open_controls_menu") as ControlsMenu)
 	await _check_story_intro(title)
 	title.queue_free()
-	# With a saved adventure, CONTINUE comes first and NEW GAME asks twice.
-	GameState.save_game()
-	title = (load(TITLE_SCENE) as PackedScene).instantiate()
-	add_child(title)
-	await _frames(2)
-	choices = title.call(&"get_choices") as MenuList
-	_check(choices.ids().front() == &"continue", "the title offers CONTINUE after a save")
-	_check(choices.selected_id() == &"continue", "CONTINUE is chosen at first")
-	title.call(&"choose", &"new_game")
-	var status := (title.get_node(^"Status") as PixelText).text
-	_check(status.contains("AGAIN"), "NEW GAME over a save asks to be picked again")
-	title.queue_free()
-	GameState.delete_save()
+	await _check_title_slots(TITLE_SCENE)
 	var victory := (load(VICTORY_SCENE) as PackedScene).instantiate()
 	add_child(victory)
 	await _frames(2)

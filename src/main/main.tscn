@@ -64,6 +64,15 @@ text = "THE KINGDOM IS OVERRUN BY ALIENS"
 centered = true
 color = Color(0.65, 0.99, 0.86, 1)
 
+[node name="SlotPanel" type="ColorRect" parent="."]
+visible = false
+offset_left = 104.0
+offset_top = 124.0
+offset_right = 536.0
+offset_bottom = 262.0
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.1, 0.82)
+
 [node name="Menu" type="Node2D" parent="."]
 position = Vector2(320, 134)
 scale = Vector2(2, 2)
@@ -71,7 +80,7 @@ script = ExtResource("9_list")
 bar_width = 90.0
 
 [node name="Status" type="Node2D" parent="."]
-position = Vector2(320, 266)
+position = Vector2(320, 250)
 scale = Vector2(2, 2)
 script = ExtResource("2_text")
 centered = true

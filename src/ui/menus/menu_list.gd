@@ -48,6 +48,19 @@ func add_item(id: StringName, label: String, value: String = "") -> void:
 	_refresh()
 
 
+## Removes every line (the title screen swaps its lines this way).
+func clear() -> void:
+	for text: PixelText in _texts:
+		text.free()
+	_ids.clear()
+	_labels.clear()
+	_values.clear()
+	_texts.clear()
+	selected = 0
+	_pressed_line = -1
+	queue_redraw()
+
+
 ## Changes the label of a line (the CHARACTER page shows ranks in them).
 func set_label(id: StringName, label: String) -> void:
 	var line := _ids.find(id)

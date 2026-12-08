@@ -1,5 +1,5 @@
 extends Node
-## Takes pictures of the title screen, the Controls menu, every room, the
+## Takes pictures of the title screen, the save slots, the Controls menu, every room, the
 ## pause menu, the map, the QUESTS page, a conversation, a bomb, the portal, the final boss and
 ## the victory screen, to look at the game without opening it. GitHub runs it
 ## after every push and offers the pictures as a download called
@@ -48,6 +48,32 @@ func _ready() -> void:
 	_take_all.call_deferred()
 
 
+# The title's save slots after NEW GAME, with two saved adventures (in
+# files of their own, deleted after).
+func _show_save_slots() -> void:
+	SaveSlots.base = "user://screenshot_save_game"
+	var saves: Array[Array] = [[1, FIELDS, 4, 1520, false], [2, VILLAGE, 12, 9045, true]]
+	for save: Array in saves:
+		var file := ConfigFile.new()
+		file.set_value("game", "room", save[1])
+		file.set_value("level", "level", save[2])
+		file.set_value("stats", "play_time", save[3])
+		var done := PackedStringArray([String(ShipEscape.ESCAPED_FLAG)] if save[4] else [])
+		file.set_value("world", "done", done)
+		file.save(SaveSlots.path_of(save[0] as int))
+	var title := TITLE_SCENE.instantiate()
+	add_child(title)
+	await _frames(5)
+	title.call(&"choose", &"new_game")
+	await _frames(5)
+	await _save("01b_save_slots")
+	title.queue_free()
+	for slot: int in range(1, SaveSlots.COUNT + 1):
+		if SaveSlots.is_used(slot):
+			DirAccess.remove_absolute(SaveSlots.path_of(slot))
+	SaveSlots.base = SaveSlots.DEFAULT_BASE
+
+
 func _take_all() -> void:
 	var title := TITLE_SCENE.instantiate()
 	add_child(title)
@@ -57,6 +83,7 @@ func _take_all() -> void:
 	await _frames(5)
 	await _save("02_controls_menu")
 	title.queue_free()
+	await _show_save_slots()
 	var story := STORY_SCENE.instantiate() as StoryIntro
 	add_child(story)
 	# Long enough for the picture to fade in.

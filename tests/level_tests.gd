@@ -246,6 +246,57 @@ func _continue_game() -> void:
 	await _frames(2)
 
 
+# The save slots of the title screen: CONTINUE lists the slots that hold an
+# adventure; NEW GAME lists all three, chooses an empty one and asks twice
+# before it starts over in a used one; BACK and Esc go back. Picking a slot
+# plays in it. Saves into slots 1 and 2, and deletes every slot after.
+func _check_title_slots(title_path: String) -> void:
+	SaveSlots.use(1)
+	GameState.save_game()
+	var file := ConfigFile.new()
+	file.set_value("game", "room", VILLAGE)
+	file.set_value("level", "level", 7)
+	file.set_value("stats", "play_time", 135)
+	file.set_value("world", "done", PackedStringArray([String(ShipEscape.ESCAPED_FLAG)]))
+	file.save(SaveSlots.path_of(2))
+	var described := SaveSlots.describe(2)
+	var expected := "SLOT 2: LEVEL 7, 2:15, VILLAGE" + SaveSlots.WON_MARK
+	_check(described == expected, 'a slot reads "%s"' % described)
+	_check(SaveSlots.describe(3) == "SLOT 3: EMPTY", "an empty slot says so")
+	var title := (load(title_path) as PackedScene).instantiate()
+	add_child(title)
+	await _frames(2)
+	var choices := title.call(&"get_choices") as MenuList
+	_check(choices.ids().front() == &"continue", "the title offers CONTINUE after a save")
+	_check(choices.selected_id() == &"continue", "CONTINUE is chosen at first")
+	title.call(&"choose", &"continue")
+	var lines := choices.ids()
+	_check(lines == [&"slot_1", &"slot_2", &"back"], "CONTINUE lists the used slots %s" % [lines])
+	_check(choices.item_text(&"slot_2") == described, "a slot line describes its adventure")
+	_press_key(KEY_ESCAPE)
+	_check(choices.selected_id() == &"continue", "Esc goes back from the slots")
+	title.call(&"choose", &"new_game")
+	lines = choices.ids()
+	_check(lines.size() == SaveSlots.COUNT + 1, "NEW GAME lists every slot %s" % [lines])
+	_check(choices.selected_id() == &"slot_3", "NEW GAME chooses the empty slot")
+	title.call(&"choose", &"slot_2")
+	var status := (title.get_node(^"Status") as PixelText).text
+	var asked := status.contains("AGAIN") and title.call(&"get_intro") == null
+	_check(asked, "a used slot asks to be picked again for a new game")
+	title.call(&"choose", &"back")
+	_check(choices.selected_id() == &"new_game", "BACK goes back to NEW GAME")
+	# Picking slot 2 to continue plays in it (the game itself is not started).
+	title.call(&"choose", &"continue")
+	title.set(&"_starting", true)
+	title.call(&"choose", &"slot_2")
+	_check(GameState.save_path == SaveSlots.path_of(2), "continuing slot 2 saves into slot 2")
+	title.queue_free()
+	for slot: int in range(SaveSlots.COUNT, 0, -1):
+		SaveSlots.use(slot)
+		GameState.delete_save()
+	_check(not SaveSlots.any_used(), "every test slot is deleted")
+
+
 # Talking to a villager shows their portrait beside the words: the mouth moves
 # while the letters appear, then the eyes blink now and then.
 func test_villagers_show_portraits() -> void:

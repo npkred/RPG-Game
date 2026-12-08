@@ -1201,7 +1201,7 @@ tip fits.
 
 ## 21. The opening story
 
-After NEW GAME the game tells a short story before the first room
+After NEW GAME and a save slot the game tells a short story before the first room
 (`src/ui/menus/story_intro.tscn`). Its pages are in
 `data/dialogue/story_intro.json`, a list of `pages` shown in order. Each page
 has:

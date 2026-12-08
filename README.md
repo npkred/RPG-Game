@@ -23,7 +23,8 @@ to build next to get there, is in [docs/STORY.md](docs/STORY.md).
 2. Start Godot. In the Project Manager click **Import**, choose the file
    `project.godot` in this folder, and confirm with **Import**.
 3. Press F5 (Cmd+B on a Mac) to run the game. The title screen appears;
-   press Enter on NEW GAME to start. A short story is told first, in four
+   press Enter on NEW GAME, then on an empty save slot, to start. A short
+   story is told first, in four
    pictures: Enter (or the sword button) shows a page's text at once, then
    turns the page, and Escape skips the rest.
 
@@ -111,7 +112,8 @@ jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
-NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, CHARACTER, MAP, QUESTS,
+NEW GAME, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
+(see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, MAP, QUESTS,
 CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE (switch it
 off if the shaking of bomb blasts and boss landings bothers you), BLOOD
 (switch it off for no blood or gore), CONTROLS and SAVE AND QUIT. The map shows every
@@ -138,9 +140,16 @@ volume.
 
 **Saving:** the game saves by itself each time you enter a room and whenever
 you find something, so CONTINUE puts you back at the last room entrance with
-everything you had, including the time played and the foes defeated. The save is the file `save_game.cfg` in Godot's `user://`
-folder; delete it to forget the adventure. NEW GAME over a saved game asks to
-be picked twice. Each time the hero arrives in a room (and after CONTINUE)
+everything you had, including the time played and the foes defeated.
+There are three **save slots**, so up to three adventures can be kept side by
+side. Each slot line shows the hero's level, the time played and the place,
+and a star once that adventure has been won. CONTINUE lists the slots that
+hold an adventure, with the one played last chosen; NEW GAME lists all three,
+with the first empty one chosen. A slot that already holds an adventure must
+be picked twice for a new game, because that adventure then starts over.
+The slots are the files `save_game.cfg`, `save_game_2.cfg` and
+`save_game_3.cfg` in Godot's `user://` folder (a save from before there were
+slots shows up as slot 1); delete a file to forget that adventure. Each time the hero arrives in a room (and after CONTINUE)
 they blink for a second and cannot be hurt, so a foe near the way in cannot
 strike before you can move. A save from an older version of the game still
 loads: anything it lacks starts from zero, and if the room's entrance was
@@ -456,6 +465,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
 | Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
 | Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
+| Save slots (how many, their file names, what a slot line on the title says) | `src/core/save_slots.gd`; the slot screens of the title: `src/main/main.gd` |
 | Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn` (what each stat row says, its colour and icon: the constants at the top of `character_menu.gd`; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. A villager with a lot to say over the story (Elder Wren, Mira, Pip, Orla the seer) uses a **Dialogue File** instead: `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and `orla_seer.json`, each a list of stages from the start of the story to its end (after the escape too). The five knights in the village after the end are villagers with **Shown If** `ship_escaped`. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
