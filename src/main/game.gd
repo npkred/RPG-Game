@@ -190,7 +190,7 @@ func _on_progress() -> void:
 		_save()
 
 
-func _on_dialogue_requested(speaker: String, lines: PackedStringArray) -> void:
+func _on_dialogue_requested(speaker: String, lines: PackedStringArray, portrait: Texture2D) -> void:
 	if _dialogue != null or lines.is_empty() or is_busy() or get_tree().paused:
 		return
 	_hud.hide_message()
@@ -201,7 +201,7 @@ func _on_dialogue_requested(speaker: String, lines: PackedStringArray) -> void:
 	var hero_y := 0.0
 	if player != null:
 		hero_y = player.get_global_transform_with_canvas().origin.y
-	_dialogue.open(speaker, lines, hero_y > DIALOGUE_TOP_FROM_Y)
+	_dialogue.open(speaker, lines, hero_y > DIALOGUE_TOP_FROM_Y, portrait)
 
 
 func _on_dialogue_finished() -> void:

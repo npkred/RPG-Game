@@ -8,6 +8,10 @@ extends CanvasLayer
 ## The Game opens one when GameState.start_dialogue() is called, and pauses
 ## the world while it is open. Laid out on a 320 x 180 grid and drawn twice
 ## as big, like the HUD.
+##
+## With a portrait, the speaker's bust stands in a frame on the box's left
+## edge (above the box, or below it when the box is at the top). The mouth
+## moves while the words appear, and the eyes blink now and then.
 
 ## The last line was read and the box closed.
 signal finished
@@ -21,22 +25,43 @@ const MAX_LINES := 4
 const TOP_OFFSET := -108.0
 ## Seconds after opening before a button press counts.
 const START_DELAY := 0.15
+## The portrait's frames: mouth shut, talking, blinking.
+const FRAME_SHUT := 0
+const FRAME_TALK := 1
+const FRAME_BLINK := 2
+## Letters per open or shut mouth while talking.
+const LETTERS_PER_MOUTH := 3
+## Seconds between blinks, and how long one lasts.
+const BLINK_EVERY := 3.2
+const BLINK_TIME := 0.14
+## Where the portrait's frame sits under the box at the top of the screen,
+## and how far right the speaker's name moves beside it.
+const PORTRAIT_BELOW_Y := 66.0
+const NAME_SHIFT := 50.0
 
 var _pages: PackedStringArray = PackedStringArray()
 var _page: int = 0
 var _shown: float = 0.0
 var _age: float = 0.0
 var _last_blip: int = 0
+var _name_x: float = 0.0
+var _name_back_x: float = 0.0
 
 @onready var _box: Node2D = $Box
 @onready var _name_back: ColorRect = $Box/NameBack
 @onready var _name: PixelText = $Box/Name
 @onready var _text: PixelText = $Box/Text
 @onready var _more: PixelText = $Box/More
+@onready var _portrait_frame: Node2D = $PortraitFrame
+@onready var _portrait: Sprite2D = $PortraitFrame/Portrait
+@onready var _portrait_top: float = _portrait_frame.position.y
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_name_x = _name.position.x
+	_name_back_x = _name_back.position.x
+	_portrait_frame.visible = false
 
 
 func _process(delta: float) -> void:
@@ -52,6 +77,7 @@ func _process(delta: float) -> void:
 			_last_blip = count
 			Sound.play(&"text_blip", 0.08)
 	_more.visible = is_line_complete() and fmod(_age, 0.6) < 0.4
+	_animate_portrait()
 
 
 func _input(event: InputEvent) -> void:
@@ -71,14 +97,24 @@ func _input(event: InputEvent) -> void:
 
 
 ## Shows a conversation. at_top: put the box at the top of the screen (so it
-## does not hide a hero standing low on the screen).
-func open(speaker: String, lines: PackedStringArray, at_top: bool = false) -> void:
+## does not hide a hero standing low on the screen). portrait: the speaker's
+## portrait (three frames side by side), or null.
+func open(
+	speaker: String, lines: PackedStringArray, at_top: bool = false, portrait: Texture2D = null
+) -> void:
 	_pages = _paginate(lines)
 	_page = 0
 	_box.position.y = TOP_OFFSET if at_top else 0.0
 	_name.text = speaker
 	_name_back.visible = speaker != ""
 	_name_back.size.x = _name.get_text_size().x + 8.0
+	_portrait_frame.visible = portrait != null
+	_portrait.texture = portrait
+	_portrait_frame.position.y = PORTRAIT_BELOW_Y if at_top else _portrait_top
+	# Beside the portrait when it stands above the box.
+	var shift := NAME_SHIFT if portrait != null and not at_top else 0.0
+	_name.position.x = _name_x + shift
+	_name_back.position.x = _name_back_x + shift
 	_start_page()
 
 
@@ -106,6 +142,12 @@ func is_line_complete() -> bool:
 	return _pages.is_empty() or int(_shown) >= _pages[_page].length()
 
 
+## The portrait's frame shown now (FRAME_SHUT, FRAME_TALK or FRAME_BLINK),
+## or -1 without a portrait (for the tests).
+func portrait_frame() -> int:
+	return _portrait.frame if _portrait_frame.visible else -1
+
+
 ## The text of the box shown now, all of it (for the tests).
 func current_text() -> String:
 	return _pages[_page] if not _pages.is_empty() else ""
@@ -116,6 +158,20 @@ func _start_page() -> void:
 	_last_blip = 0
 	_text.text = ""
 	_more.visible = false
+
+
+# The mouth opens and shuts while the letters appear; otherwise it is shut
+# and the eyes blink now and then.
+func _animate_portrait() -> void:
+	if not _portrait_frame.visible:
+		return
+	if not is_line_complete():
+		var talking := floori(_shown / LETTERS_PER_MOUTH) % 2 == 1
+		_portrait.frame = FRAME_TALK if talking else FRAME_SHUT
+	elif fmod(_age, BLINK_EVERY) > BLINK_EVERY - BLINK_TIME:
+		_portrait.frame = FRAME_BLINK
+	else:
+		_portrait.frame = FRAME_SHUT
 
 
 # Wraps every line to the box width and cuts it into boxes of MAX_LINES lines.

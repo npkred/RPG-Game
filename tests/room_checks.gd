@@ -327,6 +327,15 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 	if villager != null:
 		var who := "%s: villager %s" % [path, villager.name]
 		_check(villager.picture != null, who + " has a picture")
+		# People and animals (not objects such as the fishing post) have faces.
+		var picture_path := villager.picture.resource_path if villager.picture != null else ""
+		var face := villager.portrait_texture()
+		var needs_face := picture_path.contains("/npcs/")
+		_check(face != null or not needs_face, who + " has a portrait (assets/ui/portraits/)")
+		if face != null:
+			_check(
+				face.get_size() == Vector2(288, 96), who + "'s portrait has three 96 x 96 frames"
+			)
 		_check(not villager.talk.is_empty(), who + " has something to say")
 		var spot := villager.position + Vector2(0, -3)
 		_check(not is_solid(tiles, spot), who + " stands inside a wall")

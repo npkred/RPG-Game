@@ -158,8 +158,9 @@ in the buttons.
 **Talking:** walk up to a villager until a hint appears above their head,
 then press the sword button (or left click). Press it again (or Enter, Space,
 a click) to show the rest of a line and go on. The world waits while you
-read. Villagers say new things as the adventure goes on, so talk to them again
-after finding something.
+read. The speaker's portrait stands beside the words: their mouth moves as
+they talk, and they blink now and then. Villagers say new things as the
+adventure goes on, so talk to them again after finding something.
 
 The sword and the bow have to be found first. A short walkthrough of what is
 there so far:
@@ -402,7 +403,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
-| The dialogue box | `src/ui/dialogue/` |
+| The dialogue box | `src/ui/dialogue/` (how fast the mouth moves and how often the portraits blink: the constants at the top of `dialogue_box.gd`) |
+| The villagers' portraits | `assets/ui/portraits/`, drawn by `raw_assets/ui/make_portraits.py`; a portrait has the file name of the villager's picture. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Waystones (fast travel from the map) | `src/entities/objects/waystone.tscn`; see "Waystones" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#19-waystones) |
 | The creature book (names, tips, which picture is shown) | `data/world/bestiary.json`; see "The creature book" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#20-the-creature-book) |

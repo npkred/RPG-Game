@@ -16,12 +16,18 @@ extends StaticBody2D
 ## (Shown If, Hidden If), and a villager can hand over a gift once (Gift If,
 ## Gift Item, Gift Amount, Gift Id). Say what the gift is in the lines the
 ## villager speaks then: it comes without a message of its own.
+##
+## The dialogue box shows the villager's portrait (Portrait). Left empty, the
+## portrait in assets/ui/portraits/ with the picture's file name is used
+## (elder.png for the elder), drawn by raw_assets/ui/make_portraits.py.
 
 ## How close (pixels, feet to feet) the hero must be to talk.
 const TALK_RANGE := 46.0
 ## Seconds per picture of the breathing animation.
 const BREATH_TIME := 0.7
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
+## Where the portraits named after the villagers' pictures are.
+const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 
 ## Shown above the text in the dialogue box.
 @export var speaker_name: String = "VILLAGER"
@@ -31,6 +37,9 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 		picture = value
 		if is_node_ready():
 			_sprite.texture = value
+## Three 96 x 96 frames side by side (mouth shut, talking, blinking), shown in
+## the dialogue box. Empty: the one named after the picture, if there is one.
+@export var portrait: Texture2D = null
 @export var talk: PackedStringArray = PackedStringArray(["HELLO!"])
 @export var later_if: StringName = &""
 @export var later_talk: PackedStringArray = PackedStringArray()
@@ -109,13 +118,23 @@ func current_lines() -> PackedStringArray:
 	return talk
 
 
+## The portrait the dialogue box shows (see Portrait), or null.
+func portrait_texture() -> Texture2D:
+	if portrait != null:
+		return portrait
+	if picture == null or picture.resource_path == "":
+		return null
+	var path := PORTRAIT_FOLDER + picture.resource_path.get_file()
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
 ## Starts the conversation.
 func start_talking() -> void:
 	_talk_cooldown = 0.6
 	var lines := PackedStringArray()
 	for line: String in current_lines():
 		lines.append(Controls.fill_in(line))
-	GameState.start_dialogue(speaker_name, lines)
+	GameState.start_dialogue(speaker_name, lines, portrait_texture())
 	if sets_flag != &"":
 		GameState.set_flag(sets_flag)
 	var gift_ready := gift_if != &"" and _has_happened(gift_if)

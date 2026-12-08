@@ -23,8 +23,9 @@ signal counters_changed
 signal potion_used
 ## Something wants a message box on screen.
 signal message_requested(text: String)
-## A villager starts a conversation (the Game shows it in the dialogue box).
-signal dialogue_requested(speaker: String, lines: PackedStringArray)
+## A villager starts a conversation (the Game shows it in the dialogue box,
+## with the speaker's portrait when there is one).
+signal dialogue_requested(speaker: String, lines: PackedStringArray, portrait: Texture2D)
 ## The hero has no hearts left.
 signal player_died
 ## A boss was beaten.
@@ -171,9 +172,10 @@ func show_message(text: String) -> void:
 
 
 ## Shows a conversation in the dialogue box, one line at a time, while the
-## world waits.
-func start_dialogue(speaker: String, lines: PackedStringArray) -> void:
-	dialogue_requested.emit(speaker, lines)
+## world waits. portrait: the speaker's portrait (three 96 x 96 frames: mouth
+## shut, talking, blinking), or null for none.
+func start_dialogue(speaker: String, lines: PackedStringArray, portrait: Texture2D = null) -> void:
+	dialogue_requested.emit(speaker, lines, portrait)
 
 
 func damage(amount: int) -> void:

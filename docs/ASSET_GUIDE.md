@@ -406,6 +406,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/bosses/great_hopper.png` (6 frames of 96 x 72: sitting, crouched, leaping, then the same three angry, with red eyes) | drawn for the game by `raw_assets/sprites/make_hopper_art.py` | the Great Hopper, the boss of the Hopper Den. It faces left; the game mirrors it |
 | `sprites/weapons/ground_wave.png` (24 x 16) | the same script | the shockwave the Great Hopper's landing sends along the floor (`src/entities/projectiles/ground_wave.tscn`, an enemy shot) |
 | `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
+| `ui/portraits/*.png` (3 frames of 96 x 96: mouth shut, talking, blinking) | drawn for the game by `raw_assets/ui/make_portraits.py` | the villagers' portraits in the dialogue box, one for each picture in `sprites/npcs/` |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
 | `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the cottage shop table, and in the HUD (left of the sword slot) once bought |
 | `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
@@ -756,6 +757,21 @@ what each one holds. To change a villager's colours or clothes, edit their
 entry in the `VILLAGERS` list at the bottom of the script and run it again
 (the command is at its top).
 
+**Portraits.** While a villager talks, the dialogue box shows their portrait:
+a 96 x 96 bust in a frame on the box's left edge. Each portrait in
+`assets/ui/portraits/` has three frames side by side (288 x 96): mouth shut,
+mouth open and eyes shut; the box opens and shuts the mouth while the words
+appear and blinks now and then. A portrait has the same file name as the
+villager's picture (`elder.png` for `sprites/npcs/elder.png`), so the game
+finds it by itself; to use another one, drag it onto the villager's
+**Portrait** in the Inspector. The portraits were drawn by
+`raw_assets/ui/make_portraits.py` with each villager's colours (it reads
+them from `make_villagers.py`) and the touches in its `EXTRA` list (eye
+colour, background, wrinkles, freckles, flour, soot ...). A new villager
+needs a portrait too: the game tests check that every person or animal in
+the rooms has one with three 96 x 96 frames. Draw it yourself, or add the
+villager to both scripts and run them again.
+
 | Picture | Who |
 |---|---|
 | `elder.png` | Elder Wren (village) |
@@ -776,6 +792,8 @@ node's position is their feet) and fill in the Inspector:
 
 - **Speaker Name:** shown in the dialogue box, in capitals.
 - **Picture:** drag a picture from `assets/sprites/npcs/` onto it.
+- **Portrait:** leave it empty to use the portrait with the picture's file
+  name from `assets/ui/portraits/`.
 - **Talk:** one entry per box of text. A long entry is split over several
   boxes by itself. Use capitals, digits and simple punctuation (the pixel
   font has no small letters); `{attack}`, `{jump}`, `{shoot}`, `{dash}` and

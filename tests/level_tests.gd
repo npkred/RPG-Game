@@ -244,3 +244,42 @@ func _continue_game() -> void:
 	game.change_scenes = false
 	add_child(game)
 	await _frames(2)
+
+
+# Talking to a villager shows their portrait beside the words: the mouth moves
+# while the letters appear, then the eyes blink now and then.
+func test_villagers_show_portraits() -> void:
+	await _start_game(VILLAGE, &"Start")
+	var elder := _find_actor("ElderWren") as Villager
+	_check(elder != null, "Elder Wren stands in the village")
+	if elder == null:
+		return
+	elder.start_talking()
+	await _frames(2)
+	var box := game.get_dialogue_box()
+	_check(box != null and box.portrait_frame() >= 0, "the dialogue box shows the elder's portrait")
+	if box == null:
+		return
+	var frames := {}
+	while not box.is_line_complete():
+		frames[box.portrait_frame()] = true
+		await _frames(1)
+	var talked := frames.has(DialogueBox.FRAME_TALK) and frames.has(DialogueBox.FRAME_SHUT)
+	_check(talked, "the mouth opens and shuts while the words appear (%s)" % [frames.keys()])
+	var blinked := false
+	for i: int in 240:
+		await _frames(1)
+		blinked = blinked or box.portrait_frame() == DialogueBox.FRAME_BLINK
+	_check(blinked, "then the eyes blink now and then")
+	while is_instance_valid(game.get_dialogue_box()):
+		game.get_dialogue_box().advance()
+		await _frames(1)
+	await get_tree().create_timer(0.2).timeout
+	GameState.start_dialogue("A VOICE", PackedStringArray(["NO FACE HERE."]))
+	await _frames(2)
+	box = game.get_dialogue_box()
+	_check(box != null and box.portrait_frame() == -1, "a speaker without a portrait shows none")
+	while is_instance_valid(game.get_dialogue_box()):
+		game.get_dialogue_box().advance()
+		await _frames(1)
+	await _stop_game()
