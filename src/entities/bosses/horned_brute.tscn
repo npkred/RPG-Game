@@ -12,6 +12,7 @@ collision_mask = 1
 script = ExtResource("1_script")
 max_health = 10
 boss_name = "HORNED BRUTE"
+boss_title = "GUARDIAN OF THE ALIEN LAIR"
 knockback_speed = 45.0
 heart_drop_chance = 0.0
 coin_drop_chance = 0.0

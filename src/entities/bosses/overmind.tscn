@@ -13,6 +13,7 @@ script = ExtResource("1_script")
 blood_color = Color(0.45, 0.92, 0.12, 1)
 max_health = 20
 boss_name = "THE OVERMIND"
+boss_title = "THE MIND OF THE SWARM"
 knockback_speed = 0.0
 heart_drop_chance = 0.0
 coin_drop_chance = 0.0

@@ -454,6 +454,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The escape from the falling ship (time, how often the ceiling falls, the shakes) | `src/main/ship_escape.gd`: Escape Time, Wreck Gap, Wreck Spread and Shake Gap at the top; the wreckage heaps are the ShipWreck nodes in `src/world/dungeons/dungeon_02_mothership_top.tscn` (move them, or change their Size) |
 | The final boss (shield and eye times, attacks, wisps, health, the Kingstones breaking its shield) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
 | The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
+| The title card when a boss fight starts | `src/ui/hud/boss_intro.gd` (how long it stays, its colours). The words under the name are each boss's **Boss Title** in the Inspector |
 | Sealing a boss room's exits (the red seal, its colour and message) | `src/world/room.gd` (`SEAL_COLOR`, `SEAL_MESSAGE`): every exit of a room with a living boss (a **Boss Name** and a **Boss Id**) gets a seal by itself |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |

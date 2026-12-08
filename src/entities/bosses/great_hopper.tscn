@@ -13,6 +13,7 @@ script = ExtResource("1_script")
 blood_color = Color(0.45, 0.92, 0.12, 1)
 max_health = 12
 boss_name = "GREAT HOPPER"
+boss_title = "THE THING IN THE WELL"
 knockback_speed = 0.0
 heart_drop_chance = 0.0
 coin_drop_chance = 0.0

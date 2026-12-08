@@ -46,6 +46,8 @@ func _ready() -> void:
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute(_out_dir)
+	# No boss title cards over the fights, except in the picture of one.
+	BossIntro.enabled = false
 	_take_all.call_deferred()
 
 
@@ -322,6 +324,12 @@ func _take_all() -> void:
 	await _show_room(WELL, &"Top", Vector2(3 * 32 + 16, 28 * 32), "52c_well_cracked_wall")
 	await _show_den()
 	await _show_room(LAIR, &"West", Vector2(160, 260), "09_lair_boss")
+	# The brute's title card as the fight starts.
+	BossIntro.enabled = true
+	await _show_room(LAIR, &"West", Vector2(160, 260), "")
+	await get_tree().create_timer(0.5).timeout
+	await _save("09b_boss_card")
+	BossIntro.enabled = false
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)
 	await _show_room(COTTAGE, &"Door", Vector2(150, 150), "10_cottage")

@@ -12,6 +12,7 @@ collision_mask = 1
 script = ExtResource("1_script")
 max_health = 14
 boss_name = "CRYPT WARDEN"
+boss_title = "A KNIGHT LOST TO THE SWARM"
 knockback_speed = 40.0
 heart_drop_chance = 0.0
 coin_drop_chance = 0.0

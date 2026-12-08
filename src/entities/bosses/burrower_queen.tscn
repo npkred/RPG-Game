@@ -16,6 +16,7 @@ knockback_speed = 0.0
 heart_drop_chance = 0.0
 coin_drop_chance = 0.0
 boss_name = "BURROWER QUEEN"
+boss_title = "MOTHER OF THE BURROWERS"
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")

@@ -44,6 +44,8 @@ var _message_at_top: bool = false
 @onready var _sword_key: PixelText = $SwordKey
 @onready var _bow_key: PixelText = $BowKey
 @onready var _fade: ColorRect = $Fade
+@onready var _boss_bar: BossBar = $BossBar
+@onready var _boss_intro: BossIntro = $BossIntro
 
 
 func _ready() -> void:
@@ -51,6 +53,7 @@ func _ready() -> void:
 	GameState.item_obtained.connect(_on_item_obtained)
 	GameState.message_requested.connect(show_message)
 	GameState.counters_changed.connect(_on_counters_changed)
+	_boss_bar.boss_appeared.connect(_boss_intro.play)
 	_on_counters_changed()
 	_message_box.visible = false
 	_room_name.text = ""
@@ -130,6 +133,11 @@ func fade(to_alpha: float, duration: float) -> Tween:
 	var tween := create_tween()
 	tween.tween_property(_fade, ^"color:a", to_alpha, duration)
 	return tween
+
+
+## How dark the screen is from fade(): 0.0 clear, 1.0 black.
+func fade_amount() -> float:
+	return _fade.color.a
 
 
 # Keeps the message box away from the hero, so it never hides them.

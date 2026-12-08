@@ -5,6 +5,9 @@ extends Node2D
 ## Name) and stays hidden when there is none. Lost health first shows as a
 ## pale strip that shrinks after a moment. A shielded boss gets a cyan frame.
 
+## A boss's bar has just come up (the HUD then shows the boss's title card).
+signal boss_appeared(boss: Enemy)
+
 const WIDTH := 120.0
 const HEIGHT := 5.0
 ## Top of the bar, under the name.
@@ -17,6 +20,8 @@ var _ratio: float = 1.0
 var _trail: float = 1.0
 var _trail_wait: float = 0.0
 var _shielded: bool = false
+# The boss whose bar is showing.
+var _boss: Enemy = null
 
 @onready var _name: PixelText = $Name
 
@@ -24,6 +29,10 @@ var _shielded: bool = false
 func _process(delta: float) -> void:
 	var boss := _find_boss()
 	visible = boss != null
+	if boss != _boss:
+		_boss = boss
+		if boss != null:
+			boss_appeared.emit(boss)
 	if boss == null:
 		_trail = 1.0
 		return

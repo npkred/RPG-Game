@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_bomb.png" id="7_bomb"]
 [ext_resource type="Script" path="res://src/ui/hud/boss_bar.gd" id="8_boss_bar"]
 [ext_resource type="Script" path="res://src/ui/hud/hud_stats.gd" id="9_stats"]
+[ext_resource type="Script" path="res://src/ui/hud/boss_intro.gd" id="10_boss_intro"]
 
 [node name="Hud" type="CanvasLayer"]
 scale = Vector2(2, 2)
@@ -86,6 +87,26 @@ script = ExtResource("3_text")
 text = "BOSS"
 centered = true
 color = Color(1, 0.75, 0.8, 1)
+
+[node name="BossIntro" type="Node2D" parent="."]
+visible = false
+position = Vector2(160, 0)
+script = ExtResource("10_boss_intro")
+
+[node name="Name" type="Node2D" parent="BossIntro"]
+position = Vector2(0, 89)
+script = ExtResource("3_text")
+text = "BOSS"
+centered = true
+color = Color(1, 0.84, 0.88, 1)
+big = true
+
+[node name="Title" type="Node2D" parent="BossIntro"]
+position = Vector2(0, 109)
+script = ExtResource("3_text")
+text = "TITLE"
+centered = true
+color = Color(0.86, 0.83, 0.96, 1)
 
 [node name="RoomName" type="Node2D" parent="."]
 position = Vector2(160, 30)

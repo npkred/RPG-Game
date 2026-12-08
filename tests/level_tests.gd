@@ -4,9 +4,19 @@ extends StoryTests
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
 ## of the pixel text every page uses (src/ui/pixel_text.gd); of the save
-## slots, the OPTIONS and ITEMS pages, damage numbers and Hero Mode.
+## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode and the
+## title cards of boss fights.
 ## tests/side_area_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
+
+## Every boss, for the check of their title cards.
+const BOSS_SCENES: Array[String] = [
+	"res://src/entities/bosses/horned_brute.tscn",
+	"res://src/entities/bosses/burrower_queen.tscn",
+	"res://src/entities/bosses/great_hopper.tscn",
+	"res://src/entities/bosses/crypt_warden.tscn",
+	"res://src/entities/bosses/overmind.tscn",
+]
 
 
 func test_levels_and_character_screen() -> void:
@@ -459,6 +469,41 @@ func test_hero_mode() -> void:
 	GameState.flags.erase(HeroMode.FLAG)
 	_check(is_equal_approx(Loot.heart_chance_for(0.4), 0.4), "hearts drop as usual again")
 	walker.queue_free()
+	await _stop_game()
+
+
+# A boss fight starts with a title card (src/ui/hud/boss_intro.gd): the
+# boss's name and a few words about it. It waits for a dark screen to clear,
+# goes after a moment, and goes at once when the boss falls.
+func test_boss_title_card() -> void:
+	for path: String in BOSS_SCENES:
+		var boss := (load(path) as PackedScene).instantiate() as Enemy
+		var fits := boss.boss_title != "" and boss.boss_title.length() <= 40
+		_check(fits, "%s has a short title: %s" % [boss.boss_name, boss.boss_title])
+		boss.free()
+	await _start_game(LAIR, &"West")
+	_lots_of_hearts()
+	var hud := game.get_hud()
+	var card := hud.get_node(^"BossIntro") as BossIntro
+	var shown := await _wait_until(func() -> bool: return card.shown_name() != "", 60)
+	_check(shown and card.shown_name() == "HORNED BRUTE", "the brute's name comes up")
+	_check(card.shown_title() == "GUARDIAN OF THE ALIEN LAIR", "with its title under it")
+	await get_tree().create_timer(BossIntro.IN_TIME + BossIntro.STAY_TIME + 0.7).timeout
+	_check(card.shown_name() == "", "the card goes after a moment, while the fight goes on")
+	# Into the lair again on a dark screen: the card waits until it clears.
+	await hud.fade(1.0, 0.05).finished
+	game.load_room(LAIR, &"West")
+	_lots_of_hearts()
+	await _frames(10)
+	_check(card.shown_name() == "", "no card while the screen is dark")
+	await hud.fade(0.0, 0.05).finished
+	shown = await _wait_until(func() -> bool: return card.shown_name() != "", 60)
+	_check(shown, "the card comes once the screen clears")
+	var brute := _find_actor("HornedBrute") as Enemy
+	if brute != null:
+		brute.queue_free()
+	await _frames(3)
+	_check(card.shown_name() == "", "the card goes at once when the boss is gone")
 	await _stop_game()
 
 

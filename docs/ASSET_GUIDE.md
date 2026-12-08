@@ -1052,7 +1052,10 @@ old shield that drops every few seconds). The stones' timing is in the
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and
 the eye stays open), Attack Gap, Shot Speed, Max Wisps (the wisps that guard
 its shut eye) and, under Enemy, Max Health and Boss Name (the name over its health bar at the top of the screen;
-any enemy with a Boss Name gets that bar). Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
+any enemy with a Boss Name gets that bar). Boss Title is the line of words
+under the boss's name on the title card that comes up across the middle of
+the screen when its fight starts (`src/ui/hud/boss_intro.gd`; keep it short,
+about 30 letters). Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
 the escape from the falling ship, then the ending pages (section 21) and the
 victory screen; any other boss only opens the way on (the Horned Brute opens
 the portal) or leaves a heart container (the Burrower Queen in the Hollow).

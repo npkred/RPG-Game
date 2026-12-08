@@ -40,6 +40,9 @@ const XP_COLOR := Color(0.6, 1.0, 0.55)
 ## Bosses only: the name over the health bar at the top of the screen. An
 ## enemy with a Boss Name gets that bar; leave it empty for normal enemies.
 @export var boss_name: String = ""
+## Bosses only: a few words about it, under its name on the title card shown
+## when the fight starts (src/ui/hud/boss_intro.gd).
+@export var boss_title: String = ""
 ## XP the hero gets for beating it. -1: worked out from Max Health (5 for
 ## each heart, 10 for a boss).
 @export var xp_reward: int = -1

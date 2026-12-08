@@ -63,6 +63,7 @@ func _run_all() -> void:
 		test_damage_numbers,
 		test_items_page,
 		test_hero_mode,
+		test_boss_title_card,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
