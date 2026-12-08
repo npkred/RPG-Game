@@ -8,13 +8,31 @@ extends PixelText
 const LIFETIME := 0.9
 ## How far it rises, in pixels.
 const RISE := 18.0
+## A big word first pops up from this far below and stays this many
+## seconds before it rises and fades.
+const POP_DROP := 10.0
+const BIG_HOLD := 0.7
 
 
 func _ready() -> void:
 	centered = true
 	z_index = 20
 	var tween := create_tween()
-	tween.tween_property(self, ^"position:y", position.y - RISE, LIFETIME).set_ease(Tween.EASE_OUT)
+	var rest := position.y
+	if big:
+		# Pops up with a little bounce, waits, then goes like a small word.
+		position.y += POP_DROP
+		modulate.a = 0.0
+		tween.tween_property(self, ^"modulate:a", 1.0, 0.12)
+		(
+			tween
+			. parallel()
+			. tween_property(self, ^"position:y", rest, 0.3)
+			. set_trans(Tween.TRANS_BACK)
+			. set_ease(Tween.EASE_OUT)
+		)
+		tween.tween_interval(BIG_HOLD)
+	tween.tween_property(self, ^"position:y", rest - RISE, LIFETIME).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(self, ^"modulate:a", 0.0, LIFETIME * 0.5).set_delay(
 		LIFETIME * 0.5
 	)
@@ -31,5 +49,6 @@ static func spawn(node: Node, spot: Vector2, text: String, color: Color, big: bo
 	word.text = text
 	word.color = color
 	word.big = big
+	# Placed before it joins the room: _ready() starts the rise from here.
+	word.position = room.to_local(spot).round()
 	room.add_child(word)
-	word.global_position = spot.round()

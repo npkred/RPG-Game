@@ -28,12 +28,18 @@ func test_levels_and_character_screen() -> void:
 	HeroStats.add_xp(HeroStats.xp_to_next_level() - HeroStats.xp)
 	_check(HeroStats.level == 2 and HeroStats.points == 1, "enough XP gives level 2 and a point")
 	_check(GameState.health == GameState.max_health, "a new level fills every heart")
+	var burst: Node = null
+	for child: Node in game.player.get_children():
+		if child is LevelUpBurst:
+			burst = child
+	_check(burst != null, "a burst of light rises round the hero")
 	await _frames(1)
 	_check(game.get_hud().current_message().contains("LEVEL 2"), "a message tells of the level")
 	var bars := game.get_hud().get_node(^"Stats") as HudStats
 	_check(bars.level_text() == "LV2+", "the HUD shows LV2+ (%s)" % bars.level_text())
 	await _check_character_page()
 	await _check_stamina(bars)
+	_check(not is_instance_valid(burst), "the burst of light is gone a moment later")
 	_check_attack_and_defense()
 	_check_level_save()
 
@@ -99,10 +105,13 @@ func _check_character_page() -> void:
 	var raised := HeroStats.rank(HeroStats.HEALTH) == 1 and HeroStats.points == 0
 	_check(raised and GameState.max_health == hearts + 1, "Enter on HEALTH gives one more heart")
 	_check(page.shown_text().contains("HEALTH: 1/5"), "the page shows the new rank")
+	_check(page.is_cheering(), "the hero swings the sword for a spent point")
 	_press_key(KEY_DOWN)
 	_press_key(KEY_ENTER)
 	_check(HeroStats.rank(HeroStats.STAMINA) == 0, "with no point left nothing is raised")
-	_check(page.shown_text().contains("A LONGER STAMINA BAR"), "the page tells what STAMINA does")
+	var about := page.shown_text()
+	_check(about.contains("MORE DASHES"), "the page tells what STAMINA does")
+	_check(about.contains("NOW 100 > NEXT 125"), "and what one more rank would give")
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
 	_check(not is_instance_valid(page), "Esc closes the CHARACTER page")

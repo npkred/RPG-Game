@@ -124,6 +124,12 @@ func _take_all() -> void:
 	await _save("04g_first_creatures")
 	for foe: Enemy in lineup:
 		foe.free()
+	# Reaching a new level: the burst of light round the hero and LEVEL UP!
+	HeroStats.add_xp(HeroStats.xp_to_next_level() - HeroStats.xp)
+	await _frames(26)
+	await _save("04h_level_up")
+	_game.get_hud().hide_message()
+	await get_tree().create_timer(LevelUpBurst.LIFETIME).timeout
 	# Blood and gore: an alien walker, a blood bat and a ghost mage beaten.
 	for kind: Array in [
 		["alien_walker", Vector2(70, 10)],

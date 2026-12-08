@@ -71,11 +71,17 @@ machine and only goes up in a puff. Switch BLOOD off in the pause menu for
 none of it.
 
 **Levels and stats:** every creature you beat gives experience (XP; "+10
-XP" rises over it). Enough XP raises your level: "LEVEL UP!" shows over the
-hero, every heart and the stamina bar fill up, and you get one point to
-spend. Pause and choose CHARACTER to see the hero, your level, the XP still
-needed for the next one and your four stats, and press Enter on a stat to
-spend a point on it (each goes up to rank 5):
+XP" rises over it). Enough XP raises your level: a pillar of golden light
+rises round the hero, "LEVEL UP!" pops up over them, every heart and the
+stamina bar fill up, and you get one point to spend. Pause and choose
+CHARACTER: the hero turns slowly on a lit pedestal above a ribbon with your
+level, the gold bar shows the XP still needed for the next level, and each
+stat has a row with its icon, five gems for its rank, what it gives now and
+a green + while a point can go there. The box below tells what the chosen
+stat does and what one more rank would give (for example NOW 20% > NEXT
+40%). Press Enter (or click) on a stat to spend a point on it: its new gem
+lights up with sparks and the hero swings the sword. Without a point the
+row just shakes. Each stat goes up to rank 5:
 
 - **HEALTH**: one more heart for each rank.
 - **STAMINA**: a longer stamina bar. A dash uses a quarter of the starting
@@ -383,7 +389,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
 | Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
 | Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
-| Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
+| Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn` (what each stat row says, its colour and icon: the constants at the top of `character_menu.gd`; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |

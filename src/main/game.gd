@@ -265,12 +265,13 @@ func _on_boss_defeated(boss_id: StringName) -> void:
 		get_tree().change_scene_to_file(VICTORY_SCENE)
 
 
-# A new level: a word over the hero, a jingle and a hint where to spend the
-# point. Saved at once.
+# A new level: a burst of light round the hero, a big word over them, a
+# jingle and a hint where to spend the point. Saved at once.
 func _on_leveled_up(new_level: int) -> void:
 	Sound.play(&"level_up", 0.0)
 	if player != null:
-		var spot := player.global_position + Vector2(0, -88)
+		LevelUpBurst.spawn(player)
+		var spot := player.global_position + Vector2(0, -96)
 		FloatText.spawn(player, spot, "LEVEL UP!", LEVEL_UP_COLOR, true)
 	var hint := "PAUSE AND PICK CHARACTER TO\nRAISE HEALTH, STAMINA, ATTACK OR DEFENSE."
 	_hud.show_message("LEVEL %d! YOU HAVE A POINT TO SPEND.\n" % new_level + hint)
