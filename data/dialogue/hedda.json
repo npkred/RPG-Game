@@ -1,5 +1,5 @@
 {
-	"_help": "What Hedda the smith says (her forge stands in the north-east of Meadow Village, src/world/overworld/village_top.tscn; the mail she sells is two shop items beside it, see src/core/armor.gd). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. A stage's sets is a flag set when it is said. scrap_found is set when the hero picks up the first alien scrap (src/entities/pickups/scrap_pickup.gd), mail is the iron mail and mail_tempered is set when Hedda tempers it into starmetal mail (then a third shop item, ScrapTrade, buys spare scrap for coins). The game tests check every id.",
+	"_help": "What Hedda the smith says (her forge stands in the north-east of Meadow Village, src/world/overworld/village_top.tscn; the mail she sells is two shop items beside it, see src/core/armor.gd). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. A stage's sets is a flag set when it is said. scrap_found is set when the hero picks up the first alien scrap (src/entities/pickups/scrap_pickup.gd), mail is the iron mail and mail_tempered is set when Hedda tempers it into starmetal mail (then a third shop item, ScrapTrade, buys spare scrap for coins, and once the hero also has the Golden Edge a fourth, StarmetalEdge, tempers it: sword_tempered). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -31,6 +31,22 @@
 				"STARMETAL MAIL! THE FINEST THING I EVER MADE, AND FROM THE ALIENS' OWN METAL, TOO.",
 				"IF THEY EVER COME BACK, THEY WILL FIND YOU MUCH HARDER TO DENT.",
 				"GOT SCRAP TO SPARE? I PAY THIRTY COINS FOR EVERY FIVE PIECES. IT MAKES FINE NAILS."
+			]
+		},
+		{
+			"if": ["mail_tempered", "sword_upgrade"],
+			"lines": [
+				"IS THAT A GOLDEN EDGE ON YOUR SWORD? PRETTY. SOFT, THOUGH. GOLD ALWAYS IS.",
+				"TWENTY SCRAP AND A HUNDRED AND FIFTY COINS, AND I TEMPER IT WITH STARMETAL. IT WILL BITE THREE TIMES AS DEEP AS PLAIN STEEL.",
+				"AND I STILL PAY THIRTY COINS FOR EVERY FIVE PIECES OF SCRAP YOU CAN SPARE."
+			]
+		},
+		{
+			"if": "sword_tempered",
+			"lines": [
+				"HOW DOES THE STARMETAL EDGE SWING? SEE HOW IT GLOWS VIOLET? THAT IS THE ALIEN METAL SINGING.",
+				"MAIL AND BLADE, BOTH FROM THEIR OWN SHIPS. I LIKE TO THINK THE ALIENS HATE THAT.",
+				"SCRAP TO SPARE? THIRTY COINS FOR EVERY FIVE PIECES, AS ALWAYS."
 			]
 		}
 	]

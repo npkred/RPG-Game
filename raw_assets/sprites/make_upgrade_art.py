@@ -1,11 +1,13 @@
-"""Draws the icons of the two upgrades: the Golden Edge (the sword upgrade
-sold in the cottage) and Rowan's steel arrowheads (the bow upgrade the
-hunter in the Whispering Woods hands over).
+"""Draws the icons of the upgrades: the Golden Edge (the sword upgrade sold
+in the cottage), the Starmetal Edge (the Golden Edge tempered by Hedda the
+smith) and Rowan's steel arrowheads (the bow upgrade the hunter in the
+Whispering Woods hands over).
 
 Run from the project folder:  python3 raw_assets/sprites/make_upgrade_art.py
 Needs Pillow. Recolours the crystal blade of assets/ui/icons/icon_sword.png
-in gold and writes assets/ui/icons/icon_sword_upgrade.png (10 x 10), and
-recolours the wood of assets/ui/icons/icon_bow.png in gold and writes
+in gold and writes assets/ui/icons/icon_sword_upgrade.png (10 x 10), the
+same blade in pale violet starmetal for assets/ui/icons/icon_star_edge.png
+(10 x 10), and recolours the wood of assets/ui/icons/icon_bow.png in gold and writes
 assets/ui/icons/icon_bow_upgrade.png (10 x 10). Run it again after redrawing
 the sword or bow icon.
 """
@@ -20,6 +22,12 @@ ROOT = (sys.argv[1] if len(sys.argv) > 1 else ".").rstrip("/") + "/"
 GOLD = {
     (32, 214, 199, 255): (226, 160, 36, 255),
     (166, 252, 219, 255): (255, 238, 150, 255),
+}
+# Crystal blade colours -> starmetal, for the Starmetal Edge (the Golden
+# Edge once Hedda the smith tempers it with alien scrap).
+STARMETAL = {
+    (32, 214, 199, 255): (150, 118, 224, 255),
+    (166, 252, 219, 255): (224, 216, 255, 255),
 }
 # Bow wood -> gold.
 GOLD_BOW = {
@@ -39,6 +47,7 @@ def recolour(source, target, colours):
 def main():
     recolour("assets/ui/icons/icon_sword.png", "assets/ui/icons/icon_sword_upgrade.png", GOLD)
     recolour("assets/ui/icons/icon_bow.png", "assets/ui/icons/icon_bow_upgrade.png", GOLD_BOW)
+    recolour("assets/ui/icons/icon_sword.png", "assets/ui/icons/icon_star_edge.png", STARMETAL)
     print("Upgrade icons written.")
 
 

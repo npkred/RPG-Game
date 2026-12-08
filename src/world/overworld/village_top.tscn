@@ -35,6 +35,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/smith.png" id="33_picture"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/shop_item.tscn" id="34_shop"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_star_mail.png" id="35_star_mail"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_star_edge.png" id="36_star_edge"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(32, 64)
@@ -406,3 +407,13 @@ amount = 30
 price = 0
 scrap_price = 5
 shown_if = &"mail_tempered"
+
+[node name="StarmetalEdge" parent="Actors" instance=ExtResource("34_shop")]
+position = Vector2(1112, 272)
+item_id = &"sword_upgrade"
+price = 150
+scrap_price = 20
+sold_id = &"sword_tempered"
+shown_if = &"mail_tempered"
+also_shown_if = &"sword_upgrade"
+picture = ExtResource("36_star_edge")

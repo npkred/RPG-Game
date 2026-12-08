@@ -1,9 +1,9 @@
 {
-	"_help": "The ITEMS page of the pause menu. Each row is a row of boxes (at most 8), left to right. id is the item's id in src/core/items.gd (the picture comes from there). name and text are shown when the box is picked once the item has been found: text is at most three lines of 46 letters, and {attack}, {shoot}, {bomb}, {jump} or {dash} name the player's own buttons. Coins, keys, potions, bombs and pieces of heart are always shown, with how many the hero has. The game tests check that every item the hero can keep is listed.",
+	"_help": "The ITEMS page of the pause menu. Each row is a row of boxes (at most 8), left to right. id is the item's id in src/core/items.gd (the picture comes from there). name and text are shown when the box is picked once the item has been found: text is at most three lines of 46 letters, and {attack}, {shoot}, {bomb}, {jump} or {dash} name the player's own buttons. Once later_if has happened (an item id or a flag, such as sword_tempered), later_name and later_text are shown instead. Coins, keys, potions, bombs and pieces of heart are always shown, with how many the hero has. The game tests check that every item the hero can keep is listed.",
 	"rows": [
 		[
 			{"id": "sword", "name": "SWORD", "text": "PRESS {attack} TO SWING IT. HOLD IT DOWN, THEN LET GO FOR A SPIN ATTACK THAT HITS ALL AROUND."},
-			{"id": "sword_upgrade", "name": "GOLDEN EDGE", "text": "YOUR SWORD AND YOUR SPIN ATTACK HIT TWICE AS HARD."},
+			{"id": "sword_upgrade", "name": "GOLDEN EDGE", "text": "YOUR SWORD AND YOUR SPIN ATTACK HIT TWICE AS HARD.", "later_if": "sword_tempered", "later_name": "STARMETAL EDGE", "later_text": "TEMPERED BY HEDDA THE SMITH: YOUR SWORD AND YOUR SPIN ATTACK HIT THREE TIMES AS HARD."},
 			{"id": "bow", "name": "BOW", "text": "PRESS {shoot} TO SHOOT WHERE THE MOUSE POINTS. ARROWS SHATTER CRYSTALS."},
 			{"id": "bow_upgrade", "name": "STEEL ARROWHEADS", "text": "YOUR ARROWS HIT TWICE AS HARD."},
 			{"id": "quiver", "name": "ROWAN'S QUIVER", "text": "YOUR BOW SHOOTS THREE ARROWS AT ONCE, FANNING OUT."},
@@ -29,7 +29,7 @@
 			{"id": "potion", "name": "POTIONS", "text": "WHEN YOUR LAST HEART IS LOST, A POTION IS DRUNK BY ITSELF AND FILLS EVERY HEART."},
 			{"id": "key", "name": "KEYS", "text": "EACH KEY OPENS ONE LOCKED DOOR."},
 			{"id": "coins", "name": "COINS", "text": "SPEND THEM IN THE COTTAGE SHOP, AND ON ORLA'S HINTS."},
-			{"id": "mail", "name": "SMITH'S MAIL", "text": "STEEL PLATES AFTER YOUR HEARTS TAKE BLOWS FOR YOU AND MEND BY THEMSELVES. HEDDA THE SMITH FORGES IT."}
+			{"id": "mail", "name": "IRON MAIL", "text": "A STEEL PLATE AFTER YOUR HEARTS TAKES A BLOW FOR YOU AND MENDS BY ITSELF. HEDDA THE SMITH FORGED IT.", "later_if": "mail_tempered", "later_name": "STARMETAL MAIL", "later_text": "TWO STEEL PLATES AFTER YOUR HEARTS TAKE BLOWS FOR YOU AND MEND BY THEMSELVES. HEDDA THE SMITH TEMPERED IT."}
 		]
 	]
 }

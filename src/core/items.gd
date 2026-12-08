@@ -61,6 +61,9 @@ const POTION := &"potion"
 const HEART_CONTAINER := &"heart_container"
 const BOMBS := &"bombs"
 const SWORD_UPGRADE := &"sword_upgrade"
+## Set when Hedda the smith tempers the Golden Edge into the Starmetal Edge,
+## which hits three times as hard as the plain sword.
+const SWORD_TEMPERED_FLAG := &"sword_tempered"
 const HEART_PIECE := &"heart_piece"
 const BOW_UPGRADE := &"bow_upgrade"
 const SHIELD := &"shield"
@@ -101,6 +104,7 @@ const POTION_ICON_PATH := "res://assets/ui/icons/icon_potion.png"
 const HEART_CONTAINER_ICON_PATH := "res://assets/ui/icons/icon_heart_container.png"
 const BOMBS_ICON_PATH := "res://assets/ui/icons/icon_bombs.png"
 const SWORD_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_sword_upgrade.png"
+const STAR_EDGE_ICON_PATH := "res://assets/ui/icons/icon_star_edge.png"
 const HEART_PIECE_ICON_PATH := "res://assets/ui/icons/icon_heart_piece.png"
 const BOW_UPGRADE_ICON_PATH := "res://assets/ui/icons/icon_bow_upgrade.png"
 const SHIELD_ICON_PATH := "res://assets/ui/icons/icon_shield.png"
@@ -149,7 +153,8 @@ static func icon(item_id: StringName) -> Texture2D:
 		BOMBS:
 			return load(BOMBS_ICON_PATH) as Texture2D
 		SWORD_UPGRADE:
-			return load(SWORD_UPGRADE_ICON_PATH) as Texture2D
+			var starmetal := GameState.has_flag(SWORD_TEMPERED_FLAG)
+			return load(STAR_EDGE_ICON_PATH if starmetal else SWORD_UPGRADE_ICON_PATH) as Texture2D
 		HEART_PIECE:
 			return load(HEART_PIECE_ICON_PATH) as Texture2D
 		BOW_UPGRADE:
@@ -211,6 +216,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			)
 			return Controls.fill_in(text + "\nCRACKED WALLS CAN BE BLOWN UP.")
 		SWORD_UPGRADE:
+			if GameState.has_flag(SWORD_TEMPERED_FLAG):
+				return "THE STARMETAL EDGE! YOUR SWORD\nNOW HITS THREE TIMES AS HARD."
 			return "THE GOLDEN EDGE! YOUR SWORD\nNOW HITS TWICE AS HARD."
 		BOW_UPGRADE:
 			return "STEEL ARROWHEADS! YOUR ARROWS\nNOW HIT TWICE AS HARD."

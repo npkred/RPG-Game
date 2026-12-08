@@ -18,6 +18,8 @@ extends Area2D
 ## Only for sale once this has happened (an item id or a flag); until then it
 ## is not there. Empty: always.
 @export var shown_if: StringName = &""
+## And only once this has happened too (like Shown If). Empty: nothing more.
+@export var also_shown_if: StringName = &""
 ## The picture above it. Empty: the item's own icon.
 @export var picture: Texture2D = null
 
@@ -59,7 +61,7 @@ func is_for_sale() -> bool:
 
 
 func _is_shown() -> bool:
-	return shown_if == &"" or GameState.has_item(shown_if) or GameState.has_flag(shown_if)
+	return Journal.has_happened(str(shown_if)) and Journal.has_happened(str(also_shown_if))
 
 
 func _on_body_entered(body: Node2D) -> void:

@@ -2,8 +2,9 @@ class_name SmithyTests
 extends StoryTests
 ## Game checks of Hedda the smith: her forge in Meadow Village, the alien
 ## scrap beaten aliens leave, the iron mail she forges from it and tempers
-## into starmetal mail, and the steel plates of the mail, which take blows
-## for the hero and mend by themselves (src/core/armor.gd).
+## into starmetal mail, the Starmetal Edge she makes of the Golden Edge, and
+## the steel plates of the mail, which take blows for the hero and mend by
+## themselves (src/core/armor.gd).
 ## tests/trophy_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
 
@@ -43,6 +44,7 @@ func test_smithy() -> void:
 	_check(str(_smith_quest().get("text", "")).contains("5 SCRAP"), "the QUESTS page says why")
 	await _test_scrap_drops()
 	await _test_buying_mail(iron, star)
+	await _test_star_edge()
 	await _test_plates()
 	await _stop_game()
 
@@ -126,6 +128,54 @@ func _test_buying_mail(iron: ShopItem, star: ShopItem) -> void:
 	_check(is_instance_valid(trade), "again and again")
 	game.player.global_position = AWAY
 	await _frames(3)
+
+
+# Once the mail is tempered and the hero has the Golden Edge, Hedda tempers
+# the sword with starmetal too: then it hits three times as hard.
+func _test_star_edge() -> void:
+	var edge := _find_actor("StarmetalEdge") as ShopItem
+	_check(edge != null and not edge.is_for_sale(), "without the Golden Edge she offers no blade")
+	if edge == null:
+		return
+	GameState.give_item(Items.SWORD, 1, false)
+	GameState.give_item(Items.SWORD_UPGRADE, 1, false)
+	_check(await _wait_until(edge.is_for_sale, 10), "with it, she offers the Starmetal Edge")
+	GameState.coins = 150
+	GameState.scrap = 25
+	game.player.global_position = edge.global_position
+	await _frames(3)
+	_check(GameState.has_flag(Items.SWORD_TEMPERED_FLAG), "the hero has the sword tempered")
+	_check(GameState.coins == 0 and GameState.scrap == 5, "for 150 coins and 20 scrap")
+	var message := game.get_hud().current_message()
+	_check(message.contains("STARMETAL EDGE"), "a message names the new blade: " + message)
+	var icon := Items.icon(Items.SWORD_UPGRADE)
+	_check(icon.resource_path == Items.STAR_EDGE_ICON_PATH, "the new blade has its own picture")
+	await _frames(1)
+	var bar := game.get_hud().get_node(^"Bar") as HudBar
+	var slot := bar.shown_icon(Items.SWORD_UPGRADE)
+	_check(slot != null and slot.resource_path == Items.STAR_EDGE_ICON_PATH, "the HUD shows it")
+	game.toggle_pause()
+	await _frames(1)
+	var page := game.get_pause_menu().open_items()
+	page.pick_item(Items.SWORD_UPGRADE)
+	_check(page.shown_text().begins_with("STARMETAL EDGE"), "and so does the ITEMS page")
+	page.close()
+	game.toggle_pause()
+	game.player.global_position = AWAY
+	await _frames(20)
+	var foe := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	foe.max_health = 10
+	foe.heart_drop_chance = 0.0
+	foe.coin_drop_chance = 0.0
+	foe.position = game.player.position + Vector2(18, 0)
+	game.room.add_actor(foe)
+	foe.set_physics_process(false)
+	game.player.facing = Vector2.RIGHT
+	await _frames(1)
+	game.player.start_attack()
+	await _frames(20)
+	_check(foe.health == 7, "one swing takes three hearts (%d of 10 left)" % foe.health)
+	foe.queue_free()
 
 
 # The plates take blows before the hearts, mend by themselves, and are all in

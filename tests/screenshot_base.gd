@@ -212,8 +212,33 @@ func _show_smithy() -> void:
 	_game.player.take_damage(1, _game.player.position + Vector2(20, 0))
 	await _frames(12)
 	await _save("35p_mail_plates")
+	# With the Golden Edge, the Starmetal Edge on Hedda's table; then its
+	# violet swing.
+	actors.get_node(^"StarmetalMail").queue_free()
+	GameState.give_item(Items.SWORD_UPGRADE, 1, false)
+	_game.player.position = Vector2(1185, 290)
+	_game.get_hud().hide_message()
+	await _frames(30)
+	await _save("35q_star_edge")
+	GameState.set_flag(Items.SWORD_TEMPERED_FLAG)
+	# Given again, as a purchase would: the HUD shows the new blade.
+	GameState.give_item(Items.SWORD_UPGRADE, 1, false)
+	actors.get_node(^"StarmetalEdge").queue_free()
+	# Not blinking any more from the blow in the picture before.
+	for _i: int in 120:
+		if not _game.player.is_invincible():
+			break
+		await _frames(1)
+	_game.player.facing = Vector2.LEFT
+	_game.player.start_attack()
+	await _frames(5)
+	await _save("35r_star_edge_swing")
 	GameState.items.erase(Items.MAIL)
-	for flag: StringName in [Armor.TEMPERED_FLAG, ScrapPickup.FOUND_FLAG, &"smith_met"]:
+	GameState.items.erase(Items.SWORD_UPGRADE)
+	var smith_flags: Array[StringName] = [
+		Armor.TEMPERED_FLAG, ScrapPickup.FOUND_FLAG, &"smith_met", Items.SWORD_TEMPERED_FLAG
+	]
+	for flag: StringName in smith_flags:
 		GameState.flags.erase(flag)
 	GameState.scrap = 0
 	GameState.counters_changed.emit()

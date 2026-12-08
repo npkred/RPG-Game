@@ -565,12 +565,14 @@ func _update_spin(delta: float) -> void:
 	_charge_timer = -1.0
 
 
-# 2 with the Golden Edge (bought in the cottage), otherwise 1.
+# 2 with the Golden Edge (bought in the cottage), 3 once Hedda the smith has
+# tempered it into the Starmetal Edge, otherwise 1.
 func _damage_factor() -> int:
-	return 2 if GameState.has_item(Items.SWORD_UPGRADE) else 1
+	if not GameState.has_item(Items.SWORD_UPGRADE):
+		return 1
+	return 3 if GameState.has_flag(Items.SWORD_TEMPERED_FLAG) else 2
 
 
-# With the Golden Edge, the sword's trail of light is gold instead of cyan.
 # Cuts tall grass and bushes around centre (see Room.cut_plants).
 func _cut_plants(centre: Vector2, radius: float) -> void:
 	var room := Room.find_room(self)
@@ -578,8 +580,13 @@ func _cut_plants(centre: Vector2, radius: float) -> void:
 		room.cut_plants(centre, radius)
 
 
+# With the Golden Edge, the sword's trail of light is gold instead of cyan;
+# with the Starmetal Edge, pale violet.
 func _gild(slash: SwordSlash) -> void:
-	if _damage_factor() > 1:
+	if _damage_factor() > 2:
+		slash.glow_color = Color(0.6, 0.36, 1.0, 0.62)
+		slash.core_color = Color(0.82, 0.72, 1.0, 0.95)
+	elif _damage_factor() > 1:
 		slash.glow_color = Color(1.0, 0.72, 0.2, 0.5)
 		slash.core_color = Color(1.0, 0.94, 0.6, 0.9)
 

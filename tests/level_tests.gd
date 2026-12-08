@@ -419,18 +419,20 @@ func test_items_page() -> void:
 		listed.append(StringName(str(item.get("id", ""))))
 	var missing: Array[StringName] = []
 	var constants := (load("res://src/core/items.gd") as Script).get_script_constant_map()
-	for value: Variant in constants.values():
+	for constant_name: String in constants:
+		var value: Variant = constants[constant_name]
 		var keepable: bool = value is StringName and value != Items.HEART_CONTAINER
-		if keepable and not value in listed:
+		if keepable and not constant_name.ends_with("_FLAG") and not value in listed:
 			missing.append(value as StringName)
 	_check(missing.is_empty(), "the ITEMS page lists every item %s" % [missing])
 	var no_picture := listed.filter(func(id: StringName) -> bool: return Items.icon(id) == null)
 	_check(no_picture.is_empty(), "every listed item has a picture %s" % [no_picture])
 	var too_long: Array[String] = []
 	for item: Dictionary in ItemsMenu.items():
-		var text := Journal.wrap(Controls.fill_in(str(item.get("text", ""))))
-		if text.split("\n").size() > 3:
-			too_long.append(str(item.get("id", "")))
+		for key: String in ["text", "later_text"]:
+			var text := Journal.wrap(Controls.fill_in(str(item.get(key, ""))))
+			if text.split("\n").size() > 3:
+				too_long.append(str(item.get("id", "")))
 	_check(too_long.is_empty(), "every item's text fits in three lines %s" % [too_long])
 	GameState.give_item(Items.BOW, 1, false)
 	GameState.potions = 2

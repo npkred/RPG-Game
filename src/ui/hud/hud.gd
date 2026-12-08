@@ -194,7 +194,7 @@ func _place_counters() -> void:
 
 
 func _on_item_obtained(_item_id: StringName) -> void:
-	_bar.queue_redraw()
+	_bar.refresh_icons()
 
 
 func _on_counters_changed() -> void:

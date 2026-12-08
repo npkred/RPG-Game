@@ -131,6 +131,18 @@ func shows_kingstones() -> bool:
 	return GameState.has_flag(KINGSTONES_FLAG) or Items.kingstones_found() > 0
 
 
+## Forgets the item pictures, so the next draw loads them again: an item can
+## change its picture (the Golden Edge tempered into the Starmetal Edge).
+func refresh_icons() -> void:
+	_icons.clear()
+	queue_redraw()
+
+
+## The picture last drawn for an item (the tests read it). Null: none yet.
+func shown_icon(item_id: StringName) -> Texture2D:
+	return _icons.get(item_id)
+
+
 # Top-left corner of heart number i (counted from 0).
 func _heart_spot(i: int) -> Vector2:
 	var row := floori(i / float(HEARTS_PER_ROW))

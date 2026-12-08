@@ -134,8 +134,11 @@ func pick(index: int) -> void:
 	var id := _id(_picked)
 	var item := _items[_picked]
 	if _is_known(id):
-		_name.text = str(item.get("name", "")) + _count_words(id)
-		_text.text = Journal.wrap(Controls.fill_in(str(item.get("text", ""))))
+		# Upgraded since (the Starmetal Edge, starmetal mail): its later words.
+		var later := item.has("later_if") and Journal.has_happened(str(item["later_if"]))
+		var prefix := "later_" if later else ""
+		_name.text = str(item.get(prefix + "name", "")) + _count_words(id)
+		_text.text = Journal.wrap(Controls.fill_in(str(item.get(prefix + "text", ""))))
 	else:
 		_name.text = "???"
 		_text.text = UNKNOWN_TEXT
