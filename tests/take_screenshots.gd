@@ -97,14 +97,15 @@ func _take_all() -> void:
 	_game.player.start_attack()
 	await _frames(4)
 	await _save("04c_grass_cut")
-	# Arrows flying off in the four diagonals.
+	# Arrows aimed with the mouse fly off at any angle: a ring of 16 shots.
 	GameState.give_item(Items.BOW)
 	_game.player.position = Vector2(600, 400)
 	await _frames(20)
-	for diagonal: Vector2 in [Vector2(1, -1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		_game.player.shoot_arrow(diagonal)
+	for i: int in 16:
+		var target := _game.player.global_position + Vector2.RIGHT.rotated(TAU * i / 16.0) * 100.0
+		_game.player.shoot_towards(target + Vector2(0, -42))
 	await _frames(7)
-	await _save("04d_diagonal_arrows")
+	await _save("04d_free_aim_arrows")
 	# The five first creatures, drawn in detail, standing round the hero.
 	var lineup: Array[Enemy] = []
 	for kind: Array in [

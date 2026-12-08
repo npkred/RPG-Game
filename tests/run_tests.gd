@@ -349,17 +349,21 @@ func test_sword_and_mouse_aiming() -> void:
 	walker_id = walker.get_instance_id()
 	gone = await _wait_until(func() -> bool: return not is_instance_id_valid(walker_id), 60)
 	_check(gone, "a swing aimed at an enemy defeats it")
-	# The bow aims in eight directions: up and to the right here.
+	# The bow aims exactly at the mouse pointer, at any angle: a steep shot up
+	# and to the right, then a shallow one to the left.
 	GameState.give_item(Items.BOW)
-	game.player.shoot_towards(game.player.global_position + Vector2(100, -130))
-	var arrow: Arrow = null
-	for node: Node in game.player.get_parent().get_children():
-		if node is Arrow:
-			arrow = node as Arrow
-	_check(arrow != null, "a shot aimed with the mouse fires an arrow")
-	if arrow != null:
-		var aim := arrow.direction
-		_check(aim.x > 0.6 and aim.y < -0.6, "the arrow flies up and right (%s)" % aim)
+	for target: Vector2 in [Vector2(100, -130), Vector2(-200, -60)]:
+		var spot := game.player.global_position + target
+		var start := game.player.global_position + Vector2(0, -42)
+		game.player.shoot_towards(spot)
+		var arrow := _newest_arrow()
+		_check(arrow != null, "a shot aimed with the mouse fires an arrow")
+		if arrow != null:
+			var aim := arrow.direction
+			_check(aim.is_equal_approx((spot - start).normalized()), "it flies at the pointer")
+			_check(_arrow_picture_matches(arrow), "its picture points that way (%s)" % aim)
+		await _frames(20)
+	_check(game.player.facing == Vector2.LEFT, "a shot to the left turns the hero left")
 	# Spin attack: hold the sword button through a swing until the charge is
 	# full, then let go. Enemies with two hearts on both sides fall.
 	_lots_of_hearts()

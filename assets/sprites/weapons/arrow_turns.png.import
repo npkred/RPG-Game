@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnaany5b4kg7o"
-path="res://.godot/imported/arrow_diagonal.png-9db593c3e71f50788f98e747ef4b2f7d.ctex"
+uid="uid://b3bhsph5c0sbj"
+path="res://.godot/imported/arrow_turns.png-9e0a794b47c349f50f546fb0c6d8079e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/weapons/arrow_diagonal.png"
-dest_files=["res://.godot/imported/arrow_diagonal.png-9db593c3e71f50788f98e747ef4b2f7d.ctex"]
+source_file="res://assets/sprites/weapons/arrow_turns.png"
+dest_files=["res://.godot/imported/arrow_turns.png-9e0a794b47c349f50f546fb0c6d8079e.ctex"]
 
 [params]
 

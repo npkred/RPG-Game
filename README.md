@@ -51,9 +51,11 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Controls menu (on the title screen and in the pause menu) | C | |
 | Full screen on or off | F11 or Alt+Enter | |
 
-With the mouse, the sword swings towards the crosshair (in the nearest of the
-four directions; left or right in side-view rooms) and arrows fly towards it
-(in one of eight directions). With keys and the gamepad the sword swings the
+With the mouse, point and click: the sword swings towards the crosshair (in
+the nearest of the four directions; left or right in side-view rooms) and a
+right click shoots an arrow exactly at the crosshair, at any angle and
+anywhere on the screen, in top-down and side-view rooms alike. The hero turns
+the nearest way. With keys and the gamepad the sword swings the
 way the hero faces, and arrows fly the way he walks, diagonals too: hold up
 and right together and the arrow flies up and to the right. Let go of the two
 keys and the hero keeps aiming that way, even if one key comes up a moment
@@ -381,7 +383,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
-| Aiming the bow in eight directions (how long a diagonal is kept after its keys are let go) | `src/entities/player/hero_bow.gd`. The diagonal arrow picture: `assets/sprites/weapons/arrow_diagonal.png` |
+| Aiming the bow: exactly at the mouse pointer, or in eight directions with keys (how long a diagonal is kept after its keys are let go) | `src/entities/player/hero_bow.gd`. The arrow turned 32 ways: `assets/sprites/weapons/arrow_turns.png` (drawn by `raw_assets/sprites/make_arrow_art.py`) |
 | Walking smoothly (sliding round wall corners, even diagonal steps) | `src/entities/player/hero_walk.gd` |
 | Blood and gore (how much blood, how many pieces, how far it flies, the hero's blood) | `src/effects/gore.gd`; the flying drops and pieces: `src/effects/blood_spray.gd`; the stains left in a room (how many at most): `src/effects/blood_stains.gd`. Each enemy's blood: select the enemy's top node in its scene, **Blood Color** in the Inspector (Alpha 0: no blood) |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |

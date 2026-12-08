@@ -112,7 +112,8 @@ func _check(ok: bool, what: String) -> void:
 # Diagonals in the village (a running game; free ground up and right of
 # (400, 300)), then in the cave: the hero faces sideways and aims diagonally,
 # keeps the diagonal when the two keys are let go one after the other, shoots
-# that way with the diagonal arrow picture, and steps evenly across and down.
+# that way with an arrow picture turned that way, and steps evenly across and
+# down.
 func _check_diagonals() -> void:
 	GameState.give_item(Items.BOW)
 	game.player.position = Vector2(400.3, 300.8)
@@ -142,8 +143,7 @@ func _check_diagonals() -> void:
 	_check(arrow != null, "the bow button shoots after walking diagonally")
 	if arrow != null:
 		_check(arrow.direction.is_equal_approx(up_right), "the arrow flies up and right")
-		var picture := (arrow.get_node(^"Sprite") as Sprite2D).texture
-		_check(picture == arrow.diagonal_picture, "a diagonal arrow uses the diagonal picture")
+		_check(_arrow_picture_matches(arrow), "the arrow's picture points up and right")
 	await _stop_game()
 	await _start_game(CAVE, &"Top")
 	GameState.give_item(Items.BOW)
@@ -153,6 +153,15 @@ func _check_diagonals() -> void:
 	_hold(&"move_up", false)
 	var forward := Vector2(game.player.facing.x, -1.0).normalized()
 	_check(arrow != null and arrow.direction.is_equal_approx(forward), "side view: up aims up")
+
+
+# True when an arrow shows the picture turned nearest to the way it flies
+# (arrow_turns.png holds it turned 32 ways), not turned again on the screen.
+func _arrow_picture_matches(arrow: Arrow) -> bool:
+	var sprite := arrow.get_node(^"Sprite") as Sprite2D
+	var shown := TAU * sprite.frame / sprite.hframes
+	var off := absf(angle_difference(shown, arrow.direction.angle()))
+	return off <= TAU / sprite.hframes / 2.0 + 0.001 and absf(sprite.global_rotation) < 0.001
 
 
 # Blood and gore (a running game in a top-down room): a hit makes drops fly
@@ -240,6 +249,15 @@ func _arrow_from(action: StringName) -> Arrow:
 	if arrows.is_empty() or not is_instance_valid(arrows[0]):
 		return null
 	return arrows[0]
+
+
+# The arrow added to the room last, or null.
+func _newest_arrow() -> Arrow:
+	var newest: Arrow = null
+	for node: Node in game.player.get_parent().get_children():
+		if node is Arrow:
+			newest = node as Arrow
+	return newest
 
 
 # The alien guard: its shield stops hits from the front but not from behind

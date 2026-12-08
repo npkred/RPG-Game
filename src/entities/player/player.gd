@@ -10,9 +10,9 @@ extends CharacterBody2D
 ## src/autoload/hero_stats.gd) add critical hits and blocked blows.
 ##
 ## Mouse: a click on the sword or bow button aims at the mouse pointer (the
-## sword in the nearest of four directions, arrows in one of eight). Keys and
-## gamepad buttons swing the way the hero faces and shoot the way he aims
-## (see hero_bow.gd: diagonals too). In top-down rooms the jump
+## sword in the nearest of four directions, arrows exactly at it, at any
+## angle). Keys and gamepad buttons swing the way the hero faces and shoot the
+## way he aims (see hero_bow.gd: diagonals too). In top-down rooms the jump
 ## button dashes. Walking into the corner of a wall slides the hero around it,
 ## and diagonal steps stay smooth (see hero_walk.gd).
 ##
@@ -386,18 +386,15 @@ func attack_towards(target: Vector2) -> void:
 	start_attack()
 
 
-## Shoots an arrow towards a point in the room (mouse aiming), in the nearest
-## of eight directions.
+## Shoots an arrow towards a point in the room (mouse aiming): exactly
+## there, at any angle. The hero turns the nearest of the four ways (left or
+## right in side-view rooms).
 func shoot_towards(target: Vector2) -> void:
-	var towards := target - (global_position + BODY_CENTRE)
-	if towards.length() < 1.0:
-		towards = aim
-	var eighth := HeroBow.eighth_of(towards)
-	if side_view:
-		_face_towards(target)
-	else:
-		_bow.face(eighth)
-	shoot_arrow(eighth)
+	var exact := _bow.direction_to(target)
+	_face_towards(target)
+	if not side_view:
+		aim = HeroBow.eighth_of(exact)
+	shoot_arrow(exact)
 
 
 ## A quick burst of speed in the direction held (or the facing direction).
