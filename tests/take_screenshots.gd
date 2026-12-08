@@ -394,6 +394,22 @@ func _take_all() -> void:
 		_game.get_hud().hide_message()
 		await _frames(20)
 		await _save(str(shot[1]))
+	# Vesper the stargazer, who comes out only at night, and a star shard
+	# glowing in the woods (src/entities/pickups/star_shard.gd).
+	var vesper := _game.room.get_node(^"Actors/VesperStargazer") as Villager
+	_game.player.position = vesper.position + Vector2(30, 20)
+	await _frames(5)
+	vesper.start_talking()
+	await _frames(20)
+	_game.get_dialogue_box().advance()
+	await _frames(20)
+	await _save("35g_stargazer")
+	_game.get_dialogue_box().queue_free()
+	get_tree().paused = false
+	await _show_room(WOODS, &"South", Vector2(930, 340), "")
+	_game.get_hud().hide_message()
+	await _frames(20)
+	await _save("35h_star_shard")
 	DayNight.enabled = false
 	GameState.play_time = played
 	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")

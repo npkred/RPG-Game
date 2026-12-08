@@ -66,6 +66,8 @@ EXTRA = {
     "knight_gareth": dict(eyes=(60, 40, 30), back=(150, 116, 40), brows_thick=True),
     "knight_brenna": dict(eyes=(90, 130, 60), back=(90, 52, 112), lashes=True, scar=True),
     "knight_osric": dict(eyes=(110, 120, 140), back=(112, 40, 52), old=2, brows_thick=True),
+    # Vesper, who comes to the village at night to watch the stars.
+    "stargazer": dict(eyes=(120, 150, 220), back=(26, 32, 74), old=2, sparkles=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
@@ -457,6 +459,17 @@ def hat(c, spec, extra):
             stars = spec.get("stars", GOLD)
             for x, y in ((CX - 21, 30), (CX + 20, 24), (CX - 16, 16), (CX + 23, 42)):
                 c.pixels([(x, y), (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)], stars)
+        return
+    if kind == "pointed":
+        # A tall pointed hat, its tip bent over, with a band and stars.
+        stars = spec.get("stars", GOLD)
+        c.part(c.trapezoid(0, 28, 6, 46), color)
+        c.part(c.ellipse(CX + 9, 3, 8, 4), color)
+        c.part(c.ellipse(CX, 29, 41, 6), color)
+        c.part(c.rect(CX - 22, 22, CX + 22, 25), stars, soft=True)
+        for x, y in ((CX - 5, 12), (CX + 7, 17), (CX + 13, 4)):
+            c.pixels([(x, y), (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)], stars)
+            c.pixels([(x, y)], WHITE)
         return
     if kind == "helmet":
         c.part(c.ellipse(CX, 9, 4, 8) & (c.yy < 16), (190, 40, 50))

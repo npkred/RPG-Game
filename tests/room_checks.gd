@@ -32,6 +32,8 @@ const FLAG_PROPERTIES: Array[StringName] = [
 var failures: Array[String] = []
 ## The Pickup Id of every piece of heart in the rooms checked so far.
 var heart_pieces: Array[StringName] = []
+## The Pickup Id of every star shard in the rooms checked so far.
+var star_shards: Array[StringName] = []
 ## Every flag something in the rooms checked so far can set, visits included.
 var flags: Dictionary[StringName, bool] = {}
 ## The Stone Id of every waystone in the rooms checked so far, and its room.
@@ -84,6 +86,7 @@ func check_room(path: String) -> void:
 		_check_actor(path, node, tiles, entries)
 		_check_puzzle_piece(path, node, tiles)
 		_check_quest_item(path, node, tiles)
+		_check_star_shard(path, node, tiles)
 		_check_waystone(path, node, tiles, entries)
 		_check_brazier(path, node, tiles)
 		_check_gong(path, node, tiles)
@@ -314,6 +317,22 @@ func _check_quest_item(path: String, node: Node, tiles: TileMapLayer) -> void:
 	_check(item.item_flag != &"", what + " has an Item Flag")
 	_check(item.message != "", what + " has a message")
 	_check(not is_solid(tiles, item.position + Vector2(0, -3)), what + " is inside a wall")
+
+
+# A star shard has one of the ids in StarShard.SHARDS, used once, and lies
+# clear of walls. Once every one of them lies in a room, finding them all
+# can happen (Vesper's gift waits for that).
+func _check_star_shard(path: String, node: Node, tiles: TileMapLayer) -> void:
+	var shard := node as StarShard
+	if shard == null:
+		return
+	var what := "%s: star shard %s" % [path, shard.name]
+	_check(StarShard.SHARDS.has(shard.pickup_id), what + " has a Pickup Id from SHARDS")
+	_check(not star_shards.has(shard.pickup_id), what + ": its Pickup Id is used twice")
+	_check(not is_solid(tiles, shard.position + Vector2(0, -3)), what + " is inside a wall")
+	star_shards.append(shard.pickup_id)
+	if StarShard.SHARDS.all(func(id: StringName) -> bool: return star_shards.has(id)):
+		flags[StarShard.ALL_FOUND] = true
 
 
 ## Checks data/world/world_map.json against the rooms checked: every place

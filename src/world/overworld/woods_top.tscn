@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/hunter.png" id="17_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/woods_theme.ogg" id="18_music"]
 [ext_resource type="Script" path="res://src/world/room_change.gd" id="19_change"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/star_shard.tscn" id="20_star"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(64, 32)
@@ -304,6 +305,10 @@ sets_flag = &"woods_hunt_asked"
 last_if = &"woods_cleared"
 last_talk = PackedStringArray("THE WOODS ARE QUIET AGAIN! I CAN HEAR THE BIRDS.", "AS PROMISED: MY STEEL ARROWHEADS. ONCE YOU HAVE A BOW, YOUR ARROWS WILL HIT TWICE AS HARD.", "THE ALIENS SPOILED THE GROVE ACROSS THE STREAM. THERE IS A CHEST IN THERE I NEVER DARED TO OPEN.", "BUT THE DIGGING STILL COMES FROM THE HOLLOW UP NORTH. THEIR QUEEN MUST NEST THERE. BE CAREFUL.", "MY TARGETS STAND ROUND THE CAMP. YOUR FIRST HIT STARTS THE CLOCK: HIT ALL EIGHT WITH ARROWS IN 40 SECONDS, AND MY SPARE QUIVER IS YOURS.")
 picture = ExtResource("17_picture")
+
+[node name="StarShard" parent="Actors" instance=ExtResource("20_star")]
+position = Vector2(976, 304)
+pickup_id = &"star_shard_woods"
 
 [node name="RoomChange" type="Node" parent="."]
 script = ExtResource("19_change")

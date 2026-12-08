@@ -1,8 +1,9 @@
 class_name HudBar
 extends Node2D
 ## Draws the hearts (top left) and the item slots (top right; the shield, the
-## lucky charm, the wind boots, the lantern, the quiver and the fishing rod
-## only once the hero has them). Once the hero has heard of the Kingstones
+## lucky charm, the wind boots, the lantern, the quiver, the fishing rod, the
+## feather cloak, the Champion's Crest and the Moon Pendant only once the hero
+## has them). Once the hero has heard of the Kingstones
 ## (or found one), three sockets under the sword and bow fill as they are
 ## found.
 ## Pieces of heart found so far fill an empty heart after the last one, a
@@ -34,7 +35,8 @@ const PASSIVE_ITEMS: Array[StringName] = [
 	Items.QUIVER,
 	Items.FISHING_ROD,
 	Items.FEATHER_CLOAK,
-	Items.CHAMPION_CREST
+	Items.CHAMPION_CREST,
+	Items.MOON_PENDANT,
 ]
 const SLOT_STEP := 18.0
 ## Top-left corner of the first Kingstone socket, and the step to the next.

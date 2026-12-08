@@ -24,6 +24,8 @@ const HERO_HIGH_Y := 126.0
 ## moves them (and the level bars under them) down by a heart.
 const COUNTERS_Y := 14.0
 const STATS_BELOW_COUNTERS := 11.0
+## Where the sun or moon of the time of day sits, from the counters.
+const DAY_CLOCK_SPOT := Vector2(102, -4)
 
 var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0
@@ -58,6 +60,11 @@ func _ready() -> void:
 	_feat_banner = FeatBanner.new()
 	_feat_banner.name = "FeatBanner"
 	add_child(_feat_banner)
+	# The sun or moon at the end of the counters (src/ui/hud/day_clock.gd).
+	var clock := DayClock.new()
+	clock.name = "DayClock"
+	clock.position = DAY_CLOCK_SPOT
+	_counters.add_child(clock)
 	_on_counters_changed()
 	_message_box.visible = false
 	_room_name.text = ""

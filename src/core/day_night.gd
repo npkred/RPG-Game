@@ -53,6 +53,15 @@ static func part_of_day() -> String:
 	return "MORNING" if now < 12.0 else "AFTERNOON"
 
 
+## The Moon Pendant's extra damage for a blow of the sword (src/core/items.gd):
+## 1 at night in an outdoor room, else 0.
+static func moon_bonus(node: Node) -> int:
+	if not GameState.has_item(Items.MOON_PENDANT) or not is_night():
+		return 0
+	var room := Room.find_room(node)
+	return 1 if room != null and room.outdoors else 0
+
+
 ## Moves the clock on (never back) to the next time it is this hour, by
 ## adding to the time played (the tests and the screenshot maker).
 static func wait_until_hour(next_hour: float) -> void:

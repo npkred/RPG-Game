@@ -504,6 +504,18 @@ def hat(c, spec, hy, s, head_rx, head_ry):
         lamp_y = int(round(hy - 8 * s))
         c.pixels([(CX - 1, lamp_y), (CX, lamp_y)], (255, 255, 230))
         c.pixels([(CX - 4, lamp_y + 1), (CX + 3, lamp_y + 1)], (255, 244, 180))
+    elif kind == "pointed":
+        # A tall pointed hat with a wide brim, its tip bent to one side, a
+        # band and a star.
+        stars = spec.get("stars", GOLD)
+        c.part(c.trapezoid(hy - 15 * s, hy - 4 * s, 2, head_rx * 2 + 3), color)
+        c.part(c.ellipse(CX + 2.5, hy - 15 * s, 2.4, 1.6), color)
+        c.part(c.ellipse(CX - 0.5, hy - 4 * s, head_rx + 5.5, 2.4 * s), color)
+        band = int(hy - 6 * s)
+        c.pixels([(i, band) for i in range(int(CX - head_rx), int(CX + head_rx))], stars)
+        sx, sy = CX - 1, int(hy - 10 * s)
+        c.pixels([(sx - 1, sy), (sx + 1, sy), (sx, sy - 1), (sx, sy + 1)], stars)
+        c.pixels([(sx, sy)], WHITE)
     elif kind == "bucket":
         c.part(c.trapezoid(hy - 6 * s, hy - 3 * s, head_rx * 2 + 4, head_rx * 2 + 9), color)
         c.part(c.ellipse(CX - 0.5, hy - 7 * s, head_rx, 4 * s) & (c.yy <= hy - 5 * s), color)
@@ -564,6 +576,20 @@ def draw_held(c, held, hx, y, b, foot, arm_bottom):
                outline=False)
         c.pixels([(hx, top_y + 4), (hx + 1, top_y + 4), (hx, top_y + 5)], (255, 250, 210))
         c.pixels([(hx - 1, top_y + 5), (hx + 2, top_y + 5)], (90, 80, 70))
+    elif held == "telescope":
+        # A brass spyglass held upright: three tubes, each thinner, dark bands
+        # where they slide, and a glint of glass at the top.
+        brass = (206, 164, 74)
+        top = arm_bottom - 11 + b
+        c.part(c.rect(hx - 1, arm_bottom - 2 + b, hx + 2, arm_bottom + 6 + b), brass,
+               shading=False)
+        c.part(c.rect(hx - 1, top + 5, hx + 1, arm_bottom - 3 + b), brass, shading=False)
+        c.part(c.rect(hx, top, hx + 1, top + 4), brass, shading=False)
+        c.pixels([(hx, top), (hx + 1, top)], (210, 236, 255))
+        c.pixels([(i, arm_bottom - 3 + b) for i in range(hx - 1, hx + 3)], shade(brass, 0.5))
+        c.pixels([(i, top + 5) for i in range(hx - 1, hx + 2)], shade(brass, 0.5))
+        c.pixels([(hx - 1, i) for i in range(arm_bottom + b, arm_bottom + 6 + b, 2)],
+                 light(brass))
     elif held == "orb":
         # A crystal ball held up at the hand, glowing violet.
         oy = arm_bottom - 4 + b
@@ -669,6 +695,13 @@ VILLAGERS = {
         hat_color=(132, 40, 92), belt=(222, 184, 70), hair=(40, 30, 50),
         hair_style="short", blush=True, held="orb", stars=(236, 200, 90), shoulders=20,
         waist=17,
+    ),
+    "stargazer": dict(
+        skin=(212, 164, 128), shirt=(38, 48, 108), sleeves=(38, 48, 108),
+        legs=(30, 34, 70), shoes=(50, 40, 60), long_robe=True, hat="pointed",
+        hat_color=(30, 38, 90), belt=(200, 206, 230), buckle=False, hair=(206, 208, 222),
+        hair_style="short", beard=(206, 208, 222), held="telescope",
+        stars=(214, 222, 255), shoulders=20, waist=17,
     ),
 }
 

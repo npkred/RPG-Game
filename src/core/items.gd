@@ -45,6 +45,9 @@ extends RefCounted
 ## - Scout eye (in the wreck of the mothership east of the Sunny Shore, after
 ##   the end): the map marks each place where a piece of heart or a secret is
 ##   still hidden (src/ui/menus/world_map.gd).
+## - Moon pendant (from Vesper the stargazer, for the three fallen star
+##   shards): at night, out under the sky, the sword and the spin attack hit
+##   one harder (src/core/day_night.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -68,6 +71,7 @@ const FEATHER_CLOAK := &"feather_cloak"
 ## (src/autoload/hero_stats.gd).
 const CHAMPION_CREST := &"champion_crest"
 const SCOUT_EYE := &"scout_eye"
+const MOON_PENDANT := &"moon_pendant"
 const EARTH_STONE := &"earth_stone"
 const SEA_STONE := &"sea_stone"
 const SUN_STONE := &"sun_stone"
@@ -104,6 +108,7 @@ const FISHING_ROD_ICON_PATH := "res://assets/ui/icons/icon_fishing_rod.png"
 const FEATHER_CLOAK_ICON_PATH := "res://assets/ui/icons/icon_feather_cloak.png"
 const CHAMPION_CREST_ICON_PATH := "res://assets/ui/icons/icon_champion_crest.png"
 const SCOUT_EYE_ICON_PATH := "res://assets/ui/icons/icon_scout_eye.png"
+const MOON_PENDANT_ICON_PATH := "res://assets/ui/icons/icon_moon_pendant.png"
 const EARTH_STONE_ICON_PATH := "res://assets/ui/icons/icon_earth_stone.png"
 const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
 const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
@@ -162,6 +167,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(CHAMPION_CREST_ICON_PATH) as Texture2D
 		SCOUT_EYE:
 			return load(SCOUT_EYE_ICON_PATH) as Texture2D
+		MOON_PENDANT:
+			return load(MOON_PENDANT_ICON_PATH) as Texture2D
 		EARTH_STONE:
 			return load(EARTH_STONE_ICON_PATH) as Texture2D
 		SEA_STONE:
@@ -222,6 +229,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			)
 		CHAMPION_CREST:
 			return "THE CHAMPION'S CREST! WHILE NO\nFOE HURTS YOU, YOUR HEARTS\nSLOWLY MEND."
+		MOON_PENDANT:
+			return "THE MOON PENDANT! AT NIGHT, OUT\nUNDER THE SKY, YOUR SWORD HITS\nHARDER."
 		SCOUT_EYE:
 			return (
 				"THE ALIENS' SCOUT EYE! YOUR MAP\nNOW MARKS WHERE PIECES OF HEART\n"

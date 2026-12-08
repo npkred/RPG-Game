@@ -206,6 +206,16 @@
 				{"where": "shore", "until": "cliffs_heart", "text": "GLIDE INTO THE WIND OVER THE ALIEN VENT, RIDE IT UP, THEN GLIDE ONTO THE WEST CLIFF TOP."}
 			],
 			"done": "YOU RODE THE WIND TO THE TOP OF THE GULL CLIFFS."
+		},
+		{
+			"id": "stars",
+			"title": "THE FALLEN STARS",
+			"known_if": "stargazer_asked",
+			"steps": [
+				{"where": "fields", "until": ["star_shard_fields", "star_shard_woods", "star_shard_shore"], "text": "STAR SHARDS FELL IN THE FIELDS, THE WOODS AND ON THE SHORE. THEY GLOW ONLY AT NIGHT."},
+				{"where": "village", "until": "stargazer_reward", "text": "BRING THE THREE STAR SHARDS TO VESPER, WHO WATCHES THE STARS IN THE VILLAGE AT NIGHT."}
+			],
+			"done": "VESPER MADE YOU A MOON PENDANT: YOUR SWORD HITS HARDER UNDER THE NIGHT SKY."
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall", "mine_savings"],

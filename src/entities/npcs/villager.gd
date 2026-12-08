@@ -21,7 +21,9 @@ extends StaticBody2D
 ## Small quests use the Quest settings: talking to someone can set a flag
 ## (Sets Flag), a villager can appear or leave once something has happened
 ## (Shown If, Hidden If: one that is not there yet appears in a puff when it
-## happens, even while the hero is in the room), and a villager can hand over
+## happens, even while the hero is in the room), a villager with Night Only
+## comes only at night (src/core/day_night.gd), appearing in a puff as night
+## falls and leaving in one at dawn, and a villager can hand over
 ## a gift once (Gift If,
 ## Gift Item, Gift Amount, Gift Id). Say what the gift is in the lines the
 ## villager speaks then: it comes without a message of its own.
@@ -67,6 +69,8 @@ const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 @export var shown_if: StringName = &""
 ## Leaves (in a puff) once this has happened, after the conversation ends.
 @export var hidden_if: StringName = &""
+## Only here at night (outdoors it grows dark; see src/core/day_night.gd).
+@export var night_only: bool = false
 ## The gift is handed over in the first conversation after this happened.
 @export var gift_if: StringName = &""
 ## An item id from src/core/items.gd (coins, potion ...) and how many.
@@ -90,7 +94,7 @@ func _ready() -> void:
 	if hidden_if != &"" and _has_happened(hidden_if):
 		queue_free()
 		return
-	if shown_if != &"" and not _has_happened(shown_if):
+	if (shown_if != &"" and not _has_happened(shown_if)) or not _is_their_time():
 		_waiting = true
 		visible = false
 		_layer = collision_layer
@@ -108,12 +112,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _waiting:
-		if _has_happened(shown_if):
+		if (shown_if == &"" or _has_happened(shown_if)) and _is_their_time():
 			_appear()
 		return
 	# Runs only while the game goes on, so this waits for the end of the talk.
 	if hidden_if != &"" and _has_happened(hidden_if):
 		_leave()
+		return
+	if not _is_their_time():
+		_go_away_for_now()
 		return
 	_age += delta
 	_talk_cooldown = maxf(_talk_cooldown - delta, 0.0)
@@ -228,6 +235,21 @@ func _appear() -> void:
 func _leave() -> void:
 	_poof()
 	queue_free()
+
+
+# Gone till night comes again (Night Only): hidden, not solid, not talked to.
+func _go_away_for_now() -> void:
+	_poof()
+	_waiting = true
+	visible = false
+	_prompt.visible = false
+	_layer = collision_layer
+	collision_layer = 0
+	remove_from_group(&"villagers")
+
+
+func _is_their_time() -> bool:
+	return not night_only or DayNight.is_night()
 
 
 func _poof() -> void:

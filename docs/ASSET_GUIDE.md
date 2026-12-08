@@ -331,9 +331,9 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   `data/world/feats.json` (the FEATS page),
   `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
-  `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and
-  `orla_seer.json` (what those villagers say over the story, see
-  "Villagers") and `data/items/fish.json` (the fish of the fishing game).
+  `data/dialogue/elder_wren.json`, `mira.json`, `pip.json`,
+  `orla_seer.json` and `vesper.json` (what those villagers say over the
+  story and their quests, see "Villagers") and `data/items/fish.json` (the fish of the fishing game).
 - **`.csv` files are imported as translation tables.** Godot does that with
   every `.csv` and leaves the file itself out of the exported game, so `.csv`
   is only accepted in `data/localization/`. For a table of numbers, use
@@ -443,6 +443,8 @@ been drawn again at full detail from your designs, with animation frames.
 | `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
 | `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
 | `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on the Sunny Shore |
+| `sprites/npcs/stargazer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Vesper the stargazer, in the village at night: a navy robe with silver stars, a pointed hat and a telescope |
+| `ui/icons/icon_moon_pendant.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_moon_icon.py` | the Moon Pendant (a silver crescent and a star on a gold loop), in the HUD once Vesper has made it. The star shards themselves have no picture: `src/entities/pickups/star_shard.gd` draws them |
 | `sprites/player/feather_cloak.png` (2 frames of 64 x 24: the wings a little up, then a little down) | drawn for the game by `raw_assets/sprites/make_cliffs_art.py` | the feather cloak spread behind the hero's shoulders while gliding (the `Glide/Cloak` node in `player.tscn`, drawn behind the hero) |
 | `sprites/objects/alien_vent.png` (48 x 16) | the same script | the alien vent an updraft rises from; its bottom edge sits on the floor. The rising streaks of wind are drawn by `src/entities/objects/updraft.gd` |
 | `ui/icons/icon_feather_cloak.png` (10 x 10) | the same script | the feather cloak, above its chest when opened and in the HUD once found |
@@ -884,6 +886,10 @@ sets a flag, she leaves, appears on the farm, and the farmer pays you.
   (Bessie on the farm). If it happens while the hero is in the room, the
   villager appears in a puff (Captain Aldric when the Crypt Warden falls). **Hidden If:** the villager leaves in a puff once this
   has happened, after the conversation ends (Bessie in the fields).
+- **Night Only:** the villager is there only at night (see "Outdoors" in
+  the room settings); by day they are away. If night falls or the morning
+  comes while the hero is in the room, they come or go in a puff. Vesper
+  the stargazer in the village is one.
 - **Gift If, Gift Item, Gift Amount, Gift Id:** once Gift If has happened,
   the next conversation hands over the gift (an item id such as `coins` or
   `potion`, and how many), only once. Gift Id is the name the game remembers
@@ -899,6 +905,15 @@ hands over a potion. **Picture** changes what it looks like (the shell is
 `raw_assets/sprites/make_shell_art.py`). Doran's lucky pickaxe in the Old
 Mine works the same way: its Item Flag `pickaxe_found` is Doran's Last If
 and Gift If, and his gift is the `lucky_charm`.
+
+**Star shards** (`src/entities/pickups/star_shard.tscn`) are for Vesper the
+stargazer's quest. Three lie in the kingdom, in the fields, the woods and on
+the shore, each with its own **Pickup Id** (`star_shard_fields`,
+`star_shard_woods`, `star_shard_shore`, listed in `SHARDS` in
+`star_shard.gd`). By day there is nothing to see; at night a shard twinkles
+and glows, and walking over it picks it up. Once all three are found the
+flag `star_shards_all` is set: it is Vesper's Gift If, and the gift is the
+`moon_pendant`. To move a shard, drag its StarShard node in its room.
 
 **Orla the seer** (`src/entities/npcs/fortune_teller.tscn`, a villager
 with a script of her own) sells hints. The first talk is free and says

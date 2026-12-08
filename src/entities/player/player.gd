@@ -290,7 +290,9 @@ func spin_attack() -> void:
 		if thing == null or thing in hit or not thing.has_method(&"take_hit"):
 			continue
 		hit.append(thing)
-		var damage := HeroStats.strike(spin_damage * _damage_factor(), thing)
+		var damage := HeroStats.strike(
+			spin_damage * _damage_factor() + DayNight.moon_bonus(self), thing
+		)
 		thing.call(&"take_hit", damage, global_position, &"sword")
 		if thing is Node2D:
 			_on_sword_hit(thing as Node2D)
@@ -751,7 +753,9 @@ func _hit_with_sword() -> void:
 		if body in _hit_this_swing or not body.has_method(&"take_hit"):
 			continue
 		_hit_this_swing.append(body)
-		var damage := HeroStats.strike(sword_damage * _damage_factor(), body)
+		var damage := HeroStats.strike(
+			sword_damage * _damage_factor() + DayNight.moon_bonus(self), body
+		)
 		body.call(&"take_hit", damage, global_position, &"sword")
 		_on_sword_hit(body)
 

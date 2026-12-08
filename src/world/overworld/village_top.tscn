@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_brenna.png" id="27_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_osric.png" id="28_picture"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/bounty_board.tscn" id="29_bounty"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer.png" id="30_picture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(32, 64)
@@ -352,3 +353,13 @@ speaker_name = "SIR OSRIC"
 picture = ExtResource("28_picture")
 talk = PackedStringArray("THREE KINGS I HAVE SERVED, AND ONE HERO WHO SAVED THEM ALL. I KNOW WHICH I WOULD FOLLOW.", "ORLA SAYS SHE SAW A SECOND STAR. OLD BONES LIKE MINE FEEL IT TOO. KEEP YOUR SWORD SHARP.")
 shown_if = &"ship_escaped"
+
+[node name="VesperStargazer" parent="Actors" instance=ExtResource("13_villager")]
+position = Vector2(528, 432)
+speaker_name = "VESPER"
+dialogue_file = "res://data/dialogue/vesper.json"
+night_only = true
+gift_if = &"star_shards_all"
+gift_item = &"moon_pendant"
+gift_id = &"stargazer_reward"
+picture = ExtResource("30_picture")

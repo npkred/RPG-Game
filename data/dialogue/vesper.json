@@ -1,0 +1,29 @@
+{
+	"_help": "What Vesper the stargazer says (the fallen stars quest). Vesper comes to the village only at night (Night Only in src/world/overworld/village_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. A stage's sets is a flag set when it is said. star_shards_all is set once the third star shard is found (src/entities/pickups/star_shard.gd); the Moon Pendant is Vesper's gift then. The game tests check every id.",
+	"stages": [
+		{
+			"if": "",
+			"sets": "stargazer_asked",
+			"lines": [
+				"GOOD EVENING. I AM VESPER. WHILE THE VILLAGE SLEEPS, I WATCH THE STARS FROM HERE.",
+				"THREE STARS FELL A FEW NIGHTS AGO. NOT ALIEN ONES: REAL STARS! THEIR SHARDS GLOW, BUT ONLY IN THE DARK.",
+				"ONE FELL IN THE FIELDS, ONE IN THE WHISPERING WOODS AND ONE ON THE SUNNY SHORE. BRING ME ALL THREE AND I WILL MAKE YOU SOMETHING SPECIAL."
+			]
+		},
+		{
+			"if": "star_shards_all",
+			"sets": "stargazer_asked",
+			"lines": [
+				"ALL THREE SHARDS! CAN YOU FEEL HOW THEY HUM? HOLD STILL A MOMENT...",
+				"THERE: A MOON PENDANT. AT NIGHT, OUT UNDER THE SKY, YOUR SWORD WILL STRIKE HARDER. THE STARS ARE ON YOUR SIDE NOW."
+			]
+		},
+		{
+			"if": "stargazer_reward",
+			"lines": [
+				"LOOK, THE MOON IS UP. IT SHINES A LITTLE BRIGHTER ON YOUR PENDANT, I THINK.",
+				"THE ALIENS CAME FROM BEYOND THE STARS, BUT THE STARS DID NOT SEND THEM. REMEMBER THAT."
+			]
+		}
+	]
+}

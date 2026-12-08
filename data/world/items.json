@@ -18,7 +18,8 @@
 			{"id": "wind_boots", "name": "WIND BOOTS", "text": "YOU RUN FASTER, AND YOUR DASH IS READY AGAIN SOONER."},
 			{"id": "lucky_charm", "name": "LUCKY CHARM", "text": "FOES, CUT PLANTS AND BROKEN POTS LEAVE HEARTS TWICE AS OFTEN."},
 			{"id": "champion_crest", "name": "CHAMPION'S CREST", "text": "WHILE NO FOE HURTS YOU, YOUR HEARTS SLOWLY MEND."},
-			{"id": "scout_eye", "name": "SCOUT EYE", "text": "THE MAP MARKS EACH PLACE WHERE A PIECE OF HEART OR A SECRET STILL HIDES."}
+			{"id": "scout_eye", "name": "SCOUT EYE", "text": "THE MAP MARKS EACH PLACE WHERE A PIECE OF HEART OR A SECRET STILL HIDES."},
+			{"id": "moon_pendant", "name": "MOON PENDANT", "text": "AT NIGHT, OUT UNDER THE SKY, YOUR SWORD AND YOUR SPIN ATTACK HIT ONE HARDER."}
 		],
 		[
 			{"id": "earth_stone", "name": "EARTH KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT HUMS LIKE THE DEEP ROCK."},

@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/goat.png" id="18_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/fields_theme.ogg" id="19_music"]
 [ext_resource type="Script" path="res://src/world/room_change.gd" id="20_change"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/star_shard.tscn" id="21_star"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 64)
@@ -189,6 +190,10 @@ talk = PackedStringArray("MEEEH? (A GOAT WITH A RED COLLAR AND A LITTLE BELL. TH
 sets_flag = &"goat_found"
 hidden_if = &"goat_found"
 picture = ExtResource("18_picture")
+
+[node name="StarShard" parent="Actors" instance=ExtResource("21_star")]
+position = Vector2(112, 80)
+pickup_id = &"star_shard_fields"
 
 [node name="RoomChange" type="Node" parent="."]
 script = ExtResource("20_change")
