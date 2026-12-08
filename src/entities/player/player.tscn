@@ -67,7 +67,7 @@ position = Vector2(0, -30)
 
 [node name="SwordHitbox" type="Area2D" parent="SwordPivot"]
 collision_layer = 8
-collision_mask = 5
+collision_mask = 21
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SwordPivot/SwordHitbox"]
 position = Vector2(0, -30)

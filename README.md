@@ -66,6 +66,14 @@ keys and the hero keeps aiming that way, even if one key comes up a moment
 before the other. In side-view rooms arrows fly left or right, or
 diagonally up (or down) while up (or down) is held.
 
+**Batting orbs back:** swing the sword (or spin) just as a glowing alien orb
+reaches you and it flies back the way it came, faster and golden, with a
+ting. A batted orb never hurts you, and the first creature it hits takes as
+much as two blows of a plain sword. Sentries, ghost mages, burrowers and
+the bosses that fire orbs can all be paid back this way; only the Great
+Hopper's shockwaves along the ground cannot be batted. Guard Oswin in the
+village knows the trick.
+
 **Blood and gore:** every hit makes blood spurt out of a creature, the way
 the blow pushes it, and the hero bleeds when hurt. A beaten creature bursts
 in a mist and a spray of blood with a wet splat, is torn into pieces of
@@ -589,6 +597,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. The silver ChampionGong there is the Champion's Trial after the end: **Appears After**, **Start Message**, **Music** and **Prize Item** (the Champion's Crest); its bosses are in ChampionWave1 to ChampionWave3, each with an empty **Boss Id**. How fast the crest mends a heart: `mend_time` in `src/autoload/hero_stats.gd`. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |
+| Batting orbs back (how much faster, how long and how hard a batted orb flies) | `BATTED_SPEEDUP`, `BATTED_LIFETIME` and `BATTED_DAMAGE` in `src/entities/projectiles/enemy_shot.gd`. A kind of shot that cannot be batted: untick **Can Bat Back** on its scene's top node (as on `src/entities/projectiles/ground_wave.tscn`); the golden orb: `raw_assets/sprites/make_batted_orb_art.py`; the ting: `orb_deflect.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
 | Aiming the bow: exactly at the mouse pointer, or in eight directions with keys (how long a diagonal is kept after its keys are let go) | `src/entities/player/hero_bow.gd`. The arrow turned 32 ways: `assets/sprites/weapons/arrow_turns.png` (drawn by `raw_assets/sprites/make_arrow_art.py`) |
 | Walking smoothly (sliding round wall corners, even diagonal steps) | `src/entities/player/hero_walk.gd` |

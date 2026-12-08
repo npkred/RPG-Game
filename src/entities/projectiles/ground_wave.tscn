@@ -12,6 +12,7 @@ collision_mask = 1
 script = ExtResource("1_script")
 speed = 170.0
 lifetime = 2.5
+can_bat_back = false
 vanish_on_hit = true
 
 [node name="Sprite" type="Sprite2D" parent="."]

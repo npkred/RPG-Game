@@ -278,6 +278,7 @@ func spin_attack() -> void:
 		_gild(slash)
 		add_child(slash)
 	_cut_plants(global_position + Vector2(0, -8), spin_radius)
+	EnemyShot.bat_back_around(get_world_2d(), global_position + BODY_CENTRE, spin_radius)
 	var query := PhysicsShapeQueryParameters2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = spin_radius
@@ -754,6 +755,8 @@ func _can_dash() -> bool:
 func _hit_with_sword() -> void:
 	if _attack_timer <= 0.0 or not _sword_hitbox.monitoring:
 		return
+	if EnemyShot.bat_back_all(_sword_hitbox) > 0:
+		_hit_stop()
 	for body: Node2D in _sword_hitbox.get_overlapping_bodies():
 		if body in _hit_this_swing or not body.has_method(&"take_hit"):
 			continue

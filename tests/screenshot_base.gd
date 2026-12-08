@@ -30,6 +30,7 @@ const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 const DEN := "res://src/world/caves/cave_05_den_side.tscn"
 const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 const FALLEN_SHIP := "res://src/world/overworld/fallen_ship_top.tscn"
+const SENTRY_PATH := "res://src/entities/enemies/alien_sentry.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -203,6 +204,36 @@ func _show_smithy() -> void:
 	GameState.counters_changed.emit()
 	Armor.fill()
 	_game.get_hud().hide_message()
+
+
+# The hero's sword batting an alien orb back: the orb, gold now, flies back
+# at the alien sentry that fired it (src/entities/projectiles/enemy_shot.gd).
+func _show_batted_orb() -> void:
+	await _show_room(VILLAGE, &"Start", Vector2(420, 420), "")
+	_game.get_hud().hide_message()
+	_game.player.facing = Vector2.RIGHT
+	var sentry := (load(SENTRY_PATH) as PackedScene).instantiate() as Enemy
+	sentry.position = _game.player.position + Vector2(190, 10)
+	_game.room.add_actor(sentry)
+	# It stands still and holds its fire: the orb below is the picture's own.
+	sentry.set_physics_process(false)
+	var shot := SHOT_SCENE.instantiate() as EnemyShot
+	shot.direction = Vector2.LEFT
+	shot.position = _game.player.position + Vector2(110, -30)
+	_game.room.add_actor(shot)
+	for _i: int in 120:
+		if shot.position.x - _game.player.position.x < 60.0:
+			break
+		await get_tree().physics_frame
+	_game.player.start_attack()
+	for _i: int in 60:
+		if not is_instance_valid(shot) or shot.batted:
+			break
+		await get_tree().physics_frame
+	for _i: int in 6:
+		await get_tree().physics_frame
+	await _save("43b_orb_batted")
+	sentry.queue_free()
 
 
 # An elite alien walker in the fields, glowing gold, just after its ELITE!

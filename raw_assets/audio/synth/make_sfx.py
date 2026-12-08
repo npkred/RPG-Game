@@ -976,6 +976,21 @@ def plate_mend():
     return out
 
 
+def orb_deflect():
+    # An alien orb batted back with the sword: a sharp ting and a rising zip.
+    out = np.zeros(n_of(0.4))
+    click = noise(0.015, 3000, 9000) * exp_decay(n_of(0.015), SR, 0.004)
+    place(out, click * 0.5, 0)
+    for f, amp, length in ((1960, 0.45, 0.07), (2940, 0.3, 0.05), (4400, 0.15, 0.03)):
+        n = n_of(0.3)
+        ring = wave("sine", np.full(n, float(f)), SR) * exp_decay(n, SR, length)
+        place(out, ring * amp, 0)
+    n = n_of(0.22)
+    zip_up = wave("triangle", glide(500, 2400, n, SR), SR) * exp_decay(n, SR, 0.06) * 0.3
+    place(out, zip_up, n_of(0.02))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -1054,6 +1069,7 @@ SOUNDS = {
     "player/armor_clang": armor_clang,
     "objects/scrap_pickup": scrap_pickup,
     "player/plate_mend": plate_mend,
+    "weapons/orb_deflect": orb_deflect,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -1110,6 +1126,7 @@ LEVEL = {
     "player/armor_clang": 0.75,
     "objects/scrap_pickup": 0.5,
     "player/plate_mend": 0.4,
+    "weapons/orb_deflect": 0.65,
 }
 
 

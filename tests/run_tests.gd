@@ -84,6 +84,7 @@ func _run_all() -> void:
 		test_alien_prowler,
 		test_stray_dog,
 		test_smithy,
+		test_batting_orbs_back,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
@@ -433,7 +434,7 @@ func test_sword_and_mouse_aiming() -> void:
 	gone = await _wait_until(func() -> bool: return not is_instance_id_valid(tough_id), 60)
 	_check(gone, "with the Golden Edge one swing takes two hearts")
 	# A swing cuts tall grass in front of the hero; a spin also cuts a bush
-	# beside him. Both turn into plain grass.
+	# beside the hero. Both turn into plain grass.
 	await _frames(20)
 	var tiles := game.room.tiles
 	var spot := game.player.global_position

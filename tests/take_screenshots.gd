@@ -493,6 +493,7 @@ func _take_all() -> void:
 		await get_tree().physics_frame
 	await _frames(2)
 	await _save("43_shield_block")
+	await _show_batted_orb()
 
 	# Act 2: the portal in the lair, the alien mothership and the Overmind.
 	GameState.set_flag(&"horned_brute")
