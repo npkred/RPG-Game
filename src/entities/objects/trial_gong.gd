@@ -13,6 +13,12 @@ extends StaticBody2D
 ## - Put energy gates in the doorways, with the Trial Id in Opened By, and
 ##   list them in Doors: they stay away until the trial starts.
 ## Leaving the room (or falling) before the end starts the trial over.
+##
+## Appears After keeps a gong away until something has happened (the silver
+## gong of the Champion's Trial waits for ship_escaped, the end of the
+## adventure). Music plays while the trial is on, and Prize Item is given
+## when it is won. Only one trial in a room can run at a time. A boss in a
+## wave needs an empty Boss Id, so that it can be fought again.
 
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 ## Pause between one wave falling and the next one coming, in seconds.
@@ -22,10 +28,9 @@ const RING_TIME := 0.7
 const FLASH_TIME := 0.15
 const RING_COLOR := Color(1.0, 0.86, 0.5)
 const DISC_CENTRE := Vector2(0, -30)
-const START_MESSAGE := "THE TRIAL BEGINS!\nBEAT %d WAVES OF FOES."
 const WAVE_MESSAGE := "WAVE %d OF %d!"
-const WON_MESSAGE := "THE TRIAL IS WON!\nTHE GATES OPEN."
 const DONE_MESSAGE := "THE GONG RINGS OUT.\nYOU HAVE ALREADY WON THIS TRIAL."
+const BUSY_MESSAGE := "ANOTHER TRIAL IS ON!\nWIN IT FIRST."
 
 ## A name no other gong, chest or gate uses, such as &"ring_trial".
 @export var trial_id: StringName = &""
@@ -33,6 +38,18 @@ const DONE_MESSAGE := "THE GONG RINGS OUT.\nYOU HAVE ALREADY WON THIS TRIAL."
 @export var waves: Array[NodePath] = []
 ## Gates that shut while the trial is on.
 @export var doors: Array[NodePath] = []
+## What the screen says when the trial starts; {waves} is the number of waves.
+@export_multiline var start_message: String = "THE TRIAL BEGINS!\nBEAT {waves} WAVES OF FOES."
+## What the screen says when it is won (unless a Prize Item says it instead).
+@export_multiline var won_message: String = "THE TRIAL IS WON!\nTHE GATES OPEN."
+## The gong is away until this has happened (an item id or a saved flag).
+@export var appears_after: StringName = &""
+## Played while the trial is on (empty: the room's own music goes on).
+@export var music: AudioStream = null
+## Given when the trial is won (an item id from src/core/items.gd), and how
+## many.
+@export var prize_item: StringName = &""
+@export var prize_amount: int = 1
 
 ## -1 before the trial starts; then the number of the wave that is fighting.
 var wave_index: int = -1
@@ -47,6 +64,7 @@ var _hint_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"trial_gongs")
 	for path: NodePath in waves:
 		var wave := get_node_or_null(path) as Node2D
 		if wave != null:
@@ -62,6 +80,8 @@ func _ready() -> void:
 		return
 	for node: Node2D in _wave_nodes + _door_nodes:
 		_sleep(node, true)
+	if not has_appeared():
+		_sleep(self, true)
 
 
 func _process(delta: float) -> void:
@@ -103,6 +123,11 @@ func is_won() -> bool:
 	return trial_id != &"" and GameState.has_flag(trial_id)
 
 
+## True once Appears After has happened (always, when it is empty).
+func has_appeared() -> bool:
+	return Journal.has_happened(str(appears_after))
+
+
 ## True while the waves are coming.
 func is_running() -> bool:
 	return wave_index >= 0 and not is_won()
@@ -138,6 +163,9 @@ func take_hit(_damage: int, _from_position: Vector2, _kind: StringName) -> void:
 			_hint_cooldown = 4.0
 			GameState.show_message(DONE_MESSAGE)
 	elif not is_running():
+		if _other_trial_running():
+			GameState.show_message(BUSY_MESSAGE)
+			return
 		start()
 
 
@@ -151,7 +179,9 @@ func start() -> void:
 		if is_instance_valid(door):
 			_sleep(door, false)
 	Sound.play(&"door", 0.0)
-	GameState.show_message(START_MESSAGE % _wave_nodes.size())
+	if music != null:
+		Sound.play_music(music)
+	GameState.show_message(start_message.replace("{waves}", str(_wave_nodes.size())))
 
 
 func _release_wave(index: int) -> void:
@@ -175,7 +205,21 @@ func _win() -> void:
 	GameState.set_flag(trial_id)
 	wave_index = -1
 	Sound.play(&"fanfare", 0.0)
-	GameState.show_message(WON_MESSAGE)
+	var room := Room.find_room(self)
+	if music != null and room != null:
+		Sound.play_music(room.music)
+	if prize_item != &"":
+		GameState.give_item(prize_item, prize_amount)
+	else:
+		GameState.show_message(won_message)
+
+
+func _other_trial_running() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"trial_gongs"):
+		var gong := node as TrialGong
+		if gong != null and gong != self and gong.is_running():
+			return true
+	return false
 
 
 ## Puts a wave or a door to sleep (hidden, and out of the game) or wakes it.

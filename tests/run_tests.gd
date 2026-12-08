@@ -75,6 +75,7 @@ func _run_all() -> void:
 		test_game_over_restarts_the_room,
 		test_the_three_kingstones,
 		test_bosses_portal_and_ending,
+		test_the_champion_trial,
 		test_boss_rooms_seal_their_exits,
 	]
 	for test: Callable in tests:

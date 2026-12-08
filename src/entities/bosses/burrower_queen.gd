@@ -23,7 +23,8 @@ const DIRT_COLOR := Color(0.47, 0.33, 0.21)
 ## Angle between two globs of a fan (radians).
 const FAN_STEP := 0.32
 
-## A name that marks this boss as beaten in GameState.
+## A name that marks this boss as beaten in GameState. Empty for a boss of
+## the Champion's Trial: it is not remembered and leaves no heart container.
 @export var boss_id: StringName = &"burrower_queen"
 ## The id of the heart container she leaves behind.
 @export var heart_id: StringName = &"hollow_boss_heart"
@@ -128,10 +129,11 @@ func _on_hit(_kind: StringName) -> void:
 
 func _on_death() -> void:
 	GameState.defeat_boss(boss_id)
-	var heart := HEART_CONTAINER_SCENE.instantiate() as HeartContainer
-	heart.position = position
-	heart.pickup_id = heart_id
-	get_parent().add_child.call_deferred(heart)
+	if boss_id != &"":
+		var heart := HEART_CONTAINER_SCENE.instantiate() as HeartContainer
+		heart.position = position
+		heart.pickup_id = heart_id
+		get_parent().add_child.call_deferred(heart)
 	# Her brood falls with her.
 	for worm: AlienBurrower in brood():
 		worm.die()

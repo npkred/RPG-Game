@@ -380,6 +380,12 @@ Village to finish what is left (quests, secrets, pieces of heart). The five
 knights are home, standing on the village road; Elder Wren, Mira, Pip and
 Orla talk about the victory (and that second green star), the sign by the
 start welcomes you home, and the portal in the lair has closed for good.
+Dame Brenna tells of a new **silver gong** in the Proving Ring: strike it
+for **the Champion's Trial**, the Horned Brute, the Burrower Queen and the
+Crypt Warden again, one after another, with no rest between them. Win it for
+the **Champion's Crest**: while no foe hurts you, a heart mends every few
+seconds. The trial's bosses give plenty of XP, and you can fight them as
+often as you like until you win.
 
 **Pieces of heart:** sixteen are hidden around the kingdom (the villagers drop
 hints, thickets can be cut open, cracked stone can hide one, and four float
@@ -436,7 +442,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
 | Fishing (the fish, what each is worth, how often it bites, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). How long a bite takes and how many good pulls land a fish: the constants at the top of `src/ui/fishing/fishing_game.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod) |
 | Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
-| Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. The silver ChampionGong there is the Champion's Trial after the end: **Appears After**, **Start Message**, **Music** and **Prize Item** (the Champion's Crest); its bosses are in ChampionWave1 to ChampionWave3, each with an empty **Boss Id**. How fast the crest mends a heart: `mend_time` in `src/autoload/hero_stats.gd`. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |

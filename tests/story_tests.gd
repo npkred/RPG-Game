@@ -385,6 +385,68 @@ func _check_after_the_end() -> void:
 	_check(gone, "the lair's portal is gone with the ship")
 
 
+## After the end, the silver gong in the Proving Ring starts the Champion's
+## Trial: the Horned Brute, the Burrower Queen and the Crypt Warden, one after
+## another, each with its health bar and none of them remembered as beaten.
+## Its prize, the Champion's Crest, mends a heart while no foe hurts the hero.
+func test_the_champion_trial() -> void:
+	await _start_game(RING, &"West")
+	var gong := _find_actor("ChampionGong") as TrialGong
+	_check(gong != null and not gong.visible, "the silver gong waits for the end of the adventure")
+	await _stop_game()
+	GameState.new_game()
+	GameState.set_flag(ShipEscape.ESCAPED_FLAG)
+	GameState.give_item(Items.SWORD, 1, false)
+	await _start_game(RING, &"West", false)
+	_lots_of_hearts()
+	gong = _find_actor("ChampionGong") as TrialGong
+	var door := _find_actor("ChampionDoor") as EnergyGate
+	if gong == null or door == null or not gong.visible:
+		_check(false, "after the end the ring has a silver gong and its gate")
+		return
+	var bar := game.get_hud().get_node(^"BossBar") as BossBar
+	_check(bar.boss_shown() == "", "no boss bar before the trial")
+	game.player.position = gong.position + Vector2(0, 24)
+	game.player.facing = Vector2.UP
+	await _frames(2)
+	game.player.start_attack()
+	var started := await _wait_until(gong.is_running, 30)
+	_check(
+		started and door.visible, "a swing at the silver gong starts the trial and shuts the gate"
+	)
+	if not started:
+		return
+	_check(game.get_hud().current_message().contains("CHAMPION"), "it is the Champion's Trial")
+	var names: Array[String] = ["HORNED BRUTE", "BURROWER QUEEN", "CRYPT WARDEN"]
+	for wave: int in names.size():
+		var out := await _wait_until(
+			func() -> bool: return gong.wave_index == wave and gong.foes_left() > 0, 200
+		)
+		_check(out and bar.boss_shown() == names[wave], "the %s comes, with its bar" % names[wave])
+		if not out:
+			return
+		var holder := _find_actor("ChampionWave%d" % (wave + 1))
+		for enemy: Enemy in game.room.enemies():
+			if holder.is_ancestor_of(enemy):
+				enemy.die()
+	var won := await _wait_until(gong.is_won, 120)
+	_check(
+		won and GameState.has_item(Items.CHAMPION_CREST), "the trial is won: the Champion's Crest"
+	)
+	_check(game.get_hud().current_message().contains("CREST"), "a message names the crest")
+	var remembered := false
+	for id: StringName in [&"horned_brute", &"burrower_queen", &"crypt_warden", &""]:
+		remembered = remembered or GameState.has_flag(id)
+	_check(not remembered, "the trial's bosses are not remembered as beaten")
+	await _wait_until(door.is_open, 60)
+	HeroStats.mend_time = 0.2
+	GameState.max_health = 6
+	GameState.health = 3
+	var mended := await _wait_until(func() -> bool: return GameState.health == 6, 120)
+	_check(mended, "with the crest the hearts mend")
+	HeroStats.mend_time = 8.0
+
+
 ## Gives the hero the three Kingstones, without messages.
 func _give_kingstones() -> void:
 	for stone: StringName in Items.KINGSTONES:

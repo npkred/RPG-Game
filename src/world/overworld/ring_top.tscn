@@ -18,6 +18,10 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/forest_tree.tscn" id="16_forest_tree"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="17_pot"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/boss_theme.ogg" id="18_music"]
+[ext_resource type="PackedScene" path="res://src/entities/bosses/horned_brute.tscn" id="19_brute"]
+[ext_resource type="PackedScene" path="res://src/entities/bosses/burrower_queen.tscn" id="20_queen"]
+[ext_resource type="PackedScene" path="res://src/entities/bosses/crypt_warden.tscn" id="21_warden"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/final_boss_theme.ogg" id="22_champion_music"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToShrine"]
 size = Vector2(32, 64)
@@ -66,6 +70,8 @@ y_sort_enabled = true
 [node name="HintSign" parent="Actors" instance=ExtResource("4_sign")]
 position = Vector2(336, 532)
 message = "THE PROVING RING. STRIKE THE GONG\nAND BEAT THREE WAVES OF FOES TO\nWIN THE OLD KNIGHTS' PRIZE."
+later_if = &"ship_escaped"
+later_message = "THE KNIGHTS HUNG A SILVER GONG:\nTHE CHAMPION'S TRIAL. BEAT THREE\nGREAT FOES, ONE AFTER ANOTHER."
 
 [node name="AlienWalker" parent="Actors/Wave1" instance=ExtResource("5_walker")]
 position = Vector2(240, 184)
@@ -167,3 +173,45 @@ position = Vector2(688, 536)
 
 [node name="Pot3" parent="Actors" instance=ExtResource("17_pot")]
 position = Vector2(752, 536)
+
+[node name="ChampionWave1" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+
+[node name="HornedBrute" parent="Actors/ChampionWave1" instance=ExtResource("19_brute")]
+position = Vector2(448, 248)
+boss_id = &""
+
+[node name="ChampionWave2" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+
+[node name="BurrowerQueen" parent="Actors/ChampionWave2" instance=ExtResource("20_queen")]
+position = Vector2(448, 248)
+boss_id = &""
+heart_id = &""
+
+[node name="ChampionWave3" type="Node2D" parent="Actors"]
+y_sort_enabled = true
+
+[node name="CryptWarden" parent="Actors/ChampionWave3" instance=ExtResource("21_warden")]
+position = Vector2(448, 248)
+boss_id = &""
+
+[node name="ChampionDoor" parent="Actors" instance=ExtResource("13_gate")]
+position = Vector2(448, 512)
+gate_id = &"champion_door"
+opened_by = Array[StringName]([&"champion_trial"])
+color = Color(0.8, 0.85, 1, 1)
+label = "ARENA GATE"
+announce = false
+hint = "THE GATE WILL NOT OPEN\nWHILE THE TRIAL IS ON."
+
+[node name="ChampionGong" parent="Actors" instance=ExtResource("15_gong")]
+modulate = Color(0.86, 0.94, 1.2, 1)
+position = Vector2(448, 376)
+trial_id = &"champion_trial"
+waves = Array[NodePath]([NodePath("../ChampionWave1"), NodePath("../ChampionWave2"), NodePath("../ChampionWave3")])
+doors = Array[NodePath]([NodePath("../ChampionDoor")])
+start_message = "THE CHAMPION'S TRIAL BEGINS!\nBEAT {waves} GREAT FOES, ONE\nAFTER ANOTHER."
+appears_after = &"ship_escaped"
+music = ExtResource("22_champion_music")
+prize_item = &"champion_crest"

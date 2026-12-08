@@ -17,7 +17,8 @@ const HEART_CONTAINER_SCENE: PackedScene = preload(
 	"res://src/entities/pickups/heart_container.tscn"
 )
 
-## A name that marks this boss as beaten in GameState.
+## A name that marks this boss as beaten in GameState. Empty for a boss of
+## the Champion's Trial: it is not remembered and leaves no heart container.
 @export var boss_id: StringName = &"horned_brute"
 @export var walk_speed: float = 60.0
 @export var charge_speed: float = 300.0
@@ -112,6 +113,8 @@ func _fire_ring() -> void:
 
 func _on_death() -> void:
 	GameState.defeat_boss(boss_id)
+	if boss_id == &"":
+		return
 	var heart := HEART_CONTAINER_SCENE.instantiate() as HeartContainer
 	heart.position = position
 	heart.pickup_id = &"lair_boss_heart"

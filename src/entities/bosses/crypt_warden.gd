@@ -37,7 +37,8 @@ const DUST_COLOR := Color(0.55, 0.5, 0.58)
 ## How close (pixels) the hero must come before it says it is asleep.
 const NOTICE_RANGE := 70.0
 
-## A name that marks this boss as beaten in GameState.
+## A name that marks this boss as beaten in GameState. Empty for a boss of
+## the Champion's Trial: it is not remembered and wakes no knight.
 @export var boss_id: StringName = &"crypt_warden"
 ## It sleeps until all of these have happened (the crypt's brazier ids).
 ## Empty: it is awake from the start.
@@ -305,7 +306,7 @@ func _on_death() -> void:
 	# The knight inside wakes where it fell.
 	for node: Node in get_parent().get_children():
 		var knight := node as Villager
-		if knight != null and knight.shown_if == boss_id:
+		if knight != null and boss_id != &"" and knight.shown_if == boss_id:
 			knight.position = position
 	GameState.defeat_boss(boss_id)
 	var room := Room.find_room(self)

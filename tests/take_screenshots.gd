@@ -455,6 +455,7 @@ func _take_all() -> void:
 	await _frames(3)
 	await _save("49c_hud_level")
 	await _show_escape()
+	await _show_champion()
 
 	_game.queue_free()
 	await _show_ending()
@@ -497,6 +498,30 @@ func _show_escape() -> void:
 	_game.get_hud().hide_big_text()
 	await _game.get_hud().fade(0.0, 0.05).finished
 	await _show_room(VILLAGE, &"Start", Vector2(944, 450), "32d_knights_home")
+
+
+# After the end: the Champion's Trial in the Proving Ring, with the Horned
+# Brute out, then the Champion's Crest won.
+func _show_champion() -> void:
+	await _show_room(RING, &"West", Vector2(448, 410), "")
+	var gong := _game.room.get_node(^"Actors/ChampionGong") as TrialGong
+	gong.take_hit(1, gong.position + Vector2(0, 30), &"sword")
+	for _i: int in 200:
+		if gong.foes_left() > 0:
+			break
+		await get_tree().physics_frame
+	_game.player.position = Vector2(448, 336)
+	await _frames(20)
+	await _save("50c_champion_trial")
+	for _i: int in 600:
+		if gong.is_won():
+			break
+		for enemy: Enemy in _game.room.enemies():
+			if enemy.visible and enemy.is_alive():
+				enemy.die()
+		await get_tree().physics_frame
+	await _frames(40)
+	await _save("50d_champion_crest")
 
 
 # The five ending pages, each with its whole text.

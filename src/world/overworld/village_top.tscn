@@ -333,7 +333,9 @@ shown_if = &"ship_escaped"
 position = Vector2(1008, 392)
 speaker_name = "DAME BRENNA"
 picture = ExtResource("27_picture")
-talk = PackedStringArray("THE CAPTAIN STILL OWES ME THAT DUEL. AND PIP WANTS SWORD LESSONS. A BUSY PEACE, THIS.", "IF YOU EVER WANT TO SPAR, YOU KNOW WHERE TO FIND ME. I WILL GO EASY ON YOU. A LITTLE.")
+talk = PackedStringArray("THE CAPTAIN STILL OWES ME THAT DUEL. AND PIP WANTS SWORD LESSONS. A BUSY PEACE, THIS.", "WANT A REAL FIGHT? WE HUNG A SILVER GONG IN THE PROVING RING, EAST OF THE OLD SHRINE. STRIKE IT FOR THE CHAMPION'S TRIAL.")
+later_if = &"champion_trial"
+later_talk = PackedStringArray("CHAMPION OF THE RING! THE BRUTE, THE QUEEN AND THE WARDEN, ONE AFTER ANOTHER? REMIND ME NEVER TO DUEL YOU.", "THAT CREST SUITS YOU. WEAR IT WELL, AND YOUR WOUNDS WILL CLOSE ON THEIR OWN.")
 shown_if = &"ship_escaped"
 
 [node name="KnightOsric" parent="Actors" instance=ExtResource("13_villager")]

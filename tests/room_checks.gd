@@ -178,6 +178,10 @@ func _check_gong(path: String, node: Node, tiles: TileMapLayer) -> void:
 	_check(gong.trial_id != &"", what + " has a Trial Id")
 	_check(not is_solid(tiles, gong.position + Vector2(0, -3)), what + " stands inside a wall")
 	_check(not gong.waves.is_empty(), what + " has waves")
+	if gong.appears_after != &"":
+		awaited[gong.appears_after] = what
+	if gong.prize_item != &"":
+		_check(Items.icon(gong.prize_item) != null, what + "'s Prize Item is an item with an icon")
 	for wave_path: NodePath in gong.waves:
 		var wave := gong.get_node_or_null(wave_path)
 		var foes := 0

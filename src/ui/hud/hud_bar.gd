@@ -33,7 +33,8 @@ const PASSIVE_ITEMS: Array[StringName] = [
 	Items.LANTERN,
 	Items.QUIVER,
 	Items.FISHING_ROD,
-	Items.FEATHER_CLOAK
+	Items.FEATHER_CLOAK,
+	Items.CHAMPION_CREST
 ]
 const SLOT_STEP := 18.0
 ## Top-left corner of the first Kingstone socket, and the step to the next.

@@ -11,7 +11,9 @@ extends Node
 ## - DEFENSE: a chance to block a blow and take no damage.
 ##
 ## A new level also fills every heart and the stamina bar. GameState saves
-## and loads all of it with the adventure. This script is an autoload, so
+## and loads all of it with the adventure. With the Champion's Crest (the
+## prize of the Champion's Trial), one heart mends every Mend Time seconds
+## while no foe hurts the hero. This script is an autoload, so
 ## every other script can use it by its name, HeroStats.
 
 ## The XP, the level or the points to spend changed.
@@ -50,6 +52,7 @@ const CRITICAL_CHANCE := 0.2
 const BLOCK_CHANCE := 0.1
 const CRITICAL_COLOR := Color(1.0, 0.9, 0.3)
 const BLOCK_COLOR := Color(0.7, 0.9, 1.0)
+const MEND_COLOR := Color(0.55, 1.0, 0.55)
 
 var level: int = 1
 ## XP gathered towards the next level.
@@ -59,8 +62,12 @@ var points: int = 0
 ## The rank of each stat (0 to MAX_RANK), by stat.
 var ranks: Dictionary[StringName, int] = {}
 var stamina: float = BASE_STAMINA
+## With the Champion's Crest: seconds without being hurt before a heart mends.
+var mend_time: float = 8.0
 
 var _rest_timer: float = 0.0
+var _mend_timer: float = 0.0
+var _last_health: int = 0
 
 
 func _ready() -> void:
@@ -71,6 +78,7 @@ func _process(delta: float) -> void:
 	_rest_timer = maxf(_rest_timer - delta, 0.0)
 	if _rest_timer <= 0.0 and stamina < max_stamina():
 		stamina = minf(stamina + STAMINA_REGEN * delta, max_stamina())
+	_mend(delta)
 
 
 ## Back to level 1 with no points spent (a new game).
@@ -199,6 +207,27 @@ func load_from(file: ConfigFile) -> void:
 	stamina = max_stamina()
 	xp_changed.emit()
 	stats_changed.emit()
+
+
+# The Champion's Crest at work: a heart mends after Mend Time seconds in which
+# no foe hurt the hero, then another, until every heart is full.
+func _mend(delta: float) -> void:
+	var health := GameState.health
+	# A blow starts the wait for the next heart all over again.
+	if health < _last_health:
+		_mend_timer = mend_time
+	_last_health = health
+	if not GameState.has_item(Items.CHAMPION_CREST) or health <= 0:
+		return
+	var hero := get_tree().get_first_node_in_group(&"player") as Node2D
+	if hero == null or health >= GameState.max_health:
+		_mend_timer = mend_time
+		return
+	_mend_timer -= delta
+	if _mend_timer <= 0.0:
+		_mend_timer = mend_time
+		GameState.heal(1)
+		FloatText.spawn(hero, hero.global_position + Vector2(0, -82), "+1", MEND_COLOR)
 
 
 # A whole number from the save file, or fallback when it holds something else.

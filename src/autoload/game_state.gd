@@ -210,7 +210,11 @@ func add_heart_container() -> void:
 	health_changed.emit(health, max_health)
 
 
+## A boss fell. One with no Boss Id (a boss in the Champion's Trial, which can
+## be fought again) is not remembered and says nothing.
 func defeat_boss(boss_id: StringName) -> void:
+	if boss_id == &"":
+		return
 	set_flag(boss_id)
 	boss_defeated.emit(boss_id)
 

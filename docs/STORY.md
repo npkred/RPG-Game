@@ -159,7 +159,10 @@ shield and shatter it; then its eye opens only once its wisps are gone.
   the five knights now stand and the villagers talk about the victory
   (Elder Wren keeps an eye on the second star). The portal in the lair has
   closed, so what is left is finishing the quests, secrets and pieces of
-  heart.
+  heart, and the **Champion's Trial**: the knights hang a silver gong in the
+  Proving Ring, and striking it brings the Horned Brute, the Burrower Queen
+  and the Crypt Warden back one after another. The prize is the Champion's
+  Crest (hearts mend while the hero is not hurt).
 
 ## Optional on the way
 

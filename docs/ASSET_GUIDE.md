@@ -437,6 +437,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/player/feather_cloak.png` (2 frames of 64 x 24: the wings a little up, then a little down) | drawn for the game by `raw_assets/sprites/make_cliffs_art.py` | the feather cloak spread behind the hero's shoulders while gliding (the `Glide/Cloak` node in `player.tscn`, drawn behind the hero) |
 | `sprites/objects/alien_vent.png` (48 x 16) | the same script | the alien vent an updraft rises from; its bottom edge sits on the floor. The rising streaks of wind are drawn by `src/entities/objects/updraft.gd` |
 | `ui/icons/icon_feather_cloak.png` (10 x 10) | the same script | the feather cloak, above its chest when opened and in the HUD once found |
+| `ui/icons/icon_champion_crest.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_crest_icon.py` | the Champion's Crest (a red shield with a gold rim and a silver cross), in the HUD once the Champion's Trial is won |
 | `sprites/items/kingstones.png` (3 frames of 22 x 22: Earth, Sea, Sun), `ui/icons/icon_earth_stone.png`, `icon_sea_stone.png`, `icon_sun_stone.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_kingstone_art.py` | the three Kingstones of the story lying in their rooms; the icons in the HUD's sockets and in their messages |
 | `sprites/enemies/alien_skimmer.png` (3 frames of 48 x 32: wings up, wings down, then wings folded for a dive with its eye red) | drawn for the game by `raw_assets/sprites/make_skimmer_art.py` | the alien skimmer of the Gull Cliffs. The picture faces left; the game mirrors it |
 | `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
@@ -655,8 +656,24 @@ while the trial is on under **Doors**. Give those gates the Trial Id in their
 Opened By, so they open once the trial is won; any other gate with the Trial
 Id in its Opened By (the one in front of the prize) opens then too. The waves
 and doors sleep, hidden, until the gong is struck; each wave comes once the
-one before it is beaten. The game tests check that a gong has a Trial Id,
-that every wave holds enemies, and that every door opens with the Trial Id.
+one before it is beaten. **Start Message** and **Won Message** are what the
+screen says (`{waves}` becomes the number of waves). **Appears After** keeps
+the gong away until an item or a flag has happened, **Music** plays while the
+trial is on, and **Prize Item** (an item id from `src/core/items.gd`) is
+given when it is won. Only one trial in a room runs at a time.
+
+The silver **ChampionGong** in the ring is the Champion's Trial after the end
+(Appears After `ship_escaped`): its waves hold the Horned Brute, the Burrower
+Queen and the Crypt Warden. A boss in a trial needs an empty **Boss Id**:
+then it is not remembered as beaten (so it is there again next time), leaves
+no heart container, does not seal the room and gives no boss message; its
+health bar shows once its wave comes. The prize is the Champion's Crest
+(`champion_crest`), which mends a heart every `mend_time` seconds
+(`src/autoload/hero_stats.gd`) while no foe hurts the hero.
+
+The game tests check that a gong has a Trial Id, that every wave holds
+enemies, that every door opens with the Trial Id, that what Appears After
+waits for can happen and that a Prize Item is a real item.
 
 **Archery ranges.** Rowan's range in the Whispering Woods shows how. Put an
 **archery range** (`src/entities/objects/archery_range.tscn`) in `Actors`
@@ -725,7 +742,7 @@ name.
 | `mine_theme.ogg` | The Old Mine |
 | `boss_theme.ogg` | Alien Lair, the Hollow, the Proving Ring |
 | `mothership_theme.ogg` | Alien Mothership, Alien Hatchery |
-| `final_boss_theme.ogg` | The Core (the final boss) |
+| `final_boss_theme.ogg` | The Core (the final boss), the escape from the falling ship, the Champion's Trial |
 | `beach_theme.ogg` | Sunny Shore |
 | `house_theme.ogg` | Cozy Cottage, Old Storehouse |
 | `shrine_theme.ogg` | Forgotten Shrine |
