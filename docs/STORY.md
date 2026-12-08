@@ -14,14 +14,14 @@ and one boss. Side quests stay optional.
 A green star falls on the kingdom one night. It is an alien ship, and by
 morning the fields have turned purple and strange creatures walk the land.
 The knights rode out to the crash and never came back. Only one young squire
-is left in Meadow Village: the hero. Elder Wren remembers an old story. Long
+is left in Meadow Village: **Hydra**, the hero. Elder Wren remembers an old story. Long
 ago the first kings beat an invader like this one with three **Kingstones**,
 and they hid the stones around the kingdom. The hero finds the old knight's
 sword and a bow, breaks into the aliens' lair, and learns where the knights
 went. Then the hero finds the three Kingstones, walks through the portal into
 the mothership, frees the captured knights, and destroys the **Overmind**,
 the great alien mind behind the invasion. The ship falls into the sea, the
-fields turn green again, and the hero is knighted.
+fields turn green again, and Hydra is knighted.
 
 ## The world
 
@@ -43,7 +43,7 @@ fields turn green again, and the hero is knighted.
 
 | Who | Role |
 |---|---|
-| The hero | The last squire of Meadow Village. Silver armour, blue hair. Says nothing; the player decides who they are |
+| Hydra, the hero | The last squire of Meadow Village. Silver armour, blue hair. Says nothing. The villagers call them by name |
 | Elder Wren | Keeps the old stories. Sends the hero out and explains the Kingstones |
 | Guard Oswin | The only guard left. Warns about the road east, cheers the hero on |
 | Farmer Bram and Bessie | Bram's goat ran into the fields (side quest) |
@@ -225,15 +225,17 @@ Each step leaves the game playable from start to finish.
 7. **The Overmind's shield** breaks for good with the stones. **Done.**
 8. **The escape and the ending pages**, then the victory screen.
    **Done.**
-9. **A title**: "RPG Game" is a working name. Some ideas, all original:
-   *Starfall Kingdom*, *The Kingstone Squire*, *Purple Blight*,
-   *Green Star Falling*.
+9. **A title**: the game is called *Starfall Kingdom*. **Done.**
+
+## Decided
+
+- The hero is called **Hydra** (they/them). Elder Wren, Mira and Pip call
+  them by name, and the opening and ending pages name them.
+- The Kingstones can be found in any order.
+- The escape at the end is timed: 40 seconds (Escape Time in
+  `src/main/ship_escape.gd` changes it).
+- The game is called **Starfall Kingdom**.
 
 ## Questions for you
 
-- Should the hero have a name, or stay nameless so the player can be them?
 - Is Captain Aldric married to Mira the baker, or someone else's family?
-- Should the Kingstones be found in any order (as above), or one after
-  another?
-- Should the escape at the end be timed, or just a run? (It is timed now:
-  40 seconds. Escape Time in `src/main/ship_escape.gd` changes it.)

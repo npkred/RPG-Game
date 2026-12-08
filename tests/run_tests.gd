@@ -1,4 +1,4 @@
-extends SideAreaTests
+extends LifeTests
 ## Plays the real game without a window and checks the main features: moving,
 ## dashing, sliding around corners, mouse aiming, chests and their items, the
 ## shop, potions, the sword, the bow, room exits, house doors and locks, lava,
@@ -24,8 +24,6 @@ const ACTIONS := [
 	&"dash",
 	&"bomb",
 ]
-## Size of one tile in pixels. Positions below are written in tiles.
-const T := 32
 ## Overworld tiles that the sword cuts (atlas cells in overworld_top.tres).
 const TALL_GRASS_TILE := Vector2i(1, 4)
 const BUSH_TILE := Vector2i(2, 4)
@@ -86,12 +84,13 @@ func _run_all() -> void:
 		test_smithy,
 		test_batting_orbs_back,
 		test_trophy_shelf,
+		test_old_saves_come_over,
+		test_hero_wades_through_water,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
 		test_message_box_never_hides_the_hero,
 		test_lava_hurts_in_top_down_rooms,
-		test_hero_wades_through_water,
 		test_crystals_and_cracked_walls,
 		test_cave_has_gravity_and_jumping,
 		test_planks_can_be_jumped_through,
@@ -552,7 +551,7 @@ func test_messages_stay_in_their_room() -> void:
 	if box == null:
 		return
 	_check(get_tree().paused, "the world waits while someone talks")
-	_check(box.current_text().contains("NEW FACE"), "the elder says the first line")
+	_check(box.current_text().contains("HYDRA"), "the elder says the first line")
 	await get_tree().create_timer(DialogueBox.START_DELAY + 0.05).timeout
 	_press_key(KEY_ENTER)
 	_check(box.is_line_complete(), "Enter shows the whole line at once")
@@ -618,31 +617,6 @@ func test_lava_hurts_in_top_down_rooms() -> void:
 		GameState.health == 2, "stepping into lava costs a heart (hearts: %d)" % GameState.health
 	)
 	_check(game.player.is_invincible(), "the hero blinks (cannot be hurt) right after a hit")
-
-
-func test_hero_wades_through_water() -> void:
-	await _start_game(VILLAGE, &"Start")
-	_remove_enemies()
-	# Above the pond (its water fills tile rows 15 to 19).
-	game.player.position = Vector2(17.5 * T, 13.75 * T)
-	await _frames(1)
-	Input.action_press(&"move_down")
-	await _frames(50)
-	Input.action_release(&"move_down")
-	var y := game.player.position.y
-	_check(y > 16 * T, "the hero walks into the pond (feet at y = %.1f)" % y)
-	_check(GameState.health == 3, "the pond does not hurt (hearts: %d)" % GameState.health)
-	await _stop_game()
-	# Side view: the hero drops into the pool of water in the cave floor
-	# (tiles 8 to 10 of row 20) and stands on its bottom, unhurt.
-	await _start_game(CAVE, &"Top")
-	_remove_enemies()
-	game.player.position = Vector2(9.5 * T, 19 * T)
-	await _wait_until(func() -> bool: return game.player.is_on_floor(), 60)
-	await _frames(30)
-	y = game.player.position.y
-	_check(absf(y - 21 * T) < 1.5, "the hero stands on the bottom of the pool (y = %.1f)" % y)
-	_check(GameState.health == 3, "the cave pool does not hurt (hearts: %d)" % GameState.health)
 
 
 func test_crystals_and_cracked_walls() -> void:

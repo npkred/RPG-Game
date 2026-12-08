@@ -1,11 +1,12 @@
-# RPG Game
+# Starfall Kingdom
 
 An original 2D pixel-art game that mixes top-down action-adventure with
 side-scrolling exploration. It is built with the Godot engine, version 4.7.2,
 and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
-corruption is spreading over the land. The project now holds a small playable
+corruption is spreading over the land. You play Hydra, the last young squire
+of Meadow Village. The project now holds a small playable
 game: sixteen places and two houses to explore, many items to find, thirteen
 kinds of enemies, a mini-boss and four bosses, from the village all the way to
 the alien mothership.
@@ -173,7 +174,7 @@ none.
 XP" rises over it). Enough XP raises your level: a pillar of golden light
 rises round the hero, "LEVEL UP!" pops up over them, every heart and the
 stamina bar fill up, and you get one point to spend. Pause and choose
-CHARACTER: the hero turns slowly on a lit pedestal above a ribbon with your
+CHARACTER: under their name, HYDRA, the hero turns slowly on a lit pedestal above a ribbon with your
 level, the gold bar shows the XP still needed for the next level, and each
 stat has a row with its icon, five gems for its rank, what it gives now and
 a green + while a point can go there. The box below tells what the chosen
@@ -766,7 +767,7 @@ These were set up as sensible starting points. None of them is final.
 |---|---|---|
 | Screen size the game is drawn at | 640 x 360 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
 | Tile size | 32 x 32 pixels (the tile sets and rooms use it) | Your art and TileSets. Changing it again means rebuilding the rooms |
-| The game's name | "RPG Game" (the title screen shows it) | Project Settings > Application > Config > Name |
+| The game's name | "Starfall Kingdom" (the title screen shows it). Saves made while it was called "RPG Game" are copied over on the first start (`src/core/old_saves.gd`) | Project Settings > Application > Config > Name. Godot keeps saves in a folder named after the game, so a new name starts with no saves unless `src/core/old_saves.gd` copies them |
 | The hero | The blue-haired armoured hero from your updated sheet, animated from the front, the back and the side (stand, walk, sword, bow; jump and fall in side-view rooms), in polished, shaded silver armour with steel-blue, gold-banded boots | Redraw the frames in `assets/sprites/player/hero_*.png` (or the flat ones in `raw_assets/sprites/hero_plain/`, then run `raw_assets/sprites/make_hero_detail.py`), see [ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) |
 | Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |
 | Area folders | `overworld`, `dungeons`, `interiors`, `caves`; rooms named `_top` or `_side` | `tools/project_layout.json`, see "Renaming or removing a folder" in [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |

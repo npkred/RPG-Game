@@ -16,7 +16,7 @@ script = ExtResource("1_menu")
 [node name="Title" type="Node2D" parent="."]
 position = Vector2(160, 14)
 script = ExtResource("2_text")
-text = "CHARACTER"
+text = "HYDRA"
 centered = true
 color = Color(1, 0.82, 0.93, 1)
 big = true

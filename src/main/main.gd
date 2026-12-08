@@ -49,13 +49,13 @@ var _main_bar_width: float = 90.0
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.09, 0.06, 0.14))
-	_title.text = str(ProjectSettings.get_setting("application/config/name", "RPG Game"))
+	_title.text = str(ProjectSettings.get_setting("application/config/name", "Starfall Kingdom"))
 	_main_bar_width = _choices.bar_width
 	_choices.chosen.connect(choose)
 	_show_main()
 	show_controls()
 	Sound.play_music(music)
-	print("RPG Game: title screen loaded OK")
+	print("Starfall Kingdom: title screen loaded OK")
 
 
 func _unhandled_input(event: InputEvent) -> void:

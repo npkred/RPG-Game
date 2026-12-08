@@ -421,6 +421,7 @@ of the stray dog and the hero's dog in `tests/dog_tests.gd`,
 of Hedda the smith, alien scrap, the steel plates of the mail and the Starmetal Edge in
 `tests/smithy_tests.gd`,
 of the trophy cabinet in the cottage in `tests/trophy_tests.gd`,
+of wading and of saves brought over from the game's old name in `tests/life_tests.gd`,
 of the story (the Kingstones, the Crypt Warden, Captain Aldric, the knights in pods,
 the Overmind's shield, the escape, the ending pages, the village after the end,
 the Champion's Trial) in

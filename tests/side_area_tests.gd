@@ -3,7 +3,7 @@ extends LevelTests
 ## The longer game checks of the areas off the main path: the woods, the
 ## hollow, the old mine, the hatchery, the crypt, the Proving Ring, the
 ## Old Well, fishing on the Sunny Shore and the Gull Cliffs.
-## tests/run_tests.gd extends this script; this one extends
+## tests/life_tests.gd extends this script; this one extends
 ## tests/level_tests.gd; the whole chain is told in tests/game_test_base.gd
 ## (what every test shares).
 

@@ -43,6 +43,8 @@ var _cursor_scale: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Saves made under the game's old name live in another folder.
+	OldSaves.copy_over()
 	Controls.load_saved()
 	var file := ConfigFile.new()
 	if file.load(SAVE_PATH) == OK:
