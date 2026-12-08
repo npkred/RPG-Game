@@ -821,6 +821,14 @@ func _check_fishing_game(fishing: FishingGame) -> void:
 	_check(
 		guppies.y > guppies.x * 3 / 2, "glowing guppies bite more often in the rain %s" % guppies
 	)
+	var eels := Vector2i.ZERO
+	for dark: bool in [false, true]:
+		DayNight.enabled = dark
+		DayNight.wait_until_hour(23.0)
+		for _i: int in 2000:
+			eels[int(dark)] += int(fishing.pick_fish().get("id", "") == "silver_eel")
+	DayNight.enabled = false
+	_check(eels.y > eels.x * 3 / 2, "silver eels bite more often at night %s" % eels)
 	_check(not _bites(fishing, "golden_carp"), "the golden carp does not bite at first")
 	for id: String in ["minnow", "silver_eel", "alien_guppy"]:
 		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))

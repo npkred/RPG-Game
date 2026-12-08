@@ -21,6 +21,10 @@ const MESSAGE := (
 ## A name no other waystone uses, such as &"village".
 @export var stone_id: StringName = &""
 
+## The light of a woken stone at night (src/effects/night.gd), in pixels.
+var light_radius: float = 44.0
+var light_offset: Vector2 = Vector2(0, -16)
+
 var _age: float = 0.0
 
 @onready var _sprite: Sprite2D = $Sprite
@@ -29,6 +33,8 @@ var _age: float = 0.0
 
 func _ready() -> void:
 	_sprite.frame = 1 if is_awake() else 0
+	if is_awake():
+		add_to_group(&"lights")
 	_wake_zone.body_entered.connect(_on_wake_zone_body_entered)
 
 
@@ -66,6 +72,7 @@ func wake() -> void:
 		return
 	GameState.set_flag(flag_of(stone_id))
 	_sprite.frame = 1
+	add_to_group(&"lights")
 	Sound.play(&"waystone_wake", 0.0)
 	GameState.show_message(MESSAGE)
 	var sparks := Debris.new()

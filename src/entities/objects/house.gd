@@ -2,7 +2,8 @@ class_name House
 extends StaticBody2D
 ## A village house. Walking into its door takes the hero inside, to the room
 ## named in Interior Room. A locked house needs a key: the first touch with a
-## key opens the door for good.
+## key opens the door for good. At night a warm light shines by its door
+## (src/effects/night.gd).
 
 ## The room inside the house, a scene in src/world/interiors/. Empty = the
 ## door stays shut.
@@ -15,11 +16,17 @@ extends StaticBody2D
 ## unlocked, so it stays open after leaving the room.
 @export var door_id: StringName = &""
 
+## The warm light by the door at night, in pixels (src/effects/darkness.gd).
+var light_radius: float = 64.0
+var light_offset: Vector2 = Vector2(-20, -24)
+var light_warmth: float = 1.0
+
 @onready var _door: Area2D = $Door
 @onready var _padlock: Sprite2D = $Padlock
 
 
 func _ready() -> void:
+	add_to_group(&"lights")
 	if locked and door_id != &"" and GameState.has_flag(door_id):
 		locked = false
 	_padlock.visible = locked

@@ -201,6 +201,7 @@ func marker_in_zone() -> bool:
 ## rains (src/core/weather.gd) a fish's "rain" and "rain_chance" are used.
 func pick_fish() -> Dictionary:
 	var wet := Weather.is_raining()
+	var dark := DayNight.is_night()
 	var pool: Array[Dictionary] = []
 	var weights: Array[float] = []
 	var total := 0.0
@@ -214,12 +215,16 @@ func pick_fish() -> Dictionary:
 			var chance := float(entry.get("chance", 0.0))
 			if wet:
 				chance = float(entry.get("rain_chance", chance))
+			if dark:
+				chance = float(entry.get("night_chance", chance))
 			if unlocked and _rng.randf() < chance:
 				return entry
 			continue
 		var weight := float(entry.get("weight", 0.0))
 		if wet:
 			weight *= float(entry.get("rain", 1.0))
+		if dark:
+			weight *= float(entry.get("night", 1.0))
 		pool.append(entry)
 		weights.append(weight)
 		total += weight

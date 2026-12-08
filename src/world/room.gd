@@ -87,10 +87,17 @@ func _ready() -> void:
 		rain.name = "Rain"
 		rain.side_view = side_view
 		add_child(rain)
+		# Dusk, night and dawn (src/core/day_night.gd).
+		var night := Night.new()
+		night.name = "Night"
+		night.area = get_bounds()
+		add_child(night)
 	for enemy: Enemy in enemies():
 		track_enemy(enemy)
-	# Now and then one of the room's creatures is an elite (enemy.gd).
-	Enemy.pick_elite(enemies())
+	# Now and then one of the room's creatures is an elite (enemy.gd), more
+	# often outdoors at night.
+	var dark := outdoors and DayNight.is_night()
+	Enemy.pick_elite(enemies(), Enemy.ELITE_NIGHT_CHANCE if dark else Enemy.ELITE_CHANCE)
 	seal_exits_for_boss()
 
 

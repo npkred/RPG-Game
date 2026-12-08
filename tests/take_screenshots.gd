@@ -50,6 +50,8 @@ func _ready() -> void:
 	BossIntro.enabled = false
 	# No showers by themselves, except in the picture of one.
 	Weather.enabled = false
+	# Always day, except in the pictures of the night.
+	DayNight.enabled = false
 	# No elites by themselves either, except in the picture of one.
 	Enemy.elites_appear = false
 	# No feat banners in the pictures, except in the picture of one.
@@ -382,6 +384,18 @@ func _take_all() -> void:
 	await _frames(5)
 	await _save("35d_rain")
 	Weather.stop_rain()
+	# The village at dusk and at night (src/effects/night.gd); the clock is
+	# put back after, for the time played shown later.
+	var played := GameState.play_time
+	DayNight.enabled = true
+	for shot: Array in [[19.3, "35e_dusk"], [23.0, "35f_night"]]:
+		DayNight.wait_until_hour(float(shot[0]))
+		await _show_room(VILLAGE, &"Start", Vector2(700, 420), "")
+		_game.get_hud().hide_message()
+		await _frames(20)
+		await _save(str(shot[1]))
+	DayNight.enabled = false
+	GameState.play_time = played
 	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
 	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager
 	_game.player.position = elder.position + Vector2(26, 22)

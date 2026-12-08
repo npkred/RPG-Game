@@ -87,17 +87,28 @@ it.
 A shower lasts a minute or two and then moves on; the weather is not
 saved, so every adventure starts under a dry sky.
 
+**Day and night:** the sun goes round as you play. An adventure starts at
+eight in the morning and a whole day lasts 24 minutes of play (an hour is a
+minute); the clock stops in the pause menu and is saved with the game. At
+dusk the outdoor areas glow warm, then turn blue and dim; at night only the
+ground round you is lit (much further, and warm, with the lantern), lamps
+shine by the house doors and woken waystones glow. Fireflies come out, the
+birds roost, elites appear twice as often, and silver eels bite best in the
+dark. Dawn makes it light again. Caves, houses and the alien places are not
+touched. The map in the pause menu shows the part of the day.
+
 **Birds:** little sparrows, robins and bluebirds peck about in the
 village, on the shore, in the woods, at the shrine and round the Proving
 Ring. They hop and chirp, and flutter off with their flock when you (or a
 creature) come near; a while later they land again somewhere else. They
-fly off when it rains and stay away until it is dry.
+fly off when it rains and stay away until it is dry, and sleep at night.
 
 **Elite creatures:** now and then one ordinary creature in a room is an
 elite: it glows gold with sparkles rising round it, and "ELITE!" pops up
 over it as you come in. An elite has three times the health of its kind,
 hurts a heart more and is harder to push back, but gives four times the XP
-and leaves a ring of coins. Bosses and alien eggs are never elites.
+and leaves a ring of coins. Bosses and alien eggs are never elites. Elites
+are twice as common outdoors at night.
 
 **Damage numbers:** each blow shows how much it took: a small number rises
 from the creature you hit and drifts to one side, and a red "-1" rises over
@@ -277,7 +288,8 @@ there so far:
    Catch a minnow, a perch, a silver eel and an alien guppy, and the
    **golden carp** may bite: it pulls hard and is worth 100 coins. Fish
    bite best in the rain: silver eels and glowing guppies come more often,
-   old boots less, and the golden carp more often too. Esc puts the rod
+   old boots less, and the golden carp more often too. Silver eels feed at
+   night: they bite more than twice as often after dark. Esc puts the rod
    away.
    A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
    optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
@@ -498,6 +510,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Birds (how many in a room, how close the hero can come, how long they stay away) | How many: **Birds** on a room's top node (top-down rooms). How they behave: the values at the top of `src/effects/birds.gd`. Their pictures: `assets/sprites/effects/birds.png`, drawn by `raw_assets/sprites/make_bird_art.py`; their sounds: `chirp.wav` and `flap.wav` in `assets/audio/sfx/environment/` |
+| Day and night (how long a day is, when dusk and dawn come, how dark the night is) | How long and when: `DAY_LENGTH`, `START_HOUR`, `DUSK` and `DAWN` in `src/core/day_night.gd`. How it looks (how dark, its colours, how far the hero sees, the fireflies): the values at the top of `src/effects/night.gd`. The lamps by the house doors: `light_radius` in `src/entities/objects/house.gd`. Where it gets dark: tick **Outdoors** on a room's top node. Elites at night: `ELITE_NIGHT_CHANCE` in `src/entities/enemies/enemy.gd`; fish at night: `night` and `night_chance` in `data/items/fish.json` |
 | Rain showers (how often, how long, how heavy, the lightning) | How often and how long: `CHECK_TIME`, `RAIN_CHANCE` and `RAIN_TIME` in `src/core/weather.gd`. The rain itself (how many streaks, how dark the sky gets, how often lightning strikes, how loud it is): the values at the top of `src/effects/rain.gd`. Where it rains: tick **Outdoors** on a room's top node |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |

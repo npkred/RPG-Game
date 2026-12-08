@@ -84,8 +84,13 @@ func _ready() -> void:
 		if _shown[id] == "seen":
 			found += 1
 	_summary.text = (
-		"PLACES FOUND %d OF %d   TIME %s"
-		% [found, _places.size(), PlayStats.time_text(GameState.play_time)]
+		"PLACES FOUND %d OF %d   TIME %s   %s"
+		% [
+			found,
+			_places.size(),
+			PlayStats.time_text(GameState.play_time),
+			DayNight.part_of_day(),
+		]
 	)
 	_find_targets()
 	_find_goal_marks()

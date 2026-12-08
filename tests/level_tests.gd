@@ -859,3 +859,80 @@ func test_feats() -> void:
 	await _frames(1)
 	game.toggle_pause()
 	await _stop_game()
+
+
+# Day and night (src/core/day_night.gd, src/effects/night.gd): the time of day
+# follows the time played. Outdoor rooms grow dark at dusk, with light round
+# the hero and by the house doors, fireflies come out and the birds roost;
+# morning makes it light again. Caves have no night.
+func test_day_and_night() -> void:
+	DayNight.enabled = true
+	await _start_game(VILLAGE, &"Start")
+	_check(absf(DayNight.hour() - DayNight.START_HOUR) < 0.1, "an adventure starts at 8 o'clock")
+	_check(DayNight.part_of_day() == "MORNING", "in the morning")
+	var night := game.room.get_node_or_null(^"Night") as Night
+	_check(night != null, "the village has dusk, night and dawn")
+	if night == null:
+		DayNight.enabled = false
+		await _stop_game()
+		return
+	await _frames(10)
+	_check(night.strength == 0.0, "but by day it is light")
+	DayNight.wait_until_hour(19.5)
+	await _frames(10)
+	_check(
+		(
+			DayNight.part_of_day() == "DUSK"
+			and night.strength > 0.0
+			and night.strength < Night.DEEPEST
+		),
+		"it grows dark at dusk"
+	)
+	DayNight.wait_until_hour(23.0)
+	await _frames(10)
+	_check(
+		DayNight.is_night() and is_equal_approx(night.strength, Night.DEEPEST),
+		"and it is dark at night"
+	)
+	var flies := night.fireflies()
+	_check(
+		flies != null and flies.visible and flies.speck_count() > 0, "fireflies come out at night"
+	)
+	var houses := get_tree().get_nodes_in_group(&"lights").filter(
+		func(n: Node) -> bool: return n is House
+	)
+	var spots := night.light_spots()
+	_check(
+		houses.size() > 0 and spots.size() >= houses.size() + 1,
+		"light shines round the hero and by every house door"
+	)
+	_check(
+		not spots.is_empty() and spots[0].z > Darkness.HERO_RADIUS * 1.5,
+		"the hero sees further than in a dark cave"
+	)
+	game.load_room(VILLAGE, &"Start")
+	await _frames(4)
+	var birds := game.room.get_node_or_null(^"Birds") as Birds
+	_check(
+		birds != null and birds.bird_count() > 0 and birds.on_ground() == 0,
+		"the birds roost at night"
+	)
+	DayNight.wait_until_hour(5.0)
+	night = game.room.get_node(^"Night") as Night
+	await _frames(10)
+	_check(
+		(
+			DayNight.part_of_day() == "DAWN"
+			and night.strength > 0.0
+			and night.strength < Night.DEEPEST
+		),
+		"it grows light at dawn"
+	)
+	DayNight.wait_until_hour(9.0)
+	await _frames(10)
+	_check(night.strength == 0.0, "and the morning is light again")
+	game.load_room(CAVE, &"Top")
+	await _frames(10)
+	_check(game.room.get_node_or_null(^"Night") == null, "caves have no night")
+	DayNight.enabled = false
+	await _stop_game()

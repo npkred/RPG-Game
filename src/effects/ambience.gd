@@ -14,6 +14,8 @@ const MAX_SPECKS := 220
 var kind: Kind = Kind.NONE
 ## Where the specks float (the room's tiles), in pixels.
 var area: Rect2 = Rect2()
+## One speck for every this many square pixels (fewer for a bigger number).
+var area_per_speck: float = AREA_PER_SPECK
 
 var _time: float = 0.0
 var _origins: PackedVector2Array = PackedVector2Array()
@@ -23,7 +25,7 @@ var _speeds: PackedFloat32Array = PackedFloat32Array()
 
 func _ready() -> void:
 	z_index = 5
-	var count := mini(int(area.get_area() / AREA_PER_SPECK), MAX_SPECKS)
+	var count := mini(int(area.get_area() / area_per_speck), MAX_SPECKS)
 	for _i: int in count:
 		var x := randf_range(area.position.x, area.end.x)
 		var y := randf_range(area.position.y, area.end.y)

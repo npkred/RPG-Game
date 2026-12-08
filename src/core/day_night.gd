@@ -1,0 +1,60 @@
+class_name DayNight
+extends RefCounted
+## The time of day. It follows the time played (GameState.play_time), so it is
+## saved with the adventure and stands still in the pause menu: a new
+## adventure starts at eight in the morning, and a whole day lasts DAY_LENGTH
+## seconds of play (one hour of the day is one minute). Outdoor rooms grow dark
+## at dusk and light again at dawn (src/effects/night.gd).
+
+## Seconds of play for a whole day.
+const DAY_LENGTH := 1440.0
+## The hour a new adventure starts at.
+const START_HOUR := 8.0
+## The hours the dusk starts and ends at, and the dawn.
+const DUSK := Vector2(18.0, 21.0)
+const DAWN := Vector2(4.0, 6.5)
+
+## Off: it is always day (the tests and the screenshot maker).
+static var enabled := true
+
+
+## The hour of the day: 0 is midnight, 13.5 half past one in the afternoon.
+static func hour() -> float:
+	return fposmod(START_HOUR + GameState.play_time * 24.0 / DAY_LENGTH, 24.0)
+
+
+## How dark it is outdoors: 0 by day, 1 at night, in between at dusk and dawn.
+static func darkness() -> float:
+	if not enabled:
+		return 0.0
+	var now := hour()
+	if now >= DUSK.x:
+		return smoothstep(DUSK.x, DUSK.y, now)
+	if now < DAWN.x:
+		return 1.0
+	return 1.0 - smoothstep(DAWN.x, DAWN.y, now)
+
+
+## True at night (half dark or more).
+static func is_night() -> bool:
+	return darkness() >= 0.5
+
+
+## The part of the day, as the map shows it: MORNING, AFTERNOON, DUSK, NIGHT
+## or DAWN.
+static func part_of_day() -> String:
+	var now := hour()
+	if now >= DUSK.y or now < DAWN.x:
+		return "NIGHT"
+	if now >= DUSK.x:
+		return "DUSK"
+	if now < DAWN.y:
+		return "DAWN"
+	return "MORNING" if now < 12.0 else "AFTERNOON"
+
+
+## Moves the clock on (never back) to the next time it is this hour, by
+## adding to the time played (the tests and the screenshot maker).
+static func wait_until_hour(next_hour: float) -> void:
+	var wait := fposmod(next_hour - hour(), 24.0)
+	GameState.play_time += wait * DAY_LENGTH / 24.0

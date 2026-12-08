@@ -25,6 +25,8 @@ const XP_PER_BOSS_HEART := 10
 const XP_COLOR := Color(0.6, 1.0, 0.55)
 ## The chance (0 to 1) that a room has an elite when the hero comes in.
 const ELITE_CHANCE := 0.15
+## The chance outdoors at night (src/core/day_night.gd): elites like the dark.
+const ELITE_NIGHT_CHANCE := 0.3
 ## An elite has this many times the health of its kind, and gives this many
 ## times the XP.
 const ELITE_HEALTH := 3
@@ -198,11 +200,11 @@ func experience() -> int:
 	return max_health * (XP_PER_BOSS_HEART if boss_name != "" else XP_PER_HEART)
 
 
-## Now and then (ELITE_CHANCE) makes one of these creatures an elite, never a
-## boss or one with Can Be Elite off. Room calls this when the hero comes in.
-## Returns the elite, or null.
-static func pick_elite(foes: Array[Enemy]) -> Enemy:
-	if not elites_appear or randf() >= ELITE_CHANCE:
+## Now and then (chance, from 0 to 1) makes one of these creatures an elite,
+## never a boss or one with Can Be Elite off. Room calls this when the hero
+## comes in. Returns the elite, or null.
+static func pick_elite(foes: Array[Enemy], chance: float = ELITE_CHANCE) -> Enemy:
+	if not elites_appear or randf() >= chance:
 		return null
 	var picks: Array[Enemy] = []
 	for foe: Enemy in foes:

@@ -6,7 +6,8 @@ extends Node2D
 ## and flutter off when the hero (or a creature) comes near, taking the rest
 ## of their flock with them. A while later they land again somewhere else.
 ## When it rains (src/core/weather.gd) they fly off and stay away until it is
-## dry. Nothing can touch them, and they touch nothing.
+## dry, and at night (src/core/day_night.gd) they roost out of sight until the
+## morning. Nothing can touch them, and they touch nothing.
 ## The pictures are assets/sprites/effects/birds.png (drawn by
 ## raw_assets/sprites/make_bird_art.py).
 
@@ -136,8 +137,8 @@ func _add_bird(spot: Vector2) -> void:
 	_drifts.append(0.0)
 	_hops.append(0.0)
 	_pecks.append(0.0)
-	if spot == Vector2.INF or Weather.is_raining():
-		# Nowhere to stand, or raining: it comes later.
+	if spot == Vector2.INF or _stay_away():
+		# Nowhere to stand, or raining or night: it comes later.
 		_states.append(State.AWAY)
 		_timers.append(randf_range(AWAY_TIME.x, AWAY_TIME.y))
 	else:
@@ -188,7 +189,7 @@ func _on_ground(i: int, delta: float, hero: Player) -> void:
 	if _timers[i] > 0.0:
 		return
 	_timers[i] = randf_range(ACT_GAP.x, ACT_GAP.y)
-	if Weather.is_raining():
+	if _stay_away():
 		_flee(i, hero)
 		return
 	var roll := randf()
@@ -254,7 +255,7 @@ func _away(i: int, delta: float, hero: Player) -> void:
 	_timers[i] -= delta
 	if _timers[i] > 0.0:
 		return
-	if Weather.is_raining():
+	if _stay_away():
 		_timers[i] = randf_range(AWAY_TIME.x, AWAY_TIME.y)
 		return
 	var spot := _free_spot(Vector2.INF, 0.0)
@@ -316,3 +317,8 @@ func _draw() -> void:
 		draw_set_transform(ground - Vector2(0.0, roundf(height)), 0.0, Vector2(_facing[i], 1.0))
 		draw_texture_rect_region(SHEET, Rect2(-SIZE / 2.0, -SIZE, SIZE, SIZE), source)
 	draw_set_transform(Vector2.ZERO)
+
+
+# Rain and the night keep the birds away.
+func _stay_away() -> bool:
+	return Weather.is_raining() or DayNight.is_night()

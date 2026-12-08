@@ -29,6 +29,8 @@ const LIFT_TIME := 2.5
 ## How dark it is: 0 not at all, 1 black.
 @export_range(0.0, 1.0) var strength: float = 0.95
 
+## The colour of the dark (night over an outdoor room is blue).
+var tint: Color = Color(0.02, 0.01, 0.05)
 var _age: float = 0.0
 var _rect: ColorRect = null
 var _material: ShaderMaterial = null
@@ -94,7 +96,7 @@ func light_spots() -> Array[Vector4]:
 		if hero != null:
 			var spot := hero.global_position + HERO_LIGHT_OFFSET
 			var warmth := 1.0 if GameState.has_item(Items.LANTERN) else 0.0
-			spots.append(Vector4(spot.x, spot.y, hero_radius() * flicker, warmth))
+			spots.append(Vector4(spot.x, spot.y, _hero_reach() * flicker, warmth))
 	for node: Node in get_tree().get_nodes_in_group(&"lights"):
 		var lamp := node as Node2D
 		if lamp == null or spots.size() >= MAX_LIGHTS:
@@ -107,6 +109,12 @@ func light_spots() -> Array[Vector4]:
 		var reach := float(lamp.get(&"light_radius")) * flicker
 		spots.append(Vector4(spot.x, spot.y, reach, float(warmth) if warmth is float else 0.0))
 	return spots
+
+
+# How far the hero's own light reaches here (src/effects/night.gd reaches
+# further).
+func _hero_reach() -> float:
+	return hero_radius()
 
 
 # The last brazier is lit: a moment later the dark fades away.
@@ -134,4 +142,4 @@ func _update() -> void:
 	_material.set_shader_parameter(&"lights", packed)
 	_material.set_shader_parameter(&"light_count", spots.size())
 	_material.set_shader_parameter(&"rect_size", view)
-	_material.set_shader_parameter(&"shade", Color(0.02, 0.01, 0.05, strength))
+	_material.set_shader_parameter(&"shade", Color(tint, strength))
