@@ -344,6 +344,7 @@ func _take_all() -> void:
 	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
 	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
 	await _show_fishing()
+	await _show_pond_fishing()
 	await _show_cliffs()
 	# Two pieces of heart found: half a heart after the last one in the HUD.
 	GameState.heart_pieces = 2

@@ -2,7 +2,7 @@ class_name SideAreaTests
 extends LevelTests
 ## The longer game checks of the areas off the main path: the woods, the
 ## hollow, the old mine, the hatchery, the crypt, the Proving Ring, the
-## Old Well, fishing on the Sunny Shore and the Gull Cliffs.
+## Old Well and the Gull Cliffs.
 ## tests/life_tests.gd extends this script; this one extends
 ## tests/level_tests.gd; the whole chain is told in tests/game_test_base.gd
 ## (what every test shares).
@@ -302,8 +302,6 @@ func _check_side_areas() -> void:
 	await _check_well(VILLAGE, WELL)
 	await _stop_game()
 	await _check_den(WELL, DEN)
-	await _stop_game()
-	await _check_fishing(BEACH)
 	await _stop_game()
 	await _check_cliffs(BEACH, CLIFFS)
 	await _stop_game()
@@ -730,141 +728,6 @@ func _check_shockwave(boss: GreatHopper) -> void:
 # True when the hero stands on something with their feet at height y.
 func _standing_at(y: float) -> bool:
 	return game.player.is_on_floor() and absf(game.player.global_position.y - y) < 3.0
-
-
-# Fishing on the Sunny Shore: the fishing post only says that a rod is needed
-# until Maren hands hers over. Then the sword button by the post opens the
-# fishing game, and the world waits until Esc puts the rod away.
-func _check_fishing(beach_path: String) -> void:
-	await _start_game(beach_path, &"North")
-	_lots_of_hearts()
-	_remove_enemies()
-	var spot := _find_actor("FishingSpot") as FishingSpot
-	var maren := _find_actor("AnglerMaren") as Villager
-	_check(spot != null and maren != null, "Maren and her fishing post are on the shore")
-	if spot == null or maren == null:
-		return
-	game.player.position = spot.position + Vector2(-30, 0)
-	await _frames(2)
-	var prompt := spot.get_node(^"Prompt") as PixelText
-	_check(prompt.visible and prompt.text.ends_with("FISH"), "a hint to fish shows by the post")
-	Input.action_press(&"attack")
-	await _frames(2)
-	Input.action_release(&"attack")
-	var box := game.get_dialogue_box()
-	var asks := box != null and box.current_text().contains("ROD")
-	_check(asks and spot.get_game() == null, "without a rod the post says one is needed")
-	await _close_dialogue()
-	maren.start_talking()
-	await _close_dialogue()
-	_check(GameState.has_item(Items.FISHING_ROD), "Maren hands over her spare rod")
-	_check(Items.icon(Items.FISHING_ROD) != null, "the rod has an icon for the HUD")
-	await _wait_until(func() -> bool: return spot.can_talk_with(game.player), 90)
-	Input.action_press(&"attack")
-	await _frames(2)
-	Input.action_release(&"attack")
-	var fishing := spot.get_game()
-	_check(fishing != null and get_tree().paused, "with the rod the post starts the fishing game")
-	if fishing == null:
-		return
-	await _check_fishing_game(fishing)
-	_check(maren.current_lines() == maren.last_talk, "Maren marvels at the golden carp")
-	_press_key(KEY_ESCAPE)
-	await get_tree().create_timer(0.25).timeout
-	_check(spot.get_game() == null and not get_tree().paused, "Esc puts the rod away")
-
-
-# The fishing game: pressing before the float goes under scares the fish, a
-# bite is hooked with a press, and three presses with the marker in the green
-# land the fish (its coins, and the kind is remembered); two misses snap the
-# line. The golden carp bites only once the four other fish have been caught,
-# and only until it is caught.
-func _check_fishing_game(fishing: FishingGame) -> void:
-	var all_fish := FishingGame.load_fish()
-	var pictures := load("res://assets/ui/menus/fishing_fish.png") as Texture2D
-	_check(pictures.get_width() == 32 * all_fish.size(), "every fish has a picture")
-	_check(fishing.state == FishingGame.State.WAIT, "the line goes out and waits for a bite")
-	fishing.press()
-	_check(fishing.state == FishingGame.State.LOST, "pressing before a bite scares the fish")
-	fishing.press()
-	_check(fishing.state == FishingGame.State.WAIT, "pressing again casts once more")
-	fishing.time_left = 0.0
-	await _frames(2)
-	var bit := fishing.state == FishingGame.State.BITE and not fishing.fish.is_empty()
-	_check(bit, "a fish bites after a while")
-	fishing.time_left = 0.0
-	await _frames(2)
-	_check(fishing.state == FishingGame.State.LOST, "a bite not hooked in time gets away")
-	var coins := GameState.coins
-	await _hook_fish(fishing, all_fish[1])
-	_check(fishing.state == FishingGame.State.REEL, "a press hooks the fish")
-	fishing.marker = 1.0 if fishing.zone_start < 0.5 else 0.0
-	fishing.press()
-	var missed := fishing.misses == 1 and fishing.state == FishingGame.State.REEL
-	_check(missed, "a press outside the green is a miss")
-	_reel_in(fishing)
-	_check(fishing.state == FishingGame.State.CAUGHT, "three good pulls land the fish")
-	_check(GameState.coins == coins + 3, "a perch is worth 3 coins")
-	_check(FishingGame.has_caught("perch"), "the kind of fish caught is remembered")
-	await _hook_fish(fishing, all_fish[0])
-	for _i: int in FishingGame.MISSES_ALLOWED:
-		fishing.marker = 1.0 if fishing.zone_start < 0.5 else 0.0
-		fishing.press()
-	_check(fishing.state == FishingGame.State.LOST, "two misses snap the line")
-	var guppies := Vector2i.ZERO
-	for _i: int in 2000:
-		guppies.x += int(fishing.pick_fish().get("id", "") == "alien_guppy")
-	Weather.start_rain(60.0)
-	for _i: int in 2000:
-		guppies.y += int(fishing.pick_fish().get("id", "") == "alien_guppy")
-	Weather.stop_rain()
-	_check(
-		guppies.y > guppies.x * 3 / 2, "glowing guppies bite more often in the rain %s" % guppies
-	)
-	var eels := Vector2i.ZERO
-	for dark: bool in [false, true]:
-		DayNight.enabled = dark
-		DayNight.wait_until_hour(23.0)
-		for _i: int in 2000:
-			eels[int(dark)] += int(fishing.pick_fish().get("id", "") == "silver_eel")
-	DayNight.enabled = false
-	_check(eels.y > eels.x * 3 / 2, "silver eels bite more often at night %s" % eels)
-	_check(not _bites(fishing, "golden_carp"), "the golden carp does not bite at first")
-	for id: String in ["minnow", "silver_eel", "alien_guppy"]:
-		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
-	_check(_bites(fishing, "golden_carp"), "once the four fish are caught the golden carp bites")
-	coins = GameState.coins
-	await _hook_fish(fishing, all_fish[5])
-	_reel_in(fishing)
-	_check(FishingGame.has_caught("golden_carp"), "the golden carp can be landed")
-	_check(GameState.coins == coins + 100, "the golden carp is worth 100 coins")
-	_check(not _bites(fishing, "golden_carp"), "the golden carp bites only once")
-	_check(fishing.kinds_caught() == Vector2i(5, 6), "the fish log counts the kinds caught")
-
-
-# Casts if need be, waits for a bite, puts this fish on the line and hooks it.
-func _hook_fish(fishing: FishingGame, fish: Dictionary) -> void:
-	if fishing.state != FishingGame.State.WAIT:
-		fishing.press()
-	fishing.time_left = 0.0
-	await _wait_until(func() -> bool: return fishing.state == FishingGame.State.BITE, 10)
-	fishing.fish = fish
-	fishing.press()
-
-
-# Presses with the marker in the green until the fish is landed.
-func _reel_in(fishing: FishingGame) -> void:
-	for _i: int in FishingGame.PULLS_NEEDED:
-		fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
-		fishing.press()
-
-
-# True when this fish bites at least once in many tries.
-func _bites(fishing: FishingGame, fish_id: String) -> bool:
-	for _i: int in 300:
-		if str(fishing.pick_fish().get("id", "")) == fish_id:
-			return true
-	return false
 
 
 # The Gull Cliffs, through the gap in the shore's west cliff. Rising wind over

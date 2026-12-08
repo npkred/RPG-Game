@@ -21,6 +21,7 @@ size = Vector2(32, 64)
 [node name="GullCliffsSide" type="Node2D"]
 script = ExtResource("1_room")
 display_name = "THE GULL CLIFFS"
+water_kind = "sea"
 side_view = true
 background_color = Color(0.47, 0.72, 0.9, 1)
 music = ExtResource("14_music")

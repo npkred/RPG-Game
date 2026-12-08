@@ -13,7 +13,7 @@
 		],
 		[
 			{"id": "lantern", "name": "LANTERN", "text": "YOU SEE MUCH FURTHER IN THE DARK, AND WALKING UP TO AN OLD BRAZIER LIGHTS IT."},
-			{"id": "fishing_rod", "name": "FISHING ROD", "text": "STAND BY A FISHING SPOT AND PRESS {attack} TO FISH."},
+			{"id": "fishing_rod", "name": "FISHING ROD", "text": "FACE ANY WATER AND PRESS {attack} TO FISH. {bag} SHOWS YOUR CATCH."},
 			{"id": "feather_cloak", "name": "FEATHER CLOAK", "text": "HOLD {jump} WHILE FALLING TO GLIDE. RISING WIND CARRIES A GLIDING HERO UP."},
 			{"id": "wind_boots", "name": "WIND BOOTS", "text": "YOU RUN FASTER, AND YOUR DASH IS READY AGAIN SOONER."},
 			{"id": "lucky_charm", "name": "LUCKY CHARM", "text": "FOES, CUT PLANTS AND BROKEN POTS LEAVE HEARTS TWICE AS OFTEN."},

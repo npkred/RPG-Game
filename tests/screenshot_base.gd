@@ -407,6 +407,51 @@ func _show_fishing() -> void:
 	await get_tree().create_timer(0.2).timeout
 
 
+# Fishing by any water: a line cast into the village pond, a trout landed,
+# then the BAG screen (Tab) with a catch in it.
+func _show_pond_fishing() -> void:
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _show_room(VILLAGE, &"Start", Vector2(17.5 * 32, 14.5 * 32), "")
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.queue_free()
+	_game.player.facing = Vector2.DOWN
+	_game.get_hud().hide_message()
+	await _frames(4)
+	await _save("54d_pond_hint")
+	if not FishingLine.try_cast(_game.player):
+		return
+	await _frames(20)
+	var line := get_tree().get_first_node_in_group(&"fishing_lines") as FishingLine
+	var fishing := line.get_game() if line != null else null
+	if fishing == null:
+		return
+	await _save("54e_pond_fishing")
+	fishing.time_left = 0.0
+	await _frames(3)
+	fishing.fish = FishBag.fish_data(&"brook_trout")
+	fishing.press()
+	for _i: int in FishingGame.PULLS_NEEDED:
+		fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
+		fishing.press()
+	await _frames(10)
+	await _save("54f_pond_trout")
+	fishing.stop()
+	await get_tree().create_timer(0.3).timeout
+	for id: StringName in [&"minnow", &"perch", &"perch", &"silver_eel", &"red_crab", &"flounder"]:
+		FishBag.add(id)
+		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
+	GameState.set_flag(&"caught_old_boot")
+	_game.open_bag()
+	await _frames(6)
+	var bag := _game.get_bag()
+	if bag != null:
+		bag.pick(1)
+		await _frames(2)
+		await _save("54g_bag")
+		bag.close()
+	await get_tree().create_timer(0.3).timeout
+
+
 # The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,
 # the hero gliding up in its wind with the feather cloak, the cliff top, and
 # the heat over the old mine's lava and the crystal cave's vent lifting the

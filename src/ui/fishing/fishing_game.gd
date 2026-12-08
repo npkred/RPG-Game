@@ -1,7 +1,9 @@
 class_name FishingGame
 extends CanvasLayer
-## The fishing mini-game. A fishing spot (src/entities/objects/fishing_spot.gd)
-## opens it once the hero has the rod; the world waits while it is open.
+## The fishing mini-game. With the rod, the sword button opens it by any
+## water (src/entities/objects/fishing_line.gd) or at a fishing spot
+## (src/entities/objects/fishing_spot.gd); the world waits while it is open.
+## What bites depends on the water (water_kind, from the room).
 ##
 ## How it plays:
 ## - WAIT: the line is out and the float bobs while a fish makes up its mind.
@@ -14,10 +16,12 @@ extends CanvasLayer
 ## - CAUGHT or LOST: press again to cast once more.
 ## The cancel button (Esc) puts the rod away at any time.
 ##
-## data/items/fish.json lists the fish: what each is worth, how often it
-## bites (in the rain too) and how hard it pulls. Each kind caught is remembered with the flag
-## caught_ and its id (caught_perch ...), so the golden carp can wait until
-## the others have been caught.
+## data/items/fish.json lists the fish: what each is worth, in which waters
+## it bites, how often (in the rain and at night too) and how hard it pulls.
+## A fish landed goes into the hero's bag (src/core/fish_bag.gd) to be sold;
+## one worth nothing is tossed back. Each kind caught is remembered with the
+## flag caught_ and its id (caught_perch ...), so the golden carp can wait
+## until the others have been caught.
 ## Laid out on a 320 x 180 grid and drawn twice as big, like the HUD.
 
 ## The rod was put away: the game goes on.
@@ -41,16 +45,36 @@ const START_DELAY := 0.3
 const CAUGHT_PREFIX := "caught_"
 ## The water window on the left of the box (on the 320 x 180 grid).
 const WINDOW := Rect2(12, 118, 72, 50)
+## How far the box moves up with At Top on (on the 320 x 180 grid).
+const TOP_SHIFT := 100.0
 ## The length of the reel bar (it is drawn in the scene, Box/Bar).
 const BAR_WIDTH := 200.0
-const WATER_DEEP := Color(0.1, 0.27, 0.45)
-const WATER := Color(0.16, 0.42, 0.62)
-const WAVE := Color(0.5, 0.78, 0.9)
+## The colours of the water in the window for each kind of water: deep,
+## the top, and the waves.
+const WATER_COLORS: Dictionary[String, Array] = {
+	"fresh": [Color(0.12, 0.3, 0.32), Color(0.2, 0.46, 0.44), Color(0.56, 0.82, 0.74)],
+	"sea": [Color(0.1, 0.27, 0.45), Color(0.16, 0.42, 0.62), Color(0.5, 0.78, 0.9)],
+	"alien": [Color(0.24, 0.08, 0.32), Color(0.42, 0.14, 0.5), Color(0.5, 1.0, 0.82)],
+	"deep": [Color(0.04, 0.12, 0.28), Color(0.08, 0.22, 0.44), Color(0.4, 0.62, 0.9)],
+}
+## What the box is called for each kind of water.
+const WATER_TITLES: Dictionary[String, String] = {
+	"fresh": "POND FISHING",
+	"sea": "SEA FISHING",
+	"alien": "ALIEN POOL",
+	"deep": "DEEP SEA",
+}
 const LINE_COLOR := Color(0.92, 0.92, 0.85, 0.8)
 const ZONE_COLOR := Color(0.3, 0.86, 0.36)
 const GOOD_COLOR := Color(1, 0.99, 0.25)
 const BAD_COLOR := Color(1, 0.45, 0.4)
 
+## The kind of water fished in (see WATER_TITLES); set it before the game
+## is added to the tree.
+var water_kind: String = "fresh"
+## On: the box sits at the top of the screen instead of the bottom (so it
+## does not hide a float low on the screen). Set it before the game is added.
+var at_top: bool = false
 ## What is happening now (the tests read it).
 var state: State = State.WAIT
 ## Seconds left to wait for the bite (WAIT), or to hook the fish (BITE).
@@ -78,6 +102,8 @@ var _marker_dir: float = 1.0
 @onready var _info: PixelText = $Box/Info
 @onready var _hint: PixelText = $Box/Hint
 @onready var _log: PixelText = $Box/Log
+@onready var _name: PixelText = $Box/Name
+@onready var _name_back: ColorRect = $Box/NameBack
 @onready var _bar: Node2D = $Box/Bar
 @onready var _zone: ColorRect = $Box/Bar/Zone
 @onready var _marker: ColorRect = $Box/Bar/Marker
@@ -87,6 +113,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.randomize()
 	_all_fish = load_fish()
+	_fish_picture.hframes = maxi(_all_fish.size(), 1)
+	if not water_kind in WATER_TITLES:
+		water_kind = "fresh"
+	_name.text = WATER_TITLES[water_kind]
+	_name_back.size.x = _name.get_text_size().x + 8.0
+	if at_top:
+		($Box as Node2D).position.y = -TOP_SHIFT
 	_window.draw.connect(_draw_window)
 	cast()
 
@@ -197,8 +230,16 @@ func marker_in_zone() -> bool:
 	return marker >= zone_start and marker <= zone_start + zone_size
 
 
-## The fish that bites now, by chance (as data/items/fish.json says). While it
-## rains (src/core/weather.gd) a fish's "rain" and "rain_chance" are used.
+## True if this fish bites in this kind of water (its "waters"; a fish
+## without them bites anywhere).
+static func bites_in(entry: Dictionary, water: String) -> bool:
+	return not entry.has("waters") or water in entry["waters"]
+
+
+## The fish that bites now, by chance (as data/items/fish.json says): one of
+## those that bite in this water. While it rains (src/core/weather.gd) a
+## fish's "rain" and "rain_chance" are used, at night "night" and
+## "night_chance".
 func pick_fish() -> Dictionary:
 	var wet := Weather.is_raining()
 	var dark := DayNight.is_night()
@@ -206,6 +247,8 @@ func pick_fish() -> Dictionary:
 	var weights: Array[float] = []
 	var total := 0.0
 	for entry: Dictionary in _all_fish:
+		if not bites_in(entry, water_kind):
+			continue
 		if bool(entry.get("once", false)) and has_caught(str(entry.get("id", ""))):
 			continue
 		if entry.has("needs"):
@@ -278,15 +321,18 @@ func _land() -> void:
 	var first := not has_caught(id)
 	GameState.set_flag(StringName(CAUGHT_PREFIX + id))
 	var coins := int(fish.get("coins", 0))
-	if coins > 0:
-		GameState.add_coins(coins)
+	var kept := FishBag.add(StringName(id))
 	if bool(fish.get("once", false)):
 		Sound.play(&"fanfare", 0.0)
 	else:
 		Sound.play(&"item_get" if first else &"coin", 0.0)
 	_title.text = "%s!%s" % [str(fish.get("name", "A FISH")), "  NEW!" if first else ""]
-	var worth := "+%d COINS" % coins if coins > 0 else "WORTH NOTHING"
-	_info.text = "%s\n%s" % [str(fish.get("says", "")), worth]
+	var fate := "INTO THE BAG: WORTH %d COINS." % coins
+	if coins <= 0:
+		fate = "NOT WORTH KEEPING. YOU TOSS IT BACK."
+	elif not kept:
+		fate = "BAG FULL OF THESE. YOU LET IT GO."
+	_info.text = "%s\n%s" % [str(fish.get("says", "")), fate]
 
 
 func _lose(title: String, why: String, sound: StringName = &"splash") -> void:
@@ -329,14 +375,15 @@ func _show() -> void:
 
 # The water in the window: waves, the line and the float (or the catch).
 func _draw_window() -> void:
-	_window.draw_rect(WINDOW, WATER_DEEP)
-	_window.draw_rect(Rect2(WINDOW.position, Vector2(WINDOW.size.x, 14)), WATER)
+	var colors: Array = WATER_COLORS.get(water_kind, WATER_COLORS["fresh"])
+	_window.draw_rect(WINDOW, colors[0])
+	_window.draw_rect(Rect2(WINDOW.position, Vector2(WINDOW.size.x, 14)), colors[1])
 	for row: int in 4:
 		var y := WINDOW.position.y + 8.0 + row * 11.0
 		var shift := fmod(_age * (6.0 + row * 2.0) + row * 13.0, 12.0)
 		for x: int in range(int(WINDOW.position.x - 12.0 + shift), int(WINDOW.end.x), 12):
 			if x >= WINDOW.position.x and x + 4 <= WINDOW.end.x:
-				_window.draw_rect(Rect2(x, y, 4, 1), WAVE)
+				_window.draw_rect(Rect2(x, y, 4, 1), colors[2])
 	if state == State.CAUGHT:
 		return
 	var center := WINDOW.get_center() + Vector2(0, 2)

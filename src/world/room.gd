@@ -55,6 +55,10 @@ const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK 
 ## src/effects/birds.gd). They fly off when the hero comes near and stay
 ## away in the rain. 0: none.
 @export_range(0, 20) var birds: int = 0
+## What bites when the hero fishes in this room's water (the "waters" of
+## data/items/fish.json): fresh (ponds and rivers), sea, alien (glowing
+## pools) or deep.
+@export_enum("fresh", "sea", "alien", "deep") var water_kind: String = "fresh"
 ## Set once every enemy in the room has been beaten in one visit, for a quest
 ## (a villager's Gift If, the journal). Empty: nothing happens.
 @export var clear_flag: StringName = &""

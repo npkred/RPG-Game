@@ -64,7 +64,7 @@ color = Color(0.45, 0.2, 0.5, 1)
 visible = false
 position = Vector2(48, 143)
 texture = ExtResource("3_fish")
-hframes = 6
+hframes = 12
 
 [node name="Log" type="Node2D" parent="Box"]
 position = Vector2(218, 106)

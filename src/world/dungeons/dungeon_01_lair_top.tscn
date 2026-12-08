@@ -17,6 +17,7 @@ size = Vector2(32, 64)
 [node name="Dungeon01LairTop" type="Node2D"]
 script = ExtResource("1_room")
 display_name = "ALIEN LAIR"
+water_kind = "alien"
 background_color = Color(0.05, 0.04, 0.1, 1)
 music = ExtResource("7_music")
 ambience = 4

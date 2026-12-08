@@ -223,6 +223,7 @@ func _physics_process(delta: float) -> void:
 	if _knockback_timer <= 0.0:
 		_walk.after_move(_input_vector(), delta)
 	_handle_buttons()
+	FishingLine.update_prompt(self)
 	_hit_with_sword()
 	_check_hazards()
 	_check_hurtbox()
@@ -707,12 +708,8 @@ func _handle_buttons() -> void:
 	if Input.is_action_just_pressed(&"bomb") and _bomb_timer <= 0.0:
 		place_bomb()
 		return
-	if Input.is_action_just_pressed(&"attack"):
-		# Next to a villager, the sword button talks.
-		var villager := Villager.next_to(self)
-		if villager != null:
-			villager.start_talking()
-			return
+	if Input.is_action_just_pressed(&"attack") and _talk_or_fish():
+		return
 	if Input.is_action_just_pressed(&"attack") and GameState.has_item(Items.SWORD):
 		if _aim_with_mouse:
 			attack_towards(get_global_mouse_position())
@@ -724,6 +721,17 @@ func _handle_buttons() -> void:
 				shoot_towards(get_global_mouse_position())
 			else:
 				shoot_arrow()
+
+
+# Next to a villager the sword button talks; by any water with the fishing
+# rod it casts a line. True when it did one of these.
+func _talk_or_fish() -> bool:
+	var villager := Villager.next_to(self)
+	if villager != null:
+		villager.start_talking()
+		return true
+	var aim := get_global_mouse_position() if _aim_with_mouse else Vector2.INF
+	return FishingLine.try_cast(self, aim)
 
 
 # In front of the hero's feet, but never inside a wall.

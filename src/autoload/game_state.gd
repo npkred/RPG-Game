@@ -83,6 +83,8 @@ var defeated: Dictionary[StringName, int] = {}
 var bounty_marks: Dictionary[StringName, int] = {}
 ## Elite creatures beaten (src/entities/enemies/enemy.gd), for the feats.
 var elites_defeated: int = 0
+## The fish in the hero's bag: how many of each kind (src/core/fish_bag.gd).
+var catches: Dictionary[StringName, int] = {}
 ## Where the adventure is saved. The game tests use a file of their own.
 var save_path: String = DEFAULT_SAVE_PATH
 
@@ -106,6 +108,7 @@ func new_game() -> void:
 	defeated.clear()
 	bounty_marks.clear()
 	elites_defeated = 0
+	catches.clear()
 	HeroStats.reset()
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
@@ -252,7 +255,8 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 
-## Saves the adventure (hearts, items, coins, keys, potions, bombs, scrap, everything done,
+## Saves the adventure (hearts, items, coins, keys, potions, bombs, scrap, the fish in the
+## bag, everything done,
 ## the time played, the foes defeated and of which kinds, the bounties put up,
 ## and the room and entry point the hero used last) into save_path.
 func save_game() -> void:
@@ -268,6 +272,7 @@ func save_game() -> void:
 	file.set_value("hero", "heart_pieces", heart_pieces)
 	file.set_value("hero", "scrap", scrap)
 	file.set_value("hero", "items", PackedStringArray(items.keys()))
+	file.set_value("hero", "catches", catches)
 	file.set_value("world", "done", PackedStringArray(flags.keys()))
 	file.set_value("stats", "play_time", floori(play_time))
 	file.set_value("stats", "time_slept", floori(time_slept))
@@ -322,6 +327,12 @@ func load_game() -> bool:
 		for bounty: Variant in marks as Dictionary:
 			var mark := maxi(_number((marks as Dictionary)[bounty], 0), 0)
 			bounty_marks[StringName(str(bounty))] = mark
+	var caught: Variant = file.get_value("hero", "catches", {})
+	if caught is Dictionary:
+		for fish: Variant in caught as Dictionary:
+			var amount := clampi(_number((caught as Dictionary)[fish], 0), 0, FishBag.MAX_PER_KIND)
+			if amount > 0:
+				catches[StringName(str(fish))] = amount
 	HeroStats.load_from(file)
 	RoomManager.current_room_path = room as String
 	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))

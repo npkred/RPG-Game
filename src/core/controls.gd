@@ -24,6 +24,7 @@ const ACTIONS: Array[StringName] = [
 	&"attack",
 	&"shoot",
 	&"bomb",
+	&"bag",
 	&"pause",
 ]
 const NAMES: Dictionary[StringName, String] = {
@@ -36,6 +37,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"attack": "SWORD",
 	&"shoot": "BOW",
 	&"bomb": "BOMB",
+	&"bag": "BAG",
 	&"pause": "PAUSE",
 }
 ## Opens the Controls menu on the title screen and in the pause menu.

@@ -440,7 +440,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
 | `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
-| `ui/menus/fishing_fish.png` (6 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp) | the same script | the catch shown in the fishing game, in the order of `data/items/fish.json` |
+| `ui/menus/fishing_fish.png` (12 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp, brook trout, mud catfish, flounder, red crab, goo leech, star squid) | the same script | the catch shown in the fishing game and the boxes of the BAG screen, in the order of `data/items/fish.json` (a new fish needs a new frame at the end) |
 | `ui/menus/feat_medal.png` (2 frames of 16 x 20: a gold medal, a dark one) | drawn for the game by `raw_assets/ui/make_feat_art.py` | the medals of the FEATS page (earned, not yet) and of the banner shown when a feat is earned |
 | `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
 | `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
@@ -588,8 +588,8 @@ Rules that keep rooms working:
   hearts twice as often), `wind_boots` (the hero runs faster and can dash
   again sooner), `lantern` (the hero sees further in dark rooms and can
   light braziers), `quiver` (the bow shoots three arrows at once),
-  `bomb_bag` (the hero carries 40 bombs), `fishing_rod` (the sword button at
-  a fishing spot starts the fishing game), `feather_cloak` (in side-view
+  `bomb_bag` (the hero carries 40 bombs), `fishing_rod` (facing any water,
+  the sword button casts a line and starts the fishing game), `feather_cloak` (in side-view
   rooms, holding jump while falling glides, and updrafts carry the hero up);
   **Amount** says how many
   coins, keys, potions, bombs or pieces of heart.
@@ -740,6 +740,15 @@ night at **Morning Hour**, with every heart full. The hours slept move the
 time of day on (`GameState.time_slept`, saved with the game) but are not
 counted as time played. The game tests check that a bed stands clear of
 walls and beside the bed tiles, and that its hours make sense.
+
+**Water for fishing.** With the rod the hero can fish by any water tile
+(tiles with "water" on). What bites depends on the room's **Water Kind**
+(on its top node): `fresh` (ponds and rivers, the default), `sea`, `alien`
+(glowing pools) or `deep`; each fish in `data/items/fish.json` lists the
+`waters` it bites in. A new fish needs a picture: add a frame at the end of
+`fishing_fish.png` (`raw_assets/sprites/make_fishing_art.py`). Fish go into
+the hero's bag (Tab shows it) and are sold to a villager with **Buys
+Catch** ticked (Maren on the Sunny Shore).
 
 **Fishing spots.** Maren's post on the Sunny Shore shows how. Put a
 **fishing spot** (`src/entities/objects/fishing_spot.tscn`) in `Actors` at
@@ -896,7 +905,9 @@ node's position is their feet) and fill in the Inspector:
   for. The game tests check that every id a stage waits for can happen.
 - **Prompt Word:** the word in the hint above the head (TALK; the fishing
   post says FISH). **Faces Hero:** turns the picture to look at the hero
-  standing near (off for things that are not people).
+  standing near (off for things that are not people). **Buys Catch:** the
+  villager buys the fish in the hero's bag: while it holds any, talking
+  sells them all and the villager says what they paid.
 
 **Small quests** use the **Quest** group in the Inspector. Bessie the goat is
 the example: Farmer Bram asks you to find her; talking to her in the fields

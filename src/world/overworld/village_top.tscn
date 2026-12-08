@@ -144,7 +144,7 @@ item_id = &"sword"
 
 [node name="HintSign" parent="Actors" instance=ExtResource("5_sign")]
 position = Vector2(256, 424)
-message = "WELCOME, HERO! MOVE WITH {move}.\nA CHEST WAITS IN THE OLD RUINS\nTO THE NORTH."
+message = "WELCOME, HYDRA! MOVE WITH {move}.\nA CHEST WAITS IN THE OLD RUINS\nTO THE NORTH."
 later_if = &"ship_escaped"
 later_message = "WELCOME HOME, HERO OF THE REALM!\nTHE SKY IS CLEAR AND THE KNIGHTS\nARE HOME. THANK YOU!"
 

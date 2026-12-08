@@ -36,9 +36,10 @@ extends RefCounted
 ## - Big bomb bag (at the bottom of the Old Well under the village): the hero
 ##   can carry GameState.BAG_BOMBS bombs instead of GameState.MAX_BOMBS, and
 ##   the bag comes with BOMB_BAG_FILL bombs in it.
-## - Fishing rod (from Maren the angler on the Sunny Shore): the sword button
-##   at a fishing spot starts the fishing mini-game
-##   (src/entities/objects/fishing_spot.gd).
+## - Fishing rod (from Maren the angler on the Sunny Shore): facing any
+##   water, the sword button casts a line and starts the fishing mini-game
+##   (src/entities/objects/fishing_line.gd, fishing_spot.gd); the catch goes
+##   into the bag (src/core/fish_bag.gd).
 ## - Feather cloak (on a ledge high on the Gull Cliffs): in side-view rooms,
 ##   holding the jump button while falling glides; rising wind from alien
 ##   vents carries a gliding hero up (src/entities/player/hero_glide.gd).
@@ -237,9 +238,7 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 				% [GameState.BAG_BOMBS, BOMB_BAG_FILL]
 			)
 		FISHING_ROD:
-			return Controls.fill_in(
-				"A FISHING ROD! STAND BY A FISHING\nSPOT AND PRESS {attack} TO FISH."
-			)
+			return Controls.fill_in("A FISHING ROD! FACE ANY WATER\nAND PRESS {attack} TO FISH.")
 		FEATHER_CLOAK:
 			return Controls.fill_in(
 				"A FEATHER CLOAK! HOLD {jump} WHILE\nFALLING TO GLIDE. RISING WIND\nCARRIES YOU UP."

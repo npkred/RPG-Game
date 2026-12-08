@@ -8,9 +8,11 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                            a bucket, ripples in the water in
                                            front of it. The post's foot (the
                                            node's position) is at (24, 40).
-  assets/ui/menus/fishing_fish.png         6 frames of 32 x 16: minnow, perch,
-                                           silver eel, alien guppy, old boot,
-                                           golden carp (the order of
+  assets/ui/menus/fishing_fish.png         12 frames of 32 x 16: minnow,
+                                           perch, silver eel, alien guppy, old
+                                           boot, golden carp, brook trout, mud
+                                           catfish, flounder, red crab, goo
+                                           leech, star squid (the order of
                                            data/items/fish.json)
   assets/ui/menus/fishing_float.png        2 frames of 8 x 12: the float
                                            bobbing, then pulled under
@@ -290,6 +292,162 @@ def draw_carp():
     return img
 
 
+def draw_trout():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    olive = (96, 112, 60, 255)
+    olive_dark = (60, 72, 36, 255)
+    pink = (226, 128, 132, 255)
+    fish_body(img, 14, 8, 10, 4, olive_dark, olive, (150, 164, 96, 255), (196, 196, 150, 255))
+    # The pink band along the side, and red and dark spots.
+    for x in range(7, 22):
+        put(img, x, 8, pink)
+    for x, y in [(9, 6), (13, 5), (17, 6), (20, 7), (11, 9), (15, 10), (19, 9)]:
+        put(img, x, y, (196, 50, 46, 255) if (x + y) % 2 else olive_dark)
+    tail(img, 24, 8, 5, olive)
+    rect(img, 12, 2, 16, 3, olive_dark)          # the back fin
+    rect(img, 12, 12, 13, 13, pink)
+    eye(img, 6, 7)
+    outline(img)
+    return img
+
+
+def draw_catfish():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    mud = (112, 98, 80, 255)
+    mud_dark = (66, 56, 46, 255)
+    mud_light = (152, 138, 112, 255)
+    belly = (200, 186, 154, 255)
+    # A body that is wide and flat at the head and thin at the tail.
+    for x in range(3, 25):
+        half = 4.6 - 2.6 * (x - 3) / 21.0
+        top = round(8 - half)
+        bottom = round(8 + half * 0.8)
+        rect(img, x, top, x, bottom, mud)
+        put(img, x, top, mud_dark)
+        put(img, x, top + 1, mud_light)
+        put(img, x, bottom, belly)
+        if bottom - 1 > top + 1:
+            put(img, x, bottom - 1, belly)
+    for x, y in [(11, 6), (15, 7), (19, 7), (13, 9), (9, 5)]:
+        put(img, x, y, mud_dark)
+    tail(img, 24, 8, 5, mud_dark)
+    rect(img, 12, 3, 14, 4, mud_dark)            # the back fin
+    rect(img, 9, 12, 11, 12, mud_dark)           # a belly fin
+    eye(img, 6, 6, (230, 210, 120, 255))
+    outline(img)
+    # Long whiskers, drawn after the outline so they stay thin.
+    whisker = (214, 196, 150, 255)
+    for x, y in [(2, 9), (1, 10), (0, 11), (2, 11), (2, 12), (1, 13),
+                 (2, 5), (1, 4), (0, 3)]:
+        put(img, x, y, whisker)
+    return img
+
+
+def draw_flounder():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    sand = (182, 150, 104, 255)
+    sand_dark = (130, 102, 66, 255)
+    # A flat disc with a frilly fin all round, seen from above.
+    ellipse(img, 14, 8, 11, 6, sand_dark)
+    ellipse(img, 14, 8, 9, 4.5, sand)
+    for x in range(5, 24, 2):
+        put(img, x, 2 if x % 4 else 3, sand_dark)
+        put(img, x, 14 if x % 4 else 13, sand_dark)
+    for x, y in [(10, 6), (15, 9), (19, 6), (12, 10), (17, 5), (21, 9)]:
+        put(img, x, y, sand_dark)
+        put(img, x + 1, y, (214, 186, 140, 255))
+    tail(img, 25, 8, 4, sand_dark)
+    # Both eyes on one side.
+    eye(img, 7, 5)
+    eye(img, 9, 4)
+    outline(img)
+    return img
+
+
+def draw_crab():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    red = (206, 58, 44, 255)
+    red_dark = (138, 30, 28, 255)
+    red_light = (244, 120, 90, 255)
+    # Legs first, under the shell.
+    for i, x in enumerate((9, 12, 19, 22)):
+        rect(img, x, 11, x, 13, red_dark)
+        put(img, x + (-1 if i < 2 else 1), 14, red_dark)
+    ellipse(img, 16, 9, 7, 4, red_dark)
+    ellipse(img, 16, 8.5, 6, 3, red)
+    rect(img, 13, 7, 18, 7, red_light)
+    # Two big claws held up.
+    for cx in (6, 26):
+        ellipse(img, cx, 5, 3, 2.5, red_dark)
+        ellipse(img, cx, 4.5, 2, 1.5, red)
+        put(img, cx, 2, (0, 0, 0, 0))
+        put(img, cx, 3, red_dark)
+        rect(img, min(cx, 16) + (2 if cx < 16 else -6), 7, min(cx, 16) + (5 if cx < 16 else -3),
+             7, red_dark)
+    # Eyes on stalks.
+    for x in (14, 18):
+        put(img, x, 4, red_dark)
+        put(img, x, 3, WHITE)
+    outline(img)
+    return img
+
+
+def draw_leech():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    goo = (120, 60, 150, 255)
+    goo_dark = (70, 30, 96, 255)
+    glow = (150, 255, 200, 255)
+    # A fat ringed worm in a lazy curve.
+    for x in range(4, 28):
+        y = 8 + round(1.6 * math.sin((x - 4) / 3.6))
+        thick = 3 if 8 < x < 22 else 2
+        rect(img, x, y - thick, x, y + thick - 1, goo)
+        put(img, x, y - thick, (170, 100, 200, 255))
+        put(img, x, y + thick - 1, goo_dark)
+        if x % 3 == 0:
+            rect(img, x, y - thick + 1, x, y + thick - 2, goo_dark)
+    # Glowing spots along the back.
+    for x in range(7, 26, 4):
+        y = 8 + round(1.6 * math.sin((x - 4) / 3.6))
+        put(img, x, y - 1, glow)
+    # A round sucker mouth.
+    ellipse(img, 3, 8, 2, 2.5, goo_dark)
+    put(img, 3, 8, glow)
+    outline(img)
+    # A drip of goo.
+    put(img, 15, 14, glow)
+    put(img, 15, 15, (90, 200, 150, 255))
+    return img
+
+
+def draw_squid():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    night = (40, 46, 110, 255)
+    night_dark = (22, 24, 64, 255)
+    night_light = (80, 90, 170, 255)
+    star = (255, 246, 190, 255)
+    # Tentacles trailing to the right, then the pointed body on the left.
+    for i, base in enumerate((6, 8, 10)):
+        for x in range(16, 29 - i):
+            y = base + round(1.2 * math.sin((x + i * 2) / 2.2))
+            put(img, x, y, night_light if x % 2 else night)
+    ellipse(img, 10, 8, 8, 4, night_dark)
+    ellipse(img, 10, 7.5, 7, 3, night)
+    rect(img, 3, 6, 4, 9, night_dark)           # the pointed tip and fins
+    put(img, 2, 7, night_dark)
+    put(img, 2, 8, night_dark)
+    rect(img, 6, 3, 8, 3, night_dark)
+    rect(img, 6, 12, 8, 12, night_dark)
+    # The night sky on its skin.
+    for x, y in [(6, 6), (9, 9), (11, 5), (13, 8), (8, 7), (12, 10)]:
+        put(img, x, y, star if (x + y) % 3 else (160, 220, 255, 255))
+    eye(img, 15, 7, (190, 250, 255, 255))
+    outline(img)
+    for x, y in [(23, 2), (22, 3), (24, 3), (23, 4), (23, 3)]:
+        put(img, x, y, star)
+    return img
+
+
 # --- the float and the rod -----------------------------------------------------
 
 
@@ -336,9 +494,10 @@ def main():
     for i in range(2):
         spot.paste(draw_spot(i), (i * 48, 0))
     spot.save(ROOT + "assets/sprites/objects/fishing_spot.png")
-    fish = Image.new("RGBA", (32 * 6, 16), (0, 0, 0, 0))
-    for i, make in enumerate((draw_minnow, draw_perch, draw_eel, draw_guppy, draw_boot,
-                              draw_carp)):
+    makers = (draw_minnow, draw_perch, draw_eel, draw_guppy, draw_boot, draw_carp,
+              draw_trout, draw_catfish, draw_flounder, draw_crab, draw_leech, draw_squid)
+    fish = Image.new("RGBA", (32 * len(makers), 16), (0, 0, 0, 0))
+    for i, make in enumerate(makers):
         fish.paste(make(), (i * 32, 0))
     fish.save(ROOT + "assets/ui/menus/fishing_fish.png")
     floats = Image.new("RGBA", (16, 12), (0, 0, 0, 0))

@@ -18,6 +18,8 @@ extends StaticBody2D
 ## and a stage can set a flag when it is said ("sets"). Talk, Later Talk and
 ## Last Talk are then not used.
 ##
+## A villager with Buys Catch on buys the fish the hero has caught.
+##
 ## Small quests use the Quest settings: talking to someone can set a flag
 ## (Sets Flag), a villager can appear or leave once something has happened
 ## (Shown If, Hidden If: one that is not there yet appears in a puff when it
@@ -62,6 +64,10 @@ const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 @export var prompt_word: String = "TALK"
 ## Turns to look at the hero standing near.
 @export var faces_hero: bool = true
+## On: the villager buys fish (src/core/fish_bag.gd). While the hero's bag
+## holds fish, talking sells them all, and the villager says what they paid
+## instead of the usual lines.
+@export var buys_catch: bool = false
 @export_group("Quest")
 ## Talking to this villager sets this flag (for example &"goat_found").
 @export var sets_flag: StringName = &""
@@ -166,7 +172,8 @@ func portrait_texture() -> Texture2D:
 func start_talking() -> void:
 	_talk_cooldown = 0.6
 	var lines := PackedStringArray()
-	for line: String in current_lines():
+	var sale := FishBag.sell_all() if buys_catch else PackedStringArray()
+	for line: String in sale if not sale.is_empty() else current_lines():
 		lines.append(Controls.fill_in(line))
 	GameState.start_dialogue(speaker_name, lines, portrait_texture())
 	if sets_flag != &"":

@@ -19,6 +19,7 @@ signal victory_reached
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
 const DOG_SCENE: PackedScene = preload("res://src/entities/npcs/dog.tscn")
 const PAUSE_MENU: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
+const BAG_MENU: PackedScene = preload("res://src/ui/menus/bag_menu.tscn")
 const DIALOGUE_BOX: PackedScene = preload("res://src/ui/dialogue/dialogue_box.tscn")
 ## A hero lower than this on the screen (pixels) gets the dialogue box at the
 ## top, so it does not hide him.
@@ -77,6 +78,7 @@ var _game_over_running: bool = false
 var _victory_running: bool = false
 var _escape: ShipEscape = null
 var _pause_menu: PauseMenu = null
+var _bag: BagMenu = null
 var _dialogue: DialogueBox = null
 var _feat_check: float = 0.0
 
@@ -117,6 +119,24 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") and not get_tree().paused and not is_busy():
 		toggle_pause()
+	elif event.is_action_pressed(&"bag") and not get_tree().paused and not is_busy():
+		open_bag()
+
+
+## Opens the BAG screen (the fish the hero carries) and stops the world.
+func open_bag() -> void:
+	if _bag != null:
+		return
+	get_tree().paused = true
+	Sound.play(&"pause", 0.0)
+	_bag = BAG_MENU.instantiate() as BagMenu
+	_bag.closed.connect(_on_bag_closed)
+	add_child(_bag)
+
+
+## The BAG screen while it is open, or null.
+func get_bag() -> BagMenu:
+	return _bag
 
 
 ## Opens the pause menu and stops the world, or closes it and goes on.
@@ -257,6 +277,14 @@ func _on_dialogue_finished() -> void:
 	# the sword (or start the talk again).
 	await get_tree().create_timer(0.1).timeout
 	if is_inside_tree() and _dialogue == null and _pause_menu == null:
+		get_tree().paused = false
+
+
+func _on_bag_closed() -> void:
+	_bag = null
+	# A moment later, so the button that closed it does nothing else.
+	await get_tree().create_timer(0.1).timeout
+	if is_inside_tree() and _bag == null and _pause_menu == null and _dialogue == null:
 		get_tree().paused = false
 
 
