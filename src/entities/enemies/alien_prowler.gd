@@ -40,10 +40,11 @@ const REST_TIME := 0.9
 @export var pounce_speed: float = 330.0
 
 var state: State = State.STALK
+## Which way its last pounce went.
+var pounce_direction: Vector2 = Vector2.ZERO
 
 var _state_time: float = 0.0
 var _circling: float = 1.0
-var _pounce_direction: Vector2 = Vector2.ZERO
 var _walked: float = 0.0
 var _eyes: Node2D = null
 
@@ -86,7 +87,7 @@ func _move(delta: float) -> void:
 			if _state_time <= 0.0:
 				_pounce(hero)
 		State.POUNCE:
-			velocity = _pounce_direction * pounce_speed
+			velocity = pounce_direction * pounce_speed
 			if _state_time <= 0.0:
 				_rest()
 		State.REST:
@@ -133,11 +134,11 @@ func _pounce(hero: Player) -> void:
 	state = State.POUNCE
 	_state_time = POUNCE_TIME
 	var target := hero.global_position if hero != null else global_position + Vector2.LEFT
-	_pounce_direction = global_position.direction_to(target)
-	if _pounce_direction == Vector2.ZERO:
-		_pounce_direction = Vector2.LEFT
-	_sprite.flip_h = _pounce_direction.x > 0.0
-	velocity = _pounce_direction * pounce_speed
+	pounce_direction = global_position.direction_to(target)
+	if pounce_direction == Vector2.ZERO:
+		pounce_direction = Vector2.LEFT
+	_sprite.flip_h = pounce_direction.x > 0.0
+	velocity = pounce_direction * pounce_speed
 	Sound.play(&"dash", 0.1)
 
 

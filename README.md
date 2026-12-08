@@ -254,7 +254,8 @@ there so far:
    of heart you have not found yet is hidden (easiest first). The first
    talk is free, and a hint you paid for she repeats for free until you
    find that thing. The bounty board north of the east road, by Guard
-   Oswin, posts one hunting job at a time (BEAT 10 ALIEN WALKERS); a gold
+   Oswin, posts one hunting job at a time (BEAT 10 ALIEN WALKERS; the last
+   one asks for alien prowlers, so it is done at night); a gold
    "!" over it means a new bounty or a reward is waiting. Only creatures
    beaten after a bounty goes up count; the QUESTS page shows how far
    along it is, and a message tells you when it is done. Walk back to the

@@ -218,11 +218,12 @@ func test_alien_prowler() -> void:
 		func() -> bool: return prowler.state == AlienProwler.State.CROUCH, 300
 	)
 	_check(crouched and prowler.eyes_red(), "it stalks the hero, then crouches, its eyes red")
+	# A pounce can end at once against a tree, so look for the end of the crouch.
 	var pounced := await _wait_until(
-		func() -> bool: return prowler.state == AlienProwler.State.POUNCE, 60
+		func() -> bool: return prowler.state != AlienProwler.State.CROUCH, 60
 	)
 	var toward := prowler.global_position.direction_to(game.player.global_position)
-	_check(pounced and prowler.velocity.normalized().dot(toward) > 0.7, "then pounces at the hero")
+	_check(pounced and prowler.pounce_direction.dot(toward) > 0.7, "then pounces at the hero")
 	var rested := await _wait_until(
 		func() -> bool: return prowler.state == AlienProwler.State.REST, 60
 	)
