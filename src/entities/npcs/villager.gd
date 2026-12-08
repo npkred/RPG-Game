@@ -11,6 +11,13 @@ extends StaticBody2D
 ## doors and bosses (horned_brute ...).
 ## Write {attack}, {jump}, {move} ... to name the player's buttons.
 ##
+## A villager with a lot to say over the story uses a Dialogue File instead
+## (a .json file in data/dialogue/, such as elder_wren.json): a list of
+## stages, each with an "if" and its "lines". The last stage whose "if" has
+## happened is said; its "if" can be a list (all of them must have happened),
+## and a stage can set a flag when it is said ("sets"). Talk, Later Talk and
+## Last Talk are then not used.
+##
 ## Small quests use the Quest settings: talking to someone can set a flag
 ## (Sets Flag), a villager can appear or leave once something has happened
 ## (Shown If, Hidden If), and a villager can hand over a gift once (Gift If,
@@ -45,6 +52,8 @@ const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 @export var later_talk: PackedStringArray = PackedStringArray()
 @export var last_if: StringName = &""
 @export var last_talk: PackedStringArray = PackedStringArray()
+## Everything this villager says, in stages (see above). Empty: Talk is used.
+@export_file("*.json") var dialogue_file: String = ""
 ## The word in the hint above the head (the button's name comes first).
 @export var prompt_word: String = "TALK"
 ## Turns to look at the hero standing near.
@@ -66,6 +75,7 @@ const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 
 var _age: float = 0.0
 var _talk_cooldown: float = 0.0
+var _stages: Array[Dictionary] = []
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _prompt: PixelText = $Prompt
@@ -79,6 +89,8 @@ func _ready() -> void:
 		queue_free()
 		return
 	add_to_group(&"villagers")
+	if dialogue_file != "":
+		_stages = load_stages(dialogue_file)
 	if picture != null:
 		_sprite.texture = picture
 	# Not every villager breathes in step.
@@ -109,8 +121,11 @@ func can_talk_with(hero: Node2D) -> bool:
 	return _talk_cooldown <= 0.0 and global_position.distance_to(hero.global_position) <= TALK_RANGE
 
 
-## What the villager says now (it depends on Later If and Last If).
+## What the villager says now (it depends on Later If and Last If, or on the
+## stages of the Dialogue File).
 func current_lines() -> PackedStringArray:
+	if not _stages.is_empty():
+		return PackedStringArray(_current_stage().get("lines", []))
 	if last_if != &"" and not last_talk.is_empty() and _has_happened(last_if):
 		return last_talk
 	if later_if != &"" and not later_talk.is_empty() and _has_happened(later_if):
@@ -137,11 +152,37 @@ func start_talking() -> void:
 	GameState.start_dialogue(speaker_name, lines, portrait_texture())
 	if sets_flag != &"":
 		GameState.set_flag(sets_flag)
+	var stage_flag := str(_current_stage().get("sets", "")) if not _stages.is_empty() else ""
+	if stage_flag != "":
+		GameState.set_flag(StringName(stage_flag))
 	var gift_ready := gift_if != &"" and _has_happened(gift_if)
 	if gift_ready and gift_item != &"" and gift_id != &"" and not GameState.has_flag(gift_id):
 		GameState.set_flag(gift_id)
 		GameState.give_item(gift_item, gift_amount, false)
 		Sound.play(&"item_get", 0.0)
+
+
+## The stages of a Dialogue File, or an empty list when it cannot be read.
+static func load_stages(path: String) -> Array[Dictionary]:
+	var stages: Array[Dictionary] = []
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_warning("Villager: cannot open " + path)
+		return stages
+	var data: Variant = JSON.parse_string(file.get_as_text())
+	var listed: Variant = (data as Dictionary).get("stages", []) if data is Dictionary else []
+	for stage: Variant in listed as Array:
+		if stage is Dictionary:
+			stages.append(stage as Dictionary)
+	return stages
+
+
+## The ids a stage's "if" names (one, a list, or none).
+static func stage_ids(stage: Dictionary) -> PackedStringArray:
+	var wanted: Variant = stage.get("if", "")
+	if wanted is Array:
+		return PackedStringArray(wanted as Array)
+	return PackedStringArray([str(wanted)]) if str(wanted) != "" else PackedStringArray()
 
 
 ## The villager next to the hero, or null when there is none.
@@ -168,3 +209,15 @@ func _leave() -> void:
 
 func _has_happened(id: StringName) -> bool:
 	return GameState.has_item(id) or GameState.has_flag(id)
+
+
+# The last stage of the Dialogue File whose "if" has happened.
+func _current_stage() -> Dictionary:
+	var chosen: Dictionary = _stages[0]
+	for stage: Dictionary in _stages:
+		var happened := true
+		for id: String in stage_ids(stage):
+			happened = happened and _has_happened(StringName(id))
+		if happened:
+			chosen = stage
+	return chosen

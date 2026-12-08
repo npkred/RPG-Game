@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="12_mage"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/cracked_rock.png" id="13_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/cave_theme.ogg" id="14_music"]
+[ext_resource type="PackedScene" path="res://src/entities/pickups/kingstone.tscn" id="15_kingstone"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToShrine"]
 size = Vector2(32, 16)
@@ -113,3 +114,7 @@ position = Vector2(144, 344)
 
 [node name="GhostMage2" parent="Actors" instance=ExtResource("12_mage")]
 position = Vector2(688, 152)
+
+[node name="Kingstone" parent="Actors" instance=ExtResource("15_kingstone")]
+position = Vector2(304, 504)
+item_id = &"sun_stone"

@@ -357,6 +357,10 @@ func _take_all() -> void:
 	GameState.set_flag(&"horned_brute")
 	GameState.set_flag(&"grotto_wall")
 	await _show_room(LAIR, &"Portal", Vector2(640, 330), "24_lair_portal")
+	# With the three Kingstones (in the HUD) its light turns gold.
+	for stone: StringName in Items.KINGSTONES:
+		GameState.give_item(stone, 1, false)
+	await _show_room(LAIR, &"Portal", Vector2(640, 330), "24b_lair_portal_gold")
 	# The alien hatchery east of the lair: eggs and a fresh hatchling, then the
 	# back chamber with the chest of the wind boots (and the boots in the HUD).
 	await _show_room(HATCHERY, &"West", Vector2(330, 250), "")

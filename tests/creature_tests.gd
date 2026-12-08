@@ -3,7 +3,7 @@ extends GameTestBase
 ## Game checks of the creatures themselves: the five first creatures, drawn
 ## again in detail (raw_assets/sprites/make_original_enemies_art.py), have
 ## frames of the right size and show them as they move.
-## tests/level_tests.gd extends this script; this one extends
+## tests/story_tests.gd extends this script; this one extends
 ## tests/game_test_base.gd.
 
 const WALKER_PATH := "res://src/entities/enemies/alien_walker.tscn"

@@ -37,6 +37,10 @@ var flags: Dictionary[StringName, bool] = {}
 var waystones: Dictionary[StringName, String] = {}
 ## The Brazier Id of every brazier in the rooms checked so far.
 var braziers: Dictionary[StringName, bool] = {}
+## The room of every Kingstone in the rooms checked so far, by stone.
+var kingstones: Dictionary[StringName, String] = {}
+## Ids that dialogue files and Kingstones wait for, and who waits for them.
+var awaited: Dictionary[StringName, String] = {}
 
 
 func check_room(path: String) -> void:
@@ -125,6 +129,10 @@ func check_journal() -> void:
 			_check(flag == &"" or known.has(flag), "%s: nothing sets %s" % [what, flag])
 	for id: Variant in data.get("secrets", []):
 		_check(known.has(StringName(str(id))), "journal.json: no room has the secret %s" % id)
+	for id: StringName in awaited:
+		_check(known.has(id), "%s: waits for %s, which nothing sets" % [awaited[id], id])
+	for stone: StringName in Items.KINGSTONES:
+		_check(kingstones.has(stone), "no room has the Kingstone %s" % stone)
 	var listed: Array[StringName] = []
 	for id: Variant in data.get("heart_pieces", []):
 		listed.append(StringName(str(id)))
@@ -198,6 +206,22 @@ func _check_journal_text(what: String, text: String) -> void:
 	_check(text != "", what + ": every step and done has a text")
 	var lines := Journal.wrap(text).count("\n") + 1
 	_check(lines <= 2, "%s: the text fits in two lines: %s" % [what, text])
+
+
+# A dialogue file: stages with lines that fit, flags it sets, ids it waits for.
+func _check_dialogue_file(who: String, path: String) -> void:
+	var stages := Villager.load_stages(path)
+	_check(not stages.is_empty(), "%s: %s has stages" % [who, path])
+	for stage: Dictionary in stages:
+		var lines: Variant = stage.get("lines", [])
+		_check(lines is Array and not (lines as Array).is_empty(), who + ": every stage has lines")
+		for id: String in Villager.stage_ids(stage):
+			awaited[StringName(id)] = "%s (%s)" % [who, path.get_file()]
+		var flag := str(stage.get("sets", ""))
+		if flag != "":
+			flags[StringName(flag)] = true
+	var first: Dictionary = stages[0] if not stages.is_empty() else {}
+	_check(Villager.stage_ids(first).is_empty(), who + ": the first stage is said from the start")
 
 
 func _note_flags(node: Node) -> void:
@@ -336,9 +360,21 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 			_check(
 				face.get_size() == Vector2(288, 96), who + "'s portrait has three 96 x 96 frames"
 			)
-		_check(not villager.talk.is_empty(), who + " has something to say")
+		if villager.dialogue_file != "":
+			_check_dialogue_file(who, villager.dialogue_file)
+		else:
+			_check(not villager.talk.is_empty(), who + " has something to say")
 		var spot := villager.position + Vector2(0, -3)
 		_check(not is_solid(tiles, spot), who + " stands inside a wall")
+	var stone := node as Kingstone
+	if stone != null:
+		var what := "%s: Kingstone %s" % [path, stone.name]
+		_check(stone.item_id in Items.KINGSTONES, what + " is the Earth, Sea or Sun stone")
+		_check(not kingstones.has(stone.item_id), what + ": that stone lies in another room too")
+		_check(not is_solid(tiles, stone.position + Vector2(0, -12)), what + " is inside a wall")
+		kingstones[stone.item_id] = path
+		if stone.appears_after != &"":
+			awaited[stone.appears_after] = what
 	var wall := node as CrackedWall
 	if wall != null:
 		var what := "%s: cracked wall %s" % [path, wall.name]

@@ -1,11 +1,11 @@
 class_name LevelTests
-extends CreatureTests
+extends StoryTests
 ## Game checks of the hero's level and stats (src/autoload/hero_stats.gd):
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
 ## and of the pixel text every page uses (src/ui/pixel_text.gd).
 ## tests/side_area_tests.gd extends this script; this one extends
-## tests/creature_tests.gd.
+## tests/story_tests.gd.
 
 
 func test_levels_and_character_screen() -> void:

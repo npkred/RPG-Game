@@ -2,7 +2,9 @@ class_name HudBar
 extends Node2D
 ## Draws the hearts (top left) and the item slots (top right; the shield, the
 ## lucky charm, the wind boots, the lantern, the quiver and the fishing rod
-## only once the hero has them).
+## only once the hero has them). Once the hero has heard of the Kingstones
+## (or found one), three sockets under the sword and bow fill as they are
+## found.
 ## Pieces of heart found so far fill an empty heart after the last one, a
 ## quarter each.
 ## The Hud redraws it whenever hearts or items change. Down to the last heart
@@ -34,6 +36,13 @@ const PASSIVE_ITEMS: Array[StringName] = [
 	Items.FEATHER_CLOAK
 ]
 const SLOT_STEP := 18.0
+## Top-left corner of the first Kingstone socket, and the step to the next.
+const KINGSTONE_SPOT := Vector2(282, 33)
+const KINGSTONE_STEP := 12.0
+## The flag that tells the HUD the hero has heard of the Kingstones.
+const KINGSTONES_FLAG := &"kingstones_told"
+## How an empty socket shows its stone: a faint grey shape.
+const EMPTY_SOCKET := Color(0.5, 0.46, 0.6, 0.45)
 ## The warning starts at this many hearts or fewer.
 const LOW_HEALTH := 1
 ## Seconds between two warning beeps, and for one blink of the heart.
@@ -44,9 +53,14 @@ const BLINK_TIME := 0.6
 # freed before the screen is drawn, and then shows as a white box.
 var _icons: Dictionary[StringName, Texture2D] = {}
 var _warning_time: float = 0.0
+var _sockets_shown: bool = false
 
 
 func _process(delta: float) -> void:
+	# The Kingstone sockets appear when the elder tells their story.
+	if shows_kingstones() != _sockets_shown:
+		_sockets_shown = not _sockets_shown
+		queue_redraw()
 	if not is_warning():
 		_warning_time = 0.0
 		return
@@ -86,6 +100,18 @@ func _draw() -> void:
 		if GameState.has_item(item_id):
 			corner.x -= SLOT_STEP
 			_draw_slot(corner, item_id)
+	if shows_kingstones():
+		var count := Items.KINGSTONES.size()
+		var box := Rect2(KINGSTONE_SPOT - Vector2(2, 2), Vector2(count * KINGSTONE_STEP + 2, 14))
+		draw_rect(box, Color(0, 0, 0, 0.6))
+		draw_rect(box, Color(1, 1, 1, 0.5), false, 1.0)
+		for i: int in count:
+			_draw_kingstone(KINGSTONE_SPOT + Vector2(i * KINGSTONE_STEP, 0), Items.KINGSTONES[i])
+
+
+## True once the Kingstone sockets are shown.
+func shows_kingstones() -> bool:
+	return GameState.has_flag(KINGSTONES_FLAG) or Items.kingstones_found() > 0
 
 
 # Top-left corner of heart number i (counted from 0).
@@ -103,3 +129,10 @@ func _draw_slot(corner: Vector2, item_id: StringName) -> void:
 		if not _icons.has(item_id):
 			_icons[item_id] = Items.icon(item_id)
 		draw_texture(_icons[item_id], corner + Vector2(2, 2))
+
+
+func _draw_kingstone(corner: Vector2, item_id: StringName) -> void:
+	if not _icons.has(item_id):
+		_icons[item_id] = Items.icon(item_id)
+	var found := GameState.has_item(item_id)
+	draw_texture(_icons[item_id], corner, Color.WHITE if found else EMPTY_SOCKET)

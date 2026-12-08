@@ -73,6 +73,7 @@ func _run_all() -> void:
 		test_spikes_hurt,
 		test_pause_stops_the_world,
 		test_game_over_restarts_the_room,
+		test_the_three_kingstones,
 		test_bosses_portal_and_ending,
 		test_boss_rooms_seal_their_exits,
 	]
@@ -526,18 +527,18 @@ func test_messages_stay_in_their_room() -> void:
 	if box == null:
 		return
 	_check(get_tree().paused, "the world waits while someone talks")
-	_check(box.current_text().contains("NEW FACE"), "the elder says his first line")
+	_check(box.current_text().contains("NEW FACE"), "the elder says the first line")
 	await get_tree().create_timer(DialogueBox.START_DELAY + 0.05).timeout
 	_press_key(KEY_ENTER)
 	_check(box.is_line_complete(), "Enter shows the whole line at once")
-	for _i: int in elder.talk.size() * 2:
+	for _i: int in elder.current_lines().size() * 2:
 		if is_instance_valid(box):
 			_press_key(KEY_ENTER)
 	await get_tree().create_timer(0.2).timeout
 	_check(not is_instance_valid(box), "the box closes after the last line")
 	_check(not get_tree().paused, "the world goes on after talking")
 	GameState.give_item(Items.SWORD, 1, false)
-	_check(elder.current_lines() == elder.later_talk, "the elder says more after the sword")
+	_check(elder.current_lines()[0].contains("BLADE SUITS"), "the elder says more after the sword")
 	# A small quest: talking to Bessie the goat in the fields sends her home,
 	# and the farmer pays 50 coins for it, once.
 	game.load_room(FIELDS, &"West")
@@ -914,6 +915,7 @@ func test_bosses_portal_and_ending() -> void:
 	_check(portal.is_open(), "beating the brute opens the portal")
 	_check(boss_bar.boss_shown() == "", "the boss bar goes away with the brute")
 	_check(Sound.current_music() != Game.VICTORY_MUSIC, "the brute is not the end of the game")
+	_give_kingstones()
 	# Through the portal: the alien mothership. The energy gate blocks the
 	# way to the core until both power crystals are shattered.
 	game.player.global_position = portal.global_position

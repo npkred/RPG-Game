@@ -3,8 +3,8 @@
 A plan for the whole game, from the first screen to the last. The game you
 can play today is the playtest: most of its places, people and bosses are
 already here, and the story below ties them together, with a few new pieces
-to build. Nothing in the game has been changed to match it yet. The list at
-the end says what to build, in order.
+to build. The list at the end says what to build, in order, and which steps
+are in the game already.
 
 Keep it simple: every chapter has one goal, one place, one thing to find
 and one boss. Side quests stay optional.
@@ -83,13 +83,13 @@ lies deep in the Crystal Cave north of the fields. Shoot both crystals.
 After it falls, the hero finds Captain Aldric's broken shield and learns
 that the aliens carry people up through a portal. The portal tears open, but
 it burns with alien light: anyone who walks in is taken over by the
-Overmind. **change**: the portal opens but cannot be used yet.
+Overmind. **done**: the portal opens but burns red and throws the hero back.
 
 Back in the village, Elder Wren tells the old story: the first kings beat
 an invader like this with three Kingstones. Carried together, they shield
 their bearer's mind, and they break the Overmind's shield. The main quest
-now lists the three stones. They can be found in any order. **new**: the
-elder's words and the three journal steps.
+now lists the three stones. They can be found in any order. **done**: the
+elder's words (`data/dialogue/elder_wren.json`) and the journal steps.
 
 ### Act 2: the three Kingstones
 
@@ -97,13 +97,13 @@ elder's words and the three journal steps.
 Whispering Woods. Their queen nests in the Hollow to the north: the
 Burrower Queen, boss 2. Her seal breaks and opens the tunnel to the Old
 Mine. Doran says the old kings hid something at the bottom of his mine. The
-stone lies in a chest at the far end. **change**: the stone goes into a
-chest at the far end of the mine.
+stone lies at the far end. **done**: the Earth Kingstone floats at the far
+end of the mine.
 
 **The Sea Kingstone (the Old Well).** Pip hears croaking from the village
 well. Under it, behind a cracked wall (bombs from the shop), the Great
 Hopper has swallowed the Sea Kingstone. Boss 3. It drops the stone when it
-falls. **change**: the Hopper drops the stone.
+falls. **done**: the Sea Kingstone appears in the den when the Hopper falls.
 
 **The Sun Kingstone (shrine and crypt).** The Forgotten Shrine's old seal
 needs the push-block puzzle. Stairs lead down into the Sunken Crypt, pitch
@@ -112,10 +112,11 @@ with light. In the tomb waits Captain Aldric, taken over by an alien
 parasite: the **Crypt Warden**, boss 4. Beaten, the parasite dies and Aldric
 wakes. He gives the hero the Sun Kingstone he was guarding, tells the hero
 that the other knights are held on the mothership, and walks home to Mira's
-bakery. **new**: the Crypt Warden boss and Aldric.
+bakery. **new**: the Crypt Warden boss and Aldric. (For now the Sun
+Kingstone simply lies in the tomb, beside the chest.)
 
 With all three stones, the portal's light turns gold: the hero can go
-through. **change**: the portal waits for the three stones.
+through. **done**: the portal waits for the three stones.
 
 ### Act 3: the mothership
 
@@ -172,13 +173,15 @@ Each step leaves the game playable from start to finish.
 
 1. **The three Kingstones as items** (three icons and messages, saved like
    other items), and three new steps in the main quest in
-   `data/world/journal.json`.
-2. **Elder Wren's story** after the Brute falls (Later Talk), and new lines
-   for the villagers who should react (Pip, Mira, Orla).
+   `data/world/journal.json`. **Done.**
+2. **Elder Wren's story** after the Brute falls, and new lines for the
+   villagers who should react (Pip, Mira, Orla). **Done for the elder and
+   Guard Oswin**; Pip, Mira and Orla still say their old lines.
 3. **The portal waits for the stones**: it opens after the Brute but sends
    the hero back with a message until all three stones are carried.
-4. **The stones in their places**: a chest at the end of the Old Mine, the
-   Great Hopper drops one.
+   **Done.**
+4. **The stones in their places**: the far end of the Old Mine, the Great
+   Hopper's den, the crypt's tomb. **Done.**
 5. **The Crypt Warden**: a new boss in the crypt's tomb (a knight in purple
    alien growths: sword swings, a charge, parasites at half health), and
    Captain Aldric who wakes after it. He then lives in the bakery.

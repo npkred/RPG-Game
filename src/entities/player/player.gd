@@ -461,6 +461,18 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	GameState.damage(amount)
 
 
+## Throws the hero back from from_position without hurting them (a burning
+## portal does this).
+func push_away(from_position: Vector2) -> void:
+	var away := from_position.direction_to(global_position)
+	if away == Vector2.ZERO:
+		away = -facing
+	_knockback = away * knockback_speed * 1.5
+	_knockback_timer = knockback_time * 1.5
+	_walk_velocity = Vector2.ZERO
+	_lunge = Vector2.ZERO
+
+
 ## Stops the hero for good (game over). The Game reloads the room after it.
 func die() -> void:
 	_dead = true

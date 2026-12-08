@@ -81,3 +81,7 @@ position = Vector2(640, 256)
 target_room = "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
 target_entry = &"Portal"
 appears_after = &"horned_brute"
+needs_items = Array[StringName]([&"earth_stone", &"sea_stone", &"sun_stone"])
+locked_message = "THE PORTAL BURNS WITH ALIEN LIGHT
+AND THROWS YOU BACK! ASK ELDER
+WREN ABOUT THE THREE KINGSTONES."

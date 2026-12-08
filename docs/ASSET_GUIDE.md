@@ -322,8 +322,9 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   after export. Save the data as `.json` or `.tres` instead.
 - **What lives there now:** `data/world/journal.json` (the quest journal),
   `data/world/bestiary.json` (the creature book), `data/world/world_map.json`
-  (the map), `data/dialogue/story_intro.json` (the opening story) and
-  `data/items/fish.json` (the fish of the fishing game).
+  (the map), `data/dialogue/story_intro.json` (the opening story),
+  `data/dialogue/elder_wren.json` (what Elder Wren says over the story, see
+  "Villagers") and `data/items/fish.json` (the fish of the fishing game).
 - **`.csv` files are imported as translation tables.** Godot does that with
   every `.csv` and leaves the file itself out of the exported game, so `.csv`
   is only accepted in `data/localization/`. For a table of numbers, use
@@ -431,6 +432,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/player/feather_cloak.png` (2 frames of 64 x 24: the wings a little up, then a little down) | drawn for the game by `raw_assets/sprites/make_cliffs_art.py` | the feather cloak spread behind the hero's shoulders while gliding (the `Glide/Cloak` node in `player.tscn`, drawn behind the hero) |
 | `sprites/objects/alien_vent.png` (48 x 16) | the same script | the alien vent an updraft rises from; its bottom edge sits on the floor. The rising streaks of wind are drawn by `src/entities/objects/updraft.gd` |
 | `ui/icons/icon_feather_cloak.png` (10 x 10) | the same script | the feather cloak, above its chest when opened and in the HUD once found |
+| `sprites/items/kingstones.png` (3 frames of 22 x 22: Earth, Sea, Sun), `ui/icons/icon_earth_stone.png`, `icon_sea_stone.png`, `icon_sun_stone.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_kingstone_art.py` | the three Kingstones of the story lying in their rooms; the icons in the HUD's sockets and in their messages |
 | `sprites/enemies/alien_skimmer.png` (3 frames of 48 x 32: wings up, wings down, then wings folded for a dive with its eye red) | drawn for the game by `raw_assets/sprites/make_skimmer_art.py` | the alien skimmer of the Gull Cliffs. The picture faces left; the game mirrors it |
 | `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
@@ -803,6 +805,16 @@ node's position is their feet) and fill in the Inspector:
   done (`horned_brute`, `village_storehouse_door` ...), the villager says
   Later Talk instead of Talk.
 - **Last If** and **Last Talk:** the same, and they win over Later Talk.
+- **Dialogue File:** for a villager with a lot to say over the whole story,
+  pick a `.json` file in `data/dialogue/` here instead (Elder Wren uses
+  `elder_wren.json`). Talk, Later Talk and Last Talk are then not used. The
+  file holds a list of `stages`; each has an `if` and its `lines`, and the
+  **last** stage whose `if` has happened is said, so keep them in story
+  order. `if` is an item id or a flag like Later If, empty for the first
+  stage, or a list (`["earth_stone", "sea_stone"]`: all of them must have
+  happened). A stage can also save a flag when it is said (`"sets":
+  "kingstones_told"`), which the QUESTS page and other villagers can wait
+  for. The game tests check that every id a stage waits for can happen.
 - **Prompt Word:** the word in the hint above the head (TALK; the fishing
   post says FISH). **Faces Hero:** turns the picture to look at the hero
   standing near (off for things that are not people).
@@ -842,7 +854,8 @@ too few coins she says **Poor Talk**, and once everything is found **Done
 Talk**. Write `{price}` in her lines for the price.
 
 The game tests check that every villager has a picture, has something to say
-and does not stand inside a wall, that every quest item has an Item Flag and
+(Talk, or a Dialogue File whose first stage is said from the start) and does
+not stand inside a wall, that every quest item has an Item Flag and
 a message, that the lucky shell can be picked up, that Doran gives his
 lucky charm for his pickaxe, and that Orla's first talk is free, a hint
 costs her price once and she knows when everything is found.
@@ -887,6 +900,28 @@ change the swirl. Drag it onto a room's Actors node; its position is the
 ground in the middle of the swirl. Put the target room's entry point at
 least two tiles away from that room's own exits and portals, so the hero
 does not bounce straight back.
+
+**Needs Items** is a list of item ids the hero must all carry to go
+through. Until then an open portal burns red, throws the hero back and
+shows **Locked Message**; once they are all carried its light turns gold.
+The portal in the Alien Lair needs the three Kingstones (`earth_stone`,
+`sea_stone`, `sun_stone`). The burning and golden colours are the
+constants at the top of `src/entities/objects/portal.gd`.
+
+**The Kingstones** (`src/entities/pickups/kingstone.tscn`) are the three
+stones of the story ([docs/STORY.md](STORY.md)). Each one floats in a glow
+in its room: the Earth stone at the far end of the Old Mine, the Sea stone
+in the Hopper Den, the Sun stone in the Sunken Crypt's tomb. **Item Id**
+says which stone it is; with **Appears After** set to a boss id (the Sea
+stone waits for `great_hopper`) it stays hidden until that boss falls, then
+appears with a flash. The hero keeps a stone once taken, so it needs no id
+of its own; each stone lies in exactly one room (the game tests check it).
+Their pictures (`assets/sprites/items/kingstones.png`, three 22 x 22 frames,
+and the icons `icon_earth_stone.png`, `icon_sea_stone.png`,
+`icon_sun_stone.png` in `assets/ui/icons/`) are drawn by
+`raw_assets/sprites/make_kingstone_art.py`. The HUD shows three sockets for
+them under the sword and bow once Elder Wren has told their story
+(`src/ui/hud/hud_bar.gd`).
 
 **An energy gate** (`src/entities/objects/energy_gate.tscn`) blocks a
 doorway until everything in **Opened By** has happened. Opened By is a list
@@ -933,8 +968,8 @@ What the screen says when one of them falls is in `BOSS_MESSAGES` in
 
 The game tests check that every portal leads to a room and an entry point
 that exist and that every energy gate has a Gate Id and an Opened By list,
-and they play the whole ending: the brute, the portal, the gate and the
-Overmind.
+and they play the whole ending: the brute, the burning portal, the three
+Kingstones, the gate and the Overmind.
 
 ## 17. Push-block puzzles
 

@@ -10,7 +10,11 @@
 				{"where": "cave", "until": "bow", "text": "PINK CRYSTALS BLOCK THE ROAD EAST. A BOW LIES DEEP IN THE CAVE NORTH OF THE FIELDS."},
 				{"where": "fields", "until": ["fields_crystal_top", "fields_crystal_bottom"], "text": "SHOOT BOTH PINK CRYSTALS IN THE FIELDS WITH ARROWS TO OPEN THE ROAD EAST."},
 				{"where": "lair", "until": "horned_brute", "text": "SOMETHING BIG GUARDS THE ALIEN LAIR EAST OF THE FIELDS. BEAT IT."},
-				{"where": "lair", "until": "visited_dungeon_02_mothership_top", "text": "A PORTAL TORE OPEN IN THE LAIR. STEP THROUGH IT."},
+				{"where": "village", "until": "kingstones_told", "text": "A PORTAL TORE OPEN IN THE LAIR, BUT IT BURNS WITH ALIEN LIGHT. ASK ELDER WREN ABOUT IT."},
+				{"where": "mine", "until": "earth_stone", "text": "FIND THE THREE KINGSTONES. THE EARTH STONE SLEEPS IN THE OLD MINE, PAST THE HOLLOW."},
+				{"where": "village", "until": "sea_stone", "text": "THE SEA KINGSTONE LIES DOWN THE VILLAGE WELL. SOMETHING BIG CROAKS DOWN THERE."},
+				{"where": "crypt", "until": "sun_stone", "text": "THE SUN KINGSTONE RESTS IN THE TOMB OF THE SUNKEN CRYPT, UNDER THE OLD SHRINE."},
+				{"where": "lair", "until": "visited_dungeon_02_mothership_top", "text": "THE KINGSTONES SHIELD YOUR MIND. STEP THROUGH THE PORTAL IN THE ALIEN LAIR."},
 				{"where": "ship", "until": "ship_gate", "text": "AN ENERGY GATE BARS THE WAY NORTH. BREAK THE TWO POWER CRYSTALS THAT FEED IT."},
 				{"where": "core", "until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."}
 			],

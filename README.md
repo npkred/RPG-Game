@@ -199,7 +199,8 @@ there so far:
    both ways: jump over it. Strike while it sits panting after a landing.
    Once badly hurt its eyes turn red, it is quicker, and it calls small
    hoppers down from the dark. An alien seal shuts the doorway behind you
-   until it falls. Beat it for a heart container. The road east leads out of the village, and a path south leads to
+   until it falls. Beat it for a heart container, and the **Sea Kingstone**
+   it swallowed long ago appears in the den. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
    sandy beach and a shallow sea you can wade in, the place where something
    alien crashed (an alien guard keeps watch over the wreck), two chests (coins and a potion) and Old Nell, who saw it
@@ -254,7 +255,8 @@ there so far:
    wait there, with a chest of bombs and a chest of coins, and the lucky
    pickaxe that Doran the miner (in the village, by the well) left behind:
    bring it back to him for his lucky charm, and beaten foes, cut plants and
-   broken pots leave hearts twice as often. Doran also hid his savings in a
+   broken pots leave hearts twice as often. Beside the pickaxe, at the mine's
+   far end past the second lava pit, lies the **Earth Kingstone**. Doran also hid his savings in a
    nook high over the first lava pit, where heat rises like a chimney: once
    you have the feather cloak (from the Gull Cliffs), glide in the heat to
    ride it up.
@@ -277,7 +279,8 @@ there so far:
    30 coins: with it you see much further, and walking up to one of the four
    cold braziers in the crypt's corners lights it for good. Once all four
    burn, the dark fades away and the whole crypt is lit (for good), the
-   crypt seal breaks, and the chest behind it holds a heart container. East of the shrine's garden lies **the Proving Ring**
+   crypt seal breaks, and the chest behind it holds a heart container. The
+   **Sun Kingstone** rests in the tomb beside it. East of the shrine's garden lies **the Proving Ring**
    (top-down, optional), an old arena of the kingdom's knights. Strike the
    gong in the middle (sword, arrow or bomb) and the doorway shuts: three
    waves of foes come one after another, and each wave appears once the one
@@ -301,7 +304,8 @@ there so far:
 4. Back in the fields, shoot both crystals with arrows, then go east.
 5. **Alien Lair** (top-down). The Horned Brute walks at you, stamps, then
    charges. When it crashes into a wall it is dizzy for a moment: strike
-   then. Beat it, and a portal tears open in the middle of the lair, and
+   then. Beat it, and a portal tears open in the middle of the lair (but it
+   burns red with alien light and throws you back: see below), and
    the alien door on the lair's east side shuts down. Behind it is the
    **Alien Hatchery** (top-down, optional): leathery eggs line the floor.
    They never move and touching one does not hurt, but while you are near,
@@ -310,7 +314,16 @@ there so far:
    Smash every egg and beat every hatchling, and the door to the back
    chamber opens on a chest with the **wind boots**: you run faster and
    your dash is ready again sooner.
-6. **Alien Mothership** (top-down), through the portal. An energy gate
+
+   Back in the village, Elder Wren tells the old story of the three
+   **Kingstones** (Earth, Sea and Sun): carried together they shield your
+   mind, so the portal cannot take you over. The QUESTS page and the map
+   then point to each one, in any order: the far end of the Old Mine, the
+   Great Hopper's den under the village well, and the tomb of the Sunken
+   Crypt. Three sockets under the sword and bow in the HUD fill as you find
+   them. With all three, the portal's light turns gold and lets you through.
+6. **Alien Mothership** (top-down), through the portal once you carry the
+   three Kingstones. An energy gate
    blocks the way north to the core. Two power crystals feed it: one in a
    closet behind cracked bricks in the south-west (a bomb; the chest near the
    portal holds five), the other on an island in a lava lake in the
@@ -404,7 +417,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn` (what each stat row says, its colour and icon: the constants at the top of `character_menu.gd`; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
-| Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. A villager with a lot to say over the story (Elder Wren) uses a **Dialogue File** instead: `data/dialogue/elder_wren.json`, a list of stages from the start of the story to its end. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| The three Kingstones (where they lie, their messages, the portal that waits for them) | Each one is a Kingstone in its room (`src/entities/pickups/kingstone.tscn`: **Item Id**, **Appears After**); their messages and icons: `src/core/items.gd`; the pictures are drawn by `raw_assets/sprites/make_kingstone_art.py`. The portal in the lair: select it for **Needs Items** and **Locked Message**. The story they belong to: [docs/STORY.md](docs/STORY.md) |
 | Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The dialogue box | `src/ui/dialogue/` (how fast the mouth moves and how often the portraits blink: the constants at the top of `dialogue_box.gd`) |
 | The villagers' portraits | `assets/ui/portraits/`, drawn by `raw_assets/ui/make_portraits.py`; a portrait has the file name of the villager's picture. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |

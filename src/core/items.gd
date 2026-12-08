@@ -60,6 +60,11 @@ const QUIVER := &"quiver"
 const BOMB_BAG := &"bomb_bag"
 const FISHING_ROD := &"fishing_rod"
 const FEATHER_CLOAK := &"feather_cloak"
+const EARTH_STONE := &"earth_stone"
+const SEA_STONE := &"sea_stone"
+const SUN_STONE := &"sun_stone"
+## The three Kingstones, in the order the HUD shows them.
+const KINGSTONES: Array[StringName] = [EARTH_STONE, SEA_STONE, SUN_STONE]
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
 ## ...and the dash is ready again in this part of the usual time.
@@ -89,11 +94,19 @@ const QUIVER_ICON_PATH := "res://assets/ui/icons/icon_quiver.png"
 const BOMB_BAG_ICON_PATH := "res://assets/ui/icons/icon_bomb_bag.png"
 const FISHING_ROD_ICON_PATH := "res://assets/ui/icons/icon_fishing_rod.png"
 const FEATHER_CLOAK_ICON_PATH := "res://assets/ui/icons/icon_feather_cloak.png"
+const EARTH_STONE_ICON_PATH := "res://assets/ui/icons/icon_earth_stone.png"
+const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
+const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
 
 
 ## Whether the hero can own several of this item (shown as a number).
 static func is_counted(item_id: StringName) -> bool:
 	return item_id in [COINS, KEY, POTION, BOMBS]
+
+
+## How many of the three Kingstones the hero carries.
+static func kingstones_found() -> int:
+	return KINGSTONES.filter(func(id: StringName) -> bool: return GameState.has_item(id)).size()
 
 
 ## The small picture shown in the HUD and above an opened chest.
@@ -135,6 +148,12 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(FISHING_ROD_ICON_PATH) as Texture2D
 		FEATHER_CLOAK:
 			return load(FEATHER_CLOAK_ICON_PATH) as Texture2D
+		EARTH_STONE:
+			return load(EARTH_STONE_ICON_PATH) as Texture2D
+		SEA_STONE:
+			return load(SEA_STONE_ICON_PATH) as Texture2D
+		SUN_STONE:
+			return load(SUN_STONE_ICON_PATH) as Texture2D
 	return null
 
 
@@ -187,6 +206,19 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return Controls.fill_in(
 				"A FEATHER CLOAK! HOLD {jump} WHILE\nFALLING TO GLIDE. RISING WIND\nCARRIES YOU UP."
 			)
+		EARTH_STONE:
+			return (
+				"THE EARTH KINGSTONE! IT HUMS\nLIKE THE DEEP ROCK AROUND IT.\n" + _kingstone_count()
+			)
+		SEA_STONE:
+			return (
+				"THE SEA KINGSTONE! IT IS COOL\nAND SMELLS OF SALT AND SPRAY.\n"
+				+ _kingstone_count()
+			)
+		SUN_STONE:
+			return (
+				"THE SUN KINGSTONE! IT GLOWS\nWARM IN THE DARK OF THE TOMB.\n" + _kingstone_count()
+			)
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:
@@ -196,3 +228,11 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 				% [GameState.heart_pieces, GameState.PIECES_PER_HEART]
 			)
 	return "YOU FOUND SOMETHING!"
+
+
+# The last line of a Kingstone's message (it is counted already).
+static func _kingstone_count() -> String:
+	var found := kingstones_found()
+	if found >= KINGSTONES.size():
+		return "ALL THREE! THE PORTAL IS SAFE."
+	return "KINGSTONES FOUND: %d OF %d." % [found, KINGSTONES.size()]
