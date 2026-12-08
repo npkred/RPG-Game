@@ -745,7 +745,14 @@ A villager is the scene `src/entities/npcs/villager.tscn` placed in a room
 48 x 80 pictures side by side (the second one breathing in), the feet at the
 bottom middle. The base game's villagers were drawn by
 `raw_assets/sprites/make_villagers.py`, Bessie the goat by
-`raw_assets/sprites/make_goat.py`.
+`raw_assets/sprites/make_goat.py`, in the hero's style: every part (shirt,
+sleeves, hands, head, hair, hat ...) shaded on its own from the top left in
+five tones, soft dark lines between parts and a black outline round the
+whole person, then faces with glinting eyes, brows and noses, strands of hair
+and beard, buttons, cuffs, folds, belt buckles, stitches and the details of
+what each one holds. To change a villager's colours or clothes, edit their
+entry in the `VILLAGERS` list at the bottom of the script and run it again
+(the command is at its top).
 
 | Picture | Who |
 |---|---|

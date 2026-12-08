@@ -1,10 +1,20 @@
-"""Draws the villagers: front-facing people in the hero's style (dark outline,
-flat colours with one shade on the right), 48 x 80 frames, 2 idle frames each
-(the second one breathes: everything above the legs one pixel lower).
+"""Draws the villagers: front-facing people in the hero's style, 48 x 80
+frames, 2 idle frames each (the second one breathes: everything above the
+legs one pixel lower).
+
+Every body part (legs, shirt, sleeves, hands, head, hair, hat ...) is drawn
+in its own colour with a dark outline, then shaded the way the hero is: lit
+from the top left, in five tones (a warm highlight, the colour itself, and
+three cooler shades), each part on its own. Lines between two parts become a
+dark shade of the part in front instead of black; the outline round the
+whole person stays black. Then come the small things: eyes with a glint,
+brows, a nose, ears, strands of hair and beard, buttons, collars, cuffs,
+folds, belt buckles, stitches, and the details of what each person holds.
 
 Writes <folder>/<name>.png (96 x 80: two frames side by side). Needs Python 3
 with numpy and Pillow. From the project folder:
     python3 raw_assets/sprites/make_villagers.py assets/sprites/npcs
+Add a second path to also save an enlarged preview of all of them.
 """
 
 import math
@@ -16,6 +26,9 @@ from PIL import Image
 W, H = 48, 80
 CX = 24
 OUTLINE = (6, 6, 8)
+GOLD = (236, 196, 84)
+WHITE = (250, 248, 240)
+EYE = (36, 26, 34)
 
 
 def shade(color, f=0.72):
@@ -26,42 +39,92 @@ def light(color, f=1.18):
     return tuple(min(255, int(c * f)) for c in color)
 
 
+def ramp(color):
+    """Five tones of a colour, from the brightest: the light is a little
+    warmer, the shadows a little cooler (bluer)."""
+    r, g, b = color
+
+    def warm(t):
+        return (int(r + (255 - r) * t), int(g + (250 - g) * t * 0.95),
+                int(b + max(0, 225 - b) * t * 0.7))
+
+    def cool(f):
+        return (int(r * f), int(min(255, g * (f + 0.01))), int(min(255, b * (f + 0.05) + 3)))
+
+    return [warm(0.3), tuple(color), cool(0.82), cool(0.66), cool(0.5)]
+
+
+def grown(mask):
+    """The mask and the pixels touching it on the four sides."""
+    out = mask.copy()
+    out[1:, :] |= mask[:-1, :]
+    out[:-1, :] |= mask[1:, :]
+    out[:, 1:] |= mask[:, :-1]
+    out[:, :-1] |= mask[:, 1:]
+    return out
+
+
 class Canvas:
+    """A 48 x 80 picture made of parts, shaded when it is finished."""
+
     def __init__(self):
-        self.rgb = np.zeros((H, W, 3), np.uint8)
+        self.part_of = np.full((H, W), -1, int)  # which part each pixel shows
+        self.line_of = np.full((H, W), -1, int)  # for outline pixels: whose
         self.alpha = np.zeros((H, W), bool)
+        self.detail = np.zeros((H, W, 3), np.uint8)
+        self.has_detail = np.zeros((H, W), bool)
+        self.parts = []
         yy, xx = np.mgrid[0:H, 0:W]
         self.yy = yy
         self.xx = xx
 
-    def part(self, mask, color, shading=True, outline=True, shade_from=None):
-        """Paints a body part: dark outline around it, then the fill, with
-        the right-hand side in a darker shade."""
+    def part(self, mask, color, shading=True, outline=True, shade_from=None, gloss=False):
+        """Adds a body part over what is drawn: a dark outline round it, then
+        the part, shaded when the picture is finished. shading=False shades
+        it gently (for small or flat things); gloss=True adds a shine."""
+        del shade_from  # the shading now works out the light by itself
         if not mask.any():
             return
+        index = len(self.parts)
+        self.parts.append({"ramp": ramp(color), "soft": not shading, "gloss": gloss})
         if outline:
-            grown = mask.copy()
-            grown[1:, :] |= mask[:-1, :]
-            grown[:-1, :] |= mask[1:, :]
-            grown[:, 1:] |= mask[:, :-1]
-            grown[:, :-1] |= mask[:, 1:]
-            ring = grown & ~mask
-            self.rgb[ring] = OUTLINE
+            ring = grown(mask) & ~mask
+            self.part_of[ring] = -1
+            self.line_of[ring] = index
             self.alpha |= ring
-        self.rgb[mask] = color
+            self.has_detail[ring] = False
+        self.part_of[mask] = index
+        self.line_of[mask] = -1
         self.alpha |= mask
-        if shading:
-            cols = np.nonzero(mask.any(axis=0))[0]
-            left, right = cols.min(), cols.max()
-            cut = shade_from if shade_from is not None else left + (right - left) * 0.62
-            dark = mask & (self.xx > cut)
-            self.rgb[dark] = shade(color)
+        self.has_detail[mask] = False
 
     def pixels(self, points, color):
+        """Small details drawn over the shaded parts (a later part covers
+        them again)."""
         for x, y in points:
+            x, y = int(x), int(y)
             if 0 <= x < W and 0 <= y < H:
-                self.rgb[y, x] = color
+                self.detail[y, x] = color
+                self.has_detail[y, x] = True
                 self.alpha[y, x] = True
+
+    def tone(self, x, y, step):
+        """A tone (0 brightest to 4 darkest) of the part at x, y, or None."""
+        index = self.part_of[y, x]
+        if index < 0:
+            return None
+        return self.parts[index]["ramp"][step]
+
+    def line(self, points, step, fallback=None):
+        """Details in a tone of whatever part is under each point."""
+        for x, y in points:
+            x, y = int(x), int(y)
+            if 0 <= x < W and 0 <= y < H:
+                color = self.tone(x, y, step)
+                if color is None:
+                    color = fallback
+                if color is not None:
+                    self.pixels([(x, y)], color)
 
     # shapes -----------------------------------------------------------------
 
@@ -76,11 +139,65 @@ class Canvas:
         half = (w0 + (w1 - w0) * t) / 2.0
         return (self.yy >= y0) & (self.yy <= y1) & (np.abs(self.xx + 0.5 - cx) <= half)
 
+    # finishing --------------------------------------------------------------
+
+    def _run(self, x, y, dx, dy):
+        index = self.part_of[y, x]
+        count = 0
+        while 0 <= x < W and 0 <= y < H and self.part_of[y, x] == index:
+            count += 1
+            x += dx
+            y += dy
+        return count
+
+    def _shaded(self, x, y):
+        part = self.parts[self.part_of[y, x]]
+        left, right = self._run(x, y, -1, 0), self._run(x, y, 1, 0)
+        up, down = self._run(x, y, 0, -1), self._run(x, y, 0, 1)
+        across = (left - 0.5) / (left + right - 1) if left + right > 2 else 0.5
+        along = (up - 0.5) / (up + down - 1) if up + down > 2 else 0.5
+        dark = 0.62 * across + 0.38 * along
+        tones = part["ramp"]
+        if left + right <= 3:
+            step = 1 if dark < 0.6 else 2
+        else:
+            step = 0 if dark < 0.14 else 1 if dark < 0.55 else 2 if dark < 0.8 else 3
+            if dark >= 0.93:
+                step = 4
+        if part["soft"]:
+            step = min(max(step, 1), 2) if left + right > 3 or up + down > 3 else 1
+            if dark < 0.14 and left + right > 3:
+                step = 0
+        if part["gloss"] and left <= 2 and up <= 2 and right >= 2 and down >= 2:
+            return tuple(min(255, c + 70) for c in tones[0])
+        return tones[step]
+
     def image(self):
         out = np.zeros((H, W, 4), np.uint8)
-        out[..., :3] = self.rgb
-        out[..., 3] = self.alpha * 255
+        for y in range(H):
+            for x in range(W):
+                if not self.alpha[y, x]:
+                    continue
+                if self.part_of[y, x] >= 0:
+                    color = self._shaded(x, y)
+                elif self.line_of[y, x] >= 0 and self._inside(x, y):
+                    # A line between two parts: a dark shade of its part.
+                    color = shade(self.parts[self.line_of[y, x]]["ramp"][4], 0.7)
+                else:
+                    color = OUTLINE
+                out[y, x, :3] = color
+                out[y, x, 3] = 255
+        out[self.has_detail, :3] = self.detail[self.has_detail]
+        out[self.has_detail, 3] = 255
         return out
+
+    def _inside(self, x, y):
+        """True when nothing round this pixel is empty (not the edge)."""
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx < W and 0 <= ny < H) or not self.alpha[ny, nx]:
+                return False
+        return True
 
 
 def person(spec, breathe):
@@ -102,6 +219,8 @@ def person(spec, breathe):
     leg_w = max(3, int(round(5 * s)))
     torso_top_w = int(round(spec.get("shoulders", 22) * s))
     torso_bottom_w = int(round(spec.get("waist", 18) * s))
+    plain_shirt = not (spec.get("long_robe") or spec.get("overalls") or spec.get("apron")
+                       or spec.get("armor") or spec.get("dress"))
 
     # Legs and shoes (they do not breathe).
     if not spec.get("long_robe"):
@@ -111,6 +230,11 @@ def person(spec, breathe):
             c.part(c.rect(x0 - (1 if side < 0 else 0), foot - 3,
                           x0 + leg_w - 1 + (1 if side > 0 else 0), foot), spec["shoes"],
                    shading=False)
+            # A crease down the leg and a shine on the toe cap.
+            c.line([(x0 + leg_w // 2, i) for i in range(hip + 4, foot - 4)], 2)
+            toe = x0 - 1 if side < 0 else x0 + leg_w
+            c.pixels([(toe if side < 0 else toe - 1, foot - 2)], ramp(spec["shoes"])[0])
+            c.line([(i, foot) for i in range(x0 - 1, x0 + leg_w + 1)], 3)
 
     # Body: a shirt, a dress or a robe.
     body_bottom = hip + int(round(3 * s))
@@ -119,41 +243,85 @@ def person(spec, breathe):
         c.part(c.trapezoid(shoulder + b, y(40) + b, torso_top_w, torso_bottom_w), spec["shirt"])
         c.part(c.trapezoid(y(40) + b, body_bottom, torso_bottom_w, torso_bottom_w + 12 * s),
                spec["skirt"])
+        # Folds in the skirt and a pale trim along its hem.
+        for fx, lean in ((-5, -1), (0, 0), (5, 1)):
+            c.line([(CX + fx + round(lean * (i - y(46)) / 8), i)
+                    for i in range(y(46) + b, body_bottom - 1)], 3)
+        c.line([(i, body_bottom - 1) for i in range(W)], 0)
     elif spec.get("long_robe"):
         body_bottom = foot
-        c.part(c.trapezoid(shoulder + b, foot, torso_top_w, torso_bottom_w + 14 * s),
-               spec["shirt"])
         c.part(c.rect(CX - 6, foot - 2, CX - 2, foot), spec["shoes"], shading=False)
         c.part(c.rect(CX + 2, foot - 2, CX + 6, foot), spec["shoes"], shading=False)
-        c.part(c.trapezoid(shoulder + b, foot, torso_top_w, torso_bottom_w + 14 * s),
-               spec["shirt"], outline=False)
+        c.part(c.trapezoid(shoulder + b, foot - 1, torso_top_w, torso_bottom_w + 14 * s),
+               spec["shirt"])
+        # Long folds down the robe, and a band of trim at its hem.
+        for fx in (-6, -2, 3, 7):
+            c.line([(CX + fx + (1 if (i // 9) % 2 else 0), i)
+                    for i in range(y(44) + b, foot - 3)], 3)
+        trim = spec.get("belt", (200, 170, 80))
+        hem = c.trapezoid(foot - 3, foot - 2, torso_bottom_w + 13 * s, torso_bottom_w + 14 * s)
+        c.pixels(list(zip(c.xx[hem], c.yy[hem])), ramp(trim)[1])
+        c.pixels([(x, foot - 3) for x in c.xx[hem & (c.yy == foot - 3)] if x % 3 == 0],
+                 ramp(trim)[0])
     else:
         c.part(c.trapezoid(shoulder + b, body_bottom + b, torso_top_w, torso_bottom_w),
                spec["shirt"])
 
     # Extras on the body.
     if spec.get("apron"):
-        c.part(c.trapezoid(y(30) + b, body_bottom - 2, 12 * s, 18 * s), spec["apron"],
+        apron_top = y(30) + b
+        c.part(c.trapezoid(apron_top, body_bottom - 2, 12 * s, 18 * s), spec["apron"],
                shading=False)
+        # A pocket, and the strings tied round the waist.
+        pocket_y = apron_top + int(9 * s)
+        c.line([(i, pocket_y) for i in range(CX - 3, CX + 3)], 3)
+        c.line([(CX - 3, pocket_y + 1), (CX + 2, pocket_y + 1), (CX - 3, pocket_y + 2),
+                (CX + 2, pocket_y + 2)], 3)
+        c.line([(i, apron_top) for i in range(CX - 5, CX + 5) if i % 2 == 0], 2)
     if spec.get("overalls"):
-        c.part(c.rect(CX - int(6 * s), y(30) + b, CX + int(5 * s), body_bottom + b),
-               spec["overalls"], shading=True)
-        c.pixels([(CX - int(4 * s), y(31) + b), (CX + int(3 * s), y(31) + b)], (230, 200, 90))
+        bib_top = y(30) + b
+        left, right = CX - int(6 * s), CX + int(5 * s)
+        c.part(c.rect(left, bib_top, right, body_bottom + b), spec["overalls"])
+        # Straps over the shoulders, brass buttons, a pocket on the bib.
+        for sx in (left + 1, right - 1):
+            c.pixels([(sx, i) for i in range(shoulder + 1 + b, bib_top)],
+                     ramp(spec["overalls"])[1])
+            c.pixels([(sx + (1 if sx < CX else -1), i) for i in range(shoulder + 1 + b, bib_top)],
+                     ramp(spec["overalls"])[3])
+        c.pixels([(left + 1, bib_top + 1), (right - 1, bib_top + 1)], GOLD)
+        c.line([(i, bib_top + 4) for i in range(CX - 2, CX + 2)], 3)
+        c.line([(CX - 2, bib_top + 5), (CX + 1, bib_top + 5), (CX - 2, bib_top + 6),
+                (CX + 1, bib_top + 6)], 3)
+        c.line([(i, bib_top + 7) for i in range(CX - 2, CX + 2)], 3)
     if spec.get("belt"):
-        c.part(c.rect(CX - torso_bottom_w // 2, hip - 2 + b, CX + torso_bottom_w // 2 - 1,
-                      hip - 1 + b), spec["belt"], shading=False, outline=False)
+        belt_y = hip - 2 + b
+        x0, x1 = CX - torso_bottom_w // 2, CX + torso_bottom_w // 2 - 1
+        c.part(c.rect(x0, belt_y, x1, belt_y + 1), spec["belt"], shading=False,
+               outline=False)
+        if not spec.get("long_robe") or spec.get("buckle", True):
+            c.pixels([(CX - 2, belt_y), (CX - 1, belt_y), (CX, belt_y), (CX - 2, belt_y + 1),
+                      (CX, belt_y + 1)], GOLD)
+            c.pixels([(CX - 1, belt_y + 1)], shade(GOLD, 0.6))
+            c.pixels([(CX - 2, belt_y)], WHITE)
     if spec.get("armor"):
-        c.part(c.trapezoid(shoulder + b, y(36) + b, torso_top_w - 2, torso_bottom_w - 2),
-               spec["armor"])
-        c.pixels([(CX - 1, y(27) + b), (CX, y(27) + b), (CX - 1, y(28) + b), (CX, y(28) + b)],
-                 light(spec["armor"], 1.3))
-
+        plate = c.trapezoid(shoulder + b, y(36) + b, torso_top_w - 2, torso_bottom_w - 2)
+        c.part(plate, spec["armor"], gloss=True)
+        # A ridge down the middle, a seam across, rivets at the shoulders.
+        c.line([(CX - 1, i) for i in range(shoulder + 2 + b, y(35) + b)], 0)
+        c.line([(i, y(31) + b) for i in range(CX - 8, CX + 8)], 3)
+        c.pixels([(CX - torso_top_w // 2 + 3, shoulder + 2 + b),
+                  (CX + torso_top_w // 2 - 4, shoulder + 2 + b)], WHITE)
     if spec.get("stars"):
         # Little gold stars stitched on the robe.
         for sx, sy in ((-5, 34), (4, 50), (-7, 58), (6, 38), (-2, 66)):
             px, py = CX + sx, y(sy) + b
-            c.pixels([(px, py), (px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1)],
-                     spec["stars"])
+            c.pixels([(px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1)], spec["stars"])
+            c.pixels([(px, py)], WHITE)
+    if plain_shirt:
+        # Buttons down the front.
+        for by in (27, 33, 39):
+            c.pixels([(CX - 1, y(by) + b)], ramp(spec["shirt"])[0])
+            c.line([(CX - 1, y(by) + b + 1)], 4)
 
     # Arms with hands.
     arm_w = max(3, int(round(5 * s)))
@@ -166,136 +334,234 @@ def person(spec, breathe):
             x0 = CX + torso_top_w // 2 - 1
             x1 = x0 + arm_w - 1
         c.part(c.rect(x0, shoulder + 1 + b, x1, arm_bottom + b), spec["sleeves"])
+        # A cuff at the wrist and a fold at the elbow.
+        c.line([(i, arm_bottom + b) for i in range(x0, x1 + 1)], 3)
+        c.line([(i, arm_bottom - 1 + b) for i in range(x0, x1 + 1)], 0)
+        c.line([(x0 + 1 if side < 0 else x1 - 1, y(31) + b)], 3)
         c.part(c.ellipse((x0 + x1) / 2.0, arm_bottom + 2 + b, arm_w / 2.0 + 0.2, 2.4), skin,
                shading=False)
+        c.line([((x0 + x1) // 2, arm_bottom + 3 + b)], 3)
 
-    # A held thing: a staff, a spear, or a fishing rod.
+    # A held thing: a staff, a spear, a fishing rod, a bow, a lantern, an orb.
     held = spec.get("held")
     if held:
         hx = CX + torso_top_w // 2 + arm_w // 2 + 1
-        if held == "staff":
-            c.part(c.rect(hx, y(8) + b, hx + 1, foot), (120, 82, 44), shading=False)
-            c.part(c.ellipse(hx + 0.5, y(7) + b, 3, 3), (110, 230, 210), shading=False)
-        elif held == "spear":
-            c.part(c.rect(hx, y(2) + b, hx + 1, foot), (126, 90, 52), shading=False)
-            c.part(c.trapezoid(y(-6) + b, y(3) + b, 0, 6, cx=hx + 1), (200, 206, 222))
-        elif held == "rod":
-            c.part(c.rect(hx, y(10) + b, hx + 1, arm_bottom + 4 + b), (150, 104, 60),
-                   shading=False)
-            c.pixels([(hx + 2, y(10) + b + i) for i in range(0, 14, 2)], (220, 220, 230))
-        elif held == "bow":
-            # A tall bow, its back bulging away from the body, and the string.
-            for i in range(y(14), y(52) + 1):
-                t = (i - y(14)) / max(1, y(52) - y(14))
-                bulge = int(round(math.sin(t * math.pi) * 4))
-                c.part(c.rect(hx + bulge, i + b, hx + bulge + 1, i + b), (128, 84, 46),
-                       shading=False, outline=False)
-                c.pixels([(hx - 1, i + b)], (226, 222, 210))
-        elif held == "lantern":
-            # A small lantern hanging from the hand, glowing yellow.
-            top_y = arm_bottom + 3 + b
-            c.part(c.rect(hx - 1, top_y, hx + 2, top_y + 1), (70, 64, 60), shading=False)
-            c.part(c.rect(hx - 2, top_y + 2, hx + 3, top_y + 8), (90, 80, 70), shading=False)
-            c.part(c.rect(hx - 1, top_y + 3, hx + 2, top_y + 7), (255, 214, 90), shading=False,
-                   outline=False)
-            c.pixels([(hx, top_y + 4), (hx + 1, top_y + 4)], (255, 250, 210))
-        elif held == "orb":
-            # A crystal ball held up at the hand, glowing violet.
-            oy = arm_bottom - 4 + b
-            c.part(c.ellipse(hx + 0.5, oy, 4.6, 4.6), (150, 110, 230))
-            c.part(c.ellipse(hx + 0.5, oy, 2.6, 2.6), (200, 170, 255), shading=False,
-                   outline=False)
-            c.pixels([(hx - 1, oy - 2), (hx - 2, oy - 1)], (255, 255, 255))
+        draw_held(c, held, hx, y, b, foot, arm_bottom)
         # The hand over the pole.
         c.part(c.ellipse(hx + 0.5, arm_bottom + 1 + b, 2.6, 2.4), skin, shading=False)
+        c.line([(hx, arm_bottom + 1 + b), (hx + 1, arm_bottom + 2 + b)], 3)
 
-    # Neck and head.
+    # Neck, ears and head.
     c.part(c.rect(CX - 2, neck + b, CX + 1, shoulder + 1 + b), skin, shading=False)
+    c.line([(CX - 2, shoulder + b), (CX - 1, shoulder + 1 + b), (CX, shoulder + 1 + b),
+            (CX + 1, shoulder + b)], 3)
     head_rx = 7.2 * s + 0.3
     head_ry = 8.2 * s + 0.3
-    c.part(c.ellipse(CX - 0.5, head_cy + b, head_rx, head_ry), skin, shade_from=CX + 3)
+    hy = head_cy + b
+    for side in (-1, 1):
+        ear_x = CX - 0.5 + side * (head_rx + 0.4)
+        c.part(c.ellipse(ear_x, hy + 1.5 * s, 1.6, 2.2), skin, shading=False)
+    c.part(c.ellipse(CX - 0.5, hy, head_rx, head_ry), skin)
 
     hair = spec.get("hair")
     style = spec.get("hair_style", "short")
-    hy = head_cy + b
     if style == "short":
-        c.part(c.ellipse(CX - 0.5, hy - 4 * s, head_rx + 0.6, head_ry * 0.62) &
-               (c.yy <= hy - 2 * s), hair)
+        mask = c.ellipse(CX - 0.5, hy - 4 * s, head_rx + 0.6, head_ry * 0.62) & (c.yy <= hy - 2 * s)
+        c.part(mask, hair)
+        strands(c, mask, hy - 9 * s, hy - 2 * s)
     elif style == "bun":
         c.part(c.ellipse(CX - 0.5, hy - 10 * s, 4 * s, 3.5 * s), hair)
-        c.part(c.ellipse(CX - 0.5, hy - 3 * s, head_rx + 0.8, head_ry * 0.7) &
-               (c.yy <= hy - 1 * s), hair)
+        mask = c.ellipse(CX - 0.5, hy - 3 * s, head_rx + 0.8, head_ry * 0.7) & (c.yy <= hy - 1 * s)
+        c.part(mask, hair)
         c.part(c.rect(CX - head_rx - 1, hy - 4 * s, CX - head_rx + 2, hy + 5 * s), hair)
         c.part(c.rect(CX + head_rx - 3, hy - 4 * s, CX + head_rx, hy + 5 * s), hair)
+        strands(c, mask, hy - 8 * s, hy - 1 * s)
+        # A ribbon round the bun.
+        c.line([(i, int(hy - 8 * s)) for i in range(CX - 3, CX + 3)], 4)
     elif style == "bald":
         c.part(c.rect(CX - head_rx, hy - 2 * s, CX - head_rx + 2, hy + 3 * s), hair,
                shading=False)
         c.part(c.rect(CX + head_rx - 3, hy - 2 * s, CX + head_rx - 1, hy + 3 * s), hair,
                shading=False)
+        # A shine on the bald head.
+        c.pixels([(CX - 4, int(hy - 6 * s)), (CX - 3, int(hy - 6 * s)), (CX - 4, int(hy - 5 * s))],
+                 ramp(skin)[0])
     elif style == "messy":
         mask = c.ellipse(CX - 0.5, hy - 4 * s, head_rx + 1.2, head_ry * 0.66) & (c.yy <= hy - 1)
         for dx in (-5, -1, 3):
             mask |= c.trapezoid(hy - 13 * s, hy - 7 * s, 0, 5, cx=CX + dx)
         c.part(mask, hair)
+        strands(c, mask, hy - 9 * s, hy - 1)
 
-    # Face: eyes, brows, mouth.
-    eye_y = int(round(hy + 1 * s))
-    c.pixels([(CX - 4, eye_y), (CX - 4, eye_y + 1), (CX + 2, eye_y), (CX + 2, eye_y + 1)],
-             OUTLINE)
-    mouth_y = int(round(hy + 5 * s))
-    c.pixels([(CX - 2, mouth_y), (CX - 1, mouth_y), (CX, mouth_y)], shade(skin, 0.55))
-    if spec.get("blush"):
-        c.pixels([(CX - 6, eye_y + 3), (CX + 4, eye_y + 3)], (230, 130, 120))
+    face(c, spec, skin, hair, hy, s)
 
     beard = spec.get("beard")
     if beard:
+        mouth_y = int(round(hy + 5 * s))
         mask = c.ellipse(CX - 0.5, hy + 7 * s, 6.5 * s, 5.5 * s) & (c.yy >= mouth_y + 1)
         if spec.get("long_beard"):
             mask |= c.trapezoid(mouth_y + 1, mouth_y + int(14 * s), 12 * s, 3)
-        c.part(mask, beard, shade_from=CX + 3)
-        c.pixels([(CX - 3, mouth_y - 1), (CX - 2, mouth_y - 1), (CX - 1, mouth_y - 1),
-                  (CX, mouth_y - 1), (CX + 1, mouth_y - 1)], beard)
+        c.part(mask, beard)
+        moustache = [(CX - 3, mouth_y - 1), (CX - 2, mouth_y - 1), (CX - 1, mouth_y - 1),
+                     (CX, mouth_y - 1), (CX + 1, mouth_y - 1)]
+        c.pixels(moustache, ramp(beard)[1])
+        c.pixels([(CX - 3, mouth_y), (CX + 1, mouth_y)], ramp(beard)[2])
+        c.pixels([(CX - 2, mouth_y - 1)], ramp(beard)[0])
+        # Strands in the beard.
+        rows = np.nonzero(mask.any(axis=1))[0]
+        for fx in (-3, 0, 3):
+            c.line([(CX + fx - 1 + (i % 2 if fx else 0), i) for i in rows if i > mouth_y + 2
+                    and mask[i, CX + fx - 1]], 2)
 
-    # Hats.
-    hat = spec.get("hat")
-    if hat == "straw":
-        color = spec["hat_color"]
-        c.part(c.ellipse(CX - 0.5, hy - 5 * s, 13 * s, 3 * s), color)
-        c.part(c.ellipse(CX - 0.5, hy - 8 * s, 6.5 * s, 4.5 * s) & (c.yy <= hy - 5 * s), color)
-        c.part(c.rect(CX - 6 * s, hy - 7 * s, CX + 5 * s, hy - 6 * s), (170, 70, 60),
-               shading=False, outline=False)
-    elif hat == "cap":
-        color = spec["hat_color"]
+    hat(c, spec, hy, s, head_rx, head_ry)
+    return c.image()
+
+
+def strands(c, mask, top, bottom):
+    """Strands of hair: darker lines down the hair, and a light streak."""
+    for fx in (-4, 0, 3):
+        points = [(CX + fx + (1 if i > (top + bottom) / 2 else 0), i)
+                  for i in range(int(top) + 2, int(bottom) + 1)]
+        c.line([(x, yy) for x, yy in points if mask[yy, x]], 3)
+    streak = [(CX - 5 + i, int(top) + 2 + (1 if i in (0, 4) else 0)) for i in range(5)]
+    c.line([(x, yy) for x, yy in streak if mask[yy, x]], 0)
+
+
+def face(c, spec, skin, hair, hy, s):
+    """Eyes with a glint, brows, a nose, a mouth, rosy cheeks."""
+    tones = ramp(skin)
+    eye_y = int(round(hy + 1 * s))
+    for ex in (CX - 5, CX + 2):
+        c.pixels([(ex, eye_y), (ex + 1, eye_y), (ex, eye_y + 1), (ex + 1, eye_y + 1)], EYE)
+        c.pixels([(ex, eye_y)], WHITE)
+        brow = ramp(hair)[3] if hair and spec.get("hair_style") != "bald" else tones[4]
+        if spec.get("beard"):
+            brow = ramp(spec["beard"])[2]
+        c.pixels([(ex, eye_y - 2), (ex + 1, eye_y - 2)], brow)
+    # The nose: lit on the left, a shadow on the right.
+    c.pixels([(CX - 1, eye_y + 2), (CX - 1, eye_y + 3)], tones[0])
+    c.pixels([(CX, eye_y + 3)], tones[3])
+    mouth_y = int(round(hy + 5 * s))
+    lips = (int(skin[0] * 0.72), int(skin[1] * 0.45), int(skin[2] * 0.45))
+    c.pixels([(CX - 2, mouth_y), (CX - 1, mouth_y), (CX, mouth_y)], lips)
+    c.pixels([(CX - 1, mouth_y + 1)], tones[2])
+    if spec.get("blush"):
+        c.pixels([(CX - 6, eye_y + 3), (CX - 5, eye_y + 3), (CX + 3, eye_y + 3),
+                  (CX + 4, eye_y + 3)], (234, 138, 126))
+
+
+def hat(c, spec, hy, s, head_rx, head_ry):
+    kind = spec.get("hat")
+    if not kind:
+        return
+    color = spec["hat_color"]
+    tones = ramp(color)
+    if kind == "straw":
+        brim = c.ellipse(CX - 0.5, hy - 5 * s, 13 * s, 3 * s)
+        c.part(brim, color)
+        crown = c.ellipse(CX - 0.5, hy - 8 * s, 6.5 * s, 4.5 * s) & (c.yy <= hy - 5 * s)
+        c.part(crown, color)
+        # Woven straw: little dashes, and a red band.
+        for yy in range(H):
+            for xx in range(W):
+                if (brim[yy, xx] or crown[yy, xx]) and (xx * 2 + yy * 3) % 7 == 0:
+                    c.line([(xx, yy)], 2)
+        band = c.rect(CX - 6 * s, hy - 7 * s, CX + 5 * s, hy - 6 * s)
+        c.part(band, (170, 70, 60), shading=False, outline=False)
+    elif kind == "cap":
         c.part(c.ellipse(CX - 0.5, hy - 5 * s, head_rx + 0.5, 5 * s) & (c.yy <= hy - 3 * s),
                color)
         c.part(c.rect(CX - head_rx, hy - 4 * s, CX + head_rx - 1, hy - 3 * s), shade(color),
                shading=False)
-    elif hat == "helmet":
-        color = spec["hat_color"]
+        # A button on top and a seam down the middle.
+        c.pixels([(CX - 1, int(hy - 10 * s))], tones[0])
+        c.line([(CX - 1, i) for i in range(int(hy - 9 * s), int(hy - 4 * s))], 3)
+    elif kind == "helmet":
         c.part(c.ellipse(CX - 0.5, hy - 3 * s, head_rx + 1.2, head_ry * 0.85) &
-               (c.yy <= hy - 1 * s), color)
+               (c.yy <= hy - 1 * s), color, gloss=True)
         c.part(c.rect(CX - 1, hy - 1 * s, CX, hy + 4 * s), shade(color), shading=False)
         c.part(c.trapezoid(hy - 15 * s, hy - 9 * s, 2, 4), (200, 60, 70), shading=False)
-    elif hat == "hood":
-        color = spec["hat_color"]
+        # A rim round the helmet, rivets, and the plume's feathers.
+        rim = int(hy - 2 * s)
+        c.line([(i, rim) for i in range(int(CX - head_rx - 1), int(CX + head_rx + 1))], 3)
+        c.pixels([(int(CX - head_rx + 1), rim - 1), (int(CX + head_rx - 2), rim - 1)], WHITE)
+        c.line([(CX - 1, int(hy - 14 * s) + i) for i in range(0, 5, 2)], 0)
+    elif kind == "hood":
         mask = c.ellipse(CX - 0.5, hy - 1 * s, head_rx + 2.5, head_ry + 1.5)
-        face = c.ellipse(CX - 0.5, hy + 1.5 * s, head_rx - 1.2, head_ry - 1.5)
-        c.part(mask & ~face & (c.yy <= hy + 8 * s), color)
-    elif hat == "miner":
+        hole = c.ellipse(CX - 0.5, hy + 1.5 * s, head_rx - 1.2, head_ry - 1.5)
+        c.part(mask & ~hole & (c.yy <= hy + 8 * s), color)
+        # The hood's shadow on the face, and a fold on top.
+        inner = hole & grown(~hole) & (c.yy <= hy - 2 * s)
+        c.pixels(list(zip(c.xx[inner], c.yy[inner])), ramp(spec["skin"])[3])
+        c.line([(CX - 1, int(hy - head_ry - 1) + i) for i in range(3)], 3)
+    elif kind == "miner":
         # A hard hat with a brim and a lamp on the front.
-        color = spec["hat_color"]
         c.part(c.ellipse(CX - 0.5, hy - 4 * s, head_rx + 1.0, head_ry * 0.75) &
-               (c.yy <= hy - 2 * s), color)
+               (c.yy <= hy - 2 * s), color, gloss=True)
         c.part(c.rect(CX - head_rx - 2, hy - 3 * s, CX + head_rx + 1, hy - 2 * s), shade(color),
                shading=False)
         c.part(c.ellipse(CX - 0.5, hy - 7 * s, 2.2, 2.2), (255, 236, 140), shading=False)
         lamp_y = int(round(hy - 8 * s))
         c.pixels([(CX - 1, lamp_y), (CX, lamp_y)], (255, 255, 230))
-    elif hat == "bucket":
-        color = spec["hat_color"]
+        c.pixels([(CX - 4, lamp_y + 1), (CX + 3, lamp_y + 1)], (255, 244, 180))
+    elif kind == "bucket":
         c.part(c.trapezoid(hy - 6 * s, hy - 3 * s, head_rx * 2 + 4, head_rx * 2 + 9), color)
         c.part(c.ellipse(CX - 0.5, hy - 7 * s, head_rx, 4 * s) & (c.yy <= hy - 5 * s), color)
-    return c.image()
+        # Stitches round the brim.
+        stitch = int(hy - 4 * s)
+        c.line([(i, stitch) for i in range(int(CX - head_rx - 3), int(CX + head_rx + 3))
+                if i % 2 == 0], 3)
+
+
+def draw_held(c, held, hx, y, b, foot, arm_bottom):
+    """What a villager holds in the right hand."""
+    if held == "staff":
+        wood = (120, 82, 44)
+        c.part(c.rect(hx, y(8) + b, hx + 1, foot), wood, shading=False)
+        c.line([(hx, i) for i in range(y(14) + b, foot, 7)], 3)
+        c.part(c.ellipse(hx + 0.5, y(7) + b, 3, 3), (110, 230, 210), gloss=True)
+        c.pixels([(hx - 3, y(3) + b), (hx + 4, y(5) + b), (hx - 2, y(11) + b)], (200, 255, 240))
+    elif held == "spear":
+        c.part(c.rect(hx, y(2) + b, hx + 1, foot), (126, 90, 52), shading=False)
+        c.part(c.trapezoid(y(-6) + b, y(3) + b, 0, 6, cx=hx + 1), (200, 206, 222), gloss=True)
+        c.line([(hx, y(-3) + b + i) for i in range(4)], 0)
+        # Leather wrapped below the blade.
+        c.pixels([(hx, y(4) + b), (hx + 1, y(5) + b), (hx, y(6) + b)], (90, 60, 40))
+    elif held == "rod":
+        c.part(c.rect(hx, y(10) + b, hx + 1, arm_bottom + 4 + b), (150, 104, 60),
+               shading=False)
+        c.pixels([(hx + 2, y(10) + b + i) for i in range(0, 14, 2)], (220, 220, 230))
+        # The reel under the hand.
+        c.part(c.ellipse(hx - 1.5, arm_bottom + 5 + b, 1.6, 1.6), (150, 156, 170),
+               shading=False)
+    elif held == "bow":
+        # A tall bow, its back bulging away from the body, and the string.
+        for i in range(y(14), y(52) + 1):
+            t = (i - y(14)) / max(1, y(52) - y(14))
+            bulge = int(round(math.sin(t * math.pi) * 4))
+            c.part(c.rect(hx + bulge, i + b, hx + bulge + 1, i + b), (128, 84, 46),
+                   shading=False, outline=False)
+            c.pixels([(hx - 1, i + b)], (226, 222, 210))
+        # Light along the bow's back and a wrapped grip.
+        for i in range(y(16), y(50), 3):
+            t = (i - y(14)) / max(1, y(52) - y(14))
+            c.pixels([(hx + int(round(math.sin(t * math.pi) * 4)), i + b)], (176, 124, 72))
+    elif held == "lantern":
+        # A small lantern hanging from the hand, glowing yellow.
+        top_y = arm_bottom + 3 + b
+        c.part(c.rect(hx - 1, top_y, hx + 2, top_y + 1), (70, 64, 60), shading=False)
+        c.part(c.rect(hx - 2, top_y + 2, hx + 3, top_y + 8), (90, 80, 70), shading=False)
+        c.part(c.rect(hx - 1, top_y + 3, hx + 2, top_y + 7), (255, 214, 90), shading=False,
+               outline=False)
+        c.pixels([(hx, top_y + 4), (hx + 1, top_y + 4), (hx, top_y + 5)], (255, 250, 210))
+        c.pixels([(hx - 1, top_y + 5), (hx + 2, top_y + 5)], (90, 80, 70))
+    elif held == "orb":
+        # A crystal ball held up at the hand, glowing violet.
+        oy = arm_bottom - 4 + b
+        c.part(c.ellipse(hx + 0.5, oy, 4.6, 4.6), (150, 110, 230), gloss=True)
+        c.pixels([(hx + 1, oy + 1), (hx + 2, oy), (hx + 2, oy + 2), (hx - 1, oy + 2)],
+                 (210, 186, 255))
+        c.pixels([(hx - 2, oy - 2), (hx - 1, oy - 3)], WHITE)
 
 
 VILLAGERS = {
