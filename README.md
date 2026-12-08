@@ -73,8 +73,13 @@ itself and bits of flesh, and leaves a pool of blood that spreads out. The
 blood that lands stays on the floor (and runs down the walls in side-view
 rooms) until you leave the room. The kingdom's creatures bleed red, the
 aliens green, the ghostly ones glowing ectoplasm; the alien gun turret is a
-machine and only goes up in a puff. Switch BLOOD off in the pause menu for
+machine and only goes up in a puff. Switch BLOOD off under OPTIONS for
 none of it.
+
+**Damage numbers:** each blow shows how much it took: a small number rises
+from the creature you hit and drifts to one side, and a red "-1" rises over
+the hero for each heart lost. Switch DAMAGE NUMBERS off under OPTIONS for
+none.
 
 **Levels and stats:** every creature you beat gives experience (XP; "+10
 XP" rises over it). Enough XP raises your level: a pillar of golden light
@@ -112,11 +117,13 @@ jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
-NEW GAME, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
+NEW GAME, OPTIONS, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
 (see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, MAP, QUESTS,
-CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE (switch it
-off if the shaking of bomb blasts and boss landings bothers you), BLOOD
-(switch it off for no blood or gore), CONTROLS and SAVE AND QUIT. The map shows every
+CREATURES, OPTIONS, CONTROLS and SAVE AND QUIT. OPTIONS (on the title screen
+and in the pause menu) holds the MUSIC and SOUNDS volumes, FULL SCREEN,
+SCREEN SHAKE (switch it off if the shaking of bomb blasts and boss landings
+bothers you), BLOOD (switch it off for no blood or gore) and DAMAGE NUMBERS;
+left, right or Enter change a line. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
 yet, a blinking frame round the place you are in, and the time played. A
 gold diamond marks the place where the main quest goes on, and a small dot
@@ -161,8 +168,8 @@ Choose a box with the arrow keys or the mouse, press Enter (or click), then
 press the new key or mouse button. Each action can have three. Delete clears a
 box, R puts every button back as it was at the start, Esc goes back. Your
 choices are saved on your computer (in Godot's `user://` folder, file
-`controls.cfg`) and kept for the next game, and so are full screen,
-screen shake and blood (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
+`controls.cfg`) and kept for the next game, and so are the volumes, full
+screen, screen shake, blood and damage numbers (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
 Signs and item messages always name your own buttons: in a sign's message,
 write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
 in the buttons. A sign can change its words as the story goes on: select it

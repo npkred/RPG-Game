@@ -1,12 +1,13 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu: RESUME, CHARACTER, MAP, QUESTS, CREATURES, the MUSIC and SOUNDS volumes,
-## FULL SCREEN, SCREEN SHAKE, BLOOD, CONTROLS and SAVE AND QUIT. The Game opens
+## The pause menu: RESUME, CHARACTER, MAP, QUESTS, CREATURES, OPTIONS (the
+## volumes, full screen, screen shake, blood and damage numbers: see
+## src/ui/menus/options_menu.gd), CONTROLS and SAVE AND QUIT. The Game opens
 ## it when the pause button is pressed.
 ##
-## Up/down or the mouse choose, Enter or a click picks, left/right change a
-## volume, the pause button or Esc goes back to the game. Laid out on a
-## 320 x 180 grid and drawn twice as big, like the HUD.
+## Up/down or the mouse choose, Enter or a click picks, the pause button or
+## Esc goes back to the game. Laid out on a 320 x 180 grid and drawn twice as
+## big, like the HUD.
 
 ## The player chose to go on playing.
 signal resumed
@@ -18,14 +19,14 @@ const WORLD_MAP: PackedScene = preload("res://src/ui/menus/world_map.tscn")
 const JOURNAL: PackedScene = preload("res://src/ui/menus/journal_menu.tscn")
 const BESTIARY: PackedScene = preload("res://src/ui/menus/bestiary_menu.tscn")
 const CHARACTER: PackedScene = preload("res://src/ui/menus/character_menu.tscn")
-## How much one press of left or right changes a volume.
-const VOLUME_STEP := 0.1
+const OPTIONS: PackedScene = preload("res://src/ui/menus/options_menu.tscn")
 
 var _controls_menu: ControlsMenu = null
 var _map: WorldMap = null
 var _journal: JournalMenu = null
 var _bestiary: BestiaryMenu = null
 var _character: CharacterMenu = null
+var _options: OptionsMenu = null
 
 @onready var _choices: MenuList = $Menu
 
@@ -37,26 +38,19 @@ func _ready() -> void:
 	_choices.add_item(&"map", "MAP")
 	_choices.add_item(&"quests", "QUESTS")
 	_choices.add_item(&"creatures", "CREATURES")
-	_choices.add_item(&"music", "MUSIC", "-")
-	_choices.add_item(&"sounds", "SOUNDS", "-")
-	_choices.add_item(&"fullscreen", "FULL SCREEN", "-")
-	_choices.add_item(&"shake", "SCREEN SHAKE", "-")
-	_choices.add_item(&"blood", "BLOOD", "-")
+	_choices.add_item(&"options", "OPTIONS")
 	_choices.add_item(&"controls", "CONTROLS")
 	_choices.add_item(&"quit", "SAVE AND QUIT")
 	_choices.chosen.connect(_on_chosen)
-	_choices.adjusted.connect(_on_adjusted)
-	_refresh_values()
 
 
 func _input(event: InputEvent) -> void:
 	if _controls_menu != null or _map != null or _journal != null or _bestiary != null:
 		return
-	if _character != null:
+	if _character != null or _options != null:
 		return
 	# F11 / Alt+Enter still switch full screen (the Settings autoload).
 	if event.is_action_pressed(&"toggle_fullscreen"):
-		_refresh_values.call_deferred()
 		return
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
@@ -119,6 +113,15 @@ func open_character() -> CharacterMenu:
 	return _character
 
 
+## Opens the OPTIONS page over the menu.
+func open_options() -> OptionsMenu:
+	if _options == null:
+		_options = OPTIONS.instantiate() as OptionsMenu
+		_options.closed.connect(_on_options_closed)
+		add_child(_options)
+	return _options
+
+
 ## The list of choices (for the tests).
 func get_choices() -> MenuList:
 	return _choices
@@ -128,23 +131,8 @@ func _on_chosen(id: StringName) -> void:
 	match id:
 		&"resume":
 			resume()
-		&"music":
-			# Enter goes up one step, and from full back to silent.
-			Sound.set_music_volume(_next_volume(Sound.music_volume, 1, true))
-			_refresh_values()
-		&"sounds":
-			Sound.set_sound_volume(_next_volume(Sound.sound_volume, 1, true))
-			Sound.play(&"coin", 0.0)
-			_refresh_values()
-		&"fullscreen":
-			Settings.set_fullscreen(not Settings.fullscreen)
-			_refresh_values()
-		&"shake":
-			Settings.set_screen_shake(not Settings.screen_shake)
-			_refresh_values()
-		&"blood":
-			Settings.set_blood(not Settings.blood)
-			_refresh_values()
+		&"options":
+			open_options()
 		&"map":
 			open_map()
 		&"quests":
@@ -157,44 +145,6 @@ func _on_chosen(id: StringName) -> void:
 			open_controls_menu()
 		&"quit":
 			quit_requested.emit()
-
-
-func _on_adjusted(id: StringName, step: int) -> void:
-	match id:
-		&"music":
-			Sound.set_music_volume(_next_volume(Sound.music_volume, step, false))
-		&"sounds":
-			Sound.set_sound_volume(_next_volume(Sound.sound_volume, step, false))
-			Sound.play(&"coin", 0.0)
-		&"fullscreen":
-			Settings.set_fullscreen(not Settings.fullscreen)
-		&"shake":
-			Settings.set_screen_shake(not Settings.screen_shake)
-		&"blood":
-			Settings.set_blood(not Settings.blood)
-	if id != &"sounds":
-		Sound.play(&"menu_move", 0.0)
-	_refresh_values()
-
-
-# One step up or down. wrap: going up from full gives silent.
-func _next_volume(volume: float, step: int, wrap: bool) -> float:
-	var next := snappedf(volume + step * VOLUME_STEP, VOLUME_STEP)
-	if wrap and next > 1.0 + VOLUME_STEP / 2.0:
-		return 0.0
-	return clampf(next, 0.0, 1.0)
-
-
-func _refresh_values() -> void:
-	_choices.set_value(&"music", _percent(Sound.music_volume))
-	_choices.set_value(&"sounds", _percent(Sound.sound_volume))
-	_choices.set_value(&"fullscreen", "ON" if Settings.fullscreen else "OFF")
-	_choices.set_value(&"shake", "ON" if Settings.screen_shake else "OFF")
-	_choices.set_value(&"blood", "ON" if Settings.blood else "OFF")
-
-
-func _percent(volume: float) -> String:
-	return "%d%%" % roundi(volume * 100.0)
 
 
 func _on_controls_menu_closed() -> void:
@@ -222,3 +172,7 @@ func _on_bestiary_closed() -> void:
 
 func _on_character_closed() -> void:
 	_character = null
+
+
+func _on_options_closed() -> void:
+	_options = null

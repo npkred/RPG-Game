@@ -95,6 +95,8 @@ func take_hit(damage: int, from_position: Vector2, kind: StringName) -> void:
 	if _dead:
 		return
 	health -= damage
+	# Above the "+10 XP" of a beaten creature, under the "CRIT!" of a critical hit.
+	FloatText.spawn_damage(self, body_centre() + Vector2(0, -22), damage)
 	_flash_timer = 0.15
 	var away := from_position.direction_to(global_position)
 	if away == Vector2.ZERO:

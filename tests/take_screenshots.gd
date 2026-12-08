@@ -181,6 +181,22 @@ func _take_all() -> void:
 	await _save("04e_gore_burst")
 	await _frames(120)
 	await _save("04f_gore_after")
+	# Damage numbers: two blows on an alien walker, and a heart the hero loses.
+	var walker_scene := load("res://src/entities/enemies/alien_walker.tscn") as PackedScene
+	var walker := walker_scene.instantiate() as Enemy
+	walker.max_health = 9
+	walker.position = _game.player.position + Vector2(80, 0)
+	_game.room.add_actor(walker)
+	walker.set_physics_process(false)
+	await _frames(2)
+	walker.take_hit(1, _game.player.global_position, &"sword")
+	await _frames(14)
+	walker.take_hit(2, _game.player.global_position, &"arrow")
+	_game.player.take_damage(1, walker.global_position)
+	await _frames(8)
+	await _save("04i_damage_numbers")
+	walker.free()
+	GameState.restore_full_health()
 
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)
@@ -316,6 +332,9 @@ func _take_all() -> void:
 	_game.toggle_pause()
 	await _frames(5)
 	await _save("15_pause_menu")
+	_game.get_pause_menu().open_options()
+	await _frames(5)
+	await _save("15b_options")
 	_game.toggle_pause()
 	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
 	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager

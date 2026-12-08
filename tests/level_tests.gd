@@ -297,6 +297,85 @@ func _check_title_slots(title_path: String) -> void:
 	_check(not SaveSlots.any_used(), "every test slot is deleted")
 
 
+# The OPTIONS page: right turns the music up and switches SCREEN SHAKE and
+# BLOOD, Enter switches DAMAGE NUMBERS, Esc closes it. The player's own
+# settings are put back afterwards.
+func _check_options_page(options: OptionsMenu) -> void:
+	var choices := options.get_choices()
+	_check(choices.item_text(&"music").contains("%"), "OPTIONS shows the music volume")
+	var had_settings := FileAccess.file_exists(Sound.SAVE_PATH)
+	var settings := PackedByteArray()
+	if had_settings:
+		settings = FileAccess.get_file_as_bytes(Sound.SAVE_PATH)
+	var volume := Sound.music_volume
+	var shaking := Settings.screen_shake
+	Sound.set_music_volume(0.5)
+	_check(choices.selected_id() == &"music", "MUSIC is the first line")
+	_press_key(KEY_RIGHT)
+	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
+	_check(choices.item_text(&"music").contains("60%"), "the page shows the new volume")
+	Sound.set_music_volume(volume)
+	for _i: int in 3:
+		_press_key(KEY_DOWN)
+	_check(choices.selected_id() == &"shake", "down reaches SCREEN SHAKE")
+	_press_key(KEY_RIGHT)
+	var shown := "OFF" if shaking else "ON"
+	var switched := Settings.screen_shake != shaking and choices.item_text(&"shake").contains(shown)
+	_check(switched, "right switches screen shake")
+	Settings.set_screen_shake(shaking)
+	_press_key(KEY_DOWN)
+	_press_key(KEY_RIGHT)
+	_check(not Settings.blood and choices.item_text(&"blood").contains("OFF"), "BLOOD: OFF")
+	Settings.set_blood(true)
+	_press_key(KEY_DOWN)
+	_press_key(KEY_ENTER)
+	var off := not Settings.damage_numbers and choices.item_text(&"numbers").contains("OFF")
+	_check(off, "Enter switches DAMAGE NUMBERS off")
+	Settings.set_damage_numbers(true)
+	_restore_file(Sound.SAVE_PATH, had_settings, settings)
+	_press_key(KEY_DOWN)
+	_check(choices.selected_id() == &"back", "BACK is the last line of OPTIONS")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(options), "Esc closes the OPTIONS page")
+
+
+# A blow shows how much it took: a number rises from the creature, and a red
+# -1 over the hero who loses a heart. With DAMAGE NUMBERS off, none shows.
+func test_damage_numbers() -> void:
+	await _start_game(VILLAGE, &"Start")
+	_remove_enemies()
+	var walker_scene := load("res://src/entities/enemies/alien_walker.tscn") as PackedScene
+	var walker := walker_scene.instantiate() as Enemy
+	walker.max_health = 9
+	walker.position = game.player.position + Vector2(140, 0)
+	game.room.add_actor(walker)
+	await _frames(2)
+	walker.take_hit(2, game.player.global_position, &"sword")
+	_check(_float_words("2") == 1, "a blow of 2 shows a 2 over the creature")
+	var health := GameState.health
+	game.player.take_damage(1, walker.global_position)
+	var shown := GameState.health < health and _float_words("-1") == 1
+	_check(shown, "the hero who loses a heart shows a red -1")
+	var faded := await _wait_until(func() -> bool: return _float_words("2") == 0, 120)
+	_check(faded, "the numbers rise and fade away")
+	Settings.damage_numbers = false
+	walker.take_hit(3, game.player.global_position, &"sword")
+	_check(_float_words("3") == 0, "with DAMAGE NUMBERS off no number shows")
+	Settings.damage_numbers = true
+	walker.queue_free()
+	await _stop_game()
+
+
+# How many rising words in the room read text.
+func _float_words(text: String) -> int:
+	var count := 0
+	for node: Node in game.room.get_children():
+		if node is FloatText and (node as FloatText).text == text:
+			count += 1
+	return count
+
+
 # Talking to a villager shows their portrait beside the words: the mouth moves
 # while the letters appear, then the eyes blink now and then.
 func test_villagers_show_portraits() -> void:

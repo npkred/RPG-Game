@@ -1,7 +1,8 @@
 extends Node2D
 ## Title screen, and the first scene the game opens.
 ##
-## A menu: CONTINUE (only when there is a saved adventure), NEW GAME, CONTROLS
+## A menu: CONTINUE (only when there is a saved adventure), NEW GAME, OPTIONS
+## (the volumes and other settings, src/ui/menus/options_menu.tscn), CONTROLS
 ## and QUIT. Arrow keys, W/S or the mouse choose; Enter, Space, a click or the
 ## gamepad's A button pick. C opens the Controls menu too.
 ##
@@ -13,6 +14,7 @@ extends Node2D
 
 const GAME_SCENE := "res://src/main/game.tscn"
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
+const OPTIONS_MENU: PackedScene = preload("res://src/ui/menus/options_menu.tscn")
 const STORY_INTRO: PackedScene = preload("res://src/ui/menus/story_intro.tscn")
 ## Width of the bar behind the chosen slot, in pixels (the lines are long).
 const SLOT_BAR_WIDTH := 204.0
@@ -24,6 +26,7 @@ const NEW_GAME_PROMPT := "PICK A SLOT FOR THE NEW ADVENTURE."
 
 var _starting: bool = false
 var _menu: ControlsMenu = null
+var _options: OptionsMenu = null
 var _intro: StoryIntro = null
 # &"continue" or &"new_game" while the slots are shown, &"" on the main menu.
 var _slots_for: StringName = &""
@@ -50,7 +53,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _menu != null or _starting:
+	if _menu != null or _options != null or _starting:
 		return
 	var back := event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")
 	if _slots_for != &"" and back:
@@ -65,12 +68,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_status.text = NEW_GAME_PROMPT
 
 
-## Does what a menu line says: &"continue", &"new_game", &"controls", &"quit",
-## &"back", or a slot: &"slot_1" to &"slot_3".
+## Does what a menu line says: &"continue", &"new_game", &"options",
+## &"controls", &"quit", &"back", or a slot: &"slot_1" to &"slot_3".
 func choose(id: StringName) -> void:
 	match id:
 		&"continue", &"new_game":
 			_show_slots(id)
+		&"options":
+			open_options()
 		&"controls":
 			open_controls_menu()
 		&"quit":
@@ -114,6 +119,15 @@ func open_controls_menu() -> ControlsMenu:
 	return _menu
 
 
+## Opens the OPTIONS page over the title.
+func open_options() -> OptionsMenu:
+	if _options == null:
+		_options = OPTIONS_MENU.instantiate() as OptionsMenu
+		_options.closed.connect(_on_options_closed)
+		add_child(_options)
+	return _options
+
+
 ## The title's menu (for the tests).
 func get_choices() -> MenuList:
 	return _choices
@@ -151,6 +165,7 @@ func _show_main(select_id: StringName = &"") -> void:
 	if SaveSlots.any_used():
 		_choices.add_item(&"continue", "CONTINUE")
 	_choices.add_item(&"new_game", "NEW GAME")
+	_choices.add_item(&"options", "OPTIONS")
 	_choices.add_item(&"controls", "CONTROLS")
 	# A game in a web page cannot close its own tab.
 	if not OS.has_feature("web"):
@@ -219,3 +234,7 @@ func _launch(continue_saved: bool) -> void:
 func _on_controls_menu_closed() -> void:
 	_menu = null
 	show_controls()
+
+
+func _on_options_closed() -> void:
+	_options = null

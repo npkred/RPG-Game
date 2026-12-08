@@ -174,11 +174,11 @@ func strike(damage: int, target: Object) -> int:
 		return damage
 	if target is Enemy:
 		var foe := target as Enemy
-		FloatText.spawn(foe, foe.body_centre() + Vector2(0, -16), "CRIT!", CRITICAL_COLOR)
+		FloatText.spawn(foe, foe.body_centre() + Vector2(0, -34), "CRIT!", CRITICAL_COLOR)
 	return damage + 1
 
 
-## Whether the hero blocks a blow (DEFENSE). hero: shows the word over him.
+## Whether the hero blocks a blow (DEFENSE). hero: shows the word over them.
 func blocks(hero: Node2D) -> bool:
 	if randf() >= block_chance():
 		return false

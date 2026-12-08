@@ -1,7 +1,8 @@
 extends Node
 ## Player settings that last between games: the buttons (see
-## src/core/controls.gd), full screen, screen shake and blood. Settings (Project >
-## Project Settings > Globals lists it) loads them when the game starts.
+## src/core/controls.gd), full screen, screen shake, blood and damage numbers.
+## Settings (Project > Project Settings > Globals lists it) loads them when the
+## game starts.
 ##
 ## F11 or Alt+Enter switches between a window and full screen. The choice is
 ## saved in user://settings.cfg.
@@ -23,6 +24,9 @@ var fullscreen: bool = false
 var screen_shake: bool = true
 ## False: no blood or gore (src/effects/gore.gd). The pause menu switches it.
 var blood: bool = true
+## False: no numbers rise over a creature that is hit, or over the hero (see
+## src/effects/float_text.gd). The pause menu switches it.
+var damage_numbers: bool = true
 
 var _cursor_image: Image = null
 var _cursor_scale: int = 0
@@ -36,6 +40,7 @@ func _ready() -> void:
 		fullscreen = file.get_value("display", "fullscreen", false) == true
 		screen_shake = file.get_value("display", "screen_shake", true) == true
 		blood = file.get_value("display", "blood", true) == true
+		damage_numbers = file.get_value("display", "damage_numbers", true) == true
 	if not _has_window():
 		return
 	if fullscreen:
@@ -75,6 +80,12 @@ func set_screen_shake(on: bool) -> void:
 func set_blood(on: bool) -> void:
 	blood = on
 	_save_value("blood", blood)
+
+
+## Switches damage numbers on or off, and saves the choice.
+func set_damage_numbers(on: bool) -> void:
+	damage_numbers = on
+	_save_value("damage_numbers", damage_numbers)
 
 
 # Saves one setting of the "display" section, keeping the others.

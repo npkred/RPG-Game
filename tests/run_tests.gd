@@ -60,6 +60,7 @@ func _run_all() -> void:
 		test_levels_and_character_screen,
 		test_continue_a_saved_game,
 		test_villagers_show_portraits,
+		test_damage_numbers,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
@@ -133,9 +134,16 @@ func test_menus_and_screens_load() -> void:
 	_check(controls_text.contains("LEFT CLICK"), "the title names the mouse buttons")
 	var choices := title.call(&"get_choices") as MenuList
 	var lines := choices.ids()
-	_check(lines == [&"new_game", &"controls", &"quit"], "the title menu without a save")
+	var expected := [&"new_game", &"options", &"controls", &"quit"]
+	_check(lines == expected, "the title menu without a save")
 	_press_key(KEY_DOWN)
-	_check(choices.selected_id() == &"controls", "down moves to the next line")
+	_check(choices.selected_id() == &"options", "down moves to the next line")
+	_press_key(KEY_ENTER)
+	var options := title.call(&"open_options") as OptionsMenu
+	_check(options.get_parent() == title, "OPTIONS opens its page over the title")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(options), "Esc closes it again")
 	_press_key(KEY_UP)
 	var title_music := title.get(&"music") as AudioStream
 	_check(title_music != null, "the title screen has music")
@@ -770,36 +778,13 @@ func test_pause_stops_the_world() -> void:
 	if pause_menu == null:
 		return
 	var choices := pause_menu.get_choices()
-	_check(choices.item_text(&"music").contains("%"), "the menu shows the music volume")
-	# Right on MUSIC turns it up (the player's own settings are put back).
-	var had_settings := FileAccess.file_exists(Sound.SAVE_PATH)
-	var settings := PackedByteArray()
-	if had_settings:
-		settings = FileAccess.get_file_as_bytes(Sound.SAVE_PATH)
-	var volume := Sound.music_volume
-	Sound.set_music_volume(0.5)
-	for _i: int in choices.ids().find(&"music"):
-		_press_key(KEY_DOWN)
-	_press_key(KEY_RIGHT)
-	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
-	_check(choices.item_text(&"music").contains("60%"), "the menu shows the new volume")
-	Sound.set_music_volume(volume)
-	# Down to SCREEN SHAKE: right switches it, and the menu shows it.
 	var shaking := Settings.screen_shake
-	for _i: int in 3:
+	for _i: int in choices.ids().find(&"options"):
 		_press_key(KEY_DOWN)
-	_check(choices.selected_id() == &"shake", "down reaches SCREEN SHAKE")
-	_press_key(KEY_RIGHT)
-	var shown := "OFF" if shaking else "ON"
-	var switched := Settings.screen_shake != shaking and choices.item_text(&"shake").contains(shown)
-	_check(switched, "right switches screen shake")
-	Settings.set_screen_shake(shaking)
-	# Then BLOOD: right switches it off.
-	_press_key(KEY_DOWN)
-	_press_key(KEY_RIGHT)
-	_check(not Settings.blood and choices.item_text(&"blood").contains("OFF"), "BLOOD: OFF")
-	Settings.set_blood(true)
-	_restore_file(Sound.SAVE_PATH, had_settings, settings)
+	_press_key(KEY_ENTER)
+	var options := pause_menu.open_options()
+	_check(options.get_parent() == pause_menu, "Enter on OPTIONS opens its page")
+	await _check_options_page(options)
 	# Down to CONTROLS and Enter opens the Controls menu; Esc closes it.
 	_press_key(KEY_DOWN)
 	_check(choices.selected_id() == &"controls", "down reaches CONTROLS")

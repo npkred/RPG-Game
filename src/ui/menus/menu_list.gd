@@ -18,6 +18,10 @@ const LINE_HEIGHT := 13.0
 const COLOR := Color(0.85, 0.85, 0.95)
 const SELECTED_COLOR := Color(1.0, 0.99, 0.25)
 const BAR_COLOR := Color(0.96, 0.56, 0.82, 0.35)
+## The bar behind the chosen line: how far above the middle of the line it
+## starts, and how tall it is (the letters with their outline and shadow).
+const BAR_TOP := 6.0
+const BAR_HEIGHT := 11.0
 
 ## Width of the bar behind the chosen line, in pixels.
 @export var bar_width: float = 150.0
@@ -192,7 +196,7 @@ func _refresh() -> void:
 
 
 func _line_rect(line: int) -> Rect2:
-	return Rect2(-bar_width / 2.0, line * line_height - 2.0, bar_width, 11.0)
+	return Rect2(-bar_width / 2.0, line * line_height - BAR_TOP, bar_width, BAR_HEIGHT)
 
 
 func _line_under_mouse() -> int:
