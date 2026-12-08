@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu: RESUME, MAP, QUESTS, CREATURES, the MUSIC and SOUNDS volumes,
+## The pause menu: RESUME, CHARACTER, MAP, QUESTS, CREATURES, the MUSIC and SOUNDS volumes,
 ## FULL SCREEN, SCREEN SHAKE, BLOOD, CONTROLS and SAVE AND QUIT. The Game opens
 ## it when the pause button is pressed.
 ##
@@ -17,6 +17,7 @@ const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tsc
 const WORLD_MAP: PackedScene = preload("res://src/ui/menus/world_map.tscn")
 const JOURNAL: PackedScene = preload("res://src/ui/menus/journal_menu.tscn")
 const BESTIARY: PackedScene = preload("res://src/ui/menus/bestiary_menu.tscn")
+const CHARACTER: PackedScene = preload("res://src/ui/menus/character_menu.tscn")
 ## How much one press of left or right changes a volume.
 const VOLUME_STEP := 0.1
 
@@ -24,6 +25,7 @@ var _controls_menu: ControlsMenu = null
 var _map: WorldMap = null
 var _journal: JournalMenu = null
 var _bestiary: BestiaryMenu = null
+var _character: CharacterMenu = null
 
 @onready var _choices: MenuList = $Menu
 
@@ -31,6 +33,7 @@ var _bestiary: BestiaryMenu = null
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_choices.add_item(&"resume", "RESUME")
+	_choices.add_item(&"character", "CHARACTER")
 	_choices.add_item(&"map", "MAP")
 	_choices.add_item(&"quests", "QUESTS")
 	_choices.add_item(&"creatures", "CREATURES")
@@ -48,6 +51,8 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if _controls_menu != null or _map != null or _journal != null or _bestiary != null:
+		return
+	if _character != null:
 		return
 	# F11 / Alt+Enter still switch full screen (the Settings autoload).
 	if event.is_action_pressed(&"toggle_fullscreen"):
@@ -105,6 +110,15 @@ func open_bestiary() -> BestiaryMenu:
 	return _bestiary
 
 
+## Opens the CHARACTER page (level, XP and stats) over the menu.
+func open_character() -> CharacterMenu:
+	if _character == null:
+		_character = CHARACTER.instantiate() as CharacterMenu
+		_character.closed.connect(_on_character_closed)
+		add_child(_character)
+	return _character
+
+
 ## The list of choices (for the tests).
 func get_choices() -> MenuList:
 	return _choices
@@ -137,6 +151,8 @@ func _on_chosen(id: StringName) -> void:
 			open_journal()
 		&"creatures":
 			open_bestiary()
+		&"character":
+			open_character()
 		&"controls":
 			open_controls_menu()
 		&"quit":
@@ -202,3 +218,7 @@ func _on_journal_closed() -> void:
 
 func _on_bestiary_closed() -> void:
 	_bestiary = null
+
+
+func _on_character_closed() -> void:
+	_character = null

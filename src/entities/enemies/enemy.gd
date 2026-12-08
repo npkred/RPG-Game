@@ -2,7 +2,8 @@ class_name Enemy
 extends CharacterBody2D
 ## Shared code for every enemy: health, getting hit, knockback, flashing,
 ## bleeding, dropping hearts or coins and dying (in a burst of blood and
-## gore, see src/effects/gore.gd).
+## gore, see src/effects/gore.gd), which gives the hero experience (XP, see
+## src/autoload/hero_stats.gd).
 ##
 ## Each enemy type extends this script and only writes how it moves, in
 ## _move(). An enemy scene needs a Sprite2D called "Sprite" and a collision
@@ -15,6 +16,10 @@ signal died(enemy: Enemy)
 const GRAVITY := 1100.0
 const MAX_FALL_SPEED := 520.0
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
+## XP for each heart of Max Health, for a normal enemy and for a boss.
+const XP_PER_HEART := 5
+const XP_PER_BOSS_HEART := 10
+const XP_COLOR := Color(0.6, 1.0, 0.55)
 
 @export var max_health: int = 2
 ## Hearts the hero loses when touching this enemy.
@@ -35,6 +40,9 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 ## Bosses only: the name over the health bar at the top of the screen. An
 ## enemy with a Boss Name gets that bar; leave it empty for normal enemies.
 @export var boss_name: String = ""
+## XP the hero gets for beating it. -1: worked out from Max Health (5 for
+## each heart, 10 for a boss).
+@export var xp_reward: int = -1
 
 var health: int = 0
 ## True in side-view rooms. Read from the room when the enemy appears.
@@ -121,6 +129,10 @@ func die() -> void:
 	_dead = true
 	GameState.foes_defeated += 1
 	Bestiary.note_defeat(self)
+	var xp := experience()
+	if xp > 0:
+		HeroStats.add_xp(xp)
+		FloatText.spawn(self, body_centre() + Vector2(0, -10), "+%d XP" % xp, XP_COLOR)
 	Sound.play(&"enemy_die")
 	died.emit(self)
 	_on_death()
@@ -135,6 +147,13 @@ func die() -> void:
 		parent.add_child.call_deferred(poof)
 	Loot.drop(parent, position + Vector2(0, -4), heart_drop_chance, coin_drop_chance, coin_value)
 	queue_free()
+
+
+## The XP the hero gets for beating it.
+func experience() -> int:
+	if xp_reward >= 0:
+		return xp_reward
+	return max_health * (XP_PER_BOSS_HEART if boss_name != "" else XP_PER_HEART)
 
 
 ## The middle of its picture, in the room: where blood spurts from.

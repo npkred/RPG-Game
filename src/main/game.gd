@@ -31,6 +31,7 @@ const VICTORY_DELAY := 3.0
 ## on (the Horned Brute opens the portal to the mothership) or leave a
 ## heart container (the Burrower Queen).
 const FINAL_BOSS := &"overmind"
+const LEVEL_UP_COLOR := Color(1.0, 0.85, 0.3)
 ## What the screen says when one of the other bosses falls, by boss id.
 const BOSS_MESSAGES: Dictionary[StringName, String] = {
 	&"horned_brute":
@@ -75,6 +76,8 @@ func _ready() -> void:
 	# Connected after new_game(): starting over is not something to save.
 	GameState.item_obtained.connect(_on_progress.unbind(1))
 	GameState.counters_changed.connect(_on_progress)
+	HeroStats.leveled_up.connect(_on_leveled_up)
+	HeroStats.stats_changed.connect(_on_progress)
 	load_room(RoomManager.current_room_path, RoomManager.current_entry)
 
 
@@ -260,6 +263,18 @@ func _on_boss_defeated(boss_id: StringName) -> void:
 	victory_reached.emit()
 	if change_scenes:
 		get_tree().change_scene_to_file(VICTORY_SCENE)
+
+
+# A new level: a word over the hero, a jingle and a hint where to spend the
+# point. Saved at once.
+func _on_leveled_up(new_level: int) -> void:
+	Sound.play(&"level_up", 0.0)
+	if player != null:
+		var spot := player.global_position + Vector2(0, -88)
+		FloatText.spawn(player, spot, "LEVEL UP!", LEVEL_UP_COLOR)
+	var hint := "PAUSE AND PICK CHARACTER TO\nRAISE HEALTH, STAMINA, ATTACK OR DEFENSE."
+	_hud.show_message("LEVEL %d! YOU HAVE A POINT TO SPEND.\n" % new_level + hint)
+	_on_progress()
 
 
 func _on_potion_used() -> void:

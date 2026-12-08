@@ -1,7 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## The on-screen display: hearts, coins, keys, potions, bombs, items, room names,
-## messages and fades.
+## The on-screen display: hearts, coins, keys, potions, bombs, the level with
+## the stamina and XP bars, items, room names, messages and fades.
 ## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the
 ## Hud node), so it fills the 640 x 360 screen with chunky, readable pixels.
 
@@ -20,12 +20,18 @@ const HERO_LOW_Y := 134.0
 ## ... and back down once they are higher than this. The gap between the two
 ## stops the box from jumping up and down while the hero walks.
 const HERO_HIGH_Y := 126.0
+## Where the counters sit under one row of hearts; each more row of hearts
+## moves them (and the level bars under them) down by a heart.
+const COUNTERS_Y := 14.0
+const STATS_BELOW_COUNTERS := 11.0
 
 var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0
 var _message_at_top: bool = false
 
 @onready var _bar: HudBar = $Bar
+@onready var _counters: Node2D = $Counters
+@onready var _stats: HudStats = $Stats
 @onready var _coin_count: PixelText = $Counters/CoinCount
 @onready var _key_count: PixelText = $Counters/KeyCount
 @onready var _potion_count: PixelText = $Counters/PotionCount
@@ -142,6 +148,15 @@ func _place_message_box() -> void:
 
 func _on_health_changed(_health: int, _max_health: int) -> void:
 	_bar.queue_redraw()
+	_place_counters()
+
+
+# Keeps the counters and the level bars just under the last row of hearts.
+func _place_counters() -> void:
+	var hearts := GameState.max_health + (1 if GameState.heart_pieces > 0 else 0)
+	var rows := maxi(ceili(hearts / float(HudBar.HEARTS_PER_ROW)), 1)
+	_counters.position.y = COUNTERS_Y + (rows - 1) * HudBar.HEART_SPACING
+	_stats.position.y = _counters.position.y + STATS_BELOW_COUNTERS
 
 
 func _on_item_obtained(_item_id: StringName) -> void:
@@ -153,3 +168,4 @@ func _on_counters_changed() -> void:
 	_key_count.text = str(GameState.keys)
 	_potion_count.text = str(GameState.potions)
 	_bomb_count.text = str(GameState.bombs)
+	_place_counters()

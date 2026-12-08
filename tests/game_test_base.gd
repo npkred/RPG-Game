@@ -2,8 +2,9 @@ class_name GameTestBase
 extends Node
 ## What the game tests in tests/run_tests.gd share: starting and stopping the
 ## game, waiting, made-up key presses, recording what went wrong, and a few
-## longer checks. tests/creature_tests.gd extends this script,
-## tests/side_area_tests.gd extends that one, and run_tests.gd extends that.
+## longer checks. The chain of test scripts: run_tests.gd extends
+## side_area_tests.gd, which extends level_tests.gd, which extends
+## creature_tests.gd, which extends this script.
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")

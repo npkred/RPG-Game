@@ -391,6 +391,21 @@ func _take_all() -> void:
 	await _save("49_creatures")
 	_game.toggle_pause()
 	await _frames(3)
+	# The CHARACTER page: level 6 with two points to spend, ATTACK chosen.
+	HeroStats.level = 6
+	HeroStats.xp = 70
+	HeroStats.points = 2
+	HeroStats.ranks[HeroStats.HEALTH] = 2
+	HeroStats.ranks[HeroStats.ATTACK] = 1
+	HeroStats.xp_changed.emit()
+	_game.toggle_pause()
+	await _frames(3)
+	_game.get_pause_menu().open_character().pick(HeroStats.ATTACK)
+	await _frames(5)
+	await _save("49b_character")
+	_game.toggle_pause()
+	await _frames(3)
+	await _save("49c_hud_level")
 
 	_game.queue_free()
 	var victory := VICTORY_SCENE.instantiate()

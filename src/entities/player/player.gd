@@ -6,7 +6,8 @@ extends CharacterBody2D
 ## - side-view rooms: runs, jumps and falls, and swings left or right.
 ## In both he can dash (a quick dodge that cannot be hurt) and wades slowly
 ## through water. Hearts and items are kept in GameState, so they survive room
-## changes.
+## changes. Dashing and the spin attack use stamina; the level stats (see
+## src/autoload/hero_stats.gd) add critical hits and blocked blows.
 ##
 ## Mouse: a click on the sword or bow button aims at the mouse pointer (the
 ## sword in the nearest of four directions, arrows in one of eight). Keys and
@@ -289,7 +290,8 @@ func spin_attack() -> void:
 		if thing == null or thing in hit or not thing.has_method(&"take_hit"):
 			continue
 		hit.append(thing)
-		thing.call(&"take_hit", spin_damage * _damage_factor(), global_position, &"sword")
+		var damage := HeroStats.strike(spin_damage * _damage_factor(), thing)
+		thing.call(&"take_hit", damage, global_position, &"sword")
 		if thing is Node2D:
 			_on_sword_hit(thing as Node2D)
 	shake_camera(3.0, 0.2)
@@ -427,6 +429,11 @@ func start_dash() -> void:
 func take_damage(amount: int, from_position: Vector2) -> void:
 	if _dead or _invincible_timer > 0.0 or _dash_timer > 0.0:
 		return
+	if HeroStats.blocks(self):
+		# DEFENSE: the blow is blocked, and the hero is safe for a moment.
+		_invincible_timer = invincible_time * 0.5
+		Sound.play(&"shield_block")
+		return
 	_invincible_timer = invincible_time
 	var away := from_position.direction_to(global_position)
 	if away == Vector2.ZERO:
@@ -526,7 +533,7 @@ func _update_spin(delta: float) -> void:
 			sparkle.end_scale = 1.2
 			_spawn_effect(sparkle, global_position + BODY_CENTRE)
 		return
-	if is_spin_ready():
+	if is_spin_ready() and HeroStats.use_stamina(HeroStats.SPIN_COST):
 		spin_attack()
 	_charge_timer = -1.0
 
@@ -652,7 +659,7 @@ func _handle_buttons() -> void:
 	var dash_pressed := Input.is_action_just_pressed(&"dash")
 	if not side_view and Input.is_action_just_pressed(&"jump"):
 		dash_pressed = true
-	if dash_pressed and _can_dash():
+	if dash_pressed and _can_dash() and HeroStats.use_stamina(HeroStats.DASH_COST):
 		start_dash()
 		return
 	if _dash_timer > 0.0 or is_charging():
@@ -725,7 +732,8 @@ func _hit_with_sword() -> void:
 		if body in _hit_this_swing or not body.has_method(&"take_hit"):
 			continue
 		_hit_this_swing.append(body)
-		body.call(&"take_hit", sword_damage * _damage_factor(), global_position, &"sword")
+		var damage := HeroStats.strike(sword_damage * _damage_factor(), body)
+		body.call(&"take_hit", damage, global_position, &"sword")
 		_on_sword_hit(body)
 
 

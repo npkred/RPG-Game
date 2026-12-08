@@ -48,6 +48,14 @@ func add_item(id: StringName, label: String, value: String = "") -> void:
 	_refresh()
 
 
+## Changes the label of a line (the CHARACTER page shows ranks in them).
+func set_label(id: StringName, label: String) -> void:
+	var line := _ids.find(id)
+	if line >= 0:
+		_labels[line] = label
+		_refresh()
+
+
 ## Changes the value a line shows.
 func set_value(id: StringName, value: String) -> void:
 	var line := _ids.find(id)

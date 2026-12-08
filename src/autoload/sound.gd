@@ -79,6 +79,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"text_blip": "res://assets/audio/sfx/ui/text_blip.wav",
 	&"secret": "res://assets/audio/sfx/ui/secret.wav",
 	&"fanfare": "res://assets/audio/sfx/ui/fanfare.wav",
+	&"level_up": "res://assets/audio/sfx/ui/level_up.wav",
 }
 const MUSIC_BUS := &"Music"
 const SOUNDS_BUS := &"Sounds"

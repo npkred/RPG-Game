@@ -2,6 +2,8 @@ extends Node
 ## Remembers the current adventure: hearts, pieces of heart, items, coins, keys,
 ## potions, bombs, everything already done (opened chests and doors, broken
 ## crystals, defeated bosses), the time played and the number of foes defeated.
+## The hero's level and stats are kept by HeroStats (src/autoload/
+## hero_stats.gd) and saved in the same file.
 ##
 ## save_game() writes all of it, with the room the hero entered last, into
 ## user://save_game.cfg; load_game() reads it back (CONTINUE on the title
@@ -80,6 +82,7 @@ func new_game() -> void:
 	play_time = 0.0
 	foes_defeated = 0
 	defeated.clear()
+	HeroStats.reset()
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
 
@@ -234,6 +237,7 @@ func save_game() -> void:
 	file.set_value("stats", "play_time", floori(play_time))
 	file.set_value("stats", "foes_defeated", foes_defeated)
 	file.set_value("stats", "defeated", defeated)
+	HeroStats.save_into(file)
 	var error := file.save(save_path)
 	if error != OK:
 		push_warning("GameState: could not save the game (%s)." % error_string(error))
@@ -268,6 +272,7 @@ func load_game() -> bool:
 	if kinds is Dictionary:
 		for kind: Variant in kinds as Dictionary:
 			defeated[StringName(str(kind))] = maxi(_number((kinds as Dictionary)[kind], 0), 0)
+	HeroStats.load_from(file)
 	RoomManager.current_room_path = room as String
 	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))
 	health_changed.emit(health, max_health)

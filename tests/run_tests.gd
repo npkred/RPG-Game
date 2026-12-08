@@ -56,6 +56,7 @@ func _run_all() -> void:
 		test_chests_give_items,
 		test_sword_and_mouse_aiming,
 		test_creatures_animate,
+		test_levels_and_character_screen,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
 		test_message_box_never_hides_the_hero,
@@ -776,7 +777,7 @@ func test_pause_stops_the_world() -> void:
 		settings = FileAccess.get_file_as_bytes(Sound.SAVE_PATH)
 	var volume := Sound.music_volume
 	Sound.set_music_volume(0.5)
-	for _i: int in 4:
+	for _i: int in choices.ids().find(&"music"):
 		_press_key(KEY_DOWN)
 	_press_key(KEY_RIGHT)
 	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")

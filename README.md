@@ -42,9 +42,9 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 |---|---|---|
 | Move | WASD or the arrow keys | D-pad or left stick |
 | Jump (side-view rooms; in top-down rooms it dashes) | Space or Z | A |
-| Dash (a quick dodge; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
+| Dash (a quick dodge that uses stamina; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
 | Swing the sword | Left click, J or X | X |
-| Spin attack: after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
+| Spin attack (uses stamina): after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
 | Pause menu | Esc or P | Start |
@@ -70,6 +70,27 @@ aliens green, the ghostly ones glowing ectoplasm; the alien gun turret is a
 machine and only goes up in a puff. Switch BLOOD off in the pause menu for
 none of it.
 
+**Levels and stats:** every creature you beat gives experience (XP; "+10
+XP" rises over it). Enough XP raises your level: "LEVEL UP!" shows over the
+hero, every heart and the stamina bar fill up, and you get one point to
+spend. Pause and choose CHARACTER to see the hero, your level, the XP still
+needed for the next one and your four stats, and press Enter on a stat to
+spend a point on it (each goes up to rank 5):
+
+- **HEALTH**: one more heart for each rank.
+- **STAMINA**: a longer stamina bar. A dash uses a quarter of the starting
+  bar and a spin attack a bit more; the bar fills up again by itself a moment
+  after you stop. With too little stamina the hero cannot dash or spin and
+  the bar flashes red.
+- **ATTACK**: each rank gives every blow (sword, spin or arrow) 20 in 100 more
+  chance to be a critical hit, which does one more damage ("CRIT!").
+- **DEFENSE**: each rank gives 10 in 100 more chance to block a blow and take
+  no damage ("BLOCK!").
+
+Under the hearts and counters, the HUD shows your level ("LV3", gold with a
++ while you have a point to spend), the green stamina bar and the gold XP bar.
+Your level, XP, points and ranks are saved with the game.
+
 The sword (and the spin attack) also cuts tall grass and bushes;
 now and then a heart or a coin is hiding in them. Pots (and the glowing
 alien canisters on the mothership) break at any hit, from the sword, an arrow
@@ -79,7 +100,7 @@ jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
-NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, MAP, QUESTS,
+NEW GAME, CONTROLS and QUIT. The pause menu offers RESUME, CHARACTER, MAP, QUESTS,
 CREATURES, the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE (switch it
 off if the shaking of bomb blasts and boss landings bothers you), BLOOD
 (switch it off for no blood or gore), CONTROLS and SAVE AND QUIT. The map shows every
@@ -362,6 +383,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
 | Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
 | Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
+| Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
@@ -371,7 +393,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The creature book (names, tips, which picture is shown) | `data/world/bestiary.json`; see "The creature book" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#20-the-creature-book) |
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
-| Title screen, HUD, pause menu, Controls menu, map, QUESTS and CREATURES pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| Title screen, HUD, pause menu, Controls menu, map, CHARACTER, QUESTS and CREATURES pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the

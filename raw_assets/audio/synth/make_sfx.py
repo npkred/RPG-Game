@@ -768,6 +768,24 @@ def gore_splat():
     return mix(0.46, *parts)
 
 
+def level_up():
+    # A new level: a quick run up and a bright chord that rings out.
+    run = notes(
+        [("C5", 0.06), ("E5", 0.06), ("G5", 0.06), ("C6", 0.06), ("E6", 0.06), ("G6", 0.42)],
+        "square",
+        0.25,
+        decay=0.3,
+        tail=0.35,
+        brightness=6000,
+    )
+    ring = notes([("r", 0.3), ("E6", 0.42)], "triangle", decay=0.4, tail=0.35)
+    chord = notes(
+        [("r", 0.3), ("C6", 0.42)], "square", 0.125, decay=0.35, tail=0.35, brightness=4500
+    )
+    bass = notes([("C4", 0.3), ("G4", 0.42)], "triangle", decay=0.3, tail=0.35)
+    return mix(1.1, (run, 0.0, 0.35), (ring, 0.0, 0.3), (chord, 0.0, 0.18), (bass, 0.0, 0.35))
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -831,6 +849,7 @@ SOUNDS = {
     "objects/line_snap": line_snap,
     "player/glide": cloak_glide,
     "enemies/gore_splat": gore_splat,
+    "ui/level_up": level_up,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -872,6 +891,7 @@ LEVEL = {
     "objects/line_snap": 0.6,
     "player/glide": 0.5,
     "enemies/gore_splat": 0.85,
+    "ui/level_up": 0.75,
 }
 
 

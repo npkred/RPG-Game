@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_potion.png" id="6_potion"]
 [ext_resource type="Texture2D" path="res://assets/ui/hud/hud_bomb.png" id="7_bomb"]
 [ext_resource type="Script" path="res://src/ui/hud/boss_bar.gd" id="8_boss_bar"]
+[ext_resource type="Script" path="res://src/ui/hud/hud_stats.gd" id="9_stats"]
 
 [node name="Hud" type="CanvasLayer"]
 scale = Vector2(2, 2)
@@ -57,6 +58,10 @@ centered = false
 position = Vector2(85, 0)
 script = ExtResource("3_text")
 text = "0"
+
+[node name="Stats" type="Node2D" parent="."]
+position = Vector2(4, 25)
+script = ExtResource("9_stats")
 
 [node name="SwordKey" type="Node2D" parent="."]
 position = Vector2(290, 24)

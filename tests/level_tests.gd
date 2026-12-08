@@ -1,0 +1,143 @@
+class_name LevelTests
+extends CreatureTests
+## Game checks of the hero's level and stats (src/autoload/hero_stats.gd):
+## XP from beaten creatures, levels and points, the CHARACTER page of the
+## pause menu, stamina for dashes, critical hits, blocked blows, and saving.
+## tests/side_area_tests.gd extends this script; this one extends
+## tests/creature_tests.gd.
+
+
+func test_levels_and_character_screen() -> void:
+	await _start_game(VILLAGE, &"Start")
+	var start := HeroStats.level == 1 and HeroStats.xp == 0 and HeroStats.points == 0
+	_check(start, "a new game starts at level 1 with no XP or points")
+	_check(is_equal_approx(HeroStats.stamina, HeroStats.BASE_STAMINA), "the stamina bar is full")
+	# A beaten walker gives XP.
+	var foe := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	foe.heart_drop_chance = 0.0
+	foe.coin_drop_chance = 0.0
+	foe.position = game.player.position + Vector2(120, 0)
+	game.room.add_actor(foe)
+	await _frames(2)
+	var reward := foe.experience()
+	foe.take_hit(9, game.player.global_position, &"sword")
+	_check(reward == 10 and HeroStats.xp == 10, "a beaten walker gives 10 XP (%d)" % HeroStats.xp)
+	# Enough XP: level 2, a point to spend, full hearts and a message.
+	GameState.damage(1)
+	HeroStats.add_xp(HeroStats.xp_to_next_level() - HeroStats.xp)
+	_check(HeroStats.level == 2 and HeroStats.points == 1, "enough XP gives level 2 and a point")
+	_check(GameState.health == GameState.max_health, "a new level fills every heart")
+	await _frames(1)
+	_check(game.get_hud().current_message().contains("LEVEL 2"), "a message tells of the level")
+	var bars := game.get_hud().get_node(^"Stats") as HudStats
+	_check(bars.level_text() == "LV2+", "the HUD shows LV2+ (%s)" % bars.level_text())
+	await _check_character_page()
+	await _check_stamina(bars)
+	_check_attack_and_defense()
+	_check_level_save()
+
+
+# The CHARACTER page: second in the pause menu; it shows the hero, the level
+# and the points; Enter on HEALTH spends the point on one more heart; with no
+# point left nothing changes; Esc goes back.
+func _check_character_page() -> void:
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	var pause_menu := game.get_pause_menu()
+	if pause_menu == null:
+		_check(false, "the pause menu opens")
+		return
+	_check(pause_menu.get_choices().ids()[1] == &"character", "CHARACTER is second in the menu")
+	_press_key(KEY_DOWN)
+	_press_key(KEY_ENTER)
+	await _frames(1)
+	var page := pause_menu.open_character()
+	var text := page.shown_text()
+	var shows := text.contains("LEVEL 2") and text.contains("POINTS TO SPEND: 1")
+	_check(shows, "the CHARACTER page shows the level and the points")
+	var hero := page.get_node(^"Hero") as AnimatedSprite2D
+	_check(hero.is_playing() and hero.animation == &"idle_down", "the page shows the hero")
+	var hearts := GameState.max_health
+	_press_key(KEY_ENTER)
+	var raised := HeroStats.rank(HeroStats.HEALTH) == 1 and HeroStats.points == 0
+	_check(raised and GameState.max_health == hearts + 1, "Enter on HEALTH gives one more heart")
+	_check(page.shown_text().contains("HEALTH: 1/5"), "the page shows the new rank")
+	_press_key(KEY_DOWN)
+	_press_key(KEY_ENTER)
+	_check(HeroStats.rank(HeroStats.STAMINA) == 0, "with no point left nothing is raised")
+	_check(page.shown_text().contains("A LONGER STAMINA BAR"), "the page tells what STAMINA does")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(page), "Esc closes the CHARACTER page")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not get_tree().paused, "Esc again goes back to the game")
+
+
+# A dash uses stamina; with too little the hero cannot dash and the bar
+# flashes; it fills up again by itself.
+func _check_stamina(bars: HudStats) -> void:
+	await _frames(30)
+	HeroStats.stamina = HeroStats.max_stamina()
+	_hold(&"dash", true)
+	await _frames(2)
+	_hold(&"dash", false)
+	var used := HeroStats.max_stamina() - HeroStats.stamina
+	_check(
+		game.player.is_dashing() and is_equal_approx(used, HeroStats.DASH_COST),
+		"a dash uses stamina"
+	)
+	await _frames(40)
+	HeroStats.stamina = 10.0
+	_hold(&"dash", true)
+	await _frames(2)
+	_hold(&"dash", false)
+	_check(not game.player.is_dashing(), "with too little stamina the hero cannot dash")
+	_check(bars.is_flashing(), "the stamina bar flashes")
+	await _frames(90)
+	_check(HeroStats.stamina > 50.0, "stamina fills up again (%d)" % HeroStats.stamina)
+
+
+# ATTACK rank 5: every blow is a critical hit (one more damage); rank 0:
+# none is. DEFENSE rank 5 blocks about half the blows.
+func _check_attack_and_defense() -> void:
+	HeroStats.ranks[HeroStats.ATTACK] = HeroStats.MAX_RANK
+	var all_critical := true
+	for i: int in 20:
+		all_critical = all_critical and HeroStats.strike(1, null) == 2
+	HeroStats.ranks[HeroStats.ATTACK] = 0
+	var none := true
+	for i: int in 20:
+		none = none and HeroStats.strike(1, null) == 1
+	_check(all_critical and none, "ATTACK 5 makes every blow critical, ATTACK 0 none")
+	HeroStats.ranks[HeroStats.DEFENSE] = HeroStats.MAX_RANK
+	seed(5)
+	var blocked := 0
+	for i: int in 60:
+		if HeroStats.blocks(game.player):
+			blocked += 1
+	HeroStats.ranks[HeroStats.DEFENSE] = 0
+	_check(
+		blocked > 15 and blocked < 45, "DEFENSE 5 blocks about half the blows (%d of 60)" % blocked
+	)
+	_check(not HeroStats.blocks(game.player), "DEFENSE 0 blocks nothing")
+
+
+# The level, the XP, the points and the ranks are saved with the game.
+func _check_level_save() -> void:
+	HeroStats.level = 4
+	HeroStats.xp = 7
+	HeroStats.points = 2
+	HeroStats.ranks[HeroStats.ATTACK] = 3
+	GameState.save_game()
+	# Forget them without a signal (a signal would save the game again).
+	HeroStats.level = 1
+	HeroStats.xp = 0
+	HeroStats.points = 0
+	HeroStats.ranks[HeroStats.ATTACK] = 0
+	_check(GameState.load_game(), "the game loads")
+	var back := HeroStats.level == 4 and HeroStats.xp == 7 and HeroStats.points == 2
+	_check(back and HeroStats.rank(HeroStats.ATTACK) == 3, "the level and stats are saved")
+	_check(HeroStats.rank(HeroStats.HEALTH) == 1, "the HEALTH rank is saved")
+	GameState.new_game()
+	_check(HeroStats.level == 1 and HeroStats.rank(HeroStats.ATTACK) == 0, "a new game resets them")
