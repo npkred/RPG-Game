@@ -3,7 +3,8 @@ extends StoryTests
 ## Game checks of the hero's level and stats (src/autoload/hero_stats.gd):
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
-## and of the pixel text every page uses (src/ui/pixel_text.gd).
+## of the pixel text every page uses (src/ui/pixel_text.gd); of the save
+## slots, the OPTIONS and ITEMS pages, damage numbers and Hero Mode.
 ## tests/side_area_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
 
@@ -285,6 +286,20 @@ func _check_title_slots(title_path: String) -> void:
 	_check(asked, "a used slot asks to be picked again for a new game")
 	title.call(&"choose", &"back")
 	_check(choices.selected_id() == &"new_game", "BACK goes back to NEW GAME")
+	# With a won adventure in slot 2, a slot picked for a new game asks NORMAL
+	# or HERO MODE.
+	title.call(&"choose", &"new_game")
+	title.call(&"choose", &"slot_3")
+	lines = choices.ids()
+	var modes := lines == [&"normal", &"hero", &"back"]
+	_check(modes, "after a win a new game offers HERO MODE %s" % [lines])
+	_press_key(KEY_ESCAPE)
+	_check(choices.selected_id() == &"slot_3", "Esc goes back to the slots")
+	title.call(&"choose", &"slot_3")
+	title.set(&"_starting", true)
+	title.call(&"choose", &"hero")
+	_check(HeroMode.chosen, "HERO MODE is chosen for the new game")
+	HeroMode.chosen = false
 	# Picking slot 2 to continue plays in it (the game itself is not started).
 	title.call(&"choose", &"continue")
 	title.set(&"_starting", true)
@@ -345,7 +360,7 @@ func _check_options_page(options: OptionsMenu) -> void:
 func test_damage_numbers() -> void:
 	await _start_game(VILLAGE, &"Start")
 	_remove_enemies()
-	var walker_scene := load("res://src/entities/enemies/alien_walker.tscn") as PackedScene
+	var walker_scene := load(WALKER_PATH) as PackedScene
 	var walker := walker_scene.instantiate() as Enemy
 	walker.max_health = 9
 	walker.position = game.player.position + Vector2(140, 0)
@@ -415,6 +430,35 @@ func test_items_page() -> void:
 	await _frames(1)
 	_check(not is_instance_valid(page), "Esc closes the ITEMS page")
 	game.toggle_pause()
+	await _stop_game()
+
+
+# Hero Mode: foes have half as much health again, a blow costs the hero twice
+# the hearts and hearts drop half as often; the slot line says (HERO).
+func test_hero_mode() -> void:
+	await _start_game(VILLAGE, &"Start")
+	_remove_enemies()
+	HeroMode.chosen = true
+	HeroMode.start_game()
+	_check(HeroMode.is_on() and not HeroMode.chosen, "a new game chosen as Hero Mode is one")
+	var walker_scene := load(WALKER_PATH) as PackedScene
+	var walker := walker_scene.instantiate() as Enemy
+	walker.max_health = 2
+	walker.position = game.player.position + Vector2(140, 0)
+	game.room.add_actor(walker)
+	await _frames(2)
+	_check(walker.max_health == 3 and walker.health == 3, "in Hero Mode a foe of 2 hearts has 3")
+	var health := GameState.health
+	game.player.take_damage(1, walker.global_position)
+	_check(GameState.health == health - 2, "in Hero Mode a blow of 1 costs 2 hearts")
+	_check(is_equal_approx(Loot.heart_chance_for(0.4), 0.2), "hearts drop half as often")
+	GameState.save_game()
+	var line := SaveSlots.describe(1)
+	_check(line.begins_with("SLOT 1 (HERO): "), "the slot line says (HERO): %s" % line)
+	GameState.delete_save()
+	GameState.flags.erase(HeroMode.FLAG)
+	_check(is_equal_approx(Loot.heart_chance_for(0.4), 0.4), "hearts drop as usual again")
+	walker.queue_free()
 	await _stop_game()
 
 

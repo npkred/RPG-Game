@@ -89,6 +89,7 @@ func _ready() -> void:
 	if start_new_game:
 		GameState.new_game()
 		RoomManager.new_game()
+		HeroMode.start_game()
 	# Connected after new_game(): starting over is not something to save.
 	GameState.item_obtained.connect(_on_progress.unbind(1))
 	GameState.counters_changed.connect(_on_progress)

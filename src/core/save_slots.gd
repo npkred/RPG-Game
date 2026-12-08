@@ -11,6 +11,8 @@ extends RefCounted
 const COUNT := 3
 ## Shown after a slot whose adventure has been won.
 const WON_MARK := "  *"
+## Shown after the slot's number for an adventure played in Hero Mode.
+const HERO_MARK := " (HERO)"
 
 ## The start of every slot's file name for the player's own saves.
 const DEFAULT_BASE := "user://save_game"
@@ -57,8 +59,14 @@ static func latest() -> int:
 	return newest
 
 
+## True when the slot holds an adventure that has been won.
+static func is_won(slot: int) -> bool:
+	return String(ShipEscape.ESCAPED_FLAG) in _flags_of(slot)
+
+
 ## The line the title shows for a slot: "SLOT 1: LEVEL 7, 2:15, VILLAGE",
-## with a star once the adventure is won, or "SLOT 2: EMPTY".
+## with a star once the adventure is won and "(HERO)" for one played in Hero
+## Mode, or "SLOT 2: EMPTY".
 static func describe(slot: int) -> String:
 	var file := ConfigFile.new()
 	if not is_used(slot) or file.load(path_of(slot)) != OK:
@@ -66,20 +74,30 @@ static func describe(slot: int) -> String:
 	var level: Variant = file.get_value("level", "level", 1)
 	var seconds: Variant = file.get_value("stats", "play_time", 0)
 	var place := WorldMap.place_of(str(file.get_value("game", "room", "")))
+	var flags := _flags_of(slot)
 	var text := (
-		"SLOT %d: LEVEL %d, %s"
+		"SLOT %d%s: LEVEL %d, %s"
 		% [
 			slot,
+			HERO_MARK if String(HeroMode.FLAG) in flags else "",
 			level as int if level is int else 1,
 			PlayStats.time_text(seconds as int if seconds is int else 0),
 		]
 	)
 	if place != "":
 		text += ", " + _place_name(place)
-	var done: Variant = file.get_value("world", "done", PackedStringArray())
-	if done is PackedStringArray and String(ShipEscape.ESCAPED_FLAG) in (done as PackedStringArray):
+	if String(ShipEscape.ESCAPED_FLAG) in flags:
 		text += WON_MARK
 	return text
+
+
+# The saved flags of the adventure in a slot (none for an empty slot).
+static func _flags_of(slot: int) -> PackedStringArray:
+	var file := ConfigFile.new()
+	if not is_used(slot) or file.load(path_of(slot)) != OK:
+		return PackedStringArray()
+	var done: Variant = file.get_value("world", "done", PackedStringArray())
+	return done as PackedStringArray if done is PackedStringArray else PackedStringArray()
 
 
 # The name the map gives a place ("VILLAGE").

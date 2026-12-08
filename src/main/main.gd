@@ -9,8 +9,10 @@ extends Node2D
 ## There are three save slots (src/core/save_slots.gd). CONTINUE lists the
 ## slots that hold an adventure, with the newest one chosen; NEW GAME lists all
 ## three. A slot that holds an adventure asks to be picked twice for a new
-## game, as that adventure is then started over. BACK, Esc or the pause button
-## go back. A new game opens with the story (src/ui/menus/story_intro.tscn).
+## game, as that adventure is then started over. Once an adventure has been
+## won, a slot picked for a new game then asks NORMAL or HERO MODE (see
+## src/core/hero_mode.gd). BACK, Esc or the pause button go back. A new game
+## opens with the story (src/ui/menus/story_intro.tscn).
 
 const GAME_SCENE := "res://src/main/game.tscn"
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
@@ -20,6 +22,7 @@ const STORY_INTRO: PackedScene = preload("res://src/ui/menus/story_intro.tscn")
 const SLOT_BAR_WIDTH := 204.0
 const CONTINUE_PROMPT := "WHICH ADVENTURE GOES ON?"
 const NEW_GAME_PROMPT := "PICK A SLOT FOR THE NEW ADVENTURE."
+const MODE_PROMPT := "HERO MODE: FOES ARE TOUGHER AND HIT TWICE AS HARD."
 
 ## The music of the title screen.
 @export var music: AudioStream = null
@@ -28,10 +31,13 @@ var _starting: bool = false
 var _menu: ControlsMenu = null
 var _options: OptionsMenu = null
 var _intro: StoryIntro = null
-# &"continue" or &"new_game" while the slots are shown, &"" on the main menu.
+# &"continue" or &"new_game" while the slots are shown, &"mode" while NORMAL
+# and HERO MODE are offered, &"" on the main menu.
 var _slots_for: StringName = &""
 # The slot that was picked once for a new game, and asks to be picked again.
 var _erase_asked: int = 0
+# The slot the new adventure goes into while NORMAL and HERO MODE are offered.
+var _mode_slot: int = 0
 var _main_bar_width: float = 90.0
 
 @onready var _title: PixelText = $Title
@@ -58,7 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var back := event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")
 	if _slots_for != &"" and back:
 		get_viewport().set_input_as_handled()
-		_show_main(_slots_for)
+		_go_back()
 	elif Controls.opens_menu(event):
 		open_controls_menu()
 	elif _choices.handle_input(event):
@@ -69,7 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Does what a menu line says: &"continue", &"new_game", &"options",
-## &"controls", &"quit", &"back", or a slot: &"slot_1" to &"slot_3".
+## &"controls", &"quit", &"back", &"normal", &"hero" (Hero Mode), or a slot:
+## &"slot_1" to &"slot_3".
 func choose(id: StringName) -> void:
 	match id:
 		&"continue", &"new_game":
@@ -81,7 +88,9 @@ func choose(id: StringName) -> void:
 		&"quit":
 			get_tree().quit()
 		&"back":
-			_show_main(_slots_for)
+			_go_back()
+		&"normal", &"hero":
+			_start_new(_mode_slot, id == &"hero")
 		_:
 			var slot := _slot_of(id)
 			if slot > 0:
@@ -206,9 +215,39 @@ func _pick_slot(slot: int) -> void:
 	elif SaveSlots.is_used(slot) and _erase_asked != slot:
 		_erase_asked = slot
 		_status.text = "SLOT %d STARTS OVER. PICK IT AGAIN." % slot
+	elif HeroMode.is_unlocked():
+		_show_modes(slot)
 	else:
-		SaveSlots.use(slot)
-		start_game(false)
+		_start_new(slot, false)
+
+
+# NORMAL or HERO MODE for a new adventure in slot.
+func _show_modes(slot: int) -> void:
+	_slots_for = &"mode"
+	_mode_slot = slot
+	_erase_asked = 0
+	_choices.clear()
+	_choices.bar_width = _main_bar_width
+	_choices.add_item(&"normal", "NORMAL")
+	_choices.add_item(&"hero", "HERO MODE")
+	_choices.add_item(&"back", "BACK")
+	_status.text = MODE_PROMPT
+
+
+# Back one step: from NORMAL / HERO MODE to the slots, from the slots to the
+# main menu.
+func _go_back() -> void:
+	if _slots_for == &"mode":
+		_show_slots(&"new_game")
+		_choices.select(_slot_id(_mode_slot))
+	else:
+		_show_main(_slots_for)
+
+
+func _start_new(slot: int, hero: bool) -> void:
+	HeroMode.chosen = hero
+	SaveSlots.use(slot)
+	start_game(false)
 
 
 func _slot_id(slot: int) -> StringName:

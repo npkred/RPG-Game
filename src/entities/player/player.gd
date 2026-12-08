@@ -458,8 +458,10 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	shake_camera(4.0, 0.25)
 	Sound.play(&"player_hurt")
 	hurt.emit()
-	FloatText.spawn_damage(self, global_position + Vector2(0, -82), amount, true)
-	GameState.damage(amount)
+	# Twice the hearts in Hero Mode (src/core/hero_mode.gd).
+	var hearts := HeroMode.blow(amount)
+	FloatText.spawn_damage(self, global_position + Vector2(0, -82), hearts, true)
+	GameState.damage(hearts)
 
 
 ## Throws the hero back from from_position without hurting them (a burning

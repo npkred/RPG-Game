@@ -57,6 +57,8 @@ var _dead: bool = false
 
 
 func _ready() -> void:
+	# Tougher in Hero Mode (src/core/hero_mode.gd).
+	max_health = HeroMode.foe_health(max_health)
 	health = max_health
 	add_to_group(&"enemies")
 	if boss_name != "":

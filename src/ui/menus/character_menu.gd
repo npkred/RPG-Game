@@ -266,6 +266,8 @@ func _refresh() -> void:
 		"FOES DEFEATED %d   TIME PLAYED %s"
 		% [GameState.foes_defeated, PlayStats.time_text(GameState.play_time)]
 	)
+	if HeroMode.is_on():
+		_summary.text = "HERO MODE   " + _summary.text
 	_place_row_texts()
 
 

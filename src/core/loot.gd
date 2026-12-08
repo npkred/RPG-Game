@@ -39,8 +39,9 @@ static func drop(
 
 
 ## The chance of a heart for a drop whose own chance is base: higher once the
-## hero has Doran's lucky charm.
+## hero has Doran's lucky charm, half as high in Hero Mode.
 static func heart_chance_for(base: float) -> float:
+	var chance := base
 	if base > 0.0 and GameState.has_item(Items.LUCKY_CHARM):
-		return minf(base * CHARM_FACTOR, maxf(base, CHARM_MAX_CHANCE))
-	return base
+		chance = minf(base * CHARM_FACTOR, maxf(base, CHARM_MAX_CHANCE))
+	return HeroMode.heart_chance(chance)

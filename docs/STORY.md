@@ -172,6 +172,8 @@ shield and shatter it; then its eye opens only once its wisps are gone.
   where things are still hidden. Elder Wren looks into it and sees the
   second green star (the hook for a second game); Pip wants to hear all
   about it.
+  **Hero Mode**: a won adventure unlocks a harder new game (tougher foes
+  that hit twice as hard, fewer hearts), for a second run through the story.
 
 ## Optional on the way
 

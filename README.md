@@ -417,6 +417,13 @@ place where a piece of heart or a secret is still hidden with a pink
 sparkle, and counts them (HIDDEN at the bottom). The secret room in the
 mothership is gone with the ship, so the map and Orla leave it out.
 
+**Hero Mode:** once an adventure has been won (its save slot shows a star),
+NEW GAME asks NORMAL or HERO MODE after you pick a slot. In Hero Mode every
+foe has half as much health again (and gives half as much XP again), every
+blow costs you twice the hearts, and foes, plants and pots leave hearts half
+as often. The slot's line on the title screen says (HERO), and so does the
+CHARACTER page.
+
 **Pieces of heart:** sixteen are hidden around the kingdom (the villagers drop
 hints, thickets can be cut open, cracked stone can hide one, and four float
 where only a glide with the feather cloak gets you; Orla the seer sells hints

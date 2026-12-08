@@ -68,6 +68,10 @@ func _show_save_slots() -> void:
 	title.call(&"choose", &"new_game")
 	await _frames(5)
 	await _save("01b_save_slots")
+	# Slot 2 holds a won adventure: the empty slot 3 asks NORMAL or HERO MODE.
+	title.call(&"choose", &"slot_3")
+	await _frames(5)
+	await _save("01c_hero_mode")
 	title.queue_free()
 	for slot: int in range(1, SaveSlots.COUNT + 1):
 		if SaveSlots.is_used(slot):
