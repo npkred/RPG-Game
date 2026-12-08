@@ -85,6 +85,23 @@ static func wanted(bounty: Dictionary) -> String:
 	)
 
 
+## The bounty up on the board as a quest of the QUESTS page (Journal.entries()
+## lists it after the open quests), or {} while none is up.
+static func journal_entry() -> Dictionary:
+	var bounty := current()
+	if bounty.is_empty() or not is_up(bounty):
+		return {}
+	var what := "%d %s" % [_goal(bounty), str(bounty.get("what", ""))]
+	var reward := "%d COINS AND %d XP" % [_coins(bounty), _xp(bounty)]
+	var text := (
+		"BEAT %s (%d OF %d). THE BOARD IN THE VILLAGE PAYS %s."
+		% [what, progress(bounty), _goal(bounty), reward]
+	)
+	if progress(bounty) >= _goal(bounty):
+		text = "ALL %s ARE BEATEN! THE BOARD IN THE VILLAGE HAS %s FOR YOU." % [what, reward]
+	return {"id": "bounty", "title": "BOUNTY", "text": text, "done": false, "where": ""}
+
+
 ## Bestiary.note_defeat() calls this for every beaten creature: says so when
 ## the bounty on the board has just been done.
 static func note_defeat(kind: StringName) -> void:

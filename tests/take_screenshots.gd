@@ -261,7 +261,10 @@ func _take_all() -> void:
 	await _show_map("08b_map_early")
 	GameState.set_flag(&"goat_asked")
 	GameState.set_flag(&"shell_asked")
+	# A bounty up on the board in the village shows on the QUESTS page too.
+	Bounties.read_board()
 	await _show_map("40_journal", true)
+	GameState.bounty_marks.clear()
 	await _show_room(SHRINE, &"North", Vector2(352, 190), "38_shrine")
 	# The puzzle solved: every stone in its socket and the seal gone.
 	for id: StringName in [&"west", &"east", &"gate"]:

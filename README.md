@@ -141,7 +141,8 @@ travelling while a boss is fighting you, and no walking out either: while a
 boss lives, a red alien seal shuts every way out of its room, and it breaks
 when the boss falls.
 QUESTS lists what to do next in the adventure and in every side quest you
-have heard of (finished ones last, ticked off), and counts the pieces of
+have heard of (finished ones last, ticked off), the bounty up on the
+village's bounty board and how far along it is, and counts the pieces of
 heart and secrets you have found. CREATURES is the creature book: a box for
 every kind of enemy. A kind you have not beaten yet is only a dark shape;
 once you beat one, the book shows its picture, its name, how many you have
@@ -199,8 +200,9 @@ there so far:
    find that thing. The bounty board north of the east road, by Guard
    Oswin, posts one hunting job at a time (BEAT 10 ALIEN WALKERS); a gold
    "!" over it means a new bounty or a reward is waiting. Only creatures
-   beaten after a bounty goes up count, and a message tells you when it is
-   done. Walk back to the board for the coins and XP. The chest in the old
+   beaten after a bounty goes up count; the QUESTS page shows how far
+   along it is, and a message tells you when it is done. Walk back to the
+   board for the coins and XP. The chest in the old
    stone ruins north of the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
    potions, bombs, the Golden Edge (50 coins: your sword hits twice as

@@ -588,6 +588,7 @@ func test_bounty_board() -> void:
 	_check(hud.current_message().contains("A NEW BOUNTY"), "reading the board puts one up")
 	_check(Bounties.is_up(first) and not board.shows_news(), "it is up, and the mark goes")
 	_check(Bounties.progress(first) == 0, "creatures beaten before do not count")
+	_check(_bounty_quest().contains("(0 OF %d)" % goal), "the QUESTS page shows the bounty")
 	# All but one beaten; the last one is a real walker.
 	GameState.defeated[kind] = 5 + goal - 1
 	var walker := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
@@ -599,6 +600,7 @@ func test_bounty_board() -> void:
 	_check(Bounties.progress(first) == goal, "creatures beaten after it went up count")
 	_check(hud.current_message() == Bounties.DONE_MESSAGE, "a message says it is done")
 	_check(board.shows_news(), "the gold mark is back: a reward waits")
+	_check(_bounty_quest().contains("BEATEN"), "and the QUESTS page says it is done")
 	var coins := GameState.coins
 	var level := HeroStats.level
 	var xp := HeroStats.xp
@@ -618,6 +620,14 @@ func test_bounty_board() -> void:
 	_check(Bounties.is_up(second), "the bounties are saved with the game")
 	GameState.delete_save()
 	await _stop_game()
+
+
+# The text of the bounty on the QUESTS page, or "" when it shows none.
+func _bounty_quest() -> String:
+	for entry: Dictionary in Journal.entries():
+		if entry.get("id", "") == "bounty":
+			return str(entry.get("text", ""))
+	return ""
 
 
 # How many rising words in the room read text.

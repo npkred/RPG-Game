@@ -27,8 +27,9 @@ static func has_happened(id: String) -> bool:
 	return GameState.has_item(StringName(id)) or GameState.has_flag(StringName(id))
 
 
-## The quests the hero knows about, the unfinished ones first, each as
-## {"id", "title", "text", "done", "where"}.
+## The quests the hero knows about, the unfinished ones first, then the bounty
+## up on the board in the village (src/core/bounties.gd), then the finished
+## quests; each as {"id", "title", "text", "done", "where"}.
 static func entries() -> Array[Dictionary]:
 	var shown: Array[Dictionary] = []
 	var finished: Array[Dictionary] = []
@@ -40,6 +41,9 @@ static func entries() -> Array[Dictionary]:
 			finished.append(entry)
 		else:
 			shown.append(entry)
+	var bounty := Bounties.journal_entry()
+	if not bounty.is_empty():
+		shown.append(bounty)
 	shown.append_array(finished)
 	return shown
 
