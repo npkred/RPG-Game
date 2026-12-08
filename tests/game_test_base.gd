@@ -4,9 +4,10 @@ extends Node
 ## game, waiting, made-up key presses, recording what went wrong, and a few
 ## longer checks. The chain of test scripts: run_tests.gd extends
 ## side_area_tests.gd, which extends level_tests.gd, which extends
-## night_tests.gd, which extends dog_tests.gd, which extends smithy_tests.gd,
-## which extends story_tests.gd, which extends creature_tests.gd, which
-## extends this script.
+## night_tests.gd, which extends dog_tests.gd, which extends
+## trophy_tests.gd, which extends smithy_tests.gd, which extends
+## story_tests.gd, which extends creature_tests.gd, which extends this
+## script.
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
@@ -664,7 +665,8 @@ func _check_shield(cottage_path: String) -> void:
 	await _frames(3)
 	_check(GameState.has_item(Items.SHIELD) and GameState.coins == 0, "40 coins buy the shield")
 	_check(GameState.has_flag(&"cottage_shield"), "the shield is sold only once")
-	game.player.position = Vector2(8 * 32, 3 * 32 + 24)
+	# Clear of the trophy cabinet, so the shots fly freely.
+	game.player.position = Vector2(8 * 32, 4 * 32 + 8)
 	game.player.facing = Vector2.RIGHT
 	await _frames(2)
 	_check(not await _shot_hurts(Vector2.RIGHT), "the shield stops a shot from the front")

@@ -4,7 +4,7 @@ extends StoryTests
 ## scrap beaten aliens leave, the iron mail she forges from it and tempers
 ## into starmetal mail, and the steel plates of the mail, which take blows
 ## for the hero and mend by themselves (src/core/armor.gd).
-## tests/dog_tests.gd extends this script; this one extends
+## tests/trophy_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
 
 # Where the hero stands to talk to Hedda, near enough to hear the anvil.

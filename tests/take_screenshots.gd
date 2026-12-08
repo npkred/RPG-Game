@@ -602,6 +602,7 @@ func _take_all() -> void:
 	await _frames(3)
 	await _show_escape()
 	await _show_champion()
+	await _show_trophies()
 
 	_game.queue_free()
 	await _show_ending()

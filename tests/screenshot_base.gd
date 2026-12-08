@@ -101,6 +101,21 @@ func _show_champion() -> void:
 	GameState.items.erase(Items.SCOUT_EYE)
 
 
+# Back home after the trial: the trophy cabinet in the cottage with all six
+# trophies, each still twinkling (src/entities/objects/trophy_shelf.gd).
+func _show_trophies() -> void:
+	for id: StringName in TrophyShelf.EARNED_BY:
+		if id != Items.CHAMPION_CREST:
+			GameState.set_flag(id)
+	if not GameState.has_item(Items.CHAMPION_CREST):
+		GameState.give_item(Items.CHAMPION_CREST, 1, false)
+	await _show_room(COTTAGE, &"Door", Vector2(256, 168), "")
+	_game.get_hud().hide_message()
+	(_game.get_hud().get_node(^"RoomName") as PixelText).text = ""
+	await _frames(5)
+	await _save("10d_trophies")
+
+
 # The five ending pages, each with its whole text.
 func _show_ending() -> void:
 	var ending := ENDING_SCENE.instantiate() as StoryIntro
@@ -249,6 +264,10 @@ func _show_elite() -> void:
 	_game.get_hud().show_feat("GOLDEN FOE")
 	await _frames(30)
 	await _save("05d_feat_banner")
+	# Gone again, so it does not stay in the next pictures.
+	var banner := _game.get_hud().get_node(^"FeatBanner") as FeatBanner
+	banner.set_process(false)
+	banner.visible = false
 
 
 # The Crypt Warden raising its sword at the hero, who is kept alive.
