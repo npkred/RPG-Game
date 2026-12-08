@@ -480,6 +480,47 @@ func _show_harbor() -> void:
 	await _show_room(INN, &"Door", Vector2(10 * 32 + 20, 5 * 32 + 14), "57g_inn")
 
 
+# The deep sea off the docks: Captain Corwin's deal (eight kinds of fish for
+# his sturdy line), the starfin landed, and the BAG with the deep-sea fish.
+func _show_deep_sea() -> void:
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _show_room(HARBOR, &"East", Vector2(24 * 32 + 16, 20 * 32 + 8), "")
+	var corwin := _game.room.get_node(^"Actors/CaptainCorwin") as Villager
+	await _show_talk(corwin, "57h_corwin_deal")
+	await _show_room(HARBOR, &"East", Vector2(8 * 32 + 16, 20 * 32 + 16), "")
+	_game.player.facing = Vector2.RIGHT
+	if not FishingLine.try_cast(_game.player):
+		return
+	await _frames(20)
+	var line := get_tree().get_first_node_in_group(&"fishing_lines") as FishingLine
+	var fishing := line.get_game() if line != null else null
+	if fishing == null:
+		return
+	fishing.time_left = 0.0
+	await _frames(3)
+	fishing.fish = FishBag.fish_data(&"starfin")
+	fishing.press()
+	for _i: int in FishingGame.PULLS_NEEDED:
+		fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
+		fishing.press()
+	await _frames(10)
+	await _save("57i_starfin_landed")
+	fishing.stop()
+	await get_tree().create_timer(0.3).timeout
+	for id: StringName in [&"sea_bass", &"sea_bass", &"lanternfish", &"giant_tuna", &"flounder"]:
+		FishBag.add(id)
+		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
+	_game.open_bag()
+	await _frames(6)
+	var bag := _game.get_bag()
+	if bag != null:
+		bag.pick(15)
+		await _frames(2)
+		await _save("57j_bag_deep_fish")
+		bag.close()
+	await get_tree().create_timer(0.3).timeout
+
+
 # The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,
 # the hero gliding up in its wind with the feather cloak, the cliff top, and
 # the heat over the old mine's lava and the crystal cave's vent lifting the

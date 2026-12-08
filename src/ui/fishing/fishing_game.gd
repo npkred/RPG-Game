@@ -21,7 +21,10 @@ extends CanvasLayer
 ## A fish landed goes into the hero's bag (src/core/fish_bag.gd) to be sold;
 ## one worth nothing is tossed back. Each kind caught is remembered with the
 ## flag caught_ and its id (caught_perch ...), so the golden carp can wait
-## until the others have been caught.
+## until the others have been caught. Once the fish log holds
+## Items.FISH_LOG_FOR_LINE kinds, Items.FISH_LOG_FLAG is set (Captain Corwin
+## then gives the sturdy line: one more miss allowed). With the shiny lure
+## fish bite sooner and the rarest ones more often.
 ## Laid out on a 320 x 180 grid and drawn twice as big, like the HUD.
 
 ## The rod was put away: the game goes on.
@@ -39,6 +42,13 @@ const BITE_TIME := 0.75
 ## Good pulls that land a fish, and misses that lose it.
 const PULLS_NEEDED := 3
 const MISSES_ALLOWED := 2
+## In deep water the fish of the sea bite this much as often as there.
+const DEEP_SEA_SHARE := 1.0 / 3.0
+## With the shiny lure the wait for a bite is this part of the usual, and
+## fish worth coins that bite at most this often (their weight) bite twice
+## as often.
+const LURE_WAIT := 0.6
+const LURE_RARE_WEIGHT := 15.0
 ## Seconds after opening, and after a catch, before a button press counts.
 const START_DELAY := 0.3
 ## Every kind of fish caught sets a flag: this, then the fish's id.
@@ -184,6 +194,8 @@ static func has_caught(fish_id: String) -> bool:
 func cast() -> void:
 	state = State.WAIT
 	time_left = _rng.randf_range(WAIT_MIN, WAIT_MAX)
+	if GameState.has_item(Items.SHINY_LURE):
+		time_left *= LURE_WAIT
 	fish = {}
 	_calm = START_DELAY
 	Sound.play(&"cast", 0.05)
@@ -206,7 +218,7 @@ func press() -> void:
 					_move_zone()
 			else:
 				misses += 1
-				if misses >= MISSES_ALLOWED:
+				if misses >= misses_allowed():
 					_lose(
 						"THE LINE SNAPPED!", "PRESS WHEN THE MARKER IS IN THE GREEN.", &"line_snap"
 					)
@@ -230,13 +242,20 @@ func marker_in_zone() -> bool:
 	return marker >= zone_start and marker <= zone_start + zone_size
 
 
+## Misses that snap the line: one more with the sturdy line.
+static func misses_allowed() -> int:
+	return MISSES_ALLOWED + (1 if GameState.has_item(Items.STURDY_LINE) else 0)
+
+
 ## True if this fish bites in this kind of water (its "waters"; a fish
-## without them bites anywhere). Every sea fish bites in deep water too.
+## without them bites anywhere). The fish of the sea bite in deep water too
+## (but not one that needs others caught first, like the golden carp).
 static func bites_in(entry: Dictionary, water: String) -> bool:
 	if not entry.has("waters"):
 		return true
 	var waters: Array = entry["waters"]
-	return water in waters or (water == "deep" and "sea" in waters)
+	var from_sea := water == "deep" and "sea" in waters and not entry.has("needs")
+	return water in waters or from_sea
 
 
 ## The fish that bites now, by chance (as data/items/fish.json says): one of
@@ -266,7 +285,7 @@ func pick_fish() -> Dictionary:
 			if unlocked and _rng.randf() < chance:
 				return entry
 			continue
-		var weight := float(entry.get("weight", 0.0))
+		var weight := _weight_of(entry)
 		if wet:
 			weight *= float(entry.get("rain", 1.0))
 		if dark:
@@ -280,6 +299,19 @@ func pick_fish() -> Dictionary:
 		if roll < 0.0:
 			return pool[i]
 	return pool.back() if not pool.is_empty() else {}
+
+
+# How often this fish bites here, before rain and night: a third as often
+# for a sea fish in deep water, twice as often for a rare fish with the lure
+# (one worth coins that bites at most LURE_RARE_WEIGHT often; never junk).
+func _weight_of(entry: Dictionary) -> float:
+	var weight := float(entry.get("weight", 0.0))
+	var rare := weight <= LURE_RARE_WEIGHT and int(entry.get("coins", 0)) > 0
+	if water_kind == "deep" and not "deep" in (entry.get("waters", []) as Array):
+		weight *= DEEP_SEA_SHARE
+	if rare and GameState.has_item(Items.SHINY_LURE):
+		weight *= 2.0
+	return weight
 
 
 ## How many kinds of fish have been caught, and how many there are.
@@ -323,6 +355,8 @@ func _land() -> void:
 	var id := str(fish.get("id", ""))
 	var first := not has_caught(id)
 	GameState.set_flag(StringName(CAUGHT_PREFIX + id))
+	if kinds_caught().x >= Items.FISH_LOG_FOR_LINE:
+		GameState.set_flag(Items.FISH_LOG_FLAG)
 	var coins := int(fish.get("coins", 0))
 	var kept := FishBag.add(StringName(id))
 	if bool(fish.get("once", false)):
@@ -363,7 +397,7 @@ func _show() -> void:
 		State.REEL:
 			_title.text = "REEL IT IN!"
 			_info.text = (
-				"PULLS %d OF %d   MISSES %d OF %d" % [pulls, PULLS_NEEDED, misses, MISSES_ALLOWED]
+				"PULLS %d OF %d   MISSES %d OF %d" % [pulls, PULLS_NEEDED, misses, misses_allowed()]
 			)
 			_zone.position.x = zone_start * BAR_WIDTH
 			_zone.size.x = zone_size * BAR_WIDTH

@@ -1,9 +1,10 @@
 class_name LifeTests
 extends SideAreaTests
 ## Game checks of everyday life in the kingdom: wading in water, fishing (at
-## Maren's post, by any water and off the docks of Meadow Harbor), the bag of
-## fish (Tab) and selling the catch, the harbor's store, tavern and inn, and
-## saved games brought over from the game's old name.
+## Maren's post, by any water and off the docks of Meadow Harbor), the
+## deep-sea fish, Captain Corwin's sturdy line and Tobin's shiny lure, the bag
+## of fish (Tab) and selling the catch, the harbor's store, tavern and inn,
+## and saved games brought over from the game's old name.
 ## tests/run_tests.gd extends this script; this one extends
 ## tests/side_area_tests.gd.
 
@@ -470,3 +471,120 @@ func test_fishing_off_the_docks() -> void:
 		await get_tree().create_timer(0.25).timeout
 	_check(_find_actor("CaptainCorwin") is Villager, "Captain Corwin keeps the docks")
 	await _stop_game()
+
+
+# Out in the deep water the deep-sea fish bite, the fish of the sea only a
+# third as often, and the starfin once the three deep fish are caught. Eight
+# kinds in the fish log earn Captain Corwin's sturdy line (one more miss), and
+# Tobin's shiny lure makes fish bite sooner and the rare ones more often.
+func test_deep_sea_fish() -> void:
+	await _start_game(HARBOR, &"Docks")
+	_remove_enemies()
+	var fishing := await _cast_off_the_dock()
+	if fishing == null:
+		await _stop_game()
+		return
+	for id: String in ["sea_bass", "lanternfish", "giant_tuna"]:
+		_check(_bites(fishing, id), "deep-sea fish bite off the docks: " + id)
+	fishing.water_kind = "sea"
+	var flounders := Vector2i(_count_picks(fishing, "flounder"), 0)
+	for water: String in ["sea", "fresh"]:
+		fishing.water_kind = water
+		_check(not _bites(fishing, "sea_bass"), "deep-sea fish stay out of the " + water)
+	fishing.water_kind = "deep"
+	flounders.y = _count_picks(fishing, "flounder")
+	var fewer := flounders.y * 3 < flounders.x * 2
+	_check(fewer, "sea fish bite less often in deep water %s" % flounders)
+	var tunas := _count_picks(fishing, "giant_tuna")
+	_check(not _bites(fishing, "starfin"), "the starfin does not bite at first")
+	for id: String in ["sea_bass", "lanternfish", "giant_tuna", "minnow", "perch", "silver_eel"]:
+		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
+	_check(_bites(fishing, "starfin"), "once the three deep fish are caught the starfin bites")
+	var corwin := _find_actor("CaptainCorwin") as Villager
+	var deal := corwin != null and "\n".join(corwin.current_lines()).contains("EIGHT KINDS")
+	_check(deal, "Captain Corwin offers his line for eight kinds of fish")
+	GameState.set_flag(&"caught_flounder")
+	_check(not GameState.has_flag(Items.FISH_LOG_FLAG), "seven kinds are not enough")
+	await _hook_fish(fishing, FishBag.fish_data(&"red_crab"))
+	_reel_in(fishing)
+	_check(
+		GameState.has_flag(Items.FISH_LOG_FLAG), "the eighth kind landed makes a seasoned angler"
+	)
+	_press_key(KEY_ESCAPE)
+	await get_tree().create_timer(0.25).timeout
+	_check(FishingGame.misses_allowed() == 2, "two misses snap a plain line")
+	if corwin != null:
+		corwin.start_talking()
+		await _close_dialogue()
+		_check(GameState.has_item(Items.STURDY_LINE), "Captain Corwin hands over his sturdy line")
+		var story := "\n".join(corwin.current_lines()).contains("STARFIN")
+		_check(story, "and then tells of the starfin")
+	_check(FishingGame.misses_allowed() == 3, "the sturdy line takes one more miss")
+	await _test_shiny_lure(tunas)
+
+
+# Puts the hero on the end of a dock at Meadow Harbor with the rod and casts
+# into the deep water. Returns the fishing game, or null.
+func _cast_off_the_dock() -> FishingGame:
+	var hero := game.player
+	hero.position = Vector2(8.5 * T, 20.5 * T)
+	hero.facing = Vector2.RIGHT
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _frames(2)
+	FishingLine.try_cast(hero)
+	var line := get_tree().get_first_node_in_group(&"fishing_lines") as FishingLine
+	var fishing := line.get_game() if line != null else null
+	_check(fishing != null and fishing.water_kind == "deep", "the hero fishes the deep water")
+	return fishing
+
+
+# Tobin sells the shiny lure once, for 40 coins. With it the wait for a bite
+# is shorter and a rare fish (tunas: how often a giant tuna bit without it)
+# bites more often; the starfin can be landed, once.
+func _test_shiny_lure(tunas: int) -> void:
+	game.load_room(STORE, &"Door")
+	await _frames(2)
+	var lure := _find_actor("ShinyLure") as ShopItem
+	_check(lure != null and lure.item_id == Items.SHINY_LURE, "Tobin sells a shiny lure")
+	if lure == null:
+		return
+	GameState.coins = 40
+	game.player.global_position = lure.global_position
+	await _frames(3)
+	var bought := GameState.has_item(Items.SHINY_LURE) and GameState.coins == 0
+	_check(bought, "the shiny lure costs 40 coins")
+	await _frames(2)
+	_check(not is_instance_valid(lure), "and there is only one")
+	game.load_room(HARBOR, &"Docks")
+	await _frames(2)
+	var fishing := await _cast_off_the_dock()
+	if fishing == null:
+		return
+	var longest := 0.0
+	for _i: int in 30:
+		fishing.cast()
+		longest = maxf(longest, fishing.time_left)
+	var sooner := longest <= FishingGame.WAIT_MAX * FishingGame.LURE_WAIT + 0.01
+	_check(sooner, "with the lure fish bite sooner (%.2f s at most)" % longest)
+	await _hook_fish(fishing, FishBag.fish_data(&"starfin"))
+	for _i: int in 2:
+		fishing.marker = 1.0 if fishing.zone_start < 0.5 else 0.0
+		fishing.press()
+	_check(fishing.state == FishingGame.State.REEL, "two misses do not snap the sturdy line")
+	_reel_in(fishing)
+	_check(FishingGame.has_caught("starfin"), "the starfin can be landed")
+	_check(FishBag.value_of(&"starfin") == 150, "the starfin is worth 150 coins")
+	_check(not _bites(fishing, "starfin"), "the starfin bites only once")
+	var more := _count_picks(fishing, "giant_tuna")
+	_check(more * 4 > tunas * 5, "with the lure giant tunas bite more often %s" % [[tunas, more]])
+	_press_key(KEY_ESCAPE)
+	await get_tree().create_timer(0.25).timeout
+	await _stop_game()
+
+
+# How often this fish is the one that bites, in 3000 tries.
+func _count_picks(fishing: FishingGame, fish_id: String) -> int:
+	var count := 0
+	for _i: int in 3000:
+		count += int(str(fishing.pick_fish().get("id", "")) == fish_id)
+	return count

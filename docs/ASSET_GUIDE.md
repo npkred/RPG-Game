@@ -332,7 +332,7 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
   `data/dialogue/elder_wren.json`, `mira.json`, `pip.json`,
-  `orla_seer.json` and `vesper.json` (what those villagers say over the
+  `orla_seer.json`, `vesper.json`, `hedda.json` and `corwin.json` (what those villagers say over the
   story and their quests, see "Villagers") and `data/items/fish.json` (the fish of the fishing game).
 - **`.csv` files are imported as translation tables.** Godot does that with
   every `.csv` and leaves the file itself out of the exported game, so `.csv`
@@ -440,10 +440,11 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
 | `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
-| `ui/menus/fishing_fish.png` (12 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp, brook trout, mud catfish, flounder, red crab, goo leech, star squid) | the same script | the catch shown in the fishing game and the boxes of the BAG screen, in the order of `data/items/fish.json` (a new fish needs a new frame at the end) |
+| `ui/menus/fishing_fish.png` (16 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp, brook trout, mud catfish, flounder, red crab, goo leech, star squid, sea bass, lanternfish, giant tuna, starfin) | the same script | the catch shown in the fishing game and the boxes of the BAG screen, in the order of `data/items/fish.json` (a new fish needs a new frame at the end) |
 | `ui/menus/feat_medal.png` (2 frames of 16 x 20: a gold medal, a dark one) | drawn for the game by `raw_assets/ui/make_feat_art.py` | the medals of the FEATS page (earned, not yet) and of the banner shown when a feat is earned |
 | `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
 | `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
+| `ui/icons/icon_sturdy_line.png`, `icon_shiny_lure.png` (10 x 10) | the same script | Captain Corwin's sturdy line and Tobin's shiny lure, on the ITEMS page |
 | `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on the Sunny Shore |
 | `sprites/npcs/stargazer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Vesper the stargazer, in the village at night: a navy robe with silver stars, a pointed hat and a telescope |
 | `ui/icons/icon_moon_pendant.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_moon_icon.py` | the Moon Pendant (a silver crescent and a star on a gold loop), in the HUD once Vesper has made it. The star shards themselves have no picture: `src/entities/pickups/star_shard.gd` draws them |
@@ -756,7 +757,10 @@ sense.
 (glowing pools) or `deep`; each fish in `data/items/fish.json` lists the
 `waters` it bites in. Tiles with **deep** on are `deep` whatever the room
 says (`Room.water_kind_at()`): they are too deep to wade (they are solid),
-so docks lead out over them, and the fish of the sea bite there too. A new fish needs a picture: add a frame at the end of
+so docks lead out over them. The fish of the sea bite there too, a third as
+often (`FishingGame.DEEP_SEA_SHARE`), but never one with `needs` (like the
+golden carp); the deep-sea fish and the starfin list `deep`. A new fish
+needs a picture: add a frame at the end of
 `fishing_fish.png` (`raw_assets/sprites/make_fishing_art.py`). Fish go into
 the hero's bag (Tab shows it) and are sold to a villager with **Buys
 Catch** ticked (Maren on the Sunny Shore, Tobin in Meadow Harbor).
@@ -771,8 +775,14 @@ Without the rod it shows its **Talk** lines instead (say there that a rod is
 needed). The fish, what each is worth, how often it bites and how hard it
 pulls are in `data/items/fish.json`. Every kind caught sets the flag
 `caught_` and its id (`caught_perch` ...), which villagers and the quest
-journal can use. The game tests check the whole game: the rod, a bite, a
-miss, landing a fish, a snapped line and the golden carp.
+journal can use. Once the fish log holds `Items.FISH_LOG_FOR_LINE` kinds
+(8), the flag `seasoned_angler` is set: Captain Corwin's **Gift If** in
+`harbor_top.tscn` waits for it (his lines are in
+`data/dialogue/corwin.json`). The `sturdy_line` allows one more miss and the
+`shiny_lure` shortens the wait and doubles how often fish worth coins with
+a **weight** of at most 15 bite (`fishing_game.gd`). The game tests check
+the whole game: the rod, a bite, a miss, landing a fish, a snapped line,
+the golden carp, the deep-sea fish, the starfin, the line and the lure.
 
 **Houses.** A house in a room (`src/entities/objects/house.tscn`) leads to its
 own room in `src/world/interiors/`. Select the house and set **Interior Room**

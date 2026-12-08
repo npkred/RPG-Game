@@ -8,15 +8,21 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                            a bucket, ripples in the water in
                                            front of it. The post's foot (the
                                            node's position) is at (24, 40).
-  assets/ui/menus/fishing_fish.png         12 frames of 32 x 16: minnow,
+  assets/ui/menus/fishing_fish.png         16 frames of 32 x 16: minnow,
                                            perch, silver eel, alien guppy, old
                                            boot, golden carp, brook trout, mud
                                            catfish, flounder, red crab, goo
-                                           leech, star squid (the order of
-                                           data/items/fish.json)
+                                           leech, star squid, then the fish of
+                                           the deep sea: sea bass, lanternfish,
+                                           giant tuna and the starfin (the
+                                           order of data/items/fish.json)
   assets/ui/menus/fishing_float.png        2 frames of 8 x 12: the float
                                            bobbing, then pulled under
   assets/ui/icons/icon_fishing_rod.png     10 x 10, Maren's spare rod
+  assets/ui/icons/icon_sturdy_line.png     10 x 10, a spool of thick line
+                                           (Captain Corwin's reward)
+  assets/ui/icons/icon_shiny_lure.png      10 x 10, a silver spoon lure with
+                                           a red bead (sold by Tobin)
 """
 
 import math
@@ -448,6 +454,101 @@ def draw_squid():
     return img
 
 
+# --- the fish of the deep sea (off the docks of Meadow Harbor) ---------------
+
+
+def draw_bass():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    back = (58, 74, 92, 255)
+    # The spiny back fin, then a deep body with a big jaw.
+    for x in range(10, 21):
+        rect(img, x, 2 + (x % 2), x, 4, (88, 104, 120, 255))
+    fish_body(img, 14, 8, 10, 4.5, back, (120, 138, 156, 255), (180, 196, 210, 255),
+              (222, 228, 232, 255))
+    for x in range(9, 22, 3):
+        put(img, x, 8, back)
+        put(img, x + 1, 8, back)
+    tail(img, 24, 8, 6, (84, 100, 118, 255))
+    rect(img, 4, 9, 7, 9, OUTLINE)             # the wide mouth
+    rect(img, 12, 12, 14, 13, (96, 112, 130, 255))
+    eye(img, 7, 6, (240, 200, 90, 255))
+    outline(img)
+    return img
+
+
+def draw_lanternfish():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    dark = (26, 30, 52, 255)
+    glow = (180, 255, 230, 255)
+    # A dark round fish with a lure on a stalk over its head.
+    fish_body(img, 15, 9, 8, 4.5, dark, (46, 54, 90, 255), (70, 82, 130, 255),
+              (60, 66, 100, 255))
+    tail(img, 22, 9, 5, (40, 46, 80, 255))
+    for x, y in [(10, 4), (9, 3), (8, 2), (7, 2), (6, 2)]:
+        put(img, x, y, (90, 96, 130, 255))
+    rect(img, 7, 9, 10, 10, (230, 230, 236, 255))   # little sharp teeth
+    put(img, 8, 10, OUTLINE)
+    put(img, 10, 10, OUTLINE)
+    eye(img, 11, 6, (255, 250, 210, 255))
+    outline(img)
+    # The glowing bulb and the lights along its side (after the outline).
+    ellipse(img, 4.5, 3, 1.6, 1.6, glow)
+    put(img, 4, 2, WHITE)
+    for x, y in [(1, 3), (8, 3)]:
+        put(img, x, y, (120, 220, 200, 255))
+    for x in range(13, 21, 2):
+        put(img, x, 11, glow)
+    return img
+
+
+def draw_tuna():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    back = (28, 44, 96, 255)
+    finlet = (250, 210, 60, 255)
+    # A long, heavy fish: a dark blue back, a silver belly, yellow finlets.
+    rect(img, 14, 2, 16, 4, back)
+    rect(img, 15, 1, 15, 1, back)
+    fish_body(img, 13, 8, 11, 4.5, back, (60, 86, 150, 255), (110, 140, 200, 255),
+              (214, 222, 232, 255))
+    ellipse(img, 13, 9.5, 9, 1.4, (190, 200, 214, 255))
+    for x in (19, 21, 23):
+        put(img, x, 4, finlet)
+        put(img, x, 12, finlet)
+    # The tall sickle tail.
+    for i in range(6):
+        rect(img, 25 + i, 7 - i - (i > 2), 25 + i, 9 + i + (i > 2), back)
+    for i in range(3, 6):
+        rect(img, 25 + i, 8 - (i - 3), 25 + i, 8 + (i - 3), (0, 0, 0, 0))
+    eye(img, 5, 7)
+    outline(img)
+    return img
+
+
+def draw_starfin():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    deep = (20, 40, 110, 255)
+    blue = (50, 90, 190, 255)
+    pale = (140, 190, 255, 255)
+    gold = (255, 220, 110, 255)
+    # Tall pointed gold fins above and below, like the points of a star,
+    # then a deep blue body.
+    for y in range(0, 6):
+        left = round(16 - (y / 5.0) * 7)
+        rect(img, left, y, 16, y, gold if y > 0 else WHITE)
+    for y in range(11, 16):
+        right = round(11 + (15 - y) / 4.0 * 6)
+        rect(img, 11, y, right, y, gold)
+    fish_body(img, 14, 8, 10, 4, deep, blue, pale, (120, 160, 230, 255))
+    tail(img, 24, 8, 6, gold)
+    for x, y in [(9, 7), (13, 9), (17, 6), (20, 9), (11, 10)]:
+        put(img, x, y, WHITE)
+    eye(img, 6, 6, (255, 250, 220, 255))
+    outline(img)
+    for x, y in [(27, 1), (26, 2), (28, 2), (27, 3), (27, 2), (3, 13), (3, 12), (2, 13)]:
+        put(img, x, y, gold if y > 10 else WHITE)
+    return img
+
+
 # --- the float and the rod -----------------------------------------------------
 
 
@@ -489,13 +590,53 @@ def draw_rod_icon():
     return img
 
 
+def draw_line_icon():
+    img = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+    colors = {"O": OUTLINE, "W": WOOD_LIGHT, "w": WOOD_DARK, "L": WHITE, "l": FOAM_DIM,
+              "M": METAL}
+    picture = [
+        ".OOOOOOO..",
+        ".OwwwwwO..",
+        "..OLLLO...",
+        "..OlLlO...",
+        "..OLLLO...",
+        "..OlLlO...",
+        "..OLLLOLL.",
+        ".OwwwwwO.L",
+        ".OOOOOOO.L",
+        ".........M",
+    ]
+    from_rows(img, picture, colors)
+    return img
+
+
+def draw_lure_icon():
+    img = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+    colors = {"O": OUTLINE, "M": METAL, "m": METAL_DARK, "L": WHITE, "R": RED}
+    picture = [
+        "....O.....",
+        "...OMO....",
+        "..OLMMO...",
+        "..OLMmO...",
+        "..OMMmO...",
+        "...OmO....",
+        "....R.....",
+        "..M.M.....",
+        "..MMM.....",
+        "...M......",
+    ]
+    from_rows(img, picture, colors)
+    return img
+
+
 def main():
     spot = Image.new("RGBA", (96, 64), (0, 0, 0, 0))
     for i in range(2):
         spot.paste(draw_spot(i), (i * 48, 0))
     spot.save(ROOT + "assets/sprites/objects/fishing_spot.png")
     makers = (draw_minnow, draw_perch, draw_eel, draw_guppy, draw_boot, draw_carp,
-              draw_trout, draw_catfish, draw_flounder, draw_crab, draw_leech, draw_squid)
+              draw_trout, draw_catfish, draw_flounder, draw_crab, draw_leech, draw_squid,
+              draw_bass, draw_lanternfish, draw_tuna, draw_starfin)
     fish = Image.new("RGBA", (32 * len(makers), 16), (0, 0, 0, 0))
     for i, make in enumerate(makers):
         fish.paste(make(), (i * 32, 0))
@@ -505,7 +646,9 @@ def main():
         floats.paste(draw_float(i == 1), (i * 8, 0))
     floats.save(ROOT + "assets/ui/menus/fishing_float.png")
     draw_rod_icon().save(ROOT + "assets/ui/icons/icon_fishing_rod.png")
-    print("Wrote fishing_spot.png, fishing_fish.png, fishing_float.png, icon_fishing_rod.png")
+    draw_line_icon().save(ROOT + "assets/ui/icons/icon_sturdy_line.png")
+    draw_lure_icon().save(ROOT + "assets/ui/icons/icon_shiny_lure.png")
+    print("Wrote fishing_spot.png, fishing_fish.png, fishing_float.png and the icons")
 
 
 if __name__ == "__main__":

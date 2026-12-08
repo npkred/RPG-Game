@@ -1,5 +1,5 @@
 {
-	"_help": "The ITEMS page of the pause menu. Each row is a row of boxes (at most 8), left to right. id is the item's id in src/core/items.gd (the picture comes from there). name and text are shown when the box is picked once the item has been found: text is at most three lines of 46 letters, and {attack}, {shoot}, {bomb}, {jump} or {dash} name the player's own buttons. Once later_if has happened (an item id or a flag, such as sword_tempered), later_name and later_text are shown instead. Coins, keys, potions, bombs and pieces of heart are always shown, with how many the hero has. The game tests check that every item the hero can keep is listed.",
+	"_help": "The ITEMS page of the pause menu. Each row is a row of boxes (at most 9), left to right. id is the item's id in src/core/items.gd (the picture comes from there). name and text are shown when the box is picked once the item has been found: text is at most three lines of 46 letters, and {attack}, {shoot}, {bomb}, {jump} or {dash} name the player's own buttons. Once later_if has happened (an item id or a flag, such as sword_tempered), later_name and later_text are shown instead. Coins, keys, potions, bombs and pieces of heart are always shown, with how many the hero has. The game tests check that every item the hero can keep is listed.",
 	"rows": [
 		[
 			{"id": "sword", "name": "SWORD", "text": "PRESS {attack} TO SWING IT. HOLD IT DOWN, THEN LET GO FOR A SPIN ATTACK THAT HITS ALL AROUND."},
@@ -9,27 +9,29 @@
 			{"id": "quiver", "name": "ROWAN'S QUIVER", "text": "YOUR BOW SHOOTS THREE ARROWS AT ONCE, FANNING OUT."},
 			{"id": "shield", "name": "SHIELD", "text": "SHOTS THAT FLY AT THE SIDE YOU FACE GLANCE OFF IT."},
 			{"id": "bombs", "name": "BOMBS", "text": "PRESS {bomb} TO SET ONE DOWN, THEN STEP BACK. THE BLAST HURTS FOES AND BREAKS CRACKED WALLS."},
-			{"id": "bomb_bag", "name": "BIG BOMB BAG", "text": "YOU CAN CARRY TWICE AS MANY BOMBS."}
+			{"id": "bomb_bag", "name": "BIG BOMB BAG", "text": "YOU CAN CARRY TWICE AS MANY BOMBS."},
+			{"id": "mail", "name": "IRON MAIL", "text": "A STEEL PLATE AFTER YOUR HEARTS TAKES A BLOW FOR YOU AND MENDS BY ITSELF. HEDDA THE SMITH FORGED IT.", "later_if": "mail_tempered", "later_name": "STARMETAL MAIL", "later_text": "TWO STEEL PLATES AFTER YOUR HEARTS TAKE BLOWS FOR YOU AND MEND BY THEMSELVES. HEDDA THE SMITH TEMPERED IT."}
 		],
 		[
 			{"id": "lantern", "name": "LANTERN", "text": "YOU SEE MUCH FURTHER IN THE DARK, AND WALKING UP TO AN OLD BRAZIER LIGHTS IT."},
 			{"id": "fishing_rod", "name": "FISHING ROD", "text": "FACE ANY WATER AND PRESS {attack} TO FISH. {bag} SHOWS YOUR CATCH."},
+			{"id": "sturdy_line", "name": "STURDY LINE", "text": "CAPTAIN CORWIN'S OLD LINE. A FISH CAN SLIP AWAY ONE MORE TIME BEFORE THE LINE SNAPS."},
+			{"id": "shiny_lure", "name": "SHINY LURE", "text": "FISH BITE SOONER, AND THE RAREST FISH BITE TWICE AS OFTEN. TOBIN SOLD IT TO YOU."},
 			{"id": "feather_cloak", "name": "FEATHER CLOAK", "text": "HOLD {jump} WHILE FALLING TO GLIDE. RISING WIND CARRIES A GLIDING HERO UP."},
 			{"id": "wind_boots", "name": "WIND BOOTS", "text": "YOU RUN FASTER, AND YOUR DASH IS READY AGAIN SOONER."},
 			{"id": "lucky_charm", "name": "LUCKY CHARM", "text": "FOES, CUT PLANTS AND BROKEN POTS LEAVE HEARTS TWICE AS OFTEN."},
 			{"id": "champion_crest", "name": "CHAMPION'S CREST", "text": "WHILE NO FOE HURTS YOU, YOUR HEARTS SLOWLY MEND."},
-			{"id": "scout_eye", "name": "SCOUT EYE", "text": "THE MAP MARKS EACH PLACE WHERE A PIECE OF HEART OR A SECRET STILL HIDES."},
-			{"id": "moon_pendant", "name": "MOON PENDANT", "text": "AT NIGHT, OUT UNDER THE SKY, YOUR SWORD AND YOUR SPIN ATTACK HIT ONE HARDER."}
+			{"id": "scout_eye", "name": "SCOUT EYE", "text": "THE MAP MARKS EACH PLACE WHERE A PIECE OF HEART OR A SECRET STILL HIDES."}
 		],
 		[
+			{"id": "moon_pendant", "name": "MOON PENDANT", "text": "AT NIGHT, OUT UNDER THE SKY, YOUR SWORD AND YOUR SPIN ATTACK HIT ONE HARDER."},
 			{"id": "earth_stone", "name": "EARTH KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT HUMS LIKE THE DEEP ROCK."},
 			{"id": "sea_stone", "name": "SEA KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT IS COOL AND SMELLS OF SALT."},
 			{"id": "sun_stone", "name": "SUN KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT GLOWS WARM IN THE DARK."},
 			{"id": "heart_piece", "name": "PIECES OF HEART", "text": "FOUR PIECES MAKE ONE MORE HEART. THEY HIDE ALL OVER THE KINGDOM."},
 			{"id": "potion", "name": "POTIONS", "text": "WHEN YOUR LAST HEART IS LOST, A POTION IS DRUNK BY ITSELF AND FILLS EVERY HEART."},
 			{"id": "key", "name": "KEYS", "text": "EACH KEY OPENS ONE LOCKED DOOR."},
-			{"id": "coins", "name": "COINS", "text": "SPEND THEM IN THE COTTAGE SHOP, AND ON ORLA'S HINTS."},
-			{"id": "mail", "name": "IRON MAIL", "text": "A STEEL PLATE AFTER YOUR HEARTS TAKES A BLOW FOR YOU AND MENDS BY ITSELF. HEDDA THE SMITH FORGED IT.", "later_if": "mail_tempered", "later_name": "STARMETAL MAIL", "later_text": "TWO STEEL PLATES AFTER YOUR HEARTS TAKE BLOWS FOR YOU AND MEND BY THEMSELVES. HEDDA THE SMITH TEMPERED IT."}
+			{"id": "coins", "name": "COINS", "text": "SPEND THEM IN THE SHOPS, AT THE TAVERN AND THE INN, AND ON ORLA'S HINTS."}
 		]
 	]
 }

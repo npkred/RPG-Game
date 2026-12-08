@@ -48,7 +48,7 @@ position = Vector2(176, 120)
 speaker_name = "TOBIN"
 picture = ExtResource("5_shopkeeper")
 buys_catch = true
-talk = PackedStringArray("WELCOME TO TOBIN'S GOODS! IF IT IS FOR SALE IN MEADOW HARBOR, I SELL IT.", "AND IF IT SWIMS, I BUY IT. BRING ME YOUR CATCH AND I PAY FAIR COIN FOR EVERY FISH.", "POTIONS AND BOMBS ON THE FLOOR THERE. WALK INTO ONE TO BUY IT.")
+talk = PackedStringArray("WELCOME TO TOBIN'S GOODS! IF IT IS FOR SALE IN MEADOW HARBOR, I SELL IT.", "AND IF IT SWIMS, I BUY IT. BRING ME YOUR CATCH AND I PAY FAIR COIN FOR EVERY FISH.", "POTIONS AND BOMBS ON THE FLOOR THERE. WALK INTO ONE TO BUY IT.", "AND THAT SHINY LURE? FISH BITE SOONER, AND THE RARE ONES TWICE AS OFTEN. CAPTAIN CORWIN SWEARS BY IT.")
 
 [node name="Potion" parent="Actors" instance=ExtResource("7_shop_item")]
 position = Vector2(240, 212)
@@ -61,8 +61,14 @@ item_id = &"bombs"
 amount = 5
 price = 15
 
-[node name="HintSign" parent="Actors" instance=ExtResource("8_hint_sign")]
+[node name="ShinyLure" parent="Actors" instance=ExtResource("7_shop_item")]
 position = Vector2(336, 212)
-message = "POTION 20, 5 BOMBS 15.
+item_id = &"shiny_lure"
+price = 40
+sold_id = &"tobin_lure"
+
+[node name="HintSign" parent="Actors" instance=ExtResource("8_hint_sign")]
+position = Vector2(384, 212)
+message = "POTION 20, 5 BOMBS 15, LURE 40.
 TOBIN BUYS ANY FISH YOU CATCH:
 TALK TO HIM TO SELL."

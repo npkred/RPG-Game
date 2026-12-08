@@ -1,5 +1,5 @@
 {
-  "about": "What bites when the hero fishes (src/ui/fishing/fishing_game.gd). In the order of the pictures in assets/ui/menus/fishing_fish.png. coins: what the catch is worth when sold (0: not worth keeping, it is tossed back). waters: where it bites: fresh (ponds and rivers), sea, alien (the glowing pools of the alien rooms) or deep (off the end of a dock); a room's Water Kind (src/world/room.gd) says which water it has. weight: how often it bites, against the others' weights. speed: how fast the reel marker runs (bar lengths a second). zone: how much of the bar is green (0 to 1). needs: fish that must be caught first; chance: once they are, how often (0 to 1) this fish bites instead of the others. once: never bites again once caught. rain: while it rains, the weight is multiplied by this (2 = twice as often); rain_chance: the chance used instead of chance while it rains. night and night_chance: the same at night (src/core/day_night.gd). says: the line shown when it is landed.",
+  "about": "What bites when the hero fishes (src/ui/fishing/fishing_game.gd). In the order of the pictures in assets/ui/menus/fishing_fish.png. coins: what the catch is worth when sold (0: not worth keeping, it is tossed back). waters: where it bites: fresh (ponds and rivers), sea, alien (the glowing pools of the alien rooms) or deep (the deep sea off the docks of Meadow Harbor); a room's Water Kind (src/world/room.gd) says which water it has, and deep water tiles are always deep. Every fish of the sea bites in deep water too, but only a third as often (and not one with needs). weight: how often it bites, against the others' weights. speed: how fast the reel marker runs (bar lengths a second). zone: how much of the bar is green (0 to 1). needs: fish that must be caught first; chance: once they are, how often (0 to 1) this fish bites instead of the others. once: never bites again once caught. rain: while it rains, the weight is multiplied by this (2 = twice as often); rain_chance: the chance used instead of chance while it rains. night and night_chance: the same at night (src/core/day_night.gd). says: the line shown when it is landed.",
   "fish": [
     {
       "id": "minnow",
@@ -132,6 +132,52 @@
       "zone": 0.16,
       "night": 2,
       "says": "ITS SKIN SHOWS THE NIGHT SKY."
+    },
+    {
+      "id": "sea_bass",
+      "name": "SEA BASS",
+      "coins": 7,
+      "waters": ["deep"],
+      "weight": 34,
+      "speed": 1.1,
+      "zone": 0.24,
+      "says": "A FAT SILVER BASS FROM THE DEEP."
+    },
+    {
+      "id": "lanternfish",
+      "name": "LANTERNFISH",
+      "coins": 16,
+      "waters": ["deep"],
+      "weight": 14,
+      "speed": 1.4,
+      "zone": 0.2,
+      "night": 3,
+      "says": "A LIGHT ON ITS HEAD, LIKE A LITTLE STAR."
+    },
+    {
+      "id": "giant_tuna",
+      "name": "GIANT TUNA",
+      "coins": 28,
+      "waters": ["deep"],
+      "weight": 9,
+      "speed": 1.7,
+      "zone": 0.16,
+      "rain": 1.5,
+      "says": "AS BIG AS A PIG, AND IT FOUGHT LIKE ONE."
+    },
+    {
+      "id": "starfin",
+      "name": "STARFIN",
+      "coins": 150,
+      "waters": ["deep"],
+      "weight": 0,
+      "speed": 2.0,
+      "zone": 0.14,
+      "needs": ["sea_bass", "lanternfish", "giant_tuna"],
+      "chance": 0.25,
+      "night_chance": 0.45,
+      "once": true,
+      "says": "THE STARFIN! THE SAILORS' TALES WERE TRUE!"
     }
   ]
 }

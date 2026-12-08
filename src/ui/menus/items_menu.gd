@@ -14,10 +14,10 @@ signal closed
 
 const DATA := "res://data/world/items.json"
 ## The most boxes in a row.
-const COLUMNS := 8
+const COLUMNS := 9
 ## Where the first box is, and the space each box takes.
 const ORIGIN := Vector2(18, 28)
-const CELL := Vector2(36, 28)
+const CELL := Vector2(32, 28)
 ## The gap between two boxes.
 const GAP := 4.0
 ## The pictures are shown this many times as big as in the HUD (which is
