@@ -188,8 +188,9 @@ found yet is a dark shape), and the coins, keys, potions, bombs and pieces of
 heart you carry. OPTIONS (on the title screen
 and in the pause menu) holds the MUSIC and SOUNDS volumes, FULL SCREEN,
 SCREEN SHAKE (switch it off if the shaking of bomb blasts and boss landings
-bothers you), BLOOD (switch it off for no blood or gore) and DAMAGE NUMBERS;
-left, right or Enter change a line. The map shows every
+bothers you), BLOOD (switch it off for no blood or gore), DAMAGE NUMBERS and
+TEXT SPEED (how fast the words of a conversation or of the opening story
+appear: SLOW, NORMAL, FAST or INSTANT); left, right or Enter change a line. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
 yet, a blinking frame round the place you are in, and the time played. A
 gold diamond marks the place where the main quest goes on, and a small dot
@@ -242,7 +243,7 @@ press the new key or mouse button. Each action can have three. Delete clears a
 box, R puts every button back as it was at the start, Esc goes back. Your
 choices are saved on your computer (in Godot's `user://` folder, file
 `controls.cfg`) and kept for the next game, and so are the volumes, full
-screen, screen shake, blood and damage numbers (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
+screen, screen shake, blood, damage numbers and text speed (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
 Signs and item messages always name your own buttons: in a sign's message,
 write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
 in the buttons. A sign can change its words as the story goes on: select it

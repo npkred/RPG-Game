@@ -68,7 +68,9 @@ func _process(delta: float) -> void:
 		return
 	var full := current_text()
 	if _shown < full.length():
-		_shown = minf(_shown + LETTERS_PER_SECOND * delta, full.length())
+		_shown = minf(
+			_shown + Settings.letters_per_second(LETTERS_PER_SECOND) * delta, full.length()
+		)
 		var count := int(_shown)
 		_text.text = full.left(count)
 		if count - _last_blip >= 3:

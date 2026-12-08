@@ -325,7 +325,8 @@ func _check_title_slots(title_path: String) -> void:
 
 
 # The OPTIONS page: right turns the music up and switches SCREEN SHAKE and
-# BLOOD, Enter switches DAMAGE NUMBERS, Esc closes it. The player's own
+# BLOOD, Enter switches DAMAGE NUMBERS, right and Enter change the TEXT SPEED,
+# Esc closes it. The player's own
 # settings are put back afterwards.
 func _check_options_page(options: OptionsMenu) -> void:
 	var choices := options.get_choices()
@@ -359,6 +360,20 @@ func _check_options_page(options: OptionsMenu) -> void:
 	var off := not Settings.damage_numbers and choices.item_text(&"numbers").contains("OFF")
 	_check(off, "Enter switches DAMAGE NUMBERS off")
 	Settings.set_damage_numbers(true)
+	var speed := Settings.text_speed
+	Settings.set_text_speed(Settings.NORMAL_TEXT_SPEED)
+	_press_key(KEY_DOWN)
+	_press_key(KEY_RIGHT)
+	var faster := (
+		Settings.text_speed_name() == "FAST" and choices.item_text(&"text").contains("FAST")
+	)
+	_check(faster, "right makes the TEXT SPEED FAST")
+	_check(Settings.letters_per_second(10.0) > 10.0, "and words appear faster")
+	_press_key(KEY_ENTER)
+	_check(Settings.text_speed_name() == "INSTANT", "Enter makes it INSTANT")
+	_press_key(KEY_ENTER)
+	_check(Settings.text_speed_name() == "SLOW", "and from INSTANT round to SLOW")
+	Settings.set_text_speed(speed)
 	_restore_file(Sound.SAVE_PATH, had_settings, settings)
 	_press_key(KEY_DOWN)
 	_check(choices.selected_id() == &"back", "BACK is the last line of OPTIONS")

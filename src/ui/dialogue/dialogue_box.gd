@@ -70,7 +70,9 @@ func _process(delta: float) -> void:
 		return
 	var page := _pages[_page]
 	if _shown < page.length():
-		_shown = minf(_shown + LETTERS_PER_SECOND * delta, page.length())
+		_shown = minf(
+			_shown + Settings.letters_per_second(LETTERS_PER_SECOND) * delta, page.length()
+		)
 		var count := int(_shown)
 		_text.text = page.left(count)
 		if count - _last_blip >= 3:

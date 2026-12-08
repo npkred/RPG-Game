@@ -1,7 +1,7 @@
 class_name OptionsMenu
 extends CanvasLayer
 ## The OPTIONS page: the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE,
-## BLOOD and DAMAGE NUMBERS. The title screen and the pause menu open it. Each
+## BLOOD, DAMAGE NUMBERS and TEXT SPEED. The title screen and the pause menu open it. Each
 ## change is saved at once (the volumes by src/autoload/sound.gd, the rest by
 ## src/autoload/settings.gd), so it lasts into the next game.
 ##
@@ -26,6 +26,7 @@ func _ready() -> void:
 	_choices.add_item(&"shake", "SCREEN SHAKE", "-")
 	_choices.add_item(&"blood", "BLOOD", "-")
 	_choices.add_item(&"numbers", "DAMAGE NUMBERS", "-")
+	_choices.add_item(&"text", "TEXT SPEED", "-")
 	_choices.add_item(&"back", "BACK")
 	_choices.chosen.connect(_on_chosen)
 	_choices.adjusted.connect(_on_adjusted)
@@ -67,6 +68,8 @@ func _on_chosen(id: StringName) -> void:
 		&"sounds":
 			Sound.set_sound_volume(_next_volume(Sound.sound_volume, 1, true))
 			Sound.play(&"coin", 0.0)
+		&"text":
+			Settings.set_text_speed(Settings.text_speed + 1)
 		_:
 			_switch(id)
 	_refresh_values()
@@ -81,6 +84,8 @@ func _on_adjusted(id: StringName, step: int) -> void:
 		&"sounds":
 			Sound.set_sound_volume(_next_volume(Sound.sound_volume, step, false))
 			Sound.play(&"coin", 0.0)
+		&"text":
+			Settings.set_text_speed(Settings.text_speed + step)
 		_:
 			_switch(id)
 	if id != &"sounds":
@@ -116,6 +121,7 @@ func _refresh_values() -> void:
 	_choices.set_value(&"shake", _on_off(Settings.screen_shake))
 	_choices.set_value(&"blood", _on_off(Settings.blood))
 	_choices.set_value(&"numbers", _on_off(Settings.damage_numbers))
+	_choices.set_value(&"text", Settings.text_speed_name())
 
 
 func _percent(volume: float) -> String:

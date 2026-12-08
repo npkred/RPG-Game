@@ -1,6 +1,7 @@
 extends Node
 ## Player settings that last between games: the buttons (see
-## src/core/controls.gd), full screen, screen shake, blood and damage numbers.
+## src/core/controls.gd), full screen, screen shake, blood, damage numbers and
+## how fast words appear.
 ## Settings (Project > Project Settings > Globals lists it) loads them when the
 ## game starts.
 ##
@@ -16,6 +17,12 @@ const SAVE_PATH := "user://settings.cfg"
 const CURSOR_PATH := "res://assets/ui/icons/cursor_crosshair.png"
 ## The game's picture size (Project Settings > Display > Window).
 const GAME_SIZE := Vector2i(640, 360)
+## How fast words appear in the dialogue box and on the story pages, as the
+## OPTIONS page names them; INSTANT shows a whole page at once.
+const TEXT_SPEED_NAMES: PackedStringArray = ["SLOW", "NORMAL", "FAST", "INSTANT"]
+## How many times faster than normal each of them is.
+const TEXT_SPEED_FACTORS: PackedFloat32Array = [0.5, 1.0, 2.0, 100000.0]
+const NORMAL_TEXT_SPEED := 1
 
 ## True while the game fills the whole screen.
 var fullscreen: bool = false
@@ -27,6 +34,8 @@ var blood: bool = true
 ## False: no numbers rise over a creature that is hit, or over the hero (see
 ## src/effects/float_text.gd). The pause menu switches it.
 var damage_numbers: bool = true
+## Which of TEXT_SPEED_NAMES is chosen. The OPTIONS page changes it.
+var text_speed: int = NORMAL_TEXT_SPEED
 
 var _cursor_image: Image = null
 var _cursor_scale: int = 0
@@ -41,6 +50,9 @@ func _ready() -> void:
 		screen_shake = file.get_value("display", "screen_shake", true) == true
 		blood = file.get_value("display", "blood", true) == true
 		damage_numbers = file.get_value("display", "damage_numbers", true) == true
+		var speed: Variant = file.get_value("display", "text_speed", NORMAL_TEXT_SPEED)
+		if speed is int:
+			text_speed = clampi(speed, 0, TEXT_SPEED_NAMES.size() - 1)
 	if not _has_window():
 		return
 	if fullscreen:
@@ -86,6 +98,24 @@ func set_blood(on: bool) -> void:
 func set_damage_numbers(on: bool) -> void:
 	damage_numbers = on
 	_save_value("damage_numbers", damage_numbers)
+
+
+## Chooses how fast words appear (an index into TEXT_SPEED_NAMES; past the
+## ends it goes round), and saves the choice.
+func set_text_speed(index: int) -> void:
+	text_speed = posmod(index, TEXT_SPEED_NAMES.size())
+	_save_value("text_speed", text_speed)
+
+
+## The name of the chosen text speed ("NORMAL").
+func text_speed_name() -> String:
+	return TEXT_SPEED_NAMES[text_speed]
+
+
+## Letters a second, for text that shows normal_rate letters a second at
+## NORMAL speed.
+func letters_per_second(normal_rate: float) -> float:
+	return normal_rate * TEXT_SPEED_FACTORS[text_speed]
 
 
 # Saves one setting of the "display" section, keeping the others.
