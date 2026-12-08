@@ -367,7 +367,7 @@ been drawn again at full detail from your designs, with animation frames.
 
 | Picture | From | Used for |
 |---|---|---|
-| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame | the hero's animations (see below) |
+| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame (in flat colours, kept in `raw_assets/sprites/hero_plain/`), then given its detail by `raw_assets/sprites/make_hero_detail.py`: polished metal shading on every armour plate, steel-blue boots with gold bands, highlights in the hair | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png` (4 frames of 48 x 64: a walk cycle, frame 0 standing), `wisp.png` (4 frames of 28 x 40: the flame flickering), `ghost_mage.png` (5 frames of 48 x 64: 4 of the robe waving, then casting with a hand raised), `blood_bat.png` (4 frames of 58 x 40: the wings flapping) | your designs from your sheets (the one-eyed hammer-headed walker, the flame wisp, the hatted mage, the red bat), drawn again at full detail with shading and animation by `raw_assets/sprites/make_original_enemies_art.py` | the four enemies. The walker and the mage face left; the game mirrors them |
 | `sprites/bosses/horned_brute.png` (4 frames of 80 x 96: two of walking, head down to charge, dizzy) | your design from your first sheet, drawn again at full detail by `raw_assets/sprites/make_original_enemies_art.py` | the boss of the lair. It faces right; the game mirrors it |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the source of the arrow pictures below. `sword.png` (the crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show his sword and bow |
@@ -459,7 +459,14 @@ left). In every frame the hero's boots stand at pixel (60, 94), so the hero
 does not jump around when the animation changes. To redraw a frame, open the
 strip in a pixel-art editor (Aseprite, LibreSprite or Piskel, for example),
 draw inside that frame's 120 x 96 box, keep the boots at the same spot and
-save over the old file. The strips are collected in
+save over the old file. The detail (metal shading, boots, hair highlights) is
+added by a script: you can draw the pose in the flat colours of the strips in
+`raw_assets/sprites/hero_plain/` (two greys for the armour, a darker grey for
+the far arm and leg, two blues for the hair, two skin colours, black lines)
+and run `python3 raw_assets/sprites/make_hero_detail.py`, which shades every
+strip again and saves it here. A frame drawn straight into `assets/` in other
+colours is fine too: the script is only needed for the automatic shading. The
+strips are collected in
 `sprites/player/hero_frames.tres`: double-click it in Godot and the
 **SpriteFrames** panel opens at the bottom. There you can change an
 animation's speed (FPS) and whether it loops, or add frames from a strip with

@@ -533,7 +533,7 @@ These were set up as sensible starting points. None of them is final.
 | Screen size the game is drawn at | 640 x 360 pixels, enlarged by whole numbers | Project Settings > Display > Window. Decide early: art is drawn for it ([ASSET_GUIDE.md](docs/ASSET_GUIDE.md#4-pixel-art-settings)) |
 | Tile size | 32 x 32 pixels (the tile sets and rooms use it) | Your art and TileSets. Changing it again means rebuilding the rooms |
 | The game's name | "RPG Game" (the title screen shows it) | Project Settings > Application > Config > Name |
-| The hero | The blue-haired armoured hero from your updated sheet, animated from the front, the back and the side (stand, walk, sword, bow; jump and fall in side-view rooms) | Redraw the frames in `assets/sprites/player/hero_*.png`, see [ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) |
+| The hero | The blue-haired armoured hero from your updated sheet, animated from the front, the back and the side (stand, walk, sword, bow; jump and fall in side-view rooms), in polished, shaded silver armour with steel-blue, gold-banded boots | Redraw the frames in `assets/sprites/player/hero_*.png` (or the flat ones in `raw_assets/sprites/hero_plain/`, then run `raw_assets/sprites/make_hero_detail.py`), see [ASSET_GUIDE.md](docs/ASSET_GUIDE.md#11-the-art-of-the-base-game) |
 | Strict script typing | A script without types does not run | `project.godot`, see [BUILD_SAFETY.md](docs/BUILD_SAFETY.md#strict-script-typing) |
 | Area folders | `overworld`, `dungeons`, `interiors`, `caves`; rooms named `_top` or `_side` | `tools/project_layout.json`, see "Renaming or removing a folder" in [PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
 | Export presets | Windows and Linux | **Project > Export...** in Godot |
