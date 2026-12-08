@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/npcs/stray_dog.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/dog.png" id="2_picture"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(22, 10)
+
+[node name="StrayDog" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+speaker_name = "STRAY DOG"
+picture = ExtResource("2_picture")
+talk = PackedStringArray("(A SCRUFFY LITTLE DOG HIDES IN THE FERNS, SHAKING. IT HAS NO COLLAR. THE ALIENS MUST HAVE SCARED IT OFF.)", "(YOU HOLD OUT YOUR HAND. IT SNIFFS IT... AND ITS TAIL STARTS TO WAG.)", "(IT WANTS TO COME WITH YOU! ITS NOSE IS KEEN: IT DIGS UP WHAT IS BURIED AND BARKS AT HIDDEN THINGS.)")
+prompt_word = "PET"
+sets_flag = &"dog_adopted"
+hidden_if = &"dog_adopted"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+hframes = 2
+offset = Vector2(0, -37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Prompt" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -54)
+script = ExtResource("3_text")
+centered = true
+color = Color(1, 0.99, 0.25, 1)

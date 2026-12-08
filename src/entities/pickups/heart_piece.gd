@@ -16,6 +16,8 @@ func _ready() -> void:
 	if pickup_id != &"" and GameState.has_flag(pickup_id):
 		queue_free()
 		return
+	# The hero's dog can smell it (src/entities/npcs/dog.gd).
+	add_to_group(Dog.HIDDEN_GROUP)
 	body_entered.connect(_on_body_entered)
 
 

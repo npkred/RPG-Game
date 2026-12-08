@@ -8,7 +8,7 @@ extends CreatureTests
 ## Kingstones shattering the Overmind's shield, the escape from the falling
 ## ship (run from tests/run_tests.gd once the Overmind falls), the ending
 ## pages, and the village after the end.
-## tests/night_tests.gd extends this script; this one extends
+## tests/dog_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
 

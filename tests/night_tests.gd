@@ -1,5 +1,5 @@
 class_name NightTests
-extends StoryTests
+extends DogTests
 ## Game checks of the time of day: the outdoor rooms growing dark at dusk and
 ## light at dawn, the sun or moon on the HUD, and Vesper the stargazer, who
 ## comes to the village only at night and asks for three fallen star shards
@@ -7,7 +7,7 @@ extends StoryTests
 ## bed, which sleeps until night or until morning; and the alien prowler,
 ## which hunts only at night.
 ## tests/level_tests.gd extends this script; this one extends
-## tests/story_tests.gd.
+## tests/dog_tests.gd.
 
 
 # Day and night (src/core/day_night.gd, src/effects/night.gd): the time of day

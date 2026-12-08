@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://src/world/room_change.gd" id="23_change"]
 [ext_resource type="PackedScene" path="res://src/entities/pickups/star_shard.tscn" id="24_star"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_prowler.tscn" id="25_prowler"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="26_dig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(64, 32)
@@ -240,3 +241,8 @@ position = Vector2(560, 272)
 [node name="RoomChange" type="Node" parent="."]
 script = ExtResource("23_change")
 removes = Array[NodePath]([NodePath("Actors/Rockfall"), NodePath("Actors/Rockfall2")])
+
+[node name="DigSpot" parent="Actors" instance=ExtResource("26_dig")]
+position = Vector2(224, 288)
+pickup_id = &"dug_shore"
+amount = 20

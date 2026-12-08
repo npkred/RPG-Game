@@ -80,6 +80,7 @@ func _run_all() -> void:
 		test_stargazer,
 		test_sleeping,
 		test_alien_prowler,
+		test_stray_dog,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,

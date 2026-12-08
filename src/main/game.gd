@@ -17,6 +17,7 @@ signal room_loaded(room: Room)
 signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
+const DOG_SCENE: PackedScene = preload("res://src/entities/npcs/dog.tscn")
 const PAUSE_MENU: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
 const DIALOGUE_BOX: PackedScene = preload("res://src/ui/dialogue/dialogue_box.tscn")
 ## A hero lower than this on the screen (pixels) gets the dialogue box at the
@@ -180,6 +181,11 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	player.side_view = room.side_view
 	player.position = room.get_entry_position(entry_name)
 	room.add_actor(player)
+	# The hero's dog comes along into top-down rooms.
+	if Dog.comes_along(room):
+		var dog := DOG_SCENE.instantiate() as Dog
+		dog.position = player.position
+		room.add_actor(dog)
 	if arrival_grace > 0.0:
 		player.protect(arrival_grace)
 	player.set_camera_limits(room.get_bounds())

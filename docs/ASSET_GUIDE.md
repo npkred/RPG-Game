@@ -452,6 +452,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/items/kingstones.png` (3 frames of 22 x 22: Earth, Sea, Sun), `ui/icons/icon_earth_stone.png`, `icon_sea_stone.png`, `icon_sun_stone.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_kingstone_art.py` | the three Kingstones of the story lying in their rooms; the icons in the HUD's sockets and in their messages |
 | `sprites/enemies/alien_skimmer.png` (3 frames of 48 x 32: wings up, wings down, then wings folded for a dive with its eye red) | drawn for the game by `raw_assets/sprites/make_skimmer_art.py` | the alien skimmer of the Gull Cliffs. The picture faces left; the game mirrors it |
 | `sprites/enemies/alien_prowler.png` (4 frames of 56 x 36: two steps of walking, crouched to pounce, pouncing) | drawn for the game by `raw_assets/sprites/make_prowler_art.py` | the alien prowler, the night hunter of the outdoor areas. It faces left; the game mirrors it. The game draws its eyes once more over the dark of the night (`EYE_SPOTS` in `src/entities/enemies/alien_prowler.gd`): if you move its head in the picture, move those too |
+| `sprites/npcs/dog.png` (2 frames of 48 x 80) and `sprites/npcs/dog_companion.png` (10 frames of 48 x 40: four steps of a trot, standing, sitting, sitting and barking, two of digging, pointing) | drawn for the game by `raw_assets/sprites/make_dog_art.py` | the stray dog sitting in the Whispering Woods (a villager picture, so its portrait is `ui/portraits/dog.png`), and the hero's dog with its blue neckerchief once adopted (`src/entities/npcs/dog.gd`). The dog faces right; the game mirrors it. Its paws are 3 pixels above the bottom of each frame |
 | `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
 | `ui/menus/ending_01_fall.png`, `ending_02_home.png`, `ending_03_feast.png`, `ending_04_knighted.png`, `ending_05_second_star.png` (300 x 130 each) | drawn for the game by `raw_assets/ui/make_story_art.py` | the five pictures of the ending |
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
@@ -925,6 +926,21 @@ the shore, each with its own **Pickup Id** (`star_shard_fields`,
 and glows, and walking over it picks it up. Once all three are found the
 flag `star_shards_all` is set: it is Vesper's Gift If, and the gift is the
 `moon_pendant`. To move a shard, drag its StarShard node in its room.
+
+**The dog and buried things.** The stray dog in the Whispering Woods
+(`src/entities/npcs/stray_dog.tscn`, a villager with a script of its own)
+sets the flag `dog_adopted` when petted (its **Sets Flag**, and also its
+**Hidden If**), then gets up as the hero's dog (`src/entities/npcs/dog.gd`).
+From then on the game puts the dog beside the hero in every top-down room.
+It smells three kinds of things near the hero: a **DigSpot**
+(`src/entities/objects/dig_spot.tscn`), which it digs up; a piece of heart
+or a cracked wall, at which it barks. A DigSpot shows nothing until it is
+dug up; then it leaves a small hole. Drag one into a room's `Actors`, on open
+ground the dog can walk round, and give it a **Pickup Id** from `SPOTS` in
+`dig_spot.gd` (each used once), an **Item Id** (`coins`, `potion` ...) and
+an **Amount**. The quest `dog` in `data/world/journal.json` waits for every
+id in `SPOTS`: add a new id to both. Buried things in side-view rooms are
+never found, because the dog stays out of those.
 
 **Orla the seer** (`src/entities/npcs/fortune_teller.tscn`, a villager
 with a script of her own) sells hints. The first talk is free and says

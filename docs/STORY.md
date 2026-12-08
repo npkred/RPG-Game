@@ -54,6 +54,7 @@ fields turn green again, and the hero is knighted.
 | Rowan the hunter | Fights the burrowers in the woods; the archery range |
 | Doran the miner | Knows the mine; tells the hero where the Earth Kingstone lies |
 | Vesper the stargazer | Out only at night, watching the sky. Three real stars fell; bring their shards for the Moon Pendant (side quest) |
+| The stray dog | Ran into the woods, scared off by the aliens. Once petted it follows the hero, barks at hidden things and digs up buried ones (side quest) |
 | Orla the seer | Sells hints. Reads the stars: she knows the Overmind is the head of the swarm |
 | Captain Aldric (new) | Leader of the lost knights. Found in the crypt, taken over by an alien parasite |
 | The Overmind | The great alien mind. It turns living lands into nests, and its creatures are its hands |
@@ -183,7 +184,8 @@ These stay as they are: side quests reward exploring, never block the story.
 - Bram's lost goat, Nell's lucky shell, Rowan's hunt and archery range,
   Doran's lucky pickaxe, the golden carp, the Gull Cliffs (feather cloak),
   the Proving Ring, the Alien Hatchery (wind boots), Vesper's fallen stars
-  (at night, the Moon Pendant).
+  (at night, the Moon Pendant), the stray dog and the six buried things it
+  digs up.
 - Sixteen pieces of heart and the secrets Orla can hint at.
 
 ## The order a player meets things

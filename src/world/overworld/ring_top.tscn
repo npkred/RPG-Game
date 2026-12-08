@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/bosses/burrower_queen.tscn" id="20_queen"]
 [ext_resource type="PackedScene" path="res://src/entities/bosses/crypt_warden.tscn" id="21_warden"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/final_boss_theme.ogg" id="22_champion_music"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="23_dig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToShrine"]
 size = Vector2(32, 64)
@@ -217,3 +218,8 @@ start_message = "THE CHAMPION'S TRIAL BEGINS!\nBEAT {waves} GREAT FOES, ONE\nAFT
 appears_after = &"ship_escaped"
 music = ExtResource("22_champion_music")
 prize_item = &"champion_crest"
+
+[node name="DigSpot" parent="Actors" instance=ExtResource("23_dig")]
+position = Vector2(800, 160)
+pickup_id = &"dug_ring"
+amount = 30

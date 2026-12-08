@@ -216,6 +216,15 @@
 				{"where": "village", "until": "stargazer_reward", "text": "BRING THE THREE STAR SHARDS TO VESPER, WHO WATCHES THE STARS IN THE VILLAGE AT NIGHT."}
 			],
 			"done": "VESPER MADE YOU A MOON PENDANT: YOUR SWORD HITS HARDER UNDER THE NIGHT SKY."
+		},
+		{
+			"id": "dog",
+			"title": "A NOSE FOR TREASURE",
+			"known_if": "dog_adopted",
+			"steps": [
+				{"where": "", "until": ["dug_village", "dug_woods", "dug_fields", "dug_shore", "dug_hollow", "dug_ring"], "text": "YOUR DOG CAN SMELL BURIED THINGS. WALK THE KINGDOM WITH IT AND LET IT DIG UP ALL SIX."}
+			],
+			"done": "YOUR DOG DUG UP ALL SIX BURIED THINGS. GOOD DOG!"
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall", "mine_savings"],

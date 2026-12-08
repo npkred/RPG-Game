@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://src/world/room_change.gd" id="19_change"]
 [ext_resource type="PackedScene" path="res://src/entities/pickups/star_shard.tscn" id="20_star"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_prowler.tscn" id="21_prowler"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="22_dig"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/stray_dog.tscn" id="23_stray"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(64, 32)
@@ -320,3 +322,12 @@ tile_swaps = Dictionary[Vector2i, Vector2i]({
 Vector2i(6, 0): Vector2i(0, 0),
 Vector2i(6, 8): Vector2i(3, 4)
 })
+
+[node name="DigSpot" parent="Actors" instance=ExtResource("22_dig")]
+position = Vector2(448, 216)
+pickup_id = &"dug_woods"
+item_id = &"potion"
+amount = 1
+
+[node name="StrayDog" parent="Actors" instance=ExtResource("23_stray")]
+position = Vector2(752, 528)

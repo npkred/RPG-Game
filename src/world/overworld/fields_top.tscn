@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://src/world/room_change.gd" id="20_change"]
 [ext_resource type="PackedScene" path="res://src/entities/pickups/star_shard.tscn" id="21_star"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_prowler.tscn" id="22_prowler"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="23_dig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 64)
@@ -216,3 +217,8 @@ new_name = "GREEN FIELDS"
 new_background_color = Color(0.08, 0.31, 0.16, 1)
 changes_ambience = true
 new_ambience = 1
+
+[node name="DigSpot" parent="Actors" instance=ExtResource("23_dig")]
+position = Vector2(992, 512)
+pickup_id = &"dug_fields"
+amount = 25

@@ -34,6 +34,8 @@ var failures: Array[String] = []
 var heart_pieces: Array[StringName] = []
 ## The Pickup Id of every star shard in the rooms checked so far.
 var star_shards: Array[StringName] = []
+## The Pickup Id of every buried thing in the rooms checked so far.
+var dig_spots: Array[StringName] = []
 ## Every flag something in the rooms checked so far can set, visits included.
 var flags: Dictionary[StringName, bool] = {}
 ## The Stone Id of every waystone in the rooms checked so far, and its room.
@@ -87,6 +89,7 @@ func check_room(path: String) -> void:
 		_check_puzzle_piece(path, node, tiles)
 		_check_quest_item(path, node, tiles)
 		_check_star_shard(path, node, tiles)
+		_check_dig_spot(path, node, tiles, room.side_view)
 		_check_waystone(path, node, tiles, entries)
 		_check_brazier(path, node, tiles)
 		_check_gong(path, node, tiles)
@@ -348,6 +351,22 @@ func _check_star_shard(path: String, node: Node, tiles: TileMapLayer) -> void:
 	star_shards.append(shard.pickup_id)
 	if StarShard.SHARDS.all(func(id: StringName) -> bool: return star_shards.has(id)):
 		flags[StarShard.ALL_FOUND] = true
+
+
+# A buried thing has one of the ids in DigSpot.SPOTS, used once, and lies in
+# a top-down room on open ground, where the dog can walk round it.
+func _check_dig_spot(path: String, node: Node, tiles: TileMapLayer, side_view: bool) -> void:
+	var spot := node as DigSpot
+	if spot == null:
+		return
+	var what := "%s: buried thing %s" % [path, spot.name]
+	_check(DigSpot.SPOTS.has(spot.pickup_id), what + " has a Pickup Id from SPOTS")
+	_check(not dig_spots.has(spot.pickup_id), what + ": its Pickup Id is used twice")
+	_check(not side_view, what + " is in a side-view room, where the dog never comes")
+	_check(spot.amount > 0 and spot.item_id != &"", what + " has something in it")
+	for offset: Vector2 in [Vector2.ZERO, Vector2(-16, 0), Vector2(16, 0), Vector2(0, -16)]:
+		_check(not is_solid(tiles, spot.position + offset), what + " is not on open ground")
+	dig_spots.append(spot.pickup_id)
 
 
 ## Checks data/world/world_map.json against the rooms checked: every place

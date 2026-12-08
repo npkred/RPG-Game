@@ -30,6 +30,8 @@ func _ready() -> void:
 	if wall_id != &"" and GameState.has_flag(wall_id):
 		queue_free()
 		return
+	# The hero's dog can smell what is behind it (src/entities/npcs/dog.gd).
+	add_to_group(Dog.HIDDEN_GROUP)
 	_fit_to_picture()
 
 

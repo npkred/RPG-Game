@@ -628,15 +628,81 @@ def goat(mouth_open, eyes_shut):
     return c.image(background((104, 150, 80)))
 
 
+
+# The stray dog ----------------------------------------------------------------
+
+
+def dog(mouth_open, eyes_shut):
+    """The stray dog of the Whispering Woods: scruffy ginger fur, a white
+    blaze and chest, floppy brown ears."""
+    c = Canvas()
+    fur = (204, 138, 74)
+    white = (240, 230, 210)
+    ear_color = (112, 70, 44)
+    c.part(c.ellipse(CX, 108, 38, 30) | c.trapezoid(48, 92, 26, 46), fur)
+    c.part(c.ellipse(CX, 100, 14, 26), white, soft=True)
+    for side in (-1, 1):
+        # Floppy ears hanging down beside the head.
+        ear = np.zeros((S, S), bool)
+        for i in range(18):
+            ear |= c.ellipse(CX + side * (20 + i * 0.45), 28 + i * 1.6, 7 - i * 0.1, 6)
+        c.part(ear, ear_color)
+        c.line([(CX + side * (21 + i * 0.45), 34 + i * 1.6) for i in range(12)], 3)
+    head = c.ellipse(CX, 40, 21, 20) | c.ellipse(CX, 52, 17, 13)
+    c.part(head, fur)
+    # A white blaze down the brow into the muzzle.
+    c.part(c.trapezoid(22, 50, 5, 13), white, soft=True, outline=False)
+    c.part(c.ellipse(CX, 61, 13, 10), white, soft=True)
+    # Scruffy strands on the top of the head and the cheeks.
+    for x, y in ((CX - 12, 26), (CX - 7, 23), (CX + 7, 23), (CX + 12, 26), (CX - 17, 48),
+                 (CX + 16, 48)):
+        c.line([(x, y), (x + 1, y + 1), (x + 1, y + 2)], 3)
+    for side in (-1, 1):
+        ex = CX + side * 10
+        if eyes_shut:
+            c.pixels([(ex + dx, 40 + (1 if abs(dx) > 2 else 0)) for dx in range(-4, 5)],
+                     (70, 44, 30))
+        else:
+            for dx in range(-4, 5):
+                for dy in range(-4, 5):
+                    if (dx / 4.4) ** 2 + (dy / 4.4) ** 2 <= 1.0:
+                        c.pixels([(ex + dx, 40 + dy)], (70, 40, 24))
+            for dx in range(-2, 3):
+                for dy in range(-2, 3):
+                    if dx * dx + dy * dy <= 5:
+                        c.pixels([(ex + dx, 40 + dy)], PUPIL)
+            c.pixels([(ex - 2, 38), (ex - 1, 38), (ex - 2, 37)], WHITE)
+        # Brows that lift in the middle: a hopeful look.
+        c.line([(ex - side * 4 + dx * side, 33 - (1 if dx > 2 else 0)) for dx in range(6)], 3)
+    c.part(c.ellipse(CX, 55, 6, 4), (34, 26, 28), gloss=True)
+    c.pixels([(CX, y) for y in range(59, 63)], (110, 90, 84))
+    if mouth_open:
+        for dx in range(-6, 7):
+            for dy in range(0, 6):
+                if (dx / 6.4) ** 2 + ((dy - 2) / 3.4) ** 2 <= 1.0:
+                    c.pixels([(CX + dx, 63 + dy)], (90, 30, 40))
+        for dx in range(-3, 4):
+            for dy in range(0, 7):
+                if (dx / 3.4) ** 2 + ((dy - 3) / 4.0) ** 2 <= 1.0:
+                    c.pixels([(CX + dx, 66 + dy)], (228, 112, 124))
+        c.pixels([(CX, y) for y in range(67, 72)], (190, 80, 96))
+    else:
+        c.pixels([(CX + dx, 63 + (0 if abs(dx) > 4 else 1 if abs(dx) > 1 else 2))
+                  for dx in range(-6, 7)], (110, 90, 84))
+    return c.image(background((84, 128, 76)))
+
+
 def main():
     folder = Path(sys.argv[1])
-    names = list(EXTRA) + ["goat"]
+    names = list(EXTRA) + ["goat", "dog"]
     previews = []
     for name in names:
         frames = []
         for mouth_open, eyes_shut in ((False, False), (True, False), (False, True)):
             if name == "goat":
                 frames.append(goat(mouth_open, eyes_shut))
+            elif name == "dog":
+                frames.append(dog(mouth_open, eyes_shut))
             else:
                 frames.append(person(name, mouth_open, eyes_shut))
         strip = np.concatenate(frames, axis=1)

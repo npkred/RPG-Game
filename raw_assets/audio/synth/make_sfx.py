@@ -893,6 +893,41 @@ def growl():
     return (rasp + hum) * swell
 
 
+def bark():
+    # Two quick, friendly barks: a rough rising-then-falling yap each.
+    out = np.zeros(n_of(0.42))
+    for start, top in [(0.0, 720), (0.2, 660)]:
+        m = n_of(0.13)
+        rise = glide(430, top, m // 3, SR, curve="lin")
+        fall = glide(top, 380, m - m // 3, SR, curve="lin")
+        voice = wave("saw", np.concatenate([rise, fall]), SR, brightness=0.6)
+        voice = lowpass(voice, SR, 1800)
+        rasp = noise(0.13, 400, 2600) * 0.35
+        shape = attack_ramp(m, SR, 0.008) * exp_decay(m, SR, 0.07)
+        place(out, (voice + rasp) * shape, n_of(start))
+    return out
+
+
+def whine():
+    # A soft, hopeful whimper that rises and falls.
+    m = n_of(0.6)
+    t = times(m, SR)
+    pitch = np.concatenate([glide(820, 1150, m // 2, SR), glide(1150, 760, m - m // 2, SR)])
+    voice = wave("sine", pitch * (1.0 + 0.02 * np.sin(2 * np.pi * 9.0 * t)), SR)
+    breath = noise(0.6, 900, 3000) * 0.08
+    return (voice + breath) * np.sin(np.pi * np.linspace(0.0, 1.0, m)) ** 0.9
+
+
+def dig():
+    # Paws scraping at the earth: three short scratches of dry noise.
+    out = np.zeros(n_of(0.5))
+    for start in (0.0, 0.16, 0.32):
+        m = n_of(0.11)
+        scrape = noise(0.11, 300, 2200) * exp_decay(m, SR, 0.05) * attack_ramp(m, SR, 0.005)
+        place(out, scrape, n_of(start))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -964,6 +999,9 @@ SOUNDS = {
     "environment/crickets": crickets,
     "environment/owl": owl,
     "enemies/growl": growl,
+    "environment/bark": bark,
+    "environment/whine": whine,
+    "environment/dig": dig,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -1013,6 +1051,9 @@ LEVEL = {
     "environment/crickets": 0.3,
     "environment/owl": 0.45,
     "enemies/growl": 0.6,
+    "environment/bark": 0.6,
+    "environment/whine": 0.4,
+    "environment/dig": 0.5,
 }
 
 

@@ -115,6 +115,17 @@ and can be picked up, only at night. Bring all three to Vesper for the
 **Moon Pendant**: at night, in the outdoor areas, every blow of your sword
 and your spin attack does one more damage. The QUESTS page follows along.
 
+**A dog of your own:** a scruffy stray dog hides in the ferns of the
+Whispering Woods, south-east of the waystone, whimpering. Pet it (the sword
+button next to it) and it comes along: from then on it trots after you in
+every top-down room (it waits outside side-view ones) and sits down when
+you stop. Its nose is keen. When you come near something buried, it runs
+there and digs it up: six things lie buried round the kingdom, one each in
+the village, the fields, the woods, on the shore, in the Hollow and by the
+Proving Ring (coins, and a potion), and the QUESTS page counts them. Near a
+piece of heart or a cracked wall it sits and barks. It never gets lost: if
+it falls far behind, it is back at your side at once.
+
 **Birds:** little sparrows, robins and bluebirds peck about in the
 village, on the shore, in the woods, at the shrine and round the Proving
 Ring. They hop and chirp, and flutter off with their flock when you (or a
@@ -532,6 +543,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Birds (how many in a room, how close the hero can come, how long they stay away) | How many: **Birds** on a room's top node (top-down rooms). How they behave: the values at the top of `src/effects/birds.gd`. Their pictures: `assets/sprites/effects/birds.png`, drawn by `raw_assets/sprites/make_bird_art.py`; their sounds: `chirp.wav` and `flap.wav` in `assets/audio/sfx/environment/` |
 | Alien prowlers (the night hunters) | Where they are: the AlienProwler nodes in the fields, woods and shore rooms (top-down rooms only). How fast they stalk and pounce, how close they keep: select one for **Stalk Speed**, **Stalk Distance**, **Notice Distance** and **Pounce Speed**; how long they crouch and rest: the values at the top of `src/entities/enemies/alien_prowler.gd`. Health and coins: `src/entities/enemies/alien_prowler.tscn`. The picture: `raw_assets/sprites/make_prowler_art.py`; the growl: `growl.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
+| The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/woods_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in the village, fields, woods, shore, Hollow and Proving Ring rooms (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |
 | Vesper and the fallen stars (the shards, the Moon Pendant) | Vesper: VesperStargazer in `src/world/overworld/village_top.tscn` (**Night Only**, and the gift settings); what Vesper says: `data/dialogue/vesper.json`; the quest on the QUESTS page: `stars` in `data/world/journal.json`. The shards: the StarShard nodes in the fields, woods and shore rooms (`src/entities/pickups/star_shard.tscn`, each with its own **Pickup Id**); their message and glow: `src/entities/pickups/star_shard.gd`. How much harder the pendant strikes: `moon_bonus` in `src/core/day_night.gd`. The sun or moon on the HUD: `src/ui/hud/day_clock.gd` |
 | Day and night (how long a day is, when dusk and dawn come, how dark the night is) | How long and when: `DAY_LENGTH`, `START_HOUR`, `DUSK` and `DAWN` in `src/core/day_night.gd`. How it looks (how dark, its colours, how far the hero sees, the fireflies): the values at the top of `src/effects/night.gd`. The lamps by the house doors: `light_radius` in `src/entities/objects/house.gd`. The crickets and the owl: how loud and how often at the top of `src/effects/night.gd`; the sounds are `crickets.wav` and `owl.wav` in `assets/audio/sfx/environment/`, made by `raw_assets/audio/synth/make_sfx.py`. Where it gets dark: tick **Outdoors** on a room's top node. Elites at night: `ELITE_NIGHT_CHANCE` in `src/entities/enemies/enemy.gd`; fish at night: `night` and `night_chance` in `data/items/fish.json` |

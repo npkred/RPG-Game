@@ -437,6 +437,7 @@ func _take_all() -> void:
 	await _save("35i_prowler")
 	GameState.restore_full_health()
 	DayNight.enabled = false
+	await _show_dog()
 	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
 	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager
 	_game.player.position = elder.position + Vector2(26, 22)
@@ -724,6 +725,49 @@ func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: 
 	await _frames(40)
 	if file_name != "":
 		await _save(file_name)
+
+
+# The stray dog in the woods, petted; then the hero's dog sitting beside the
+# hero in the village, digging something up and what it found
+# (src/entities/npcs/dog.gd). The dog stays out of the later pictures.
+func _show_dog() -> void:
+	await _show_room(WOODS, &"South", Vector2(600, 520), "")
+	_game.get_hud().hide_message()
+	var stray := _game.room.get_node(^"Actors/StrayDog") as StrayDog
+	_game.player.position = stray.position + Vector2(32, 12)
+	await _frames(5)
+	stray.start_talking()
+	await _frames(20)
+	_game.get_dialogue_box().advance()
+	await _frames(20)
+	await _save("35j_stray_dog")
+	_game.get_dialogue_box().queue_free()
+	get_tree().paused = false
+	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "")
+	_game.get_hud().hide_message()
+	var dog := get_tree().get_first_node_in_group(&"dog") as Dog
+	dog.position = _game.player.position + Vector2(-38, 6)
+	var sprite := dog.get_node(^"Sprite") as Sprite2D
+	for _i: int in 600:
+		if sprite.frame == Dog.FRAME_SIT:
+			break
+		await _frames(1)
+	await _save("35k_dog")
+	_game.player.position = Vector2(336, 728)
+	for _i: int in 300:
+		if dog.state == Dog.State.DIG:
+			break
+		await _frames(1)
+	await _frames(20)
+	await _save("35l_dog_digging")
+	for _i: int in 600:
+		if GameState.has_flag(&"dug_village"):
+			break
+		await _frames(1)
+	await _frames(10)
+	await _save("35m_dog_found")
+	GameState.flags.erase(Dog.ADOPTED_FLAG)
+	_game.get_hud().hide_message()
 
 
 # An elite alien walker in the fields, glowing gold, just after its ELITE!

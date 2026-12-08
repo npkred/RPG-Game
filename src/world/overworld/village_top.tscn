@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_osric.png" id="28_picture"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/bounty_board.tscn" id="29_bounty"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer.png" id="30_picture"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="31_dig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(32, 64)
@@ -363,3 +364,8 @@ gift_if = &"star_shards_all"
 gift_item = &"moon_pendant"
 gift_id = &"stargazer_reward"
 picture = ExtResource("30_picture")
+
+[node name="DigSpot" parent="Actors" instance=ExtResource("31_dig")]
+position = Vector2(272, 704)
+pickup_id = &"dug_village"
+amount = 15

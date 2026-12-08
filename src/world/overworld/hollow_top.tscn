@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/forest_pine.png" id="11_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/boss_theme.ogg" id="12_music"]
 [ext_resource type="Script" path="res://src/world/room_change.gd" id="13_change"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="14_dig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToWoods"]
 size = Vector2(64, 32)
@@ -169,3 +170,8 @@ tile_swaps = Dictionary[Vector2i, Vector2i]({
 Vector2i(6, 0): Vector2i(0, 0),
 Vector2i(6, 8): Vector2i(3, 4)
 })
+
+[node name="DigSpot" parent="Actors" instance=ExtResource("14_dig")]
+position = Vector2(144, 288)
+pickup_id = &"dug_hollow"
+amount = 20
