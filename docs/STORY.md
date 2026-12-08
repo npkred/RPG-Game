@@ -58,7 +58,7 @@ fields turn green again, and Hydra is knighted.
 | The stray dog | Ran into the woods, scared off by the aliens. Once petted it follows the hero, barks at hidden things and digs up buried ones (side quest) |
 | Hedda the smith | Forges mail, and later tempers the Golden Edge into the Starmetal Edge, from the scrap of beaten aliens: the aliens' own metal turned against them (side quest) |
 | Orla the seer | Sells hints. Reads the stars: she knows the Overmind is the head of the swarm |
-| The harbor folk | Tobin the shopkeeper (buys any fish), Greta the barkeep (fish stew), Fenwick the innkeeper (beds that save), Lyra the bard (songs and rumours) and Captain Corwin, the harbor master (his sturdy line for eight kinds of fish, and the tale of the starfin) |
+| The harbor folk | Tobin the shopkeeper (buys any fish), Greta the barkeep (fish stew), Fenwick the innkeeper (beds that save), Lyra the bard (songs and rumours), Marlow the card dealer (High or Low) and Captain Corwin, the harbor master (his sturdy line for eight kinds of fish, and the tale of the starfin) |
 | Captain Aldric (new) | Leader of the lost knights. Found in the crypt, taken over by an alien parasite |
 | The Overmind | The great alien mind. It turns living lands into nests, and its creatures are its hands |
 

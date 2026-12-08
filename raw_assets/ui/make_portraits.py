@@ -79,6 +79,8 @@ EXTRA = {
     "sailor": dict(eyes=(80, 120, 150), back=(40, 90, 130), old=2, stubble=True, scar=True),
     "bard": dict(eyes=(120, 90, 160), back=(120, 70, 40), lashes=True, freckles=True,
                  sparkles=True),
+    "dealer": dict(eyes=(90, 70, 50), back=(90, 40, 46), stubble=True, earrings=True,
+                   scar=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

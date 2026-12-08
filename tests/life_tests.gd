@@ -657,3 +657,63 @@ func _quest_entry(quest_id: String) -> Dictionary:
 		if str(quest.get("id", "")) == quest_id:
 			return Journal.entry_for(quest)
 	return {}
+
+
+# Marlow deals High or Low in the Salty Gull: the first talk tells the rules,
+# then talking opens the game. A game costs 5 coins; a right guess makes the
+# pot grow and taking it pays it; a wrong guess or a tie loses it; the last
+# right guess takes the top pot by itself; leaving takes a pot already won.
+func test_card_game() -> void:
+	await _start_game(TAVERN, &"Door")
+	_remove_enemies()
+	var marlow := _find_actor("MarlowDealer") as CardDealer
+	_check(marlow != null, "Marlow deals cards in the Salty Gull")
+	if marlow == null:
+		await _stop_game()
+		return
+	marlow.start_talking()
+	await _close_dialogue()
+	_check(marlow.get_game() == null, "the first talk tells the rules")
+	marlow.start_talking()
+	await _frames(2)
+	var cards := marlow.get_game()
+	_check(cards != null and get_tree().paused, "then talking opens the card game")
+	if cards == null:
+		await _stop_game()
+		return
+	GameState.coins = 3
+	cards.deal()
+	_check(cards.state == CardGame.State.START, "without 5 coins there is no game")
+	GameState.coins = 20
+	cards.stacked = [5, 7, 2]
+	cards.deal()
+	var dealt := cards.state == CardGame.State.GUESS and cards.card == 5
+	_check(dealt and GameState.coins == 15, "a game costs 5 coins and turns over a card")
+	cards.take()
+	_check(cards.state == CardGame.State.GUESS, "no pot to take before a right guess")
+	cards.guess(true)
+	_check(cards.right == 1 and cards.pot() == 8, "a right guess makes the pot 8 coins")
+	cards.guess(false)
+	_check(cards.pot() == 12, "and the next one 12")
+	cards.take()
+	var paid := cards.state == CardGame.State.WON and GameState.coins == 27
+	_check(paid, "taking the pot pays it (%d coins)" % GameState.coins)
+	cards.stacked = [4, 4]
+	cards.press()
+	cards.guess(true)
+	var tie := cards.state == CardGame.State.LOST and GameState.coins == 22
+	_check(tie, "the house wins ties: the pot is lost")
+	cards.stacked = [1, 2, 3, 4, 5, 6, 7]
+	cards.deal()
+	for _i: int in CardGame.POTS.size() - 1:
+		cards.guess(true)
+	var top := cards.state == CardGame.State.WON and GameState.coins == 17 + 80
+	_check(top, "six right guesses take the top pot of 80 coins (%d)" % GameState.coins)
+	cards.stacked = [9, 1]
+	cards.deal()
+	cards.guess(false)
+	_press_key(KEY_ESCAPE)
+	await get_tree().create_timer(0.25).timeout
+	var left := marlow.get_game() == null and not get_tree().paused
+	_check(left and GameState.coins == 100, "leaving the table takes a pot already won")
+	await _stop_game()

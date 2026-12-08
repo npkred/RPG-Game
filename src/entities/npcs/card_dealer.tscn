@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/npcs/card_dealer.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/dealer.png" id="2_picture"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(22, 12)
+
+[node name="CardDealer" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+speaker_name = "MARLOW"
+picture = ExtResource("2_picture")
+talk = PackedStringArray("SIT DOWN, SIT DOWN! MARLOW'S THE NAME, AND HIGH OR LOW IS THE GAME. 5 COINS A HAND.", "I TURN OVER A CARD, ONE TO NINE. YOU SAY IF THE NEXT ONE IS HIGHER OR LOWER. GUESS RIGHT AND THE POT GROWS: 8, 12, 20, ALL THE WAY UP TO 80 COINS.", "TAKE THE POT WHENEVER YOU LIKE. GUESS WRONG AND IT IS MINE. OH, AND THE SAME CARD TWICE? THE HOUSE WINS TIES.", "TALK TO ME AGAIN WHEN YOU WANT A HAND.")
+prompt_word = "PLAY"
+sets_flag = &"marlow_met"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+hframes = 2
+offset = Vector2(0, -37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Prompt" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -88)
+script = ExtResource("3_text")
+centered = true
+color = Color(1, 0.99, 0.25, 1)

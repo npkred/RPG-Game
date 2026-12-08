@@ -631,6 +631,15 @@ def draw_held(c, held, hx, y, b, foot, arm_bottom):
         c.part(c.rect(hx, top, hx + 1, top + 9), (126, 86, 50), shading=False)
         c.part(c.rect(hx - 3, top + 9, hx + 4, top + 13), iron, gloss=True)
         c.pixels([(hx + 4, top + 10), (hx + 4, top + 11), (hx + 4, top + 12)], light(iron, 1.5))
+    elif held == "cards":
+        # A fan of three playing cards held up at the hand, cream with red
+        # and dark marks.
+        top = arm_bottom - 6 + b
+        for i, dx in enumerate((-3, 0, 3)):
+            c.part(c.rect(hx + dx - 1, top + abs(dx) // 3, hx + dx + 2, top + 5 + abs(dx) // 3),
+                   (244, 236, 214), shading=False)
+            mark = (186, 40, 48) if i != 1 else (40, 36, 52)
+            c.pixels([(hx + dx, top + 2 + abs(dx) // 3)], mark)
     elif held == "orb":
         # A crystal ball held up at the hand, glowing violet.
         oy = arm_bottom - 4 + b
@@ -778,6 +787,14 @@ VILLAGERS = {
         legs=(84, 74, 62), shoes=(50, 40, 30), belt=(120, 84, 50), hat="cap",
         hat_color=(36, 44, 74), beard=(196, 196, 202), hair=(196, 196, 202),
         hair_style="short", shoulders=24, waist=21,
+    ),
+    # Marlow, the old deckhand who deals cards at the Salty Gull: a red
+    # bandana, a dark vest over a white shirt and a fan of cards.
+    "dealer": dict(
+        skin=(200, 150, 112), shirt=(70, 40, 46), sleeves=(236, 230, 218),
+        legs=(52, 48, 62), shoes=(40, 32, 30), belt=(120, 84, 50), hat="cap",
+        hat_color=(176, 44, 50), hair=(40, 34, 36), hair_style="messy",
+        beard=(40, 34, 36), held="cards", shoulders=23, waist=20,
     ),
     # Lyra, the bard who sings for coins in the Salty Gull.
     "bard": dict(

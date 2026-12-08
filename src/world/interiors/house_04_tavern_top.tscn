@@ -7,7 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/barkeep.png" id="5_barkeep"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/bard.png" id="6_bard"]
 [ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="7_villager"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/shop_item.tscn" id="8_shop_item"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/card_dealer.tscn" id="8_card_dealer"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/shop_item.tscn" id="9_shop_item"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToHarbor"]
 size = Vector2(32, 24)
@@ -55,11 +56,14 @@ later_talk = PackedStringArray("THE HERO OF STARFALL KINGDOM, IN MY TAVERN! THE 
 position = Vector2(432, 88)
 speaker_name = "LYRA THE BARD"
 picture = ExtResource("6_bard")
-talk = PackedStringArray("A SONG FOR A TRAVELER! WELL, A VERSE. THE REST COSTS EXTRA.", "THEY SAY THE DEEP WATER OFF THE DOCKS HIDES FISH THAT GLOW LIKE STARS. CAPTAIN CORWIN SWEARS HE HAS SEEN THEM.", "AND THE GOLDEN CARP? ONLY FOR ONE WHO HAS CAUGHT EVERY OTHER FISH. MAREN ON THE SUNNY SHORE KNOWS MORE.")
+talk = PackedStringArray("A SONG FOR A TRAVELER! WELL, A VERSE. THE REST COSTS EXTRA.", "THEY SAY THE DEEP WATER OFF THE DOCKS HIDES FISH THAT GLOW LIKE STARS. CAPTAIN CORWIN SWEARS HE HAS SEEN THEM.", "AND THE GOLDEN CARP? MAREN ON THE SUNNY SHORE KNOWS MORE ABOUT THAT ONE.", "OH, AND IF YOU PLAY CARDS WITH MARLOW, KNOW WHEN TO TAKE THE POT. HE NEVER LEAVES THE TABLE POORER.")
 later_if = &"ship_escaped"
 later_talk = PackedStringArray("OH, IT IS YOU! HYDRA, WHO SMASHED THE OVERMIND! I AM WRITING A SONG ABOUT YOU.", "WHAT RHYMES WITH KINGSTONE? RING... STONE... I WILL WORK ON IT.")
 
-[node name="FishStew" parent="Actors" instance=ExtResource("8_shop_item")]
+[node name="MarlowDealer" parent="Actors" instance=ExtResource("8_card_dealer")]
+position = Vector2(336, 248)
+
+[node name="FishStew" parent="Actors" instance=ExtResource("9_shop_item")]
 position = Vector2(208, 180)
 item_id = &"meal"
 price = 10

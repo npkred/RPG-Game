@@ -93,6 +93,7 @@ func _run_all() -> void:
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,
 		test_catch_of_the_day,
+		test_card_game,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,

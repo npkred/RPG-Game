@@ -521,6 +521,32 @@ func _show_deep_sea() -> void:
 	await get_tree().create_timer(0.3).timeout
 
 
+# The Salty Gull's card table: Marlow telling the rules of High or Low, then
+# a game with a right guess turned over.
+func _show_cards() -> void:
+	await _show_room(TAVERN, &"Door", Vector2(10 * 32 + 16, 8 * 32 + 20), "")
+	var marlow := _game.room.get_node(^"Actors/MarlowDealer") as CardDealer
+	if marlow == null:
+		return
+	_game.player.facing = Vector2.UP
+	await _show_talk(marlow, "57m_marlow_cards")
+	await _frames(10)
+	GameState.coins = 42
+	marlow.start_talking()
+	await _frames(4)
+	var cards := marlow.get_game()
+	if cards == null:
+		return
+	cards.stacked = [4, 8]
+	cards.deal()
+	await _frames(30)
+	cards.guess(true)
+	await _frames(14)
+	await _save("57n_high_or_low")
+	cards.stop()
+	await get_tree().create_timer(0.3).timeout
+
+
 # The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,
 # the hero gliding up in its wind with the feather cloak, the cliff top, and
 # the heat over the old mine's lava and the crystal cave's vent lifting the
