@@ -3,8 +3,9 @@ extends RefCounted
 ## The time of day. It follows the time played (GameState.play_time), so it is
 ## saved with the adventure and stands still in the pause menu: a new
 ## adventure starts at eight in the morning, and a whole day lasts DAY_LENGTH
-## seconds of play (one hour of the day is one minute). Outdoor rooms grow dark
-## at dusk and light again at dawn (src/effects/night.gd).
+## seconds of play (one hour of the day is one minute). Sleeping in the
+## cottage bed moves it on (GameState.time_slept). Outdoor rooms grow dark at
+## dusk and light again at dawn (src/effects/night.gd).
 
 ## Seconds of play for a whole day.
 const DAY_LENGTH := 1440.0
@@ -20,7 +21,8 @@ static var enabled := true
 
 ## The hour of the day: 0 is midnight, 13.5 half past one in the afternoon.
 static func hour() -> float:
-	return fposmod(START_HOUR + GameState.play_time * 24.0 / DAY_LENGTH, 24.0)
+	var clock := GameState.play_time + GameState.time_slept
+	return fposmod(START_HOUR + clock * 24.0 / DAY_LENGTH, 24.0)
 
 
 ## How dark it is outdoors: 0 by day, 1 at night, in between at dusk and dawn.
@@ -62,8 +64,8 @@ static func moon_bonus(node: Node) -> int:
 	return 1 if room != null and room.outdoors else 0
 
 
-## Moves the clock on (never back) to the next time it is this hour, by
-## adding to the time played (the tests and the screenshot maker).
+## Moves the clock on (never back) to the next time it is this hour, as if
+## the hero slept till then (the bed, the tests and the screenshot maker).
 static func wait_until_hour(next_hour: float) -> void:
 	var wait := fposmod(next_hour - hour(), 24.0)
-	GameState.play_time += wait * DAY_LENGTH / 24.0
+	GameState.time_slept += wait * DAY_LENGTH / 24.0

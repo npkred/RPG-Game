@@ -60,6 +60,10 @@ var bombs: int = 0
 var heart_pieces: int = 0
 ## Seconds played in this adventure (the Game counts them, not while paused).
 var play_time: float = 0.0
+## Seconds the clock of the day was moved on by sleeping (the cottage bed,
+## src/entities/objects/bed.gd). The time of day counts them as well as the
+## time played (src/core/day_night.gd); the time played does not.
+var time_slept: float = 0.0
 ## Enemies and bosses defeated in this adventure.
 var foes_defeated: int = 0
 ## How many enemies of each kind were defeated, by kind (the file name of the
@@ -86,6 +90,7 @@ func new_game() -> void:
 	bombs = 0
 	heart_pieces = 0
 	play_time = 0.0
+	time_slept = 0.0
 	foes_defeated = 0
 	defeated.clear()
 	bounty_marks.clear()
@@ -248,6 +253,7 @@ func save_game() -> void:
 	file.set_value("hero", "items", PackedStringArray(items.keys()))
 	file.set_value("world", "done", PackedStringArray(flags.keys()))
 	file.set_value("stats", "play_time", floori(play_time))
+	file.set_value("stats", "time_slept", floori(time_slept))
 	file.set_value("stats", "foes_defeated", foes_defeated)
 	file.set_value("stats", "defeated", defeated)
 	file.set_value("stats", "bounty_marks", bounty_marks)
@@ -284,6 +290,7 @@ func load_game() -> bool:
 	for flag: String in _names(file.get_value("world", "done", [])):
 		flags[StringName(flag)] = true
 	play_time = maxi(_number(file.get_value("stats", "play_time", 0), 0), 0)
+	time_slept = maxi(_number(file.get_value("stats", "time_slept", 0), 0), 0)
 	foes_defeated = maxi(_number(file.get_value("stats", "foes_defeated", 0), 0), 0)
 	elites_defeated = maxi(_number(file.get_value("stats", "elites_defeated", 0), 0), 0)
 	var kinds: Variant = file.get_value("stats", "defeated", {})

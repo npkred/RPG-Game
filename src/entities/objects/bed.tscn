@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/bed.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+
+[node name="Bed" type="StaticBody2D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_script")
+speaker_name = ""
+prompt_word = "SLEEP"
+faces_hero = false
+
+[node name="Sprite" type="Sprite2D" parent="."]
+hframes = 2
+
+[node name="Prompt" type="Node2D" parent="."]
+visible = false
+z_index = 10
+position = Vector2(-22, -50)
+script = ExtResource("2_text")
+centered = true
+color = Color(1, 0.99, 0.25, 1)

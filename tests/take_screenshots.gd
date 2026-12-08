@@ -353,6 +353,18 @@ func _take_all() -> void:
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)
 	await _show_room(COTTAGE, &"Door", Vector2(150, 150), "10_cottage")
+	# The hero by the cottage bed, then asleep (src/entities/objects/bed.gd).
+	await _show_room(COTTAGE, &"Door", Vector2(92, 142), "")
+	_game.get_hud().hide_message()
+	await _frames(5)
+	await _save("10b_bed")
+	var bed := _game.room.get_node(^"Actors/Bed") as Bed
+	bed.start_talking()
+	await get_tree().create_timer(Bed.FADE_TIME + 0.4).timeout
+	await _save("10c_asleep")
+	while bed.is_sleeping():
+		await _frames(1)
+	_game.get_hud().hide_message()
 	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "11_storehouse")
 	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
 	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
@@ -384,9 +396,7 @@ func _take_all() -> void:
 	await _frames(5)
 	await _save("35d_rain")
 	Weather.stop_rain()
-	# The village at dusk and at night (src/effects/night.gd); the clock is
-	# put back after, for the time played shown later.
-	var played := GameState.play_time
+	# The village at dusk and at night (src/effects/night.gd).
 	DayNight.enabled = true
 	for shot: Array in [[19.3, "35e_dusk"], [23.0, "35f_night"]]:
 		DayNight.wait_until_hour(float(shot[0]))
@@ -411,7 +421,6 @@ func _take_all() -> void:
 	await _frames(20)
 	await _save("35h_star_shard")
 	DayNight.enabled = false
-	GameState.play_time = played
 	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
 	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager
 	_game.player.position = elder.position + Vector2(26, 22)

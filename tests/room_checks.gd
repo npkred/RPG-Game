@@ -319,6 +319,21 @@ func _check_quest_item(path: String, node: Node, tiles: TileMapLayer) -> void:
 	_check(not is_solid(tiles, item.position + Vector2(0, -3)), what + " is inside a wall")
 
 
+# A bed stands clear of walls, beside the bed in the tiles, and sends the
+# hero to sleep until it is night, or until it is morning.
+func _check_bed(path: String, bed: Bed, tiles: TileMapLayer) -> void:
+	var what := "%s: bed %s" % [path, bed.name]
+	_check(not is_solid(tiles, bed.position), what + " is inside a wall")
+	var beside := false
+	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		beside = beside or is_solid(tiles, bed.position + side * 24.0)
+	_check(beside, what + " stands beside the bed")
+	var night := bed.night_hour >= DayNight.DUSK.y or bed.night_hour < DayNight.DAWN.x
+	_check(night, what + ": its Night Hour is after dark")
+	var morning := bed.morning_hour >= DayNight.DAWN.y and bed.morning_hour < 12.0
+	_check(morning, what + ": its Morning Hour is in the morning")
+
+
 # A star shard has one of the ids in StarShard.SHARDS, used once, and lies
 # clear of walls. Once every one of them lies in a room, finding them all
 # can happen (Vesper's gift waits for that).
@@ -433,6 +448,9 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		for fish: Dictionary in FishingGame.load_fish():
 			flags[StringName(FishingGame.CAUGHT_PREFIX + str(fish.get("id", "")))] = true
 	var villager := node as Villager
+	if villager is Bed:
+		_check_bed(path, villager as Bed, tiles)
+		villager = null
 	if villager != null:
 		var who := "%s: villager %s" % [path, villager.name]
 		_check(villager.picture != null, who + " has a picture")

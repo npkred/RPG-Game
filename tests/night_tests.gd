@@ -3,7 +3,8 @@ extends StoryTests
 ## Game checks of the time of day: the outdoor rooms growing dark at dusk and
 ## light at dawn, the sun or moon on the HUD, and Vesper the stargazer, who
 ## comes to the village only at night and asks for three fallen star shards
-## that glow only in the dark, then makes the Moon Pendant.
+## that glow only in the dark, then makes the Moon Pendant; and the cottage
+## bed, which sleeps until night or until morning.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
 
@@ -139,5 +140,46 @@ func test_stargazer() -> void:
 	game.load_room(CAVE, &"Top")
 	await _frames(4)
 	_check(DayNight.moon_bonus(game.player) == 0, "nor under a roof of rock")
+	DayNight.enabled = false
+	await _stop_game()
+
+
+# The bed in the Cozy Cottage (src/entities/objects/bed.gd): the sword button
+# next to it puts the hero to sleep while the world waits. By day they wake
+# after dark, at night in the morning, each time with every heart full. The
+# hours slept are not time played, and the clock is saved.
+func test_sleeping() -> void:
+	DayNight.enabled = true
+	await _start_game(COTTAGE, &"Door")
+	var bed := _find_actor("Bed") as Bed
+	_check(bed != null, "the cottage has a bed")
+	if bed == null:
+		DayNight.enabled = false
+		await _stop_game()
+		return
+	game.player.global_position = bed.global_position + Vector2(20, 10)
+	await _frames(10)
+	_check(Villager.next_to(game.player) == bed, "the hero can use the bed next to it")
+	GameState.health = 1
+	var played := GameState.play_time
+	bed.start_talking()
+	await _frames(2)
+	_check(bed.is_sleeping() and get_tree().paused, "the hero sleeps while the world waits")
+	var woke := await _wait_until(func() -> bool: return not bed.is_sleeping(), 400)
+	_check(woke and not get_tree().paused, "and wakes up again")
+	_check(DayNight.is_night(), "sleeping by day wakes the hero after dark")
+	_check(GameState.health == GameState.max_health, "with every heart full")
+	# Only the few seconds of the dark screen count as time played.
+	_check(GameState.play_time - played < 10.0, "the hours slept are not time played")
+	_check(game.get_hud().current_message().contains("NIGHTFALL"), "a message says it is night")
+	await get_tree().create_timer(1.1).timeout
+	bed.start_talking()
+	await _wait_until(func() -> bool: return not bed.is_sleeping(), 400)
+	_check(DayNight.part_of_day() == "MORNING", "sleeping at night wakes the hero in the morning")
+	var hour := DayNight.hour()
+	GameState.save_game()
+	GameState.time_slept = 0.0
+	GameState.load_game()
+	_check(absf(DayNight.hour() - hour) < 0.1, "the time of day is saved")
 	DayNight.enabled = false
 	await _stop_game()

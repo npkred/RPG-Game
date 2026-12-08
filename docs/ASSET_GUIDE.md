@@ -720,6 +720,16 @@ range is won for good, and the hero gets the **Reward Item** (an id from
 game tests check that a range has an id, targets clear of walls and a
 reward the game knows.
 
+**Beds.** The cottage has one. The bed itself is drawn by the room's tiles;
+put a **bed** (`src/entities/objects/bed.tscn`, which has no picture of its
+own) in `Actors` on the floor right beside it. It works like a villager:
+next to it a hint says SLEEP, and the sword button puts the hero to sleep
+while the world waits. By day they wake at **Night Hour**, at dusk or at
+night at **Morning Hour**, with every heart full. The hours slept move the
+time of day on (`GameState.time_slept`, saved with the game) but are not
+counted as time played. The game tests check that a bed stands clear of
+walls and beside the bed tiles, and that its hours make sense.
+
 **Fishing spots.** Maren's post on the Sunny Shore shows how. Put a
 **fishing spot** (`src/entities/objects/fishing_spot.tscn`) in `Actors` at
 the water's edge (its position is the foot of the post; the ripples hang

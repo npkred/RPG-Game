@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/hint_sign.tscn" id="6_sign"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="7_pot"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/house_theme.ogg" id="8_music"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/bed.tscn" id="9_bed"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 24)
@@ -92,3 +93,6 @@ position = Vector2(128, 212)
 item_id = &"lantern"
 price = 30
 sold_id = &"cottage_lantern"
+
+[node name="Bed" parent="Actors" instance=ExtResource("9_bed")]
+position = Vector2(72, 132)
