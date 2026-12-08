@@ -15,7 +15,7 @@ extends CanvasLayer
 ## The cancel button (Esc) puts the rod away at any time.
 ##
 ## data/items/fish.json lists the fish: what each is worth, how often it
-## bites and how hard it pulls. Each kind caught is remembered with the flag
+## bites (in the rain too) and how hard it pulls. Each kind caught is remembered with the flag
 ## caught_ and its id (caught_perch ...), so the golden carp can wait until
 ## the others have been caught.
 ## Laid out on a 320 x 180 grid and drawn twice as big, like the HUD.
@@ -197,9 +197,12 @@ func marker_in_zone() -> bool:
 	return marker >= zone_start and marker <= zone_start + zone_size
 
 
-## The fish that bites now, by chance (as data/items/fish.json says).
+## The fish that bites now, by chance (as data/items/fish.json says). While it
+## rains (src/core/weather.gd) a fish's "rain" and "rain_chance" are used.
 func pick_fish() -> Dictionary:
+	var wet := Weather.is_raining()
 	var pool: Array[Dictionary] = []
+	var weights: Array[float] = []
 	var total := 0.0
 	for entry: Dictionary in _all_fish:
 		if bool(entry.get("once", false)) and has_caught(str(entry.get("id", ""))):
@@ -208,16 +211,23 @@ func pick_fish() -> Dictionary:
 			var unlocked := true
 			for id: Variant in entry["needs"]:
 				unlocked = unlocked and has_caught(str(id))
-			if unlocked and _rng.randf() < float(entry.get("chance", 0.0)):
+			var chance := float(entry.get("chance", 0.0))
+			if wet:
+				chance = float(entry.get("rain_chance", chance))
+			if unlocked and _rng.randf() < chance:
 				return entry
 			continue
+		var weight := float(entry.get("weight", 0.0))
+		if wet:
+			weight *= float(entry.get("rain", 1.0))
 		pool.append(entry)
-		total += float(entry.get("weight", 0.0))
+		weights.append(weight)
+		total += weight
 	var roll := _rng.randf() * total
-	for entry: Dictionary in pool:
-		roll -= float(entry.get("weight", 0.0))
+	for i: int in pool.size():
+		roll -= weights[i]
 		if roll < 0.0:
-			return entry
+			return pool[i]
 	return pool.back() if not pool.is_empty() else {}
 
 

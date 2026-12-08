@@ -57,6 +57,9 @@ var _next_player: int = 0
 func _ready() -> void:
 	# Over the room and everything in it; the HUD and menus are drawn above.
 	z_index = 7
+	# The rain goes on falling while the world waits (a talk, the pause menu,
+	# fishing), but no lightning strikes then.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var view := get_viewport_rect().size
 	for _i: int in DROP_COUNT:
 		_drops.append(Vector2(randf() * view.x, randf() * view.y))
@@ -79,7 +82,8 @@ func _process(delta: float) -> void:
 	_amount = move_toward(_amount, goal, FADE_SPEED * delta)
 	_flash = maxf(0.0, _flash - FLASH_FADE * delta)
 	_update_sound(delta)
-	_update_lightning(delta)
+	if not get_tree().paused:
+		_update_lightning(delta)
 	visible = _amount > 0.0 or _flash > 0.0
 	if not visible:
 		_splashes.clear()

@@ -811,6 +811,16 @@ func _check_fishing_game(fishing: FishingGame) -> void:
 		fishing.marker = 1.0 if fishing.zone_start < 0.5 else 0.0
 		fishing.press()
 	_check(fishing.state == FishingGame.State.LOST, "two misses snap the line")
+	var guppies := Vector2i.ZERO
+	for _i: int in 2000:
+		guppies.x += int(fishing.pick_fish().get("id", "") == "alien_guppy")
+	Weather.start_rain(60.0)
+	for _i: int in 2000:
+		guppies.y += int(fishing.pick_fish().get("id", "") == "alien_guppy")
+	Weather.stop_rain()
+	_check(
+		guppies.y > guppies.x * 3 / 2, "glowing guppies bite more often in the rain %s" % guppies
+	)
 	_check(not _bites(fishing, "golden_carp"), "the golden carp does not bite at first")
 	for id: String in ["minnow", "silver_eel", "alien_guppy"]:
 		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))

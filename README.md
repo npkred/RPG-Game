@@ -81,7 +81,9 @@ none of it.
 **Weather:** now and then a shower of rain passes over the kingdom. In
 the outdoor areas the sky darkens, rain slants down, drops splash on the
 ground and you hear it pour; in a heavy shower lightning flashes and
-thunder rolls a moment later. Caves, houses and the alien places stay dry.
+thunder rolls a moment later. Caves, houses and the alien places stay dry. The rain keeps falling while
+the world waits (talking, fishing, the pause menu), and fish bite best in
+it.
 A shower lasts a minute or two and then moves on; the weather is not
 saved, so every adventure starts under a dry sky.
 
@@ -255,8 +257,10 @@ there so far:
    running along the bar is in the green part (two misses snap the line).
    Every fish is worth coins; the fish log counts the kinds you caught.
    Catch a minnow, a perch, a silver eel and an alien guppy, and the
-   **golden carp** may bite: it pulls hard and is worth 100 coins. Esc puts
-   the rod away.
+   **golden carp** may bite: it pulls hard and is worth 100 coins. Fish
+   bite best in the rain: silver eels and glowing guppies come more often,
+   old boots less, and the golden carp more often too. Esc puts the rod
+   away.
    A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
    optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
    a wisp and alien skimmers: flat fliers that sweep to and fro and, when
