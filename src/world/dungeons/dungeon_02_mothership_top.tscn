@@ -20,6 +20,13 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/cracked_alien_wall.png" id="18_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/alien_canister.png" id="19_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/mothership_theme.ogg" id="20_music"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/alien_pod.tscn" id="21_pod"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="22_villager"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_cedric.png" id="23_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_isolde.png" id="24_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_gareth.png" id="25_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_brenna.png" id="26_picture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_osric.png" id="27_picture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToCore"]
 size = Vector2(64, 32)
@@ -177,3 +184,74 @@ picture = ExtResource("19_picture")
 position = Vector2(1200, 792)
 shard_color = Color(0.47, 1, 0.87, 1)
 picture = ExtResource("19_picture")
+
+[node name="AlienPodCedric" parent="Actors" instance=ExtResource("21_pod")]
+position = Vector2(272, 448)
+pod_id = &"pod_cedric"
+gift_item = &"potion"
+freed_message = "SIR CEDRIC IS FREE! HE GIVES YOU\nA POTION AND GOES TO GUARD\nTHE PORTAL."
+
+[node name="AlienPodIsolde" parent="Actors" instance=ExtResource("21_pod")]
+position = Vector2(912, 448)
+pod_id = &"pod_isolde"
+knight = 1
+gift_item = &"bombs"
+gift_amount = 5
+freed_message = "DAME ISOLDE IS FREE! SHE GIVES\nYOU 5 BOMBS AND GOES TO GUARD\nTHE PORTAL."
+
+[node name="AlienPodGareth" parent="Actors" instance=ExtResource("21_pod")]
+position = Vector2(976, 320)
+pod_id = &"pod_gareth"
+knight = 2
+gift_item = &"coins"
+gift_amount = 50
+freed_message = "SIR GARETH IS FREE! HE GIVES YOU\n50 COINS AND GOES TO GUARD\nTHE PORTAL."
+
+[node name="AlienPodBrenna" parent="Actors" instance=ExtResource("21_pod")]
+position = Vector2(240, 256)
+pod_id = &"pod_brenna"
+knight = 3
+gift_item = &"potion"
+freed_message = "DAME BRENNA IS FREE! SHE GIVES\nYOU A POTION AND GOES TO GUARD\nTHE PORTAL."
+
+[node name="AlienPodOsric" parent="Actors" instance=ExtResource("21_pod")]
+position = Vector2(480, 128)
+pod_id = &"pod_osric"
+knight = 4
+gift_item = &"heart_container"
+freed_message = "SIR OSRIC IS FREE! HE GIVES YOU\nA HEART CONTAINER AND GOES TO\nGUARD THE PORTAL."
+
+[node name="KnightCedric" parent="Actors" instance=ExtResource("22_villager")]
+position = Vector2(688, 648)
+speaker_name = "SIR CEDRIC"
+picture = ExtResource("23_picture")
+talk = PackedStringArray("THEY HUNG US IN THOSE JARS LIKE PICKLES IN A LARDER. I COULD HEAR EVERYTHING, BUT NOT MOVE A FINGER.", "I WILL HOLD THE PORTAL, SO NOTHING FOLLOWS YOU HOME. MIND THEIR GUARDS: THE SHIELD TURNS SLOWLY, SO GET BEHIND IT.")
+shown_if = &"pod_cedric"
+
+[node name="KnightIsolde" parent="Actors" instance=ExtResource("22_villager")]
+position = Vector2(752, 648)
+speaker_name = "DAME ISOLDE"
+picture = ExtResource("24_picture")
+talk = PackedStringArray("I WATCHED THEIR MACHINES DRINK THE GREEN FROM OUR FIELDS. IT ALL FLOWS NORTH, TO THE CORE OF THIS SHIP.", "THOSE BOMBS WERE MEANT FOR THEIR ENGINES. CRACKED WALLS HIDE A LOT ON THIS SHIP, TOO.")
+shown_if = &"pod_isolde"
+
+[node name="KnightGareth" parent="Actors" instance=ExtResource("22_villager")]
+position = Vector2(592, 648)
+speaker_name = "SIR GARETH"
+picture = ExtResource("25_picture")
+talk = PackedStringArray("MY PURSE CAME THROUGH IT, EVEN IF MY PRIDE DID NOT. SPEND IT ON SOMETHING SHARP.", "THE THING IN THE CORE DOES NOT SPEAK, BUT YOU HEAR IT ANYWAY. DO NOT LISTEN TO IT.")
+shown_if = &"pod_gareth"
+
+[node name="KnightBrenna" parent="Actors" instance=ExtResource("22_villager")]
+position = Vector2(816, 648)
+speaker_name = "DAME BRENNA"
+picture = ExtResource("26_picture")
+talk = PackedStringArray("THEY HID ME BEHIND A FALSE WALL, AS IF THEY KNEW I WOULD BE TROUBLE. THEY WERE RIGHT.", "KEEP THAT POTION FOR THE CORE. AND TELL THE CAPTAIN DAME BRENNA STILL OWES HIM A DUEL.")
+shown_if = &"pod_brenna"
+
+[node name="KnightOsric" parent="Actors" instance=ExtResource("22_villager")]
+position = Vector2(528, 648)
+speaker_name = "SIR OSRIC"
+picture = ExtResource("27_picture")
+talk = PackedStringArray("I HAVE SERVED THREE KINGS AND NEVER SEEN THE LIKE. THAT HEART WAS MY LUCK. NOW IT IS YOURS.", "BEYOND THE NORTH DOOR WAITS THE MIND OF THEM ALL. ITS SHIELD DROPS WHEN IT TIRES. STRIKE THE EYE THEN!")
+shown_if = &"pod_osric"

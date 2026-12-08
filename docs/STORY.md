@@ -127,8 +127,12 @@ gate bars the way north; break the two power crystals that feed it. **ready**
 
 **Chapter 2: the captured knights.** Along the way, five knights hang
 asleep in alien pods. Break a pod to free a knight; each one gives something
-(a potion, arrows, a heart) and stands guard by the portal. **new**: five
-pods.
+(a potion, arrows, a heart) and stands guard by the portal. **done**: five
+pods around the ship (one behind the cracked bricks in the north-west, one
+past the gate); three hits break one, and Sir Cedric, Dame Isolde, Sir
+Gareth, Dame Brenna and Sir Osric give a potion, bombs, coins, a potion and
+a heart container. Arrows never run out, so bombs and coins stand in for
+them.
 
 **Chapter 3: the core.** The Overmind waits in the core. Boss 5, the last.
 The Kingstones crack its shield for good, so the fight is about its eye and
@@ -188,7 +192,7 @@ Each step leaves the game playable from start to finish.
    alien growths: sword swings, a charge, parasites at half health), and
    Captain Aldric who wakes after it. He then lives in the village.
    **Done.**
-6. **The knights in pods** on the mothership.
+6. **The knights in pods** on the mothership. **Done.**
 7. **The Overmind's shield** breaks for good with the stones.
 8. **The escape and the ending pages**, then the victory screen.
 9. **A title**: "RPG Game" is a working name. Some ideas, all original:

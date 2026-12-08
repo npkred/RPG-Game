@@ -135,6 +135,19 @@
 			"done": "THE HATCHERY IS DEAD, AND THE WIND BOOTS ARE YOURS."
 		},
 		{
+			"id": "knights",
+			"title": "THE CAPTURED KNIGHTS",
+			"known_if": "visited_dungeon_02_mothership_top",
+			"steps": [
+				{
+					"where": "ship",
+					"until": ["pod_cedric", "pod_isolde", "pod_gareth", "pod_brenna", "pod_osric"],
+					"text": "FIVE KNIGHTS HANG ASLEEP IN ALIEN PODS ALL OVER THE MOTHERSHIP. BREAK THE GLASS!"
+				}
+			],
+			"done": "ALL FIVE KNIGHTS ARE FREE. THEY STAND GUARD BY THE PORTAL HOME."
+		},
+		{
 			"id": "shrine",
 			"title": "THE FORGOTTEN SHRINE",
 			"known_if": "visited_shrine_top",

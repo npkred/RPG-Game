@@ -415,6 +415,8 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/npcs/miner.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Doran the miner in the village, with his helmet lamp and lantern |
 | `sprites/npcs/knight.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Captain Aldric, the leader of the lost knights, in the Sunken Crypt and then in the village |
+| `sprites/npcs/knight_cedric.png`, `knight_isolde.png`, `knight_gareth.png`, `knight_brenna.png`, `knight_osric.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | the five knights freed from the alien pods, who then guard the portal on the mothership |
+| `sprites/objects/alien_pods.png` (15 frames of 56 x 96: a row for each knight, whole, cracked and broken) | drawn for the game by `raw_assets/sprites/make_pod_art.py` (the knights inside come from `make_villagers.py`) | the alien pods on the mothership, each with a captured knight asleep in green liquid |
 | `sprites/npcs/seer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Orla the seer in the village, in a starry robe with a crystal ball |
 | `sprites/items/lucky_pickaxe.png` (20 x 18) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky pickaxe, a quest item in the Old Mine |
 | `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
@@ -972,6 +974,17 @@ Time, Swing Range (how close the hero must be before it raises its sword),
 Swing Reach, Swing Damage and Brood Size (hatchlings it keeps around below
 half health). When it falls, a villager in the room whose Shown If is its
 Boss Id (`crypt_warden`) appears where it fell: Captain Aldric.
+
+**Alien pods** (`src/entities/objects/alien_pod.tscn`) hold the captured
+knights on the mothership. Each has a **Pod Id** no chest or door uses
+(`pod_cedric` ...), a **Knight** (the row of `alien_pods.png`: 0 Cedric,
+1 Isolde, 2 Gareth, 3 Brenna, 4 Osric), **Hits** (how many it takes to
+break, 3), a **Gift Item** with **Gift Amount**, and a **Freed Message**
+that says who is free and what they give (the gift comes without a message
+of its own). Any hit counts: the sword, an arrow or a bomb blast. The knight
+by the portal is a villager whose Shown If is the Pod Id, so they appear in
+a puff when the glass breaks. A broken pod stays broken. The QUESTS page
+has "THE CAPTURED KNIGHTS", done once all five pod ids are set.
 
 **The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and

@@ -336,7 +336,11 @@ there so far:
    closet behind cracked bricks in the south-west (a bomb; the chest near the
    portal holds five), the other on an island in a lava lake in the
    north-east (arrows, from the walkway). Cracked bricks in the north-west
-   hide a heart container. Alien sentries guard the hall: they never move,
+   hide a heart container. Five of the king's lost knights hang asleep in
+   glass alien pods around the ship (one behind those cracked bricks, one
+   past the gate). Three hits break a pod: the knight hands you a gift (a
+   potion, bombs, coins, or a heart container from old Sir Osric) and goes
+   to guard the portal, where you can talk to them. Alien sentries guard the hall: they never move,
    and their lens glows red just before they fire a burst of orbs. Three
    hits break one; a wall keeps you out of their sight. Two alien guards
    stand in front of the gate. Their energy shield stops sword hits and
@@ -402,6 +406,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
 | Push-block puzzles (stones, sockets) | `src/entities/objects/push_block.tscn` and `block_socket.tscn`. See "Push-block puzzles" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#17-push-block-puzzles) |
+| Alien pods (the captured knights) | `src/entities/objects/alien_pod.tscn`. Select an AlienPod on the mothership: Pod Id, Knight (which of the five sleeps inside), Hits, Gift Item, Gift Amount and Freed Message. The knight by the portal whose Shown If is the Pod Id appears when it breaks. See "Alien pods" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | Pots and alien canisters | `src/entities/objects/pot.tscn`. Select a Pot in its room to change its Picture, shard colour and the chances of a heart or a coin. Every heart and coin that enemies, plants and pots leave behind comes from `src/core/loot.gd` |
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
 | Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |

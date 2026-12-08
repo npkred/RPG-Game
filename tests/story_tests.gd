@@ -3,8 +3,8 @@ extends CreatureTests
 ## Game checks of the story (docs/STORY.md) as it is built: the portal in the
 ## Alien Lair that burns until the hero carries the three Kingstones, Elder
 ## Wren who tells where they are, each stone in its place (the Sun stone
-## from Captain Aldric, once the Crypt Warden falls), and the HUD and the
-## QUESTS page following along.
+## from Captain Aldric, once the Crypt Warden falls), the HUD and the QUESTS
+## page following along, and the five knights in pods on the mothership.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
@@ -41,6 +41,7 @@ func test_the_three_kingstones() -> void:
 	await _frames(3)
 	portal = _find_actor("Portal") as Portal
 	_check(portal != null and portal.is_safe(), "with all three stones the portal is safe")
+	await _check_knights()
 
 
 # After the brute, Elder Wren tells of the Kingstones: the QUESTS page and
@@ -176,6 +177,63 @@ func _check_sea_stone() -> void:
 	game.load_room(DEN, &"Well")
 	await _frames(2)
 	_check(_find_actor("Kingstone") == null, "a stone the hero has does not come back")
+
+
+# On the mothership five knights sleep in alien pods. Three hits break a
+# pod: the knight hands over a gift and appears by the portal. Broken pods
+# stay broken.
+func _check_knights() -> void:
+	game.load_room(SHIP, &"Portal")
+	await _frames(2)
+	_remove_enemies()
+	var pods: Array[AlienPod] = []
+	for node: Node in get_tree().get_nodes_in_group(&"pods"):
+		pods.append(node as AlienPod)
+	_check(pods.size() == 5, "five knights sleep in pods on the mothership (%d)" % pods.size())
+	var pod := _find_actor("AlienPodCedric") as AlienPod
+	var knight := _find_actor("KnightCedric") as Villager
+	if pod == null or knight == null:
+		_check(false, "Sir Cedric sleeps in a pod and waits by the portal")
+		return
+	_check(not knight.is_here() and not knight.visible, "a knight in a pod is not by the portal")
+	# A real swing from below cracks the glass.
+	game.player.global_position = pod.global_position + Vector2(0, 30)
+	game.player.facing = Vector2.UP
+	game.player.start_attack()
+	var hud := game.get_hud()
+	var cracked := await _wait_until(
+		func() -> bool: return hud.current_message().contains("CRACKS")
+	)
+	_check(cracked and not pod.is_broken(), "a sword hit cracks the pod and says to go on")
+	var potions := GameState.potions
+	pod.take_hit(1, pod.global_position, &"arrow")
+	pod.take_hit(1, pod.global_position, &"bomb")
+	_check(pod.is_broken(), "the third hit breaks the pod")
+	_check(GameState.potions == potions + 1, "Sir Cedric gives the hero a potion")
+	_check(hud.current_message().contains("SIR CEDRIC IS FREE"), "and the screen says so")
+	var here := await _wait_until(func() -> bool: return knight.is_here(), 30)
+	_check(here and knight.visible, "then he stands guard by the portal")
+	pod.take_hit(1, pod.global_position, &"sword")
+	_check(GameState.potions == potions + 1, "a broken pod gives nothing more")
+	var hearts := GameState.max_health
+	for other: AlienPod in pods:
+		for _i: int in other.hits:
+			other.take_hit(1, other.global_position, &"sword")
+	_check(GameState.max_health > hearts, "Sir Osric gives the hero a heart container")
+	var done := false
+	for quest: Dictionary in Journal.entries():
+		if str(quest.get("id", "")) == "knights":
+			done = bool(quest.get("done", false))
+	_check(done, "the QUESTS page ticks off the captured knights")
+	game.load_room(SHIP, &"Portal")
+	await _frames(2)
+	var guards := 0
+	for node: Node in get_tree().get_nodes_in_group(&"villagers"):
+		if node.name.begins_with("Knight"):
+			guards += 1
+	_check(guards == 5, "all five knights guard the portal after leaving (%d)" % guards)
+	pod = _find_actor("AlienPodCedric") as AlienPod
+	_check(pod != null and pod.is_broken(), "and their pods stay broken")
 
 
 ## Gives the hero the three Kingstones, without messages.

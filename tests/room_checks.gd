@@ -4,7 +4,7 @@ extends RefCounted
 ## room script, music, entry points clear of walls, exits, portals and house
 ## doors that lead to rooms and entry points that exist, villagers, cracked
 ## walls, energy gates, pieces of heart, waystones, braziers, trial gongs,
-## archery ranges and push-block puzzles set up, and that every id
+## archery ranges, alien pods and push-block puzzles set up, and that every id
 ## data/world/journal.json names can happen. Used by tests/run_tests.gd.
 
 ## The properties that name a flag the game sets once something happened.
@@ -24,7 +24,8 @@ const FLAG_PROPERTIES: Array[StringName] = [
 	&"boss_id",
 	&"brazier_id",
 	&"trial_id",
-	&"range_id"
+	&"range_id",
+	&"pod_id"
 ]
 
 ## What is wrong, one line each. Empty when every room checked is fine.
@@ -346,6 +347,14 @@ static func is_solid(tiles: TileMapLayer, point: Vector2) -> bool:
 	return data != null and data.get_collision_polygons_count(0) > 0
 
 
+## True when the tile under point (in room pixels) hurts, such as lava.
+static func is_hazard(tiles: TileMapLayer, point: Vector2) -> bool:
+	var data := tiles.get_cell_tile_data(tiles.local_to_map(point))
+	if data == null or not tiles.tile_set.has_custom_data_layer_by_name("hazard"):
+		return false
+	return data.get_custom_data("hazard") == true
+
+
 func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[Node]) -> void:
 	if node is House:
 		_check_door(path, node as House)
@@ -374,6 +383,7 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 			_check(not villager.talk.is_empty(), who + " has something to say")
 		var spot := villager.position + Vector2(0, -3)
 		_check(not is_solid(tiles, spot), who + " stands inside a wall")
+		_check(not is_hazard(tiles, spot), who + " stands on lava")
 		for id: StringName in [villager.shown_if, villager.hidden_if, villager.gift_if]:
 			if id != &"":
 				awaited[id] = who
@@ -410,6 +420,15 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 			_check(hangs, "%s: spider %s hangs from nothing" % [path, enemy.name])
 			spot = enemy.position + Vector2(0, 3)
 		_check(not is_solid(tiles, spot), "%s: enemy %s is inside a wall" % [path, enemy.name])
+	var pod := node as AlienPod
+	if pod != null:
+		var what := "%s: alien pod %s" % [path, pod.name]
+		_check(pod.pod_id != &"", what + " has a Pod Id")
+		_check(pod.gift_item != &"" and pod.freed_message != "", what + " has a gift and a message")
+		for dx: float in [-22.0, 22.0]:
+			var spot := pod.position + Vector2(dx, -3)
+			_check(not is_solid(tiles, spot), what + " stands inside a wall")
+			_check(not is_hazard(tiles, spot), what + " stands on lava")
 	var pot := node as Pot
 	if pot != null:
 		var spot := pot.position + Vector2(0, -3)

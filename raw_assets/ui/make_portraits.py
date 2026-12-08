@@ -60,6 +60,12 @@ EXTRA = {
                    mark=True, old=1),
     "seer": dict(eyes=(150, 90, 200), back=(46, 30, 76), lashes=True, sparkles=True,
                  earrings=True),
+    # The five knights freed from the pods on the mothership.
+    "knight_cedric": dict(eyes=(70, 100, 150), back=(40, 64, 120), stubble=True),
+    "knight_isolde": dict(eyes=(80, 140, 96), back=(40, 96, 72), lashes=True, freckles=True),
+    "knight_gareth": dict(eyes=(60, 40, 30), back=(150, 116, 40), brows_thick=True),
+    "knight_brenna": dict(eyes=(90, 130, 60), back=(90, 52, 112), lashes=True, scar=True),
+    "knight_osric": dict(eyes=(110, 120, 140), back=(112, 40, 52), old=2, brows_thick=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

@@ -394,6 +394,7 @@ func _take_all() -> void:
 	await _show_room(SHIP, &"Portal", Vector2(640, 440), "26_energy_gate")
 	await _show_room(SHIP, &"Portal", Vector2(1056, 330), "27_lava_crystal")
 	await _show_room(SHIP, &"Portal", Vector2(250, 640), "28_closet_wall")
+	await _show_pods()
 	# A sword swing breaking the alien canister in the south-east corner.
 	await _show_room(SHIP, &"Portal", Vector2(1160, 792), "37_canister")
 	_game.player.facing = Vector2.RIGHT
@@ -471,6 +472,30 @@ func _show_warden() -> void:
 		await get_tree().physics_frame
 	await _frames(12)
 	await _save("48f_crypt_warden")
+
+
+# Sir Cedric asleep in his pod, the glass cracking, then breaking; then all
+# five knights freed and guarding the portal, and one of them talking. The
+# pods are whole again afterwards, for the other pictures.
+func _show_pods() -> void:
+	await _show_room(SHIP, &"Portal", Vector2(272, 500), "28b_ship_pod")
+	var pod := _game.room.get_node_or_null(^"Actors/AlienPodCedric") as AlienPod
+	if pod == null:
+		return
+	pod.take_hit(1, pod.global_position, &"sword")
+	await _frames(10)
+	await _save("28c_pod_cracked")
+	pod.take_hit(1, pod.global_position, &"sword")
+	pod.take_hit(1, pod.global_position, &"sword")
+	await _frames(4)
+	await _save("28d_pod_broken")
+	var names: Array[String] = ["cedric", "isolde", "gareth", "brenna", "osric"]
+	for knight: String in names:
+		GameState.set_flag(StringName("pod_" + knight))
+	await _show_room(SHIP, &"Portal", Vector2(640, 712), "28e_knights_guard")
+	await _show_talk(_game.room.get_node(^"Actors/KnightBrenna") as Villager, "28f_knight_talk")
+	for knight: String in names:
+		GameState.flags.erase(StringName("pod_" + knight))
 
 
 # Talks to a villager and shows their first line whole, with the portrait.

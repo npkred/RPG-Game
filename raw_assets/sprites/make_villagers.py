@@ -634,6 +634,35 @@ VILLAGERS = {
         hair=(96, 66, 44), hair_style="short", beard=(96, 66, 44), held="sword",
         shoulders=25, waist=20,
     ),
+    "knight_cedric": dict(
+        skin=(232, 184, 144), shirt=(52, 84, 160), sleeves=(132, 140, 162),
+        legs=(84, 88, 108), shoes=(58, 50, 52), armor=(156, 162, 184), hat="helmet",
+        hat_color=(160, 168, 192), belt=(96, 64, 42), hair=(60, 40, 30), held="sword",
+        shoulders=24, waist=20,
+    ),
+    "knight_isolde": dict(
+        skin=(240, 196, 160), shirt=(52, 128, 84), sleeves=(132, 140, 162),
+        legs=(84, 88, 108), shoes=(58, 50, 52), armor=(156, 162, 184), belt=(96, 64, 42),
+        hair=(214, 172, 92), hair_style="bun", blush=True, held="spear", shoulders=22,
+        waist=18,
+    ),
+    "knight_gareth": dict(
+        skin=(176, 118, 82), shirt=(204, 160, 56), sleeves=(132, 140, 162),
+        legs=(84, 88, 108), shoes=(58, 50, 52), armor=(156, 162, 184), belt=(96, 64, 42),
+        hair=(40, 30, 26), hair_style="short", beard=(40, 30, 26), held="sword",
+        shoulders=25, waist=21,
+    ),
+    "knight_brenna": dict(
+        skin=(226, 170, 130), shirt=(112, 60, 142), sleeves=(132, 140, 162),
+        legs=(84, 88, 108), shoes=(58, 50, 52), armor=(156, 162, 184), belt=(96, 64, 42),
+        hair=(176, 64, 40), hair_style="messy", held="spear", shoulders=22, waist=18,
+    ),
+    "knight_osric": dict(
+        skin=(220, 170, 136), shirt=(150, 36, 46), sleeves=(132, 140, 162),
+        legs=(84, 88, 108), shoes=(58, 50, 52), armor=(156, 162, 184), belt=(96, 64, 42),
+        hair=(206, 204, 210), hair_style="bald", beard=(206, 204, 210), held="sword",
+        shoulders=24, waist=21,
+    ),
     "seer": dict(
         skin=(226, 176, 132), shirt=(64, 52, 110), sleeves=(64, 52, 110),
         legs=(50, 40, 80), shoes=(60, 40, 50), long_robe=True, hat="hood",
