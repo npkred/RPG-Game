@@ -4,11 +4,13 @@ extends StoryTests
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
 ## of the pixel text every page uses (src/ui/pixel_text.gd); of the save
-## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode, and the
-## title cards and last moments of boss fights.
+## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode, the title
+## cards and last moments of boss fights, and the bounty board.
 ## tests/side_area_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
 
+## The width of a line in the message box, in HUD pixels.
+const MESSAGE_WIDTH := 276.0
 ## Every boss, for the check of their title cards.
 const BOSS_SCENES: Array[String] = [
 	"res://src/entities/bosses/horned_brute.tscn",
@@ -546,6 +548,75 @@ func test_boss_falls_after_a_moment() -> void:
 	walker.take_hit(walker.health, game.player.global_position, &"sword")
 	await _frames(1)
 	_check(_find_actor("BossFall") == null, "a plain creature bursts at once")
+	await _stop_game()
+
+
+# The bounty board in the village (src/core/bounties.gd): reading it puts up
+# a bounty, only creatures beaten after that count, a message says when it is
+# done, and the board then pays coins and XP and puts up the next. Saved.
+func test_bounty_board() -> void:
+	var kinds: Array[String] = []
+	for creature: Dictionary in Bestiary.creatures():
+		kinds.append(str(creature.get("id", "")))
+	var words := PixelText.new()
+	add_child(words)
+	var lines := (Bounties.ALL_PAID + "\n" + Bounties.DONE_MESSAGE).split("\n")
+	lines.append_array(["BOUNTY DONE! +50 COINS, +100 XP.", "LEVEL 99! YOU HAVE A POINT TO SPEND."])
+	for bounty: Dictionary in Bounties.all():
+		var named: bool = str(bounty.get("creature", "")) in kinds
+		_check(named, "the bounty %s names a creature of the book" % bounty.get("id", ""))
+		lines.append_array(("NEXT: " + Bounties.wanted(bounty)).split("\n"))
+	for line: String in lines:
+		words.text = line
+		_check(words.get_text_size().x <= MESSAGE_WIDTH, "the board's words fit: " + line)
+	words.queue_free()
+	await _start_game(VILLAGE, &"Start")
+	_remove_enemies()
+	var board := _find_actor("BountyBoard") as BountyBoard
+	_check(board != null, "the bounty board stands in the village")
+	if board == null:
+		return
+	var first := Bounties.current()
+	var kind := StringName(str(first.get("creature", "")))
+	var goal := int(first.get("count", 0))
+	await _frames(2)
+	_check(board.shows_news() and not Bounties.is_up(first), "a gold mark: a bounty waits")
+	GameState.defeated[kind] = 5
+	var hud := game.get_hud()
+	game.player.global_position = board.global_position + Vector2(0, 16)
+	await _frames(3)
+	_check(hud.current_message().contains("A NEW BOUNTY"), "reading the board puts one up")
+	_check(Bounties.is_up(first) and not board.shows_news(), "it is up, and the mark goes")
+	_check(Bounties.progress(first) == 0, "creatures beaten before do not count")
+	# All but one beaten; the last one is a real walker.
+	GameState.defeated[kind] = 5 + goal - 1
+	var walker := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	walker.position = board.position + Vector2(-200, 120)
+	game.room.add_actor(walker)
+	await _frames(2)
+	walker.take_hit(walker.health, walker.global_position + Vector2(-10, 0), &"sword")
+	await _frames(1)
+	_check(Bounties.progress(first) == goal, "creatures beaten after it went up count")
+	_check(hud.current_message() == Bounties.DONE_MESSAGE, "a message says it is done")
+	_check(board.shows_news(), "the gold mark is back: a reward waits")
+	var coins := GameState.coins
+	var level := HeroStats.level
+	var xp := HeroStats.xp
+	game.player.global_position = board.global_position + Vector2(0, 120)
+	await _frames(3)
+	game.player.global_position = board.global_position + Vector2(0, 16)
+	await _frames(3)
+	var paid := GameState.coins == coins + int(first.get("coins", 0))
+	_check(paid and GameState.has_flag(Bounties.paid_flag(first)), "the board pays the coins")
+	_check(HeroStats.level > level or HeroStats.xp > xp, "and the XP")
+	_check(hud.current_message().contains("BOUNTY DONE"), "and says so")
+	var second := Bounties.current()
+	_check(second != first and Bounties.is_up(second), "the next bounty goes up")
+	GameState.save_game()
+	GameState.bounty_marks.clear()
+	GameState.load_game()
+	_check(Bounties.is_up(second), "the bounties are saved with the game")
+	GameState.delete_save()
 	await _stop_game()
 
 

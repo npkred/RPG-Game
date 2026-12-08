@@ -62,6 +62,7 @@ Contents:
 | The map in the pause menu | `data/world/world_map.json` | `.json` |
 | The quests in the pause menu, the secrets and pieces of heart counted | `data/world/journal.json` | `.json` |
 | The names and words of the ITEMS page in the pause menu | `data/world/items.json` | `.json` |
+| The jobs of the bounty board in the village | `data/world/bounties.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
 | A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
 | Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
@@ -324,7 +325,8 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   after export. Save the data as `.json` or `.tres` instead.
 - **What lives there now:** `data/world/journal.json` (the quest journal),
   `data/world/bestiary.json` (the creature book), `data/world/items.json` (the
-  ITEMS page), `data/world/world_map.json`
+  ITEMS page), `data/world/bounties.json` (the bounty board),
+  `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
   `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and
   `orla_seer.json` (what those villagers say over the story, see

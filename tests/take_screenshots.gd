@@ -349,6 +349,15 @@ func _take_all() -> void:
 	# Two pieces of heart found: half a heart after the last one in the HUD.
 	GameState.heart_pieces = 2
 	await _show_room(VILLAGE, &"East", Vector2(1150, 470), "35_heart_piece")
+	# The bounty board with its gold mark, then read: a new bounty goes up.
+	await _show_room(VILLAGE, &"Start", Vector2(1150, 400), "")
+	_game.get_hud().hide_message()
+	await _frames(5)
+	await _save("35b_bounty_board")
+	_game.player.position = Vector2(1200, 362)
+	await _frames(20)
+	await _save("35c_bounty_read")
+	GameState.bounty_marks.clear()
 	_game.toggle_pause()
 	await _frames(5)
 	await _save("15_pause_menu")

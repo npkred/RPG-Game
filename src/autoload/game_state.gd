@@ -65,6 +65,9 @@ var foes_defeated: int = 0
 ## How many enemies of each kind were defeated, by kind (the file name of the
 ## enemy's scene, see src/core/bestiary.gd). The CREATURES page shows them.
 var defeated: Dictionary[StringName, int] = {}
+## The bounty board (src/core/bounties.gd): for each bounty put up, by its id,
+## how many of its kind of creature had been beaten when it went up.
+var bounty_marks: Dictionary[StringName, int] = {}
 ## Where the adventure is saved. The game tests use a file of their own.
 var save_path: String = DEFAULT_SAVE_PATH
 
@@ -83,6 +86,7 @@ func new_game() -> void:
 	play_time = 0.0
 	foes_defeated = 0
 	defeated.clear()
+	bounty_marks.clear()
 	HeroStats.reset()
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
@@ -225,8 +229,8 @@ func has_save() -> bool:
 
 
 ## Saves the adventure (hearts, items, coins, keys, potions, bombs, everything done,
-## the time played, the foes defeated and of which kinds, and the room and entry
-## point the hero used last) into save_path.
+## the time played, the foes defeated and of which kinds, the bounties put up,
+## and the room and entry point the hero used last) into save_path.
 func save_game() -> void:
 	var file := ConfigFile.new()
 	file.set_value("game", "version", SAVE_VERSION)
@@ -243,6 +247,7 @@ func save_game() -> void:
 	file.set_value("stats", "play_time", floori(play_time))
 	file.set_value("stats", "foes_defeated", foes_defeated)
 	file.set_value("stats", "defeated", defeated)
+	file.set_value("stats", "bounty_marks", bounty_marks)
 	HeroStats.save_into(file)
 	var error := file.save(save_path)
 	if error != OK:
@@ -280,6 +285,11 @@ func load_game() -> bool:
 	if kinds is Dictionary:
 		for kind: Variant in kinds as Dictionary:
 			defeated[StringName(str(kind))] = maxi(_number((kinds as Dictionary)[kind], 0), 0)
+	var marks: Variant = file.get_value("stats", "bounty_marks", {})
+	if marks is Dictionary:
+		for bounty: Variant in marks as Dictionary:
+			var mark := maxi(_number((marks as Dictionary)[bounty], 0), 0)
+			bounty_marks[StringName(str(bounty))] = mark
 	HeroStats.load_from(file)
 	RoomManager.current_room_path = room as String
 	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))

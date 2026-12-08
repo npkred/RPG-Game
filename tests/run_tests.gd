@@ -65,6 +65,7 @@ func _run_all() -> void:
 		test_hero_mode,
 		test_boss_title_card,
 		test_boss_falls_after_a_moment,
+		test_bounty_board,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,

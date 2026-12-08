@@ -196,8 +196,12 @@ there so far:
    for 10 coins her crystal ball tells you where the next secret or piece
    of heart you have not found yet is hidden (easiest first). The first
    talk is free, and a hint you paid for she repeats for free until you
-   find that thing. The chest in the old stone ruins north of
-   the start holds the sword. Walk into the door of the left house to enter
+   find that thing. The bounty board north of the east road, by Guard
+   Oswin, posts one hunting job at a time (BEAT 10 ALIEN WALKERS); a gold
+   "!" over it means a new bounty or a reward is waiting. Only creatures
+   beaten after a bounty goes up count, and a message tells you when it is
+   done. Walk back to the board for the coins and XP. The chest in the old
+   stone ruins north of the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
    potions, bombs, the Golden Edge (50 coins: your sword hits twice as
    hard, and its swing turns gold) and a shield (40 coins: enemy shots that
@@ -497,6 +501,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Save slots (how many, their file names, what a slot line on the title says) | `src/core/save_slots.gd`; the slot screens of the title: `src/main/main.gd` |
 | Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn` (what each stat row says, its colour and icon: the constants at the top of `character_menu.gd`; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
+| The bounty board's jobs (which creatures, how many, the coins and XP) | `data/world/bounties.json`, one bounty after another; the board is `src/entities/objects/bounty_board.tscn` (in the village), the rules `src/core/bounties.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. A villager with a lot to say over the story (Elder Wren, Mira, Pip, Orla the seer) uses a **Dialogue File** instead: `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and `orla_seer.json`, each a list of stages from the start of the story to its end (after the escape too). The five knights in the village after the end are villagers with **Shown If** `ship_escaped`. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The Crypt Warden (health, speeds, how close it swings and how much it hurts, how many hatchlings it calls) | `src/entities/bosses/crypt_warden.tscn`: the values are in the Inspector. Select the CryptWarden in the crypt for **Wakes After** (the braziers that wake it). Captain Aldric is the villager CaptainAldric next to it (**Shown If** the Warden is beaten); his picture and portrait are `knight.png`. The Warden's picture is drawn by `raw_assets/sprites/make_warden_art.py` |
 | The three Kingstones (where they lie, their messages, the portal that waits for them) | The Earth and Sea stones are Kingstones in their rooms (`src/entities/pickups/kingstone.tscn`: **Item Id**, **Appears After**); the Sun stone is Captain Aldric's gift (**Gift Item** of CaptainAldric in the crypt); their messages and icons: `src/core/items.gd`; the pictures are drawn by `raw_assets/sprites/make_kingstone_art.py`. The portal in the lair: select it for **Needs Items** and **Locked Message** (and **Gone After**, which closes it for good once the hero has escaped the falling ship). The story they belong to: [docs/STORY.md](docs/STORY.md) |

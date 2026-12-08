@@ -28,6 +28,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_gareth.png" id="26_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_brenna.png" id="27_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight_osric.png" id="28_picture"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/bounty_board.tscn" id="29_bounty"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(32, 64)
@@ -250,6 +251,9 @@ later_talk = PackedStringArray("A BOW! NOW THOSE PINK CRYSTALS IN THE FIELDS HAV
 last_if = &"horned_brute"
 last_talk = PackedStringArray("THE BRUTE IS GONE! BUT THEY SAY A PORTAL OPENED IN ITS LAIR, BURNING WITH A RED ALIEN LIGHT.", "THE ELDER HAS BEEN ASKING FOR YOU. SOMETHING ABOUT AN OLD STORY AND THREE STONES.")
 picture = ExtResource("16_picture")
+
+[node name="BountyBoard" parent="Actors" instance=ExtResource("29_bounty")]
+position = Vector2(1200, 346)
 
 [node name="FarmerBram" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(1136, 504)

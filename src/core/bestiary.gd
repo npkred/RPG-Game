@@ -32,6 +32,7 @@ static func note_defeat(enemy: Node) -> void:
 	var kind := kind_of(enemy)
 	if kind != &"":
 		GameState.defeated[kind] = defeated(kind) + 1
+		Bounties.note_defeat(kind)
 
 
 ## How many enemies of this kind the hero has beaten.
