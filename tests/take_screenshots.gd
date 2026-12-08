@@ -225,13 +225,28 @@ func _take_all() -> void:
 	GameState.give_item(Items.LANTERN, 1, false)
 	GameState.set_flag(&"crypt_brazier_nw")
 	await _show_room(CRYPT, &"Shrine", Vector2(6 * 32, 4 * 32 + 8), "48b_crypt_lantern")
+	# The knight kneeling asleep in the middle of the crypt.
+	await _show_room(CRYPT, &"Shrine", Vector2(13 * 32, 6 * 32), "48e_crypt_knight")
 	# The cracked stone at the east end of the sanctum, in the lantern light.
 	GameState.set_flag(&"crypt_seal")
 	await _show_room(CRYPT, &"Shrine", Vector2(16 * 32, 15 * 32 + 24), "48c_crypt_tomb")
 	# All four braziers burning: the dark is gone and the whole crypt is lit.
 	for corner: String in ["ne", "sw", "se"]:
 		GameState.set_flag(StringName("crypt_brazier_" + corner))
-	await _show_room(CRYPT, &"Shrine", Vector2(12 * 32 + 16, 8 * 32), "48d_crypt_lit")
+	# The knight has risen: the Crypt Warden, its sword raised to strike.
+	await _show_room(CRYPT, &"Shrine", Vector2(12 * 32 + 16, 3 * 32 + 16), "48d_crypt_lit")
+	await _show_warden()
+	# Beaten, it frees Captain Aldric.
+	GameState.set_flag(&"crypt_warden")
+	await _show_room(CRYPT, &"Shrine", Vector2(14 * 32, 8 * 32 + 8), "")
+	await _show_talk(_game.room.get_node(^"Actors/CaptainAldric") as Villager, "48g_aldric")
+	# Home in the village, by the bakery (only for this picture).
+	GameState.set_flag(&"aldric_freed")
+	await _show_room(VILLAGE, &"Start", Vector2(560, 380), "")
+	_game.get_hud().hide_message()
+	await _frames(2)
+	await _save("48h_aldric_village")
+	GameState.flags.erase(&"aldric_freed")
 	# The Proving Ring east of the shrine: the gong in a ring of sand. Once it
 	# is struck the doorway shuts, and here the second wave of foes is out.
 	await _show_room(RING, &"West", Vector2(14 * 32, 8 * 32), "50_ring")
@@ -441,6 +456,34 @@ func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: 
 	await _frames(40)
 	if file_name != "":
 		await _save(file_name)
+
+
+# The Crypt Warden raising its sword at the hero, who is kept alive.
+func _show_warden() -> void:
+	var warden := _game.room.get_node_or_null(^"Actors/CryptWarden") as CryptWarden
+	if warden == null:
+		return
+	_game.player.position = warden.position + Vector2(48, 4)
+	for _i: int in 240:
+		GameState.restore_full_health()
+		if warden.state == CryptWarden.State.WIND_UP and warden.is_awake():
+			break
+		await get_tree().physics_frame
+	await _frames(12)
+	await _save("48f_crypt_warden")
+
+
+# Talks to a villager and shows their first line whole, with the portrait.
+func _show_talk(villager: Villager, file_name: String) -> void:
+	if villager == null:
+		return
+	villager.start_talking()
+	await _frames(20)
+	_game.get_dialogue_box().advance()
+	await _frames(20)
+	await _save(file_name)
+	_game.get_dialogue_box().queue_free()
+	get_tree().paused = false
 
 
 # The Hopper Den: the Great Hopper's shockwaves after a landing, then the boss

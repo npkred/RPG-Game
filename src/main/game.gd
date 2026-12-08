@@ -40,6 +40,11 @@ const BOSS_MESSAGES: Dictionary[StringName, String] = {
 		+ "INVADERS WAITS ON THE OTHER SIDE."
 	),
 	&"burrower_queen": "THE BURROWER QUEEN FALLS!\nHER SEAL ON THE OLD MINE\nCRUMBLES AWAY.",
+	&"crypt_warden":
+	(
+		"THE PARASITE SHRIVELS AWAY, AND\nTHE CRYPT SEAL BREAKS. THE KNIGHT\n"
+		+ "INSIDE THE ARMOUR IS WAKING UP!"
+	),
 }
 
 ## Off: keep hearts, items and the current room from GameState and

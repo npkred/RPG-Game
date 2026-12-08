@@ -37,9 +37,11 @@ var flags: Dictionary[StringName, bool] = {}
 var waystones: Dictionary[StringName, String] = {}
 ## The Brazier Id of every brazier in the rooms checked so far.
 var braziers: Dictionary[StringName, bool] = {}
-## The room of every Kingstone in the rooms checked so far, by stone.
+## The room of every Kingstone in the rooms checked so far, by stone (lying
+## there, or a villager's gift).
 var kingstones: Dictionary[StringName, String] = {}
-## Ids that dialogue files and Kingstones wait for, and who waits for them.
+## Ids that dialogue files, villagers, Kingstones and bosses wait for, and
+## who waits for them.
 var awaited: Dictionary[StringName, String] = {}
 
 
@@ -224,6 +226,12 @@ func _check_dialogue_file(who: String, path: String) -> void:
 	_check(Villager.stage_ids(first).is_empty(), who + ": the first stage is said from the start")
 
 
+# A Kingstone lies in one room only, or one villager gives it.
+func _note_kingstone(what: String, stone: StringName, path: String) -> void:
+	_check(not kingstones.has(stone), "%s: the stone %s is in another room too" % [what, stone])
+	kingstones[stone] = path
+
+
 func _note_flags(node: Node) -> void:
 	for property: StringName in FLAG_PROPERTIES:
 		var value: Variant = node.get(property)
@@ -366,13 +374,17 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 			_check(not villager.talk.is_empty(), who + " has something to say")
 		var spot := villager.position + Vector2(0, -3)
 		_check(not is_solid(tiles, spot), who + " stands inside a wall")
+		for id: StringName in [villager.shown_if, villager.hidden_if, villager.gift_if]:
+			if id != &"":
+				awaited[id] = who
+		if villager.gift_item in Items.KINGSTONES:
+			_note_kingstone(who, villager.gift_item, path)
 	var stone := node as Kingstone
 	if stone != null:
 		var what := "%s: Kingstone %s" % [path, stone.name]
 		_check(stone.item_id in Items.KINGSTONES, what + " is the Earth, Sea or Sun stone")
-		_check(not kingstones.has(stone.item_id), what + ": that stone lies in another room too")
 		_check(not is_solid(tiles, stone.position + Vector2(0, -12)), what + " is inside a wall")
-		kingstones[stone.item_id] = path
+		_note_kingstone(what, stone.item_id, path)
 		if stone.appears_after != &"":
 			awaited[stone.appears_after] = what
 	var wall := node as CrackedWall
@@ -385,6 +397,10 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		var what := "%s: energy gate %s" % [path, gate.name]
 		_check(gate.gate_id != &"", what + " has a Gate Id")
 		_check(not gate.opened_by.is_empty(), what + " is opened by something")
+	var warden := node as CryptWarden
+	if warden != null:
+		for id: StringName in warden.wakes_after:
+			awaited[id] = "%s: %s" % [path, warden.name]
 	var enemy := node as Enemy
 	if enemy != null:
 		var spot := enemy.position + Vector2(0, -3)

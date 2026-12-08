@@ -401,7 +401,8 @@ func _check_hatchery(lair_path: String, hatchery_path: String) -> void:
 # The Sunken Crypt down the stairs of the shrine's sanctum is dark, and the
 # hero sees further with the lantern from the cottage shop. A cold brazier
 # stays cold without the lantern; with it, walking up lights it for good.
-# Once all four burn, the crypt seal breaks on a heart container.
+# Once all four burn the kneeling knight rises (tests/story_tests.gd), and
+# when it falls the crypt seal breaks on a heart container.
 func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String) -> void:
 	GameState.set_flag(&"shrine_seal")
 	await _start_game(shrine_path, &"Crypt")
@@ -447,7 +448,8 @@ func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String)
 	await _stop_game()
 	await _start_game(crypt_path, &"Shrine", false)
 	_lots_of_hearts()
-	_remove_enemies()
+	var warden := _find_actor("CryptWarden") as CryptWarden
+	_remove_enemies(warden)
 	_check(Darkness.hero_radius() == Darkness.LANTERN_RADIUS, "with the lantern the hero sees far")
 	var gate := _find_actor("EnergyGate") as EnergyGate
 	braziers.clear()
@@ -461,13 +463,17 @@ func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String)
 		if brazier == braziers[0]:
 			await _frames(2)
 			var hint := game.get_hud().current_message()
-			_check(hint.contains("3 MORE"), "the seal says how many braziers are left")
+			_check(hint.contains("3 BRAZIERS"), "the knight stirs: 3 braziers are left")
 			var warm := (game.room.get_node(^"Darkness") as Darkness).light_spots().filter(
 				func(spot: Vector4) -> bool: return spot.w > 0.5
 			)
 			_check(warm.size() == 2, "the lantern and the lit brazier give firelight")
+	var woke := await _wait_until(func() -> bool: return warden != null and warden.is_awake(), 240)
+	_check(woke and gate != null and not gate.is_open(), "the braziers wake it; the seal holds")
+	if warden != null:
+		warden.die()
 	var opened := await _wait_until(func() -> bool: return gate == null or gate.is_open(), 30)
-	_check(opened, "the crypt seal breaks once all four braziers burn")
+	_check(opened, "the crypt seal breaks once the Crypt Warden falls")
 	var dark := game.room.get_node(^"Darkness") as Darkness
 	var lifted := await _wait_until(dark.is_lifted, 240)
 	_check(lifted, "with all four braziers burning the dark fades and the whole crypt is lit")

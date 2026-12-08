@@ -406,6 +406,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/mine_lift.png` (64 x 16), `crumbling_plank.png` (32 x 16) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | the lift and the rotten plank of the Old Mine; the top edge is where the hero stands |
 | `sprites/bosses/great_hopper.png` (6 frames of 96 x 72: sitting, crouched, leaping, then the same three angry, with red eyes) | drawn for the game by `raw_assets/sprites/make_hopper_art.py` | the Great Hopper, the boss of the Hopper Den. It faces left; the game mirrors it |
 | `sprites/weapons/ground_wave.png` (24 x 16) | the same script | the shockwave the Great Hopper's landing sends along the floor (`src/entities/projectiles/ground_wave.tscn`, an enemy shot) |
+| `sprites/bosses/crypt_warden.png` (6 frames of 80 x 96: two of walking, the sword raised, the swing, the charge, down on one knee) | drawn for the game by `raw_assets/sprites/make_warden_art.py` (it uses the shading of `make_villagers.py`) | the Crypt Warden, the boss of the Sunken Crypt: Captain Aldric in purple alien growths. It faces right; the game mirrors it |
 | `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
 | `ui/portraits/*.png` (3 frames of 96 x 96: mouth shut, talking, blinking) | drawn for the game by `raw_assets/ui/make_portraits.py` | the villagers' portraits in the dialogue box, one for each picture in `sprites/npcs/` |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
@@ -413,6 +414,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/npcs/miner.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Doran the miner in the village, with his helmet lamp and lantern |
+| `sprites/npcs/knight.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Captain Aldric, the leader of the lost knights, in the Sunken Crypt and then in the village |
 | `sprites/npcs/seer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Orla the seer in the village, in a starry robe with a crystal ball |
 | `sprites/items/lucky_pickaxe.png` (20 x 18) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | Doran's lucky pickaxe, a quest item in the Old Mine |
 | `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
@@ -631,8 +633,9 @@ position is the foot of its stand) needs a **Brazier Id** no other one uses;
 walking up to it with the lantern lights it for good, and a lit brazier
 lights up the dark round it (**Light Radius**). Once every brazier in the
 room burns, the dark fades away and the whole room is lit, also on every
-later visit. Give an energy gate the brazier ids in its Opened By, as the
-Sunken Crypt does for its seal.
+later visit. Give an energy gate the brazier ids in its Opened By to open
+it with them, or a boss the ids in its Wakes After, as the Crypt Warden in
+the Sunken Crypt has.
 Anything else can give light too: put it in the group `lights` and give it
 a `light_radius` (see the top of `darkness.gd`). The game tests check that
 every brazier has an id of its own and stands clear of walls.
@@ -826,7 +829,8 @@ sets a flag, she leaves, appears on the farm, and the farmer pays you.
 - **Sets Flag:** talking to this villager sets this flag (`goat_found`).
   Other villagers can then use it in Later If, Last If, Shown If ...
 - **Shown If:** the villager is only in the room once this has happened
-  (Bessie on the farm). **Hidden If:** the villager leaves in a puff once this
+  (Bessie on the farm). If it happens while the hero is in the room, the
+  villager appears in a puff (Captain Aldric when the Crypt Warden falls). **Hidden If:** the villager leaves in a puff once this
   has happened, after the conversation ends (Bessie in the fields).
 - **Gift If, Gift Item, Gift Amount, Gift Id:** once Gift If has happened,
   the next conversation hands over the gift (an item id such as `coins` or
@@ -909,13 +913,15 @@ The portal in the Alien Lair needs the three Kingstones (`earth_stone`,
 constants at the top of `src/entities/objects/portal.gd`.
 
 **The Kingstones** (`src/entities/pickups/kingstone.tscn`) are the three
-stones of the story ([docs/STORY.md](STORY.md)). Each one floats in a glow
-in its room: the Earth stone at the far end of the Old Mine, the Sea stone
-in the Hopper Den, the Sun stone in the Sunken Crypt's tomb. **Item Id**
+stones of the story ([docs/STORY.md](STORY.md)). The Earth stone floats in
+a glow at the far end of the Old Mine, the Sea stone in the Hopper Den; the
+Sun stone is not a Kingstone node but Captain Aldric's gift (his **Gift
+Item** in the Sunken Crypt, see section 14). **Item Id**
 says which stone it is; with **Appears After** set to a boss id (the Sea
 stone waits for `great_hopper`) it stays hidden until that boss falls, then
 appears with a flash. The hero keeps a stone once taken, so it needs no id
-of its own; each stone lies in exactly one room (the game tests check it).
+of its own; each stone lies in exactly one room or is one villager's gift
+(the game tests check it).
 Their pictures (`assets/sprites/items/kingstones.png`, three 22 x 22 frames,
 and the icons `icon_earth_stone.png`, `icon_sea_stone.png`,
 `icon_sun_stone.png` in `assets/ui/icons/`) are drawn by
@@ -939,8 +945,7 @@ off for a gate that should open without a message of its own: the purple
 already says the seal breaks. The red `ALIEN DOOR` on the east side of the
 Alien Lair waits for `horned_brute`, and the cyan `CHAMBER DOOR` in the Alien
 Hatchery for the room's Clear Flag, `hatchery_cleared`. The `CRYPT SEAL` in
-the Sunken Crypt waits for its four braziers (`crypt_brazier_nw`, `_ne`,
-`_sw` and `_se`). In the Proving Ring the orange `ARENA GATE` in the
+the Sunken Crypt waits for the Crypt Warden (`crypt_warden`). In the Proving Ring the orange `ARENA GATE` in the
 doorway and the gold `PRIZE GATE` in the north wall both wait for the
 trial's id, `ring_trial`; the gong keeps the arena gate away until the
 trial starts (section 12, "Trials"). A gate whose Opened By
@@ -954,7 +959,19 @@ the boss falls, so the hero cannot walk out of the fight. Nothing needs to
 be placed by hand. An exit that already has a gate waiting for the boss
 within three tiles of it (like the seal in the Hopper Den) keeps just that
 one. The seal's colour and message are `SEAL_COLOR` and `SEAL_MESSAGE` at
-the top of `src/world/room.gd`.
+the top of `src/world/room.gd`. A boss that only wakes later seals the room
+when it wakes.
+
+**The Crypt Warden** (`src/entities/bosses/crypt_warden.tscn`) kneels
+asleep and cannot be hurt until everything in its **Wakes After** has
+happened (in the Sunken Crypt: the four brazier ids, `crypt_brazier_nw`,
+`_ne`, `_sw` and `_se`). Each one lit makes it stir; with all of them it
+rises, gets its health bar and seals the room. In the Inspector: Walk Speed
+and Walk Time (how long it walks before it charges), Charge Speed, Stun
+Time, Swing Range (how close the hero must be before it raises its sword),
+Swing Reach, Swing Damage and Brood Size (hatchlings it keeps around below
+half health). When it falls, a villager in the room whose Shown If is its
+Boss Id (`crypt_warden`) appears where it fell: Captain Aldric.
 
 **The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and

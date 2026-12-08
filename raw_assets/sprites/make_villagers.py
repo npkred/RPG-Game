@@ -527,6 +527,15 @@ def draw_held(c, held, hx, y, b, foot, arm_bottom):
         c.line([(hx, y(-3) + b + i) for i in range(4)], 0)
         # Leather wrapped below the blade.
         c.pixels([(hx, y(4) + b), (hx + 1, y(5) + b), (hx, y(6) + b)], (90, 60, 40))
+    elif held == "sword":
+        # A knight's sword resting point down by the leg: pommel, grip, a
+        # gold crossguard under the hand, and the blade.
+        top = arm_bottom + 1 + b
+        c.part(c.rect(hx, top + 3, hx + 1, foot - 2), (200, 206, 222), gloss=True)
+        c.line([(hx, i) for i in range(top + 4, foot - 3)], 0)
+        c.part(c.rect(hx - 3, top + 1, hx + 4, top + 2), GOLD, shading=False)
+        c.part(c.rect(hx, top - 4, hx + 1, top), (110, 70, 44), shading=False)
+        c.part(c.ellipse(hx + 0.5, top - 5, 1.6, 1.6), GOLD, shading=False)
     elif held == "rod":
         c.part(c.rect(hx, y(10) + b, hx + 1, arm_bottom + 4 + b), (150, 104, 60),
                shading=False)
@@ -618,6 +627,12 @@ VILLAGERS = {
         legs=(214, 172, 48), shoes=(52, 60, 70), overalls=(226, 184, 52), hat="cap",
         hat_color=(46, 64, 116), hair=(186, 84, 46), hair_style="bun", blush=True,
         held="rod", shoulders=21, waist=18,
+    ),
+    "knight": dict(
+        skin=(226, 174, 134), shirt=(150, 36, 46), sleeves=(132, 140, 162),
+        legs=(84, 88, 108), shoes=(58, 50, 52), armor=(156, 162, 184), belt=(96, 64, 42),
+        hair=(96, 66, 44), hair_style="short", beard=(96, 66, 44), held="sword",
+        shoulders=25, waist=20,
     ),
     "seer": dict(
         skin=(226, 176, 132), shirt=(64, 52, 110), sleeves=(64, 52, 110),

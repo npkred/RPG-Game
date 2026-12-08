@@ -71,7 +71,7 @@ func _ready() -> void:
 		add_child(shade)
 	for enemy: Enemy in enemies():
 		track_enemy(enemy)
-	_seal_exits_for_boss()
+	seal_exits_for_boss()
 
 
 ## The enemies in this room that are still alive.
@@ -127,6 +127,47 @@ func living_bosses() -> Array[StringName]:
 		if id is StringName and id != &"" and not GameState.has_flag(id as StringName):
 			ids.append(id as StringName)
 	return ids
+
+
+## Seals every exit while a boss lives here (see the notes at the top). The
+## room does this when it opens; a boss that wakes later (the Crypt Warden)
+## calls it then. announce: off when the boss says so itself.
+func seal_exits_for_boss(announce: bool = true) -> void:
+	var bosses := living_bosses()
+	var exits := get_node_or_null(^"Exits")
+	if bosses.is_empty() or exits == null:
+		return
+	var gates: Array[EnergyGate] = []
+	for node: Node in get_tree().get_nodes_in_group(&"energy_gates"):
+		var gate := node as EnergyGate
+		if gate != null and is_ancestor_of(gate) and _waits_for(gate, bosses):
+			gates.append(gate)
+	for node: Node in exits.get_children():
+		var way_out := node as RoomExit
+		var shape_node := node.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+		if way_out == null or shape_node == null or not shape_node.shape is RectangleShape2D:
+			continue
+		var middle := way_out.position + shape_node.position
+		var sealed := false
+		for gate: EnergyGate in gates:
+			var gate_middle := gate.position - Vector2(0, gate.size.y / 2.0)
+			sealed = sealed or gate_middle.distance_to(middle) < SEAL_REACH
+		if sealed:
+			continue
+		var box := (shape_node.shape as RectangleShape2D).size
+		var seal := SEAL_SCENE.instantiate() as EnergyGate
+		seal.name = "BossSeal"
+		seal.opened_by = bosses
+		seal.size = box
+		seal.color = SEAL_COLOR
+		seal.announce = false
+		seal.label = "ALIEN SEAL"
+		seal.hint = SEAL_MESSAGE
+		seal.position = middle + Vector2(0, box.y / 2.0)
+		add_actor(seal)
+		gates.append(seal)
+	if announce and not gates.is_empty():
+		GameState.show_message.call_deferred(SEAL_MESSAGE)
 
 
 ## Puts the hero (or anything else that moves) into the room.
@@ -202,45 +243,6 @@ func cut_plants(world_position: Vector2, radius: float) -> int:
 	if cut > 0:
 		Sound.play(&"grass_cut")
 	return cut
-
-
-# Seals every exit while a boss lives here (see the notes at the top).
-func _seal_exits_for_boss() -> void:
-	var bosses := living_bosses()
-	var exits := get_node_or_null(^"Exits")
-	if bosses.is_empty() or exits == null:
-		return
-	var gates: Array[EnergyGate] = []
-	for node: Node in get_tree().get_nodes_in_group(&"energy_gates"):
-		var gate := node as EnergyGate
-		if gate != null and is_ancestor_of(gate) and _waits_for(gate, bosses):
-			gates.append(gate)
-	for node: Node in exits.get_children():
-		var way_out := node as RoomExit
-		var shape_node := node.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
-		if way_out == null or shape_node == null or not shape_node.shape is RectangleShape2D:
-			continue
-		var middle := way_out.position + shape_node.position
-		var sealed := false
-		for gate: EnergyGate in gates:
-			var gate_middle := gate.position - Vector2(0, gate.size.y / 2.0)
-			sealed = sealed or gate_middle.distance_to(middle) < SEAL_REACH
-		if sealed:
-			continue
-		var box := (shape_node.shape as RectangleShape2D).size
-		var seal := SEAL_SCENE.instantiate() as EnergyGate
-		seal.name = "BossSeal"
-		seal.opened_by = bosses
-		seal.size = box
-		seal.color = SEAL_COLOR
-		seal.announce = false
-		seal.label = "ALIEN SEAL"
-		seal.hint = SEAL_MESSAGE
-		seal.position = middle + Vector2(0, box.y / 2.0)
-		add_actor(seal)
-		gates.append(seal)
-	if not gates.is_empty():
-		GameState.show_message.call_deferred(SEAL_MESSAGE)
 
 
 func _waits_for(gate: EnergyGate, bosses: Array[StringName]) -> bool:

@@ -14,7 +14,9 @@
 [ext_resource type="PackedScene" path="res://src/entities/enemies/ghost_mage.tscn" id="12_mage"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/cracked_rock.png" id="13_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/cave_theme.ogg" id="14_music"]
-[ext_resource type="PackedScene" path="res://src/entities/pickups/kingstone.tscn" id="15_kingstone"]
+[ext_resource type="PackedScene" path="res://src/entities/bosses/crypt_warden.tscn" id="15_warden"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="16_villager"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight.png" id="17_picture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToShrine"]
 size = Vector2(32, 16)
@@ -53,7 +55,7 @@ y_sort_enabled = true
 
 [node name="HintSign" parent="Actors" instance=ExtResource("4_sign")]
 position = Vector2(336, 52)
-message = "THE SUNKEN CRYPT. LIGHT THE FOUR\nOLD BRAZIERS TO BREAK THE SEAL.\nCRACKED STONES HIDE OLD TOMBS."
+message = "THE SUNKEN CRYPT OF THE OLD KINGS.\nLIGHT ITS FOUR BRAZIERS... IF YOU\nDARE. CRACKED STONES HIDE TOMBS."
 
 [node name="Brazier" parent="Actors" instance=ExtResource("5_brazier")]
 position = Vector2(80, 88)
@@ -74,10 +76,11 @@ brazier_id = &"crypt_brazier_se"
 [node name="EnergyGate" parent="Actors" instance=ExtResource("6_gate")]
 position = Vector2(384, 448)
 gate_id = &"crypt_seal"
-opened_by = Array[StringName]([&"crypt_brazier_nw", &"crypt_brazier_ne", &"crypt_brazier_sw", &"crypt_brazier_se"])
+opened_by = Array[StringName]([&"crypt_warden"])
 color = Color(1, 0.62, 0.3, 1)
 label = "CRYPT SEAL"
-hint = "THE SEAL IS COLD AS THE GRAVE.\nLIGHT THE OLD BRAZIERS."
+hint = "THE SEAL IS COLD AS THE GRAVE.\nSOMETHING IN THIS CRYPT FEEDS IT."
+announce = false
 
 [node name="Chest" parent="Actors" instance=ExtResource("7_chest")]
 position = Vector2(400, 504)
@@ -115,6 +118,18 @@ position = Vector2(144, 344)
 [node name="GhostMage2" parent="Actors" instance=ExtResource("12_mage")]
 position = Vector2(688, 152)
 
-[node name="Kingstone" parent="Actors" instance=ExtResource("15_kingstone")]
-position = Vector2(304, 504)
-item_id = &"sun_stone"
+[node name="CryptWarden" parent="Actors" instance=ExtResource("15_warden")]
+position = Vector2(416, 256)
+wakes_after = Array[StringName]([&"crypt_brazier_nw", &"crypt_brazier_ne", &"crypt_brazier_sw", &"crypt_brazier_se"])
+
+[node name="CaptainAldric" parent="Actors" instance=ExtResource("16_villager")]
+position = Vector2(416, 256)
+speaker_name = "CAPTAIN ALDRIC"
+picture = ExtResource("17_picture")
+talk = PackedStringArray("UGH... WHERE AM I? THE LAST THING I REMEMBER IS GREEN LIGHT, AND A VOICE INSIDE MY HEAD.", "YOU CUT THAT THING OFF ME? THEN I OWE YOU MY LIFE. I AM ALDRIC, CAPTAIN OF THE KING'S KNIGHTS.", "THE VOICE MADE ME GUARD THIS OLD STONE. EVEN TAKEN OVER, SOMETHING IN ME KNEW IT MUST STAY SAFE. TAKE IT: THE SUN KINGSTONE!", "MY KNIGHTS WERE CARRIED UP THROUGH THE PORTAL, TO A SHIP IN THE SKY. THEY STILL LIVE, I AM SURE OF IT.", "I AM TOO WEAK TO FIGHT NOW. I WILL MAKE MY WAY BACK TO THE VILLAGE. FIND ME THERE, FRIEND.")
+sets_flag = &"aldric_freed"
+shown_if = &"crypt_warden"
+hidden_if = &"aldric_freed"
+gift_if = &"crypt_warden"
+gift_item = &"sun_stone"
+gift_id = &"aldric_sun_stone"

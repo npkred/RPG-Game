@@ -20,7 +20,9 @@ extends StaticBody2D
 ##
 ## Small quests use the Quest settings: talking to someone can set a flag
 ## (Sets Flag), a villager can appear or leave once something has happened
-## (Shown If, Hidden If), and a villager can hand over a gift once (Gift If,
+## (Shown If, Hidden If: one that is not there yet appears in a puff when it
+## happens, even while the hero is in the room), and a villager can hand over
+## a gift once (Gift If,
 ## Gift Item, Gift Amount, Gift Id). Say what the gift is in the lines the
 ## villager speaks then: it comes without a message of its own.
 ##
@@ -76,19 +78,25 @@ const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 var _age: float = 0.0
 var _talk_cooldown: float = 0.0
 var _stages: Array[Dictionary] = []
+# True while waiting for Shown If: unseen, and nothing bumps into it.
+var _waiting: bool = false
+var _layer: int = 0
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _prompt: PixelText = $Prompt
 
 
 func _ready() -> void:
-	if shown_if != &"" and not _has_happened(shown_if):
-		queue_free()
-		return
 	if hidden_if != &"" and _has_happened(hidden_if):
 		queue_free()
 		return
-	add_to_group(&"villagers")
+	if shown_if != &"" and not _has_happened(shown_if):
+		_waiting = true
+		visible = false
+		_layer = collision_layer
+		collision_layer = 0
+	else:
+		add_to_group(&"villagers")
 	if dialogue_file != "":
 		_stages = load_stages(dialogue_file)
 	if picture != null:
@@ -99,6 +107,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _waiting:
+		if _has_happened(shown_if):
+			_appear()
+		return
 	# Runs only while the game goes on, so this waits for the end of the talk.
 	if hidden_if != &"" and _has_happened(hidden_if):
 		_leave()
@@ -200,11 +212,28 @@ static func next_to(hero: Node2D) -> Villager:
 	return nearest
 
 
+## False while the villager waits for Shown If to happen.
+func is_here() -> bool:
+	return not _waiting
+
+
+func _appear() -> void:
+	_waiting = false
+	visible = true
+	collision_layer = _layer
+	add_to_group(&"villagers")
+	_poof()
+
+
 func _leave() -> void:
+	_poof()
+	queue_free()
+
+
+func _poof() -> void:
 	var poof := POOF_SCENE.instantiate() as Node2D
 	poof.position = position + Vector2(0, -20)
 	get_parent().add_child(poof)
-	queue_free()
 
 
 func _has_happened(id: StringName) -> bool:

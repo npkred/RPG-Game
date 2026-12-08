@@ -56,6 +56,8 @@ EXTRA = {
     "hunter": dict(eyes=(80, 120, 60), back=(56, 88, 54), quiver=True),
     "miner": dict(eyes=(90, 66, 44), back=(76, 58, 50), soot=True, old=1, glow=True),
     "angler": dict(eyes=(70, 110, 190), back=(70, 130, 180), freckles=True, lashes=True),
+    "knight": dict(eyes=(84, 110, 150), back=(86, 46, 70), stubble=True, grey_streaks=True,
+                   mark=True, old=1),
     "seer": dict(eyes=(150, 90, 200), back=(46, 30, 76), lashes=True, sparkles=True,
                  earrings=True),
 }
@@ -387,6 +389,13 @@ def face(c, spec, extra, mouth_open, eyes_shut):
         for x, y in ((CX + 10, ey + 8), (CX + 12, ey + 9), (CX + 11, ey + 10), (CX - 13, ey + 6),
                      (CX + 13, ey + 7)):
             c.pixels([(x, y)], (90, 70, 66))
+    if extra.get("mark"):
+        # Where the parasite held on: purple veins fading down the cheek.
+        veins = [(CX - 15, ey + 4), (CX - 16, ey + 5), (CX - 16, ey + 6), (CX - 17, ey + 7),
+                 (CX - 17, ey + 8), (CX - 16, ey + 9), (CX - 18, ey + 9), (CX - 19, ey + 10),
+                 (CX - 16, ey + 10), (CX - 15, ey + 11), (CX - 14, ey + 12)]
+        c.pixels(veins, (150, 70, 176))
+        c.pixels([(CX - 16, ey + 4), (CX - 17, ey + 6), (CX - 17, ey + 9)], (204, 140, 226))
     if extra.get("earrings"):
         for side in (-1, 1):
             c.pixels([(CX + side * 20, 54), (CX + side * 20, 55)], GOLD)

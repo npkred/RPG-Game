@@ -108,12 +108,14 @@ falls. **done**: the Sea Kingstone appears in the den when the Hopper falls.
 **The Sun Kingstone (shrine and crypt).** The Forgotten Shrine's old seal
 needs the push-block puzzle. Stairs lead down into the Sunken Crypt, pitch
 dark (lantern from the shop). Light the four braziers and the crypt fills
-with light. In the tomb waits Captain Aldric, taken over by an alien
+with light. In its middle waits Captain Aldric, taken over by an alien
 parasite: the **Crypt Warden**, boss 4. Beaten, the parasite dies and Aldric
 wakes. He gives the hero the Sun Kingstone he was guarding, tells the hero
 that the other knights are held on the mothership, and walks home to Mira's
-bakery. **new**: the Crypt Warden boss and Aldric. (For now the Sun
-Kingstone simply lies in the tomb, beside the chest.)
+bakery. **done**: a knight kneels asleep in the middle of the crypt and
+stirs as each brazier is lit; with all four it rises as the Crypt Warden.
+Aldric gives the Sun Kingstone and is then in the village, next to Mira's
+bakery.
 
 With all three stones, the portal's light turns gold: the hero can go
 through. **done**: the portal waits for the three stones.
@@ -181,10 +183,11 @@ Each step leaves the game playable from start to finish.
    the hero back with a message until all three stones are carried.
    **Done.**
 4. **The stones in their places**: the far end of the Old Mine, the Great
-   Hopper's den, the crypt's tomb. **Done.**
-5. **The Crypt Warden**: a new boss in the crypt's tomb (a knight in purple
+   Hopper's den, and Captain Aldric in the crypt. **Done.**
+5. **The Crypt Warden**: a new boss in the crypt (a knight in purple
    alien growths: sword swings, a charge, parasites at half health), and
-   Captain Aldric who wakes after it. He then lives in the bakery.
+   Captain Aldric who wakes after it. He then lives in the village.
+   **Done.**
 6. **The knights in pods** on the mothership.
 7. **The Overmind's shield** breaks for good with the stones.
 8. **The escape and the ending pages**, then the victory screen.

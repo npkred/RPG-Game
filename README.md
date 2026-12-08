@@ -6,8 +6,8 @@ and written in GDScript.
 
 A medieval kingdom has been overrun by aliens, and their blue and pink
 corruption is spreading over the land. The project now holds a small playable
-game: sixteen places and two houses to explore, many items to find, eleven
-kinds of enemies, a mini-boss and two bosses, from the village all the way to
+game: sixteen places and two houses to explore, many items to find, thirteen
+kinds of enemies, a mini-boss and four bosses, from the village all the way to
 the alien mothership.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
@@ -277,10 +277,18 @@ there so far:
    optional), which is pitch dark: you see only a little way round you, and
    glowing wisps drift out of the dark. The cottage sells a **lantern** for
    30 coins: with it you see much further, and walking up to one of the four
-   cold braziers in the crypt's corners lights it for good. Once all four
-   burn, the dark fades away and the whole crypt is lit (for good), the
-   crypt seal breaks, and the chest behind it holds a heart container. The
-   **Sun Kingstone** rests in the tomb beside it. East of the shrine's garden lies **the Proving Ring**
+   cold braziers in the crypt's corners lights it for good. In the middle of
+   the crypt a knight kneels asleep, wrapped in purple alien growths, and
+   each brazier you light makes it stir. Once all four burn, the dark fades
+   away, the whole crypt is lit (for good) and the knight rises: the **Crypt
+   Warden**, a boss. It swings its sword when you come close (a red glint on
+   the raised blade warns you first) and charges when you keep away; a
+   charge into a wall or a pillar leaves it stunned on one knee. Below half
+   health the parasite on its arm spits out hatchlings. When it falls, the
+   parasite dies and **Captain Aldric**, the leader of the lost knights,
+   wakes up where it fell: he gives you the **Sun Kingstone** and goes home
+   to the village. The crypt seal breaks too, and the chest behind it holds
+   a heart container. East of the shrine's garden lies **the Proving Ring**
    (top-down, optional), an old arena of the kingdom's knights. Strike the
    gong in the middle (sword, arrow or bomb) and the doorway shuts: three
    waves of foes come one after another, and each wave appears once the one
@@ -319,8 +327,8 @@ there so far:
    **Kingstones** (Earth, Sea and Sun): carried together they shield your
    mind, so the portal cannot take you over. The QUESTS page and the map
    then point to each one, in any order: the far end of the Old Mine, the
-   Great Hopper's den under the village well, and the tomb of the Sunken
-   Crypt. Three sockets under the sword and bow in the HUD fill as you find
+   Great Hopper's den under the village well, and the Sunken Crypt, where
+   the Crypt Warden guards the Sun stone. Three sockets under the sword and bow in the HUD fill as you find
    them. With all three, the portal's light turns gold and lets you through.
 6. **Alien Mothership** (top-down), through the portal once you carry the
    three Kingstones. An energy gate
@@ -418,7 +426,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn` (what each stat row says, its colour and icon: the constants at the top of `character_menu.gd`; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. A villager with a lot to say over the story (Elder Wren) uses a **Dialogue File** instead: `data/dialogue/elder_wren.json`, a list of stages from the start of the story to its end. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
-| The three Kingstones (where they lie, their messages, the portal that waits for them) | Each one is a Kingstone in its room (`src/entities/pickups/kingstone.tscn`: **Item Id**, **Appears After**); their messages and icons: `src/core/items.gd`; the pictures are drawn by `raw_assets/sprites/make_kingstone_art.py`. The portal in the lair: select it for **Needs Items** and **Locked Message**. The story they belong to: [docs/STORY.md](docs/STORY.md) |
+| The Crypt Warden (health, speeds, how close it swings and how much it hurts, how many hatchlings it calls) | `src/entities/bosses/crypt_warden.tscn`: the values are in the Inspector. Select the CryptWarden in the crypt for **Wakes After** (the braziers that wake it). Captain Aldric is the villager CaptainAldric next to it (**Shown If** the Warden is beaten); his picture and portrait are `knight.png`. The Warden's picture is drawn by `raw_assets/sprites/make_warden_art.py` |
+| The three Kingstones (where they lie, their messages, the portal that waits for them) | The Earth and Sea stones are Kingstones in their rooms (`src/entities/pickups/kingstone.tscn`: **Item Id**, **Appears After**); the Sun stone is Captain Aldric's gift (**Gift Item** of CaptainAldric in the crypt); their messages and icons: `src/core/items.gd`; the pictures are drawn by `raw_assets/sprites/make_kingstone_art.py`. The portal in the lair: select it for **Needs Items** and **Locked Message**. The story they belong to: [docs/STORY.md](docs/STORY.md) |
 | Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The dialogue box | `src/ui/dialogue/` (how fast the mouth moves and how often the portraits blink: the constants at the top of `dialogue_box.gd`) |
 | The villagers' portraits | `assets/ui/portraits/`, drawn by `raw_assets/ui/make_portraits.py`; a portrait has the file name of the villager's picture. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |

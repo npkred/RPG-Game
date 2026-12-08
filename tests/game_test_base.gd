@@ -970,9 +970,10 @@ func _close_dialogue() -> void:
 	await _frames(2)
 
 
-func _remove_enemies() -> void:
+func _remove_enemies(but: Node = null) -> void:
 	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
-		enemy.queue_free()
+		if enemy != but:
+			enemy.queue_free()
 
 
 func _lots_of_hearts() -> void:

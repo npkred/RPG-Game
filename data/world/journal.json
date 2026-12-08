@@ -13,7 +13,7 @@
 				{"where": "village", "until": "kingstones_told", "text": "A PORTAL TORE OPEN IN THE LAIR, BUT IT BURNS WITH ALIEN LIGHT. ASK ELDER WREN ABOUT IT."},
 				{"where": "mine", "until": "earth_stone", "text": "FIND THE THREE KINGSTONES. THE EARTH STONE SLEEPS IN THE OLD MINE, PAST THE HOLLOW."},
 				{"where": "village", "until": "sea_stone", "text": "THE SEA KINGSTONE LIES DOWN THE VILLAGE WELL. SOMETHING BIG CROAKS DOWN THERE."},
-				{"where": "crypt", "until": "sun_stone", "text": "THE SUN KINGSTONE RESTS IN THE TOMB OF THE SUNKEN CRYPT, UNDER THE OLD SHRINE."},
+				{"where": "crypt", "until": "sun_stone", "text": "THE SUN KINGSTONE LIES IN THE DARK SUNKEN CRYPT, UNDER THE OLD SHRINE. TAKE A LANTERN."},
 				{"where": "lair", "until": "visited_dungeon_02_mothership_top", "text": "THE KINGSTONES SHIELD YOUR MIND. STEP THROUGH THE PORTAL IN THE ALIEN LAIR."},
 				{"where": "ship", "until": "ship_gate", "text": "AN ENERGY GATE BARS THE WAY NORTH. BREAK THE TWO POWER CRYSTALS THAT FEED IT."},
 				{"where": "core", "until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."}
@@ -96,7 +96,17 @@
 				{
 					"where": "crypt",
 					"until": ["crypt_brazier_nw", "crypt_brazier_ne", "crypt_brazier_sw", "crypt_brazier_se"],
-					"text": "LIGHT THE FOUR OLD BRAZIERS IN THE CORNERS OF THE CRYPT TO BREAK ITS SEAL."
+					"text": "LIGHT THE FOUR OLD BRAZIERS IN THE CORNERS OF THE CRYPT. THE KNEELING KNIGHT STIRS..."
+				},
+				{
+					"where": "crypt",
+					"until": "crypt_warden",
+					"text": "THE KNIGHT ROSE, RIDDEN BY AN ALIEN PARASITE. BEAT IT TO FREE THE MAN INSIDE."
+				},
+				{
+					"where": "crypt",
+					"until": "aldric_freed",
+					"text": "THE KNIGHT IS WAKING UP WHERE THE WARDEN FELL. TALK TO HIM."
 				},
 				{
 					"where": "crypt",
@@ -104,7 +114,7 @@
 					"text": "THE CRYPT SEAL IS BROKEN. OPEN THE CHEST IN THE SANCTUM BEHIND IT."
 				}
 			],
-			"done": "THE CRYPT BURNS BRIGHT AGAIN, AND ITS HEART CONTAINER IS YOURS."
+			"done": "THE CRYPT BURNS BRIGHT, CAPTAIN ALDRIC IS FREE, AND ITS HEART CONTAINER IS YOURS."
 		},
 		{
 			"id": "hatchery",

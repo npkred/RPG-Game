@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/baker.png" id="20_picture"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/child.png" id="21_picture"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/village_theme.ogg" id="22_music"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/knight.png" id="23_picture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(32, 64)
@@ -285,6 +286,15 @@ talk = PackedStringArray("FRESH BREAD! ...WELL, IT WAS FRESH BEFORE THE INVASION
 later_if = &"village_storehouse_door"
 later_talk = PackedStringArray("YOU GOT INTO THE STOREHOUSE? I HOPE YOU LEFT MY FLOUR ALONE.", "THE OLD KING KEPT BOMBS IN THERE FOR BLASTING ROCK. SET ONE DOWN WITH {bomb}, THEN STEP WELL BACK!")
 picture = ExtResource("20_picture")
+
+[node name="CaptainAldric" parent="Actors" instance=ExtResource("13_villager")]
+position = Vector2(600, 352)
+speaker_name = "CAPTAIN ALDRIC"
+talk = PackedStringArray("THERE YOU ARE, FRIEND. BREAD FROM THE BAKERY AND A WARM BED, AND I FEEL HALF A KNIGHT AGAIN.", "WHEN THE GREEN STAR FELL, WE RODE OUT TO MEET IT. ITS LIGHT TOOK OUR MINDS, AND A SHIP CARRIED MY KNIGHTS UP INTO THE SKY.", "THEY ARE STILL UP THERE, ON THE MOTHERSHIP. THE PORTAL IN THE LAIR LEADS TO IT.", "CARRY ALL THREE KINGSTONES THROUGH IT, OR ITS LIGHT WILL TAKE YOUR MIND THE WAY IT TOOK MINE.")
+later_if = &"overmind"
+later_talk = PackedStringArray("THE SKY IS CLEAR! THE KINGDOM OWES YOU MORE THAN IT CAN EVER PAY, FRIEND.", "WHEN MY KNIGHTS ARE STRONG AGAIN, WE WILL STAND GUARD SO THIS NEVER HAPPENS AGAIN.")
+shown_if = &"aldric_freed"
+picture = ExtResource("23_picture")
 
 [node name="Pip" parent="Actors" instance=ExtResource("13_villager")]
 position = Vector2(720, 504)

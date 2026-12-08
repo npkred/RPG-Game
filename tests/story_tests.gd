@@ -2,8 +2,9 @@ class_name StoryTests
 extends CreatureTests
 ## Game checks of the story (docs/STORY.md) as it is built: the portal in the
 ## Alien Lair that burns until the hero carries the three Kingstones, Elder
-## Wren who tells where they are, each stone in its place, and the HUD and
-## the QUESTS page following along.
+## Wren who tells where they are, each stone in its place (the Sun stone
+## from Captain Aldric, once the Crypt Warden falls), and the HUD and the
+## QUESTS page following along.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
@@ -32,7 +33,8 @@ func test_the_three_kingstones() -> void:
 	_check(away > 20.0, "it throws the hero back (%.0f px away)" % away)
 	_check(game.get_hud().current_message().contains("KINGSTONES"), "and says what it needs")
 	await _check_elder_story()
-	await _check_earth_and_sun_stones()
+	await _check_earth_stone()
+	await _check_crypt_warden()
 	await _check_sea_stone()
 	_check(Journal.goals().get("main", "") == "lair", "with all three, back to the portal")
 	game.load_room(LAIR, &"West")
@@ -65,28 +67,91 @@ func _check_elder_story() -> void:
 	GameState.items.erase(Items.SUN_STONE)
 
 
-# The Earth stone lies at the far end of the Old Mine, the Sun stone in the
-# crypt's tomb; walking into one takes it and counts it.
-func _check_earth_and_sun_stones() -> void:
-	var places: Array[Array] = [
-		[MINE, &"West", Items.EARTH_STONE, "1 OF 3"], [CRYPT, &"Shrine", Items.SUN_STONE, "2 OF 3"]
-	]
-	for place: Array in places:
-		game.load_room(str(place[0]), place[1] as StringName)
-		await _frames(2)
-		_remove_enemies()
-		var stone := _find_actor("Kingstone") as Kingstone
-		var item_id := place[2] as StringName
-		_check(stone != null and stone.item_id == item_id, "%s lies in its room" % item_id)
-		if stone == null:
-			continue
-		_check(stone.is_shown(), "%s is there from the start" % item_id)
-		game.player.global_position = stone.global_position
-		var taken := await _wait_until(func() -> bool: return GameState.has_item(item_id), 60)
-		_check(taken, "walking into %s takes it" % item_id)
-		var message := game.get_hud().current_message()
-		_check(message.contains(str(place[3])), "its message counts it: %s" % message)
+# The Earth stone lies at the far end of the Old Mine: walking into it takes
+# it, and its message counts it.
+func _check_earth_stone() -> void:
+	game.load_room(MINE, &"West")
+	await _frames(2)
+	_remove_enemies()
+	var stone := _find_actor("Kingstone") as Kingstone
+	_check(stone != null and stone.item_id == Items.EARTH_STONE, "the earth stone is in the mine")
+	if stone == null:
+		return
+	_check(stone.is_shown(), "it is there from the start")
+	game.player.global_position = stone.global_position
+	var taken := await _wait_until(func() -> bool: return GameState.has_item(Items.EARTH_STONE), 60)
+	_check(taken, "walking into the earth stone takes it")
+	var message := game.get_hud().current_message()
+	_check(message.contains("1 OF 3"), "its message counts it: %s" % message)
+	_check(Journal.goals().get("main", "") == "village", "the sea stone is next, down the well")
+
+
+# The Sun stone: a knight kneels asleep in the crypt and rises as the Crypt
+# Warden once all four braziers burn. Beaten, it frees Captain Aldric, who
+# gives the stone and goes home to the village.
+func _check_crypt_warden() -> void:
+	GameState.give_item(Items.LANTERN, 1, false)
+	game.load_room(CRYPT, &"Shrine")
+	await _frames(2)
+	var warden := _find_actor("CryptWarden") as CryptWarden
+	var aldric := _find_actor("CaptainAldric") as Villager
+	_check(warden != null and aldric != null, "a knight kneels in the crypt")
+	if warden == null or aldric == null:
+		return
+	_remove_enemies(warden)
+	_check(not warden.is_awake() and not warden.is_harmful(), "the knight is asleep")
+	_check(not aldric.is_here() and not aldric.visible, "Captain Aldric is not there yet")
+	_check(game.room.living_bosses().is_empty(), "asleep, it is not a boss yet")
+	warden.take_hit(3, warden.global_position + Vector2(-20, 0), &"sword")
+	_check(warden.health == warden.max_health, "it cannot be hurt while it sleeps")
+	GameState.set_flag(&"crypt_brazier_nw")
+	var hud := game.get_hud()
+	var stirs := await _wait_until(func() -> bool: return hud.current_message().contains("3 B"), 30)
+	_check(stirs, "each brazier lit makes it stir: %s" % hud.current_message())
+	for corner: String in ["ne", "sw", "se"]:
+		GameState.set_flag(StringName("crypt_brazier_" + corner))
+	var woke := await _wait_until(warden.is_awake, 240)
+	_check(woke, "with all four braziers burning it rises")
+	_check(_find_actor("BossSeal") != null, "and an alien seal shuts the way out")
+	_check(hud.get_node(^"BossBar").visible, "the Crypt Warden's health bar shows")
+	_lots_of_hearts()
+	game.player.global_position = warden.global_position + Vector2(44, 0)
+	var raised := await _wait_until(
+		func() -> bool: return warden.state == CryptWarden.State.WIND_UP, 120
+	)
+	var hurt := await _wait_until(func() -> bool: return GameState.health < 50, 60)
+	_check(raised and hurt, "up close it raises its sword and strikes")
+	warden.health = 8
+	var foes := get_tree().get_nodes_in_group(&"enemies").size()
+	warden.take_hit(1, warden.global_position + Vector2(-20, 0), &"sword")
+	await _frames(3)
+	var brood := get_tree().get_nodes_in_group(&"enemies").size() - foes
+	_check(brood == 2, "below half health its parasite spits out two hatchlings (%d)" % brood)
+	_remove_enemies(warden)
+	var spot := warden.global_position
+	warden.die()
+	var freed := await _wait_until(aldric.is_here, 60)
+	_check(freed and aldric.visible, "the parasite dies and Captain Aldric wakes")
+	_check(aldric.global_position.distance_to(spot) < 1.0, "where the Warden fell")
+	var gate := _find_actor("EnergyGate") as EnergyGate
+	var opened := await _wait_until(func() -> bool: return gate == null or gate.is_open(), 60)
+	_check(opened, "and the crypt seal breaks")
+	await _check_aldric(aldric)
+
+
+# Aldric gives the Sun stone, then leaves for the village.
+func _check_aldric(aldric: Villager) -> void:
+	var aldric_id := aldric.get_instance_id()
+	aldric.start_talking()
+	await _close_dialogue()
+	_check(GameState.has_item(Items.SUN_STONE), "Aldric gives the hero the Sun Kingstone")
 	_check(Items.kingstones_found() == 2, "two Kingstones carried")
+	var gone := await _wait_until(func() -> bool: return not is_instance_id_valid(aldric_id), 60)
+	_check(gone, "then he leaves the crypt")
+	game.load_room(VILLAGE, &"Start")
+	await _frames(2)
+	var home := _find_actor("CaptainAldric") as Villager
+	_check(home != null and home.is_here(), "and is home in the village")
 	_check(Journal.goals().get("main", "") == "village", "the sea stone is next, down the well")
 
 
