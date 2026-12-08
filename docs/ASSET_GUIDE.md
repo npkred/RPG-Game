@@ -626,8 +626,10 @@ them, a much bigger and warmer one with the `lantern`. Wisps glow a little
 in the dark. A **brazier** (`src/entities/objects/brazier.tscn`, its
 position is the foot of its stand) needs a **Brazier Id** no other one uses;
 walking up to it with the lantern lights it for good, and a lit brazier
-lights up the dark round it (**Light Radius**). Give an energy gate the
-brazier ids in its Opened By, as the Sunken Crypt does for its seal.
+lights up the dark round it (**Light Radius**). Once every brazier in the
+room burns, the dark fades away and the whole room is lit, also on every
+later visit. Give an energy gate the brazier ids in its Opened By, as the
+Sunken Crypt does for its seal.
 Anything else can give light too: put it in the group `lights` and give it
 a `light_radius` (see the top of `darkness.gd`). The game tests check that
 every brazier has an id of its own and stands clear of walls.
@@ -891,6 +893,15 @@ trial's id, `ring_trial`; the gong keeps the arena gate away until the
 trial starts (section 12, "Trials"). A gate whose Opened By
 has all happened before the hero comes in (for example in a save from before
 the gate was added) is simply not there.
+
+**Boss rooms seal themselves.** A room with a living boss (an enemy with a
+**Boss Name** and a **Boss Id**) puts a red `ALIEN SEAL` gate over every one
+of its exits by itself, says so in a message, and the seals shut down when
+the boss falls, so the hero cannot walk out of the fight. Nothing needs to
+be placed by hand. An exit that already has a gate waiting for the boss
+within three tiles of it (like the seal in the Hopper Den) keeps just that
+one. The seal's colour and message are `SEAL_COLOR` and `SEAL_MESSAGE` at
+the top of `src/world/room.gd`.
 
 **The final boss** is the Overmind (`src/entities/bosses/overmind.tscn`).
 In the Inspector: Shield Time and Open Time (seconds the shield stays up and

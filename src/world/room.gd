@@ -12,6 +12,10 @@ extends Node2D
 ## once every enemy in the room is beaten (for quests).
 ## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
 ## with the sword: see cut_plants().
+## A room with a living boss (an enemy in the group "bosses" with a Boss Id)
+## seals every exit with an energy gate until the boss falls, so the hero
+## cannot walk out of the fight. An exit that already has a gate waiting for
+## the boss next to it (like the Hopper Den's) keeps just that one.
 
 ## Pixels from the top of the highest water tile down to the drawn surface.
 const WATER_SURFACE_DROP := 6.0
@@ -21,6 +25,12 @@ const CUT_PLANT_TILE := Vector2i(0, 0)
 ## or a coin.
 const PLANT_HEART_CHANCE := 0.1
 const PLANT_COIN_CHANCE := 0.08
+const SEAL_SCENE: PackedScene = preload("res://src/entities/objects/energy_gate.tscn")
+## An exit closer than this (pixels) to a gate that waits for the boss is
+## already sealed.
+const SEAL_REACH := 96.0
+const SEAL_COLOR := Color(1.0, 0.35, 0.5)
+const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK IT."
 
 ## Shown at the top of the screen when the hero enters.
 @export var display_name: String = ""
@@ -61,6 +71,7 @@ func _ready() -> void:
 		add_child(shade)
 	for enemy: Enemy in enemies():
 		track_enemy(enemy)
+	_seal_exits_for_boss()
 
 
 ## The enemies in this room that are still alive.
@@ -104,6 +115,18 @@ func get_entry_position(entry_name: StringName) -> Vector2:
 			return Vector2(160, 90)
 		marker = entries.get_child(0) as Node2D
 	return to_local(marker.global_position)
+
+
+## The ids of the bosses in this room that are still to be beaten.
+func living_bosses() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for node: Node in get_tree().get_nodes_in_group(&"bosses"):
+		if not is_ancestor_of(node) or node.is_queued_for_deletion():
+			continue
+		var id: Variant = node.get(&"boss_id")
+		if id is StringName and id != &"" and not GameState.has_flag(id as StringName):
+			ids.append(id as StringName)
+	return ids
 
 
 ## Puts the hero (or anything else that moves) into the room.
@@ -179,6 +202,52 @@ func cut_plants(world_position: Vector2, radius: float) -> int:
 	if cut > 0:
 		Sound.play(&"grass_cut")
 	return cut
+
+
+# Seals every exit while a boss lives here (see the notes at the top).
+func _seal_exits_for_boss() -> void:
+	var bosses := living_bosses()
+	var exits := get_node_or_null(^"Exits")
+	if bosses.is_empty() or exits == null:
+		return
+	var gates: Array[EnergyGate] = []
+	for node: Node in get_tree().get_nodes_in_group(&"energy_gates"):
+		var gate := node as EnergyGate
+		if gate != null and is_ancestor_of(gate) and _waits_for(gate, bosses):
+			gates.append(gate)
+	for node: Node in exits.get_children():
+		var way_out := node as RoomExit
+		var shape_node := node.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+		if way_out == null or shape_node == null or not shape_node.shape is RectangleShape2D:
+			continue
+		var middle := way_out.position + shape_node.position
+		var sealed := false
+		for gate: EnergyGate in gates:
+			var gate_middle := gate.position - Vector2(0, gate.size.y / 2.0)
+			sealed = sealed or gate_middle.distance_to(middle) < SEAL_REACH
+		if sealed:
+			continue
+		var box := (shape_node.shape as RectangleShape2D).size
+		var seal := SEAL_SCENE.instantiate() as EnergyGate
+		seal.name = "BossSeal"
+		seal.opened_by = bosses
+		seal.size = box
+		seal.color = SEAL_COLOR
+		seal.announce = false
+		seal.label = "ALIEN SEAL"
+		seal.hint = SEAL_MESSAGE
+		seal.position = middle + Vector2(0, box.y / 2.0)
+		add_actor(seal)
+		gates.append(seal)
+	if not gates.is_empty():
+		GameState.show_message.call_deferred(SEAL_MESSAGE)
+
+
+func _waits_for(gate: EnergyGate, bosses: Array[StringName]) -> bool:
+	for id: StringName in bosses:
+		if gate.opened_by.has(id):
+			return true
+	return false
 
 
 func _on_enemy_died(_enemy: Enemy) -> void:

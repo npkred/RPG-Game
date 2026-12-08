@@ -228,6 +228,10 @@ func _take_all() -> void:
 	# The cracked stone at the east end of the sanctum, in the lantern light.
 	GameState.set_flag(&"crypt_seal")
 	await _show_room(CRYPT, &"Shrine", Vector2(16 * 32, 15 * 32 + 24), "48c_crypt_tomb")
+	# All four braziers burning: the dark is gone and the whole crypt is lit.
+	for corner: String in ["ne", "sw", "se"]:
+		GameState.set_flag(StringName("crypt_brazier_" + corner))
+	await _show_room(CRYPT, &"Shrine", Vector2(12 * 32 + 16, 8 * 32), "48d_crypt_lit")
 	# The Proving Ring east of the shrine: the gong in a ring of sand. Once it
 	# is struck the doorway shuts, and here the second wave of foes is out.
 	await _show_room(RING, &"West", Vector2(14 * 32, 8 * 32), "50_ring")

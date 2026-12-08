@@ -120,7 +120,9 @@ each place where another quest you know of goes on.
 the fields, on the shore, in the woods and in the Hollow: walk up to one to
 wake it. The map then marks every waystone you have woken; pick one with the
 arrow keys and press Enter (or click it) to travel there at once. There is no
-travelling while a boss is fighting you.
+travelling while a boss is fighting you, and no walking out either: while a
+boss lives, a red alien seal shuts every way out of its room, and it breaks
+when the boss falls.
 QUESTS lists what to do next in the adventure and in every side quest you
 have heard of (finished ones last, ticked off), and counts the pieces of
 heart and secrets you have found. CREATURES is the creature book: a box for
@@ -270,8 +272,8 @@ there so far:
    glowing wisps drift out of the dark. The cottage sells a **lantern** for
    30 coins: with it you see much further, and walking up to one of the four
    cold braziers in the crypt's corners lights it for good. Once all four
-   burn, the crypt seal breaks, and the chest behind it holds a heart
-   container. East of the shrine's garden lies **the Proving Ring**
+   burn, the dark fades away and the whole crypt is lit (for good), the
+   crypt seal breaks, and the chest behind it holds a heart container. East of the shrine's garden lies **the Proving Ring**
    (top-down, optional), an old arena of the kingdom's knights. Strike the
    gong in the middle (sword, arrow or bomb) and the doorway shuts: three
    waves of foes come one after another, and each wave appears once the one
@@ -360,6 +362,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
 | The final boss (shield and eye times, attacks, health) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
 | The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
+| Sealing a boss room's exits (the red seal, its colour and message) | `src/world/room.gd` (`SEAL_COLOR`, `SEAL_MESSAGE`): every exit of a room with a living boss (a **Boss Name** and a **Boss Id**) gets a seal by itself |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |

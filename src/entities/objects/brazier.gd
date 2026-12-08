@@ -2,8 +2,9 @@ class_name Brazier
 extends StaticBody2D
 ## An old stone brazier. Walking up to it with the lantern lights it for good
 ## (saved in GameState by its Brazier Id). A lit brazier burns and lights up
-## the dark round it (src/effects/darkness.gd). An energy gate can wait for
-## brazier ids in its Opened By, like the seal in the Sunken Crypt.
+## the dark round it (src/effects/darkness.gd). Once every brazier in a dark
+## room burns, the whole room is lit. An energy gate can wait for brazier ids
+## in its Opened By, like the seal in the Sunken Crypt.
 
 const FLAME_COLOR := Color(1.0, 0.68, 0.28)
 const COLD_MESSAGE := "AN OLD BRAZIER, COLD FOR AGES.\nA FLAME COULD LIGHT IT."
@@ -27,6 +28,7 @@ var _hint_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"braziers")
 	_light_zone.body_entered.connect(_on_light_zone_body_entered)
 	if is_lit():
 		add_to_group(&"lights")

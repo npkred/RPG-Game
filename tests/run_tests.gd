@@ -73,6 +73,7 @@ func _run_all() -> void:
 		test_pause_stops_the_world,
 		test_game_over_restarts_the_room,
 		test_bosses_portal_and_ending,
+		test_boss_rooms_seal_their_exits,
 	]
 	for test: Callable in tests:
 		await _run(test)

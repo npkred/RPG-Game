@@ -468,6 +468,9 @@ func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String)
 			_check(warm.size() == 2, "the lantern and the lit brazier give firelight")
 	var opened := await _wait_until(func() -> bool: return gate == null or gate.is_open(), 30)
 	_check(opened, "the crypt seal breaks once all four braziers burn")
+	var dark := game.room.get_node(^"Darkness") as Darkness
+	var lifted := await _wait_until(dark.is_lifted, 240)
+	_check(lifted, "with all four braziers burning the dark fades and the whole crypt is lit")
 	var chest := _find_actor("Chest") as Chest
 	if chest == null:
 		_check(false, "a chest waits behind the crypt seal")
@@ -485,6 +488,8 @@ func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String)
 		if node is Brazier and not (node as Brazier).is_lit():
 			still = false
 	_check(still and _find_actor("EnergyGate") == null, "the braziers burn on and the seal is gone")
+	var shade_now := game.room.get_node(^"Darkness") as Darkness
+	_check(shade_now.is_lifted(), "the crypt stays lit on the next visit")
 
 
 # The Proving Ring, east of the shrine: striking the gong shuts the doorway
@@ -907,3 +912,60 @@ func _check_glide_route(draft: Updraft) -> void:
 	Input.action_release(&"move_left")
 	Input.action_release(&"jump")
 	_check(got, "the chest on the cliff top can be reached")
+
+
+# A room with a living boss seals its exits with an energy gate (src/world/
+# room.gd) until the boss falls; an exit that has its own gate waiting for
+# the boss keeps just that one.
+func test_boss_rooms_seal_their_exits() -> void:
+	await _start_game(LAIR, &"West")
+	_lots_of_hearts()
+	var seal := _find_actor("BossSeal") as EnergyGate
+	_check(seal != null, "the lair's way back to the fields is sealed while the brute lives")
+	if seal == null:
+		return
+	await _frames(3)
+	_check(game.get_hud().current_message().contains("SEAL"), "a message says the way out is shut")
+	var brute := _find_actor("HornedBrute") as Enemy
+	if brute != null:
+		brute.queue_free()
+	game.player.position = Vector2(112, 248)
+	Input.action_press(&"move_left")
+	await _frames(60)
+	Input.action_release(&"move_left")
+	_check(game.room.scene_file_path == LAIR, "walking into the seal does not leave the room")
+	GameState.defeat_boss(&"horned_brute")
+	var seal_ref: WeakRef = weakref(seal)
+	var gone := await _wait_until(func() -> bool: return seal_ref.get_ref() == null, 120)
+	_check(gone, "the seal shuts down once the boss falls")
+	Input.action_press(&"move_left")
+	var left := await _wait_until(func() -> bool: return game.room.scene_file_path == FIELDS, 180)
+	Input.action_release(&"move_left")
+	_check(left, "then the way back to the fields is open")
+	await _stop_game()
+	await _start_game(LAIR, &"West", false)
+	_check(_find_actor("BossSeal") == null, "a beaten boss's room is not sealed again")
+	await _stop_game()
+	await _start_game(HOLLOW, &"South")
+	var gates := _gates()
+	_check(
+		gates == ["BossSeal", "EnergyGate"],
+		"the Hollow seals its south way with one gate (%s)" % [gates]
+	)
+	await _stop_game()
+	await _start_game(DEN, &"Well")
+	_check(_gates() == ["EnergyGate"], "the Hopper Den keeps only its own seal (%s)" % [_gates()])
+	await _stop_game()
+	await _start_game(CORE, &"South")
+	_check(_gates() == ["BossSeal"], "the Overmind's core is sealed (%s)" % [_gates()])
+	await _stop_game()
+
+
+# The names of the energy gates in the room, sorted.
+func _gates() -> Array[String]:
+	var names: Array[String] = []
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is EnergyGate and not node.is_queued_for_deletion():
+			names.append(String(node.name))
+	names.sort()
+	return names

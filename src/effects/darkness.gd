@@ -11,6 +11,10 @@ extends Node2D
 ## light_radius property (in pixels). It may also have a light_offset (from
 ## its position to the middle of the light) and a light_warmth (0 plain light,
 ## 1 orange firelight), like src/entities/objects/brazier.gd.
+##
+## Once every brazier in the room burns, the dark fades away and the whole
+## room is lit. Lit braziers are saved, so the room stays light after that,
+## also after CONTINUE.
 
 const SHADER: Shader = preload("res://assets/shaders/darkness.gdshader")
 const MAX_LIGHTS := 16
@@ -19,6 +23,8 @@ const HERO_RADIUS := 44.0
 const LANTERN_RADIUS := 124.0
 ## The hero's light is round the chest, not the feet.
 const HERO_LIGHT_OFFSET := Vector2(0, -28)
+## Seconds the dark takes to fade away once every brazier burns.
+const LIFT_TIME := 2.5
 
 ## How dark it is: 0 not at all, 1 black.
 @export_range(0.0, 1.0) var strength: float = 0.95
@@ -26,6 +32,7 @@ const HERO_LIGHT_OFFSET := Vector2(0, -28)
 var _age: float = 0.0
 var _rect: ColorRect = null
 var _material: ShaderMaterial = null
+var _lifting: bool = false
 
 
 func _ready() -> void:
@@ -37,17 +44,44 @@ func _ready() -> void:
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.material = _material
 	add_child(_rect)
+	# Every brazier was lit on an earlier visit: no dark at all.
+	if braziers_all_lit():
+		strength = 0.0
+		_lifting = true
 	_update()
 
 
 func _process(delta: float) -> void:
 	_age += delta
+	if not _lifting and braziers_all_lit():
+		_lift()
 	_update()
 
 
 ## How far the hero's light reaches now (pixels).
 static func hero_radius() -> float:
 	return LANTERN_RADIUS if GameState.has_item(Items.LANTERN) else HERO_RADIUS
+
+
+## True when the room has braziers and every one of them burns.
+func braziers_all_lit() -> bool:
+	var room := get_parent()
+	if room == null:
+		return false
+	var found := false
+	for node: Node in get_tree().get_nodes_in_group(&"braziers"):
+		var brazier := node as Brazier
+		if brazier == null or not room.is_ancestor_of(brazier):
+			continue
+		if not brazier.is_lit():
+			return false
+		found = true
+	return found
+
+
+## True once the dark has gone (every brazier burns).
+func is_lifted() -> bool:
+	return strength <= 0.0
 
 
 ## Every pool of light, as (x, y, radius, warmth), x and y in the room's own
@@ -75,7 +109,18 @@ func light_spots() -> Array[Vector4]:
 	return spots
 
 
+# The last brazier is lit: a moment later the dark fades away.
+func _lift() -> void:
+	_lifting = true
+	var tween := create_tween()
+	tween.tween_interval(0.4)
+	tween.tween_property(self, ^"strength", 0.0, LIFT_TIME).set_ease(Tween.EASE_IN_OUT)
+
+
 func _update() -> void:
+	_rect.visible = strength > 0.0
+	if not _rect.visible:
+		return
 	# Cover exactly what the camera sees.
 	var view := get_viewport_rect().size
 	global_position = get_viewport().get_canvas_transform().affine_inverse().origin

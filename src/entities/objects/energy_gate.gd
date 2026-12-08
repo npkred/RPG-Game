@@ -30,6 +30,7 @@ var _hint_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"energy_gates")
 	if gate_id != &"" and GameState.has_flag(gate_id):
 		queue_free()
 		return
