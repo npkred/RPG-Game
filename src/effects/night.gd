@@ -95,7 +95,7 @@ func _update_night() -> void:
 	tint = DUSK_TINT.lerp(NIGHT_TINT, smoothstep(0.15, 0.75, dark))
 	if is_instance_valid(_fireflies) and _fireflies.is_inside_tree():
 		# Over the night, so that they glow; seen only once it grows dark.
-		_fireflies.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+		_fireflies.z_index = GLOW_Z
 		_fireflies.modulate.a = dark
 		_fireflies.visible = dark > 0.0
 	_update()

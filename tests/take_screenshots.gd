@@ -420,6 +420,22 @@ func _take_all() -> void:
 	_game.get_hud().hide_message()
 	await _frames(20)
 	await _save("35h_star_shard")
+	# An alien prowler in the fields at night, crouched to pounce: its eyes
+	# glow red over the dark (src/entities/enemies/alien_prowler.gd).
+	await _show_room(FIELDS, &"West", Vector2(560, 200), "")
+	_game.get_hud().hide_message()
+	var prowler := _game.room.get_node(^"Actors/AlienProwler") as AlienProwler
+	for foe: Enemy in _game.room.enemies():
+		if foe != prowler:
+			foe.queue_free()
+	prowler.position = Vector2(690, 180)
+	for _i: int in 400:
+		if prowler.state == AlienProwler.State.CROUCH:
+			break
+		await _frames(1)
+	await _frames(8)
+	await _save("35i_prowler")
+	GameState.restore_full_health()
 	DayNight.enabled = false
 	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
 	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager

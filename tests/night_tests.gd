@@ -3,8 +3,9 @@ extends StoryTests
 ## Game checks of the time of day: the outdoor rooms growing dark at dusk and
 ## light at dawn, the sun or moon on the HUD, and Vesper the stargazer, who
 ## comes to the village only at night and asks for three fallen star shards
-## that glow only in the dark, then makes the Moon Pendant; and the cottage
-## bed, which sleeps until night or until morning.
+## that glow only in the dark, then makes the Moon Pendant; the cottage
+## bed, which sleeps until night or until morning; and the alien prowler,
+## which hunts only at night.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
 
@@ -185,3 +186,62 @@ func test_sleeping() -> void:
 	_check(absf(DayNight.hour() - hour) < 0.1, "the time of day is saved")
 	DayNight.enabled = false
 	await _stop_game()
+
+
+# The alien prowler (src/entities/enemies/alien_prowler.gd) hunts only at
+# night: by day the fields have none. At night its eyes glow over the dark;
+# it stalks the hero, crouches with its eyes red, pounces at the hero, rests
+# after the pounce, and three blows beat it. In the morning it is gone.
+func test_alien_prowler() -> void:
+	DayNight.enabled = true
+	await _start_game(FIELDS, &"West")
+	await _frames(2)
+	_check(_prowlers().is_empty(), "by day no prowler hunts in the fields")
+	DayNight.wait_until_hour(23.0)
+	game.load_room(FIELDS, &"West")
+	await _frames(4)
+	_check(_prowlers().size() == 2, "at night two do (%d)" % _prowlers().size())
+	var prowler := _find_actor("AlienProwler") as AlienProwler
+	if prowler == null or not prowler.is_alive():
+		DayNight.enabled = false
+		await _stop_game()
+		return
+	_remove_enemies(prowler)
+	_lots_of_hearts()
+	var eyes := prowler.get_node_or_null(^"Eyes") as Node2D
+	_check(
+		eyes != null and eyes.z_index == Darkness.GLOW_Z and not eyes.z_as_relative,
+		"its eyes glow over the dark"
+	)
+	game.player.global_position = prowler.global_position + Vector2(120, 0)
+	var crouched := await _wait_until(
+		func() -> bool: return prowler.state == AlienProwler.State.CROUCH, 300
+	)
+	_check(crouched and prowler.eyes_red(), "it stalks the hero, then crouches, its eyes red")
+	var pounced := await _wait_until(
+		func() -> bool: return prowler.state == AlienProwler.State.POUNCE, 60
+	)
+	var toward := prowler.global_position.direction_to(game.player.global_position)
+	_check(pounced and prowler.velocity.normalized().dot(toward) > 0.7, "then pounces at the hero")
+	var rested := await _wait_until(
+		func() -> bool: return prowler.state == AlienProwler.State.REST, 60
+	)
+	_check(rested and not prowler.eyes_red(), "and rests after the pounce")
+	_check(prowler.max_health == 3, "it takes three blows")
+	prowler.take_hit(3, game.player.global_position, &"sword")
+	await _frames(2)
+	_check(GameState.defeated.get(&"alien_prowler", 0) == 1, "and the creature book counts it")
+	DayNight.wait_until_hour(9.0)
+	game.load_room(FIELDS, &"West")
+	await _frames(4)
+	_check(_prowlers().is_empty(), "in the morning the prowlers are gone")
+	DayNight.enabled = false
+	await _stop_game()
+
+
+func _prowlers() -> Array[AlienProwler]:
+	var found: Array[AlienProwler] = []
+	for enemy: Enemy in game.room.enemies():
+		if enemy is AlienProwler:
+			found.append(enemy as AlienProwler)
+	return found

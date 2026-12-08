@@ -67,6 +67,7 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"flap": "res://assets/audio/sfx/environment/flap.wav",
 	&"crickets": "res://assets/audio/sfx/environment/crickets.wav",
 	&"owl": "res://assets/audio/sfx/environment/owl.wav",
+	&"growl": "res://assets/audio/sfx/enemies/growl.wav",
 	&"pot_break": "res://assets/audio/sfx/objects/pot_break.wav",
 	&"block_push": "res://assets/audio/sfx/objects/block_push.wav",
 	&"block_lock": "res://assets/audio/sfx/objects/block_lock.wav",

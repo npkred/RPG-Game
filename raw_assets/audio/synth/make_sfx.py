@@ -883,6 +883,16 @@ def owl():
     return out
 
 
+def growl():
+    # A low, rough growl that swells and fades: the prowler about to pounce.
+    n = n_of(0.55)
+    t = times(n, SR)
+    rasp = lowpass(noise(0.55), SR, 380) * (0.6 + 0.4 * np.sin(2 * np.pi * 23.0 * t))
+    hum = tone("saw", 82, 70, 0.55, brightness=0.3) * 0.5
+    swell = np.sin(np.pi * np.linspace(0.0, 1.0, n)) ** 0.7
+    return (rasp + hum) * swell
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -953,6 +963,7 @@ SOUNDS = {
     "environment/flap": flap,
     "environment/crickets": crickets,
     "environment/owl": owl,
+    "enemies/growl": growl,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -1001,6 +1012,7 @@ LEVEL = {
     "environment/flap": 0.4,
     "environment/crickets": 0.3,
     "environment/owl": 0.45,
+    "enemies/growl": 0.6,
 }
 
 

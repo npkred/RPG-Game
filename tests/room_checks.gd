@@ -415,6 +415,10 @@ func _check_brazier(path: String, node: Node, tiles: TileMapLayer) -> void:
 func _check_side_view_object(
 	path: String, node: Node, tiles: TileMapLayer, side_view: bool
 ) -> void:
+	if node is AlienProwler:
+		var where := "%s: prowler %s" % [path, node.name]
+		_check(not side_view, where + " is in a side-view room (it is for top-down rooms)")
+		_check(not is_solid(tiles, (node as Node2D).position), where + " is inside a wall")
 	if not (node is Springboard or node is Updraft):
 		return
 	var spot := (node as Node2D).position

@@ -20,6 +20,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/woods_theme.ogg" id="18_music"]
 [ext_resource type="Script" path="res://src/world/room_change.gd" id="19_change"]
 [ext_resource type="PackedScene" path="res://src/entities/pickups/star_shard.tscn" id="20_star"]
+[ext_resource type="PackedScene" path="res://src/entities/enemies/alien_prowler.tscn" id="21_prowler"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(64, 32)
@@ -309,6 +310,9 @@ picture = ExtResource("17_picture")
 [node name="StarShard" parent="Actors" instance=ExtResource("20_star")]
 position = Vector2(976, 304)
 pickup_id = &"star_shard_woods"
+
+[node name="AlienProwler" parent="Actors" instance=ExtResource("21_prowler")]
+position = Vector2(720, 240)
 
 [node name="RoomChange" type="Node" parent="."]
 script = ExtResource("19_change")

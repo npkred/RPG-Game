@@ -17,6 +17,9 @@ extends Node2D
 ## also after CONTINUE.
 
 const SHADER: Shader = preload("res://assets/shaders/darkness.gdshader")
+## The z index of things that glow over the dark (the fireflies at night, a
+## prowler's eyes); the dark itself is drawn just below it.
+const GLOW_Z := RenderingServer.CANVAS_ITEM_Z_MAX
 const MAX_LIGHTS := 16
 ## How far the hero sees without the lantern, and with it (pixels).
 const HERO_RADIUS := 44.0
@@ -38,8 +41,9 @@ var _lifting: bool = false
 
 
 func _ready() -> void:
-	# Over everything in the room; the HUD and menus are drawn above it.
-	z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+	# Over everything in the room but what glows; the HUD and menus are drawn
+	# above it.
+	z_index = GLOW_Z - 1
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	_rect = ColorRect.new()

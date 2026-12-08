@@ -94,11 +94,18 @@ dusk the outdoor areas glow warm, then turn blue and dim; at night only the
 ground round you is lit (much further, and warm, with the lantern), lamps
 shine by the house doors and woken waystones glow. Fireflies come out,
 crickets chirp (a shower hushes them), an owl hoots now and then, the
-birds roost, elites appear twice as often, and silver eels bite best in the
+birds roost, alien prowlers come out to hunt (see below), elites appear twice as often, and silver eels bite best in the
 dark. Dawn makes it light again. Caves, houses and the alien places are not
 touched. The map in the pause menu shows the part of the day, and a little
 picture next to the counters at the top of the screen shows it too: a sun
 by day, a low sun at dusk and dawn, a moon at night.
+
+**Alien prowlers:** at night (never by day) long, dark aliens on four
+legs hunt in the fields, the Whispering Woods and on the Sunny Shore. Away
+from the light you only see their glowing eyes. A prowler circles you,
+then crouches with a growl as its eyes turn red: step aside, because next
+it pounces straight at you. After a pounce it stands still for a moment;
+strike then. Three blows beat one, and they often leave coins.
 
 **The fallen stars:** at night (never by day) Vesper the stargazer stands
 in the middle of Meadow Village, watching the sky. Three star shards fell
@@ -523,6 +530,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Birds (how many in a room, how close the hero can come, how long they stay away) | How many: **Birds** on a room's top node (top-down rooms). How they behave: the values at the top of `src/effects/birds.gd`. Their pictures: `assets/sprites/effects/birds.png`, drawn by `raw_assets/sprites/make_bird_art.py`; their sounds: `chirp.wav` and `flap.wav` in `assets/audio/sfx/environment/` |
+| Alien prowlers (the night hunters) | Where they are: the AlienProwler nodes in the fields, woods and shore rooms (top-down rooms only). How fast they stalk and pounce, how close they keep: select one for **Stalk Speed**, **Stalk Distance**, **Notice Distance** and **Pounce Speed**; how long they crouch and rest: the values at the top of `src/entities/enemies/alien_prowler.gd`. Health and coins: `src/entities/enemies/alien_prowler.tscn`. The picture: `raw_assets/sprites/make_prowler_art.py`; the growl: `growl.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |
 | Vesper and the fallen stars (the shards, the Moon Pendant) | Vesper: VesperStargazer in `src/world/overworld/village_top.tscn` (**Night Only**, and the gift settings); what Vesper says: `data/dialogue/vesper.json`; the quest on the QUESTS page: `stars` in `data/world/journal.json`. The shards: the StarShard nodes in the fields, woods and shore rooms (`src/entities/pickups/star_shard.tscn`, each with its own **Pickup Id**); their message and glow: `src/entities/pickups/star_shard.gd`. How much harder the pendant strikes: `moon_bonus` in `src/core/day_night.gd`. The sun or moon on the HUD: `src/ui/hud/day_clock.gd` |
 | Day and night (how long a day is, when dusk and dawn come, how dark the night is) | How long and when: `DAY_LENGTH`, `START_HOUR`, `DUSK` and `DAWN` in `src/core/day_night.gd`. How it looks (how dark, its colours, how far the hero sees, the fireflies): the values at the top of `src/effects/night.gd`. The lamps by the house doors: `light_radius` in `src/entities/objects/house.gd`. The crickets and the owl: how loud and how often at the top of `src/effects/night.gd`; the sounds are `crickets.wav` and `owl.wav` in `assets/audio/sfx/environment/`, made by `raw_assets/audio/synth/make_sfx.py`. Where it gets dark: tick **Outdoors** on a room's top node. Elites at night: `ELITE_NIGHT_CHANCE` in `src/entities/enemies/enemy.gd`; fish at night: `night` and `night_chance` in `data/items/fish.json` |
