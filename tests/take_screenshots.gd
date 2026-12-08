@@ -35,6 +35,7 @@ const RING := "res://src/world/overworld/ring_top.tscn"
 const WELL := "res://src/world/caves/cave_04_well_side.tscn"
 const DEN := "res://src/world/caves/cave_05_den_side.tscn"
 const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
+const FALLEN_SHIP := "res://src/world/overworld/fallen_ship_top.tscn"
 
 var _out_dir: String = "user://screenshots"
 var _game: Game = null
@@ -551,6 +552,12 @@ func _show_champion() -> void:
 	await _save("50d_champion_crest")
 	# The purple has faded from the fields.
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05b_green_fields")
+	# East of the shore, the wreck of the mothership; its scout eye marks the
+	# map wherever something is still hidden.
+	await _show_room(FALLEN_SHIP, &"Shore", Vector2(17 * 32, 10 * 32), "56_fallen_ship")
+	GameState.give_item(Items.SCOUT_EYE, 1, false)
+	await _show_map("56b_scout_eye_map")
+	GameState.items.erase(Items.SCOUT_EYE)
 
 
 # The five ending pages, each with its whole text.

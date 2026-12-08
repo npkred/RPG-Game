@@ -41,6 +41,9 @@ extends RefCounted
 ## - Feather cloak (on a ledge high on the Gull Cliffs): in side-view rooms,
 ##   holding the jump button while falling glides; rising wind from alien
 ##   vents carries a gliding hero up (src/entities/player/hero_glide.gd).
+## - Scout eye (in the wreck of the mothership east of the Sunny Shore, after
+##   the end): the map marks each place where a piece of heart or a secret is
+##   still hidden (src/ui/menus/world_map.gd).
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -63,6 +66,7 @@ const FEATHER_CLOAK := &"feather_cloak"
 ## The prize of the Champion's Trial: hearts mend while the hero is not hurt
 ## (src/autoload/hero_stats.gd).
 const CHAMPION_CREST := &"champion_crest"
+const SCOUT_EYE := &"scout_eye"
 const EARTH_STONE := &"earth_stone"
 const SEA_STONE := &"sea_stone"
 const SUN_STONE := &"sun_stone"
@@ -98,6 +102,7 @@ const BOMB_BAG_ICON_PATH := "res://assets/ui/icons/icon_bomb_bag.png"
 const FISHING_ROD_ICON_PATH := "res://assets/ui/icons/icon_fishing_rod.png"
 const FEATHER_CLOAK_ICON_PATH := "res://assets/ui/icons/icon_feather_cloak.png"
 const CHAMPION_CREST_ICON_PATH := "res://assets/ui/icons/icon_champion_crest.png"
+const SCOUT_EYE_ICON_PATH := "res://assets/ui/icons/icon_scout_eye.png"
 const EARTH_STONE_ICON_PATH := "res://assets/ui/icons/icon_earth_stone.png"
 const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
 const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
@@ -154,6 +159,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(FEATHER_CLOAK_ICON_PATH) as Texture2D
 		CHAMPION_CREST:
 			return load(CHAMPION_CREST_ICON_PATH) as Texture2D
+		SCOUT_EYE:
+			return load(SCOUT_EYE_ICON_PATH) as Texture2D
 		EARTH_STONE:
 			return load(EARTH_STONE_ICON_PATH) as Texture2D
 		SEA_STONE:
@@ -214,6 +221,11 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			)
 		CHAMPION_CREST:
 			return "THE CHAMPION'S CREST! WHILE NO\nFOE HURTS YOU, YOUR HEARTS\nSLOWLY MEND."
+		SCOUT_EYE:
+			return (
+				"THE ALIENS' SCOUT EYE! YOUR MAP\nNOW MARKS WHERE PIECES OF HEART\n"
+				+ "AND SECRETS STILL HIDE."
+			)
 		EARTH_STONE:
 			return (
 				"THE EARTH KINGSTONE! IT HUMS\nLIKE THE DEEP ROCK AROUND IT.\n" + _kingstone_count()

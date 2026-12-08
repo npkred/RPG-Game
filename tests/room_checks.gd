@@ -122,6 +122,9 @@ func _check_room_change(path: String, change: RoomChange, tiles: TileMapLayer) -
 			if tiles.tile_set.has_custom_data_layer_by_name(layer):
 				same = same and before.get_custom_data(layer) == after.get_custom_data(layer)
 		_check(same, "%s: tile %s becomes %s, which is not just as solid" % [what, old, new])
+	for removed: NodePath in change.removes:
+		var room := change.get_parent()
+		_check(room.get_node_or_null(removed) != null, "%s: no %s to remove" % [what, removed])
 
 
 ## Checks data/world/journal.json against the rooms checked: every id it
@@ -163,6 +166,7 @@ func check_journal() -> void:
 			_check(flag == &"" or known.has(flag), "%s: nothing sets %s" % [what, flag])
 	for id: Variant in data.get("secrets", []):
 		_check(known.has(StringName(str(id))), "journal.json: no room has the secret %s" % id)
+	_check_hints(data)
 	for id: StringName in awaited:
 		_check(known.has(id), "%s: waits for %s, which nothing sets" % [awaited[id], id])
 	for stone: StringName in Items.KINGSTONES:
@@ -174,12 +178,15 @@ func check_journal() -> void:
 	listed.sort()
 	placed.sort()
 	_check(listed == placed, "journal.json: heart_pieces lists every piece of heart in the rooms")
-	_check_hints(data)
 
 
 # The seer's hints: exactly one for every secret and piece of heart, each
-# short enough for one dialogue box.
+# short enough for one dialogue box, each leading to a place on the map (its
+# where), and a gone_after that can happen.
 func _check_hints(data: Dictionary) -> void:
+	var places: Array[String] = []
+	for place: Dictionary in WorldMap.load_data().get("places", []):
+		places.append(str(place.get("id", "")))
 	var wanted: Array[String] = []
 	for key: String in ["secrets", "heart_pieces"]:
 		for id: Variant in data.get(key, []):
@@ -189,6 +196,13 @@ func _check_hints(data: Dictionary) -> void:
 		var id := str((hint as Dictionary).get("id", "")) if hint is Dictionary else ""
 		var text := str((hint as Dictionary).get("text", "")) if hint is Dictionary else ""
 		hinted.append(id)
+		var where := str((hint as Dictionary).get("where", "")) if hint is Dictionary else ""
+		_check(
+			places.has(where), "journal.json: the hint for %s leads to a place (%s)" % [id, where]
+		)
+		var gone := str((hint as Dictionary).get("gone_after", "")) if hint is Dictionary else ""
+		if gone != "":
+			awaited[StringName(gone)] = "journal.json: the hint for " + id
 		var rows := Journal.wrap(text, DialogueBox.MAX_LETTERS).split("\n").size()
 		var fits := text != "" and rows <= DialogueBox.MAX_LINES
 		_check(fits, "journal.json: the hint for %s fits in one dialogue box" % id)

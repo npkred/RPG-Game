@@ -10,7 +10,9 @@ extends CanvasLayer
 ##
 ## A gold diamond marks the place where the main quest goes on, and a small
 ## dot each place where another quest the hero knows about goes on (the
-## "where" of each step in data/world/journal.json).
+## "where" of each step in data/world/journal.json). With the scout eye
+## (found in the wreck after the end), a pink sparkle marks each place where a
+## piece of heart or a secret is still hidden (the "where" of each hint).
 ##
 ## The places, where they sit and the ways between them are in
 ## data/world/world_map.json. Put every new room there too: the game tests
@@ -40,6 +42,7 @@ const NAME_COLOR := Color(0.9, 0.9, 1.0)
 const STONE_COLOR := Waystone.GLOW_COLOR
 const GOAL_COLOR := Color(1.0, 0.8, 0.2)
 const SIDE_GOAL_COLOR := Color(0.85, 0.85, 1.0)
+const HIDDEN_COLOR := Color(1.0, 0.55, 0.9)
 const TRAVEL_HELP := "ARROWS: PICK A WAYSTONE  ENTER: GO  ESC: BACK"
 const BOSS_HELP := "NO TRAVEL WHILE A BOSS FIGHTS  ESC: BACK"
 const ESCAPE_HELP := "NO TRAVEL NOW: RUN FOR THE PORTAL!  ESC: BACK"
@@ -57,6 +60,8 @@ var _targets: Array[String] = []
 var _selected: String = ""
 ## Place id -> "main" or "side": the places marked as where a quest goes on.
 var _goal_marks: Dictionary[String, String] = {}
+## Place id -> how many things are still hidden there (only with the scout eye).
+var _hidden: Dictionary[String, int] = {}
 
 @onready var _canvas: Node2D = $Canvas
 @onready var _summary: PixelText = $Summary
@@ -84,6 +89,7 @@ func _ready() -> void:
 	)
 	_find_targets()
 	_find_goal_marks()
+	_find_hidden_marks()
 	_canvas.draw.connect(_draw_map)
 
 
@@ -162,13 +168,19 @@ func travel() -> void:
 	queue_free()
 
 
-## True when the map shows the place as visited.
 ## The places marked as where a quest goes on: place id -> "main" (the main
 ## quest) or "side" (any other quest).
 func goal_marks() -> Dictionary[String, String]:
 	return _goal_marks.duplicate()
 
 
+## The places marked as where something is still hidden: place id -> how
+## many. Empty without the scout eye.
+func hidden_marks() -> Dictionary[String, int]:
+	return _hidden.duplicate()
+
+
+## True when the map shows the place as visited.
 func is_shown(place_id: String) -> bool:
 	return _shown.get(place_id, "") == "seen"
 
@@ -247,6 +259,20 @@ func _find_targets() -> void:
 	for id: String in _targets:
 		if _cell_of(id).distance_to(here) < _cell_of(_selected).distance_to(here):
 			_selected = id
+
+
+# With the scout eye: the places on the map that still hide something, and
+# how many things in all (on the line at the bottom).
+func _find_hidden_marks() -> void:
+	if not GameState.has_item(Items.SCOUT_EYE):
+		return
+	var total := 0
+	var hidden := Journal.hidden_places()
+	for id: String in hidden:
+		total += hidden[id]
+		if _shown.has(id):
+			_hidden[id] = hidden[id]
+	_summary.text += "   HIDDEN %d" % total
 
 
 # Picks the nearest waystone place in a direction on the map.
@@ -352,12 +378,23 @@ func _draw_map() -> void:
 			_canvas.draw_colored_polygon(diamond, GOAL_COLOR)
 		else:
 			_canvas.draw_rect(Rect2(spot - Vector2(1, 1), Vector2(2, 2)), SIDE_GOAL_COLOR)
+	for id: String in _hidden:
+		_draw_sparkle(_centre_of(id) + Vector2(BOX.x / 2.0 - 5.0, -BOX.y / 2.0), pulse)
 	for id: String in _targets:
 		var left := _centre_of(id) + Vector2(-BOX.x / 2.0 + 3.0, -3.0)
 		_canvas.draw_rect(Rect2(left, Vector2(3, 6)), STONE_COLOR)
 		if id == _selected:
 			var box := Rect2(_centre_of(id) - BOX / 2.0, BOX).grow(2.0)
 			_canvas.draw_rect(box, Color(STONE_COLOR, 0.5 + 0.5 * pulse), false, 1.0)
+
+
+# A small twinkling four-pointed star.
+func _draw_sparkle(spot: Vector2, pulse: float) -> void:
+	var color := Color(HIDDEN_COLOR, 0.65 + 0.35 * pulse)
+	_canvas.draw_rect(Rect2(spot + Vector2(-3, 0), Vector2(7, 1)), color)
+	_canvas.draw_rect(Rect2(spot + Vector2(0, -3), Vector2(1, 7)), color)
+	_canvas.draw_rect(Rect2(spot + Vector2(-1, -1), Vector2(3, 3)), HIDDEN_COLOR)
+	_canvas.draw_rect(Rect2(spot, Vector2(1, 1)), Color.WHITE)
 
 
 func _cell_of(id: String) -> Vector2:

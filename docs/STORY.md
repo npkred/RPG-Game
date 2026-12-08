@@ -165,6 +165,13 @@ shield and shatter it; then its eye opens only once its wisps are gone.
   Proving Ring, and striking it brings the Horned Brute, the Burrower Queen
   and the Crypt Warden back one after another. The prize is the Champion's
   Crest (hearts mend while the hero is not hurt).
+  **The Fallen Ship**: the crash shakes loose the rockfall in the Sunny
+  Shore's east cliff, and the way leads to a broken piece of the mothership
+  on the beach, where the last aliens hold out. Inside lies the **scout
+  eye**, the eye the aliens spied on the kingdom with: the map now shows
+  where things are still hidden. Elder Wren looks into it and sees the
+  second green star (the hook for a second game); Pip wants to hear all
+  about it.
 
 ## Optional on the way
 

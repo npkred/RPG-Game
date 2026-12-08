@@ -448,6 +448,78 @@ func test_the_champion_trial() -> void:
 	HeroStats.mend_time = 8.0
 
 
+## The fallen ship: before the end a rockfall shuts the gap in the shore's
+## east cliff; after it the rocks are gone and the way leads to the wreck,
+## where burning heaps of hull lie and a chest holds the scout eye. With the
+## eye the map marks each place where something is still hidden, but never
+## the mothership, which is gone. Elder Wren and Pip talk about the eye.
+func test_the_fallen_ship() -> void:
+	await _start_game(BEACH, &"Wreck")
+	var sign := _find_actor("HintSign3") as HintSign
+	_check(sign != null and sign.current_message().contains("NO WAY"), "a sign: no way past")
+	Input.action_press(&"move_right")
+	await _frames(60)
+	Input.action_release(&"move_right")
+	_check(game.room.scene_file_path == BEACH, "before the end the rockfall blocks the way east")
+	await _stop_game()
+	GameState.new_game()
+	GameState.set_flag(ShipEscape.ESCAPED_FLAG)
+	GameState.give_item(Items.SWORD, 1, false)
+	await _start_game(BEACH, &"Wreck", false)
+	_lots_of_hearts()
+	await _frames(1)
+	_check(_find_actor("Rockfall") == null, "after the end the rockfall is gone")
+	sign = _find_actor("HintSign3") as HintSign
+	_check(sign != null and sign.current_message().contains("WRECK"), "the sign points east")
+	Input.action_press(&"move_right")
+	var arrived := await _wait_until(
+		func() -> bool: return game.room.scene_file_path == FALLEN_SHIP and not game.is_busy(), 200
+	)
+	Input.action_release(&"move_right")
+	_check(arrived and game.room.display_name == "FALLEN SHIP", "the way east leads to the wreck")
+	if not arrived:
+		return
+	_check(_find_actor("ShipWreck") != null, "burning heaps of hull lie on the sand")
+	_remove_enemies()
+	var chest := _find_actor("Chest2") as Chest
+	if chest != null:
+		chest.open()
+	await _frames(2)
+	_check(GameState.has_item(Items.SCOUT_EYE), "a chest in the wreck holds the scout eye")
+	_check(game.get_hud().current_message().contains("SCOUT EYE"), "a message names the eye")
+	await _check_scout_eye_map()
+
+
+# With the scout eye: the map marks the places where something is still
+# hidden and counts them; the mothership is gone, so it is never marked and
+# Orla no longer sells its hint.
+func _check_scout_eye_map() -> void:
+	GameState.set_flag(WorldMap.visited_flag(SHIP))
+	game.toggle_pause()
+	var world_map := game.get_pause_menu().open_map()
+	var marks := world_map.hidden_marks()
+	_check(marks.get("shore", 0) == 3, "the map marks 3 hidden things on the shore %s" % [marks])
+	_check(not marks.has("ship"), "the map never marks the mothership after the end")
+	var summary := (world_map.get_node(^"Summary") as PixelText).text
+	_check(summary.contains("HIDDEN 22"), "the map counts what is still hidden (%s)" % summary)
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	game.toggle_pause()
+	var hint := FortuneTeller.next_hint()
+	for id: Variant in Journal.load_data().get("secrets", []):
+		if str(id) != "ship_secret_wall":
+			GameState.set_flag(StringName(str(id)))
+	for id: Variant in Journal.load_data().get("heart_pieces", []):
+		GameState.set_flag(StringName(str(id)))
+	_check(not hint.is_empty() and FortuneTeller.next_hint().is_empty(), "Orla skips the ship")
+	game.load_room(VILLAGE, &"Start")
+	await _frames(2)
+	for who: String in ["ElderWren", "Pip"]:
+		var villager := _find_actor(who) as Villager
+		var said := " ".join(villager.current_lines()) if villager != null else ""
+		_check(said.contains("WRECK"), "%s talks about the wreck" % who)
+
+
 ## After the end the Corrupted Fields are green again: a new name, and no
 ## purple ground or alien walls left.
 func _check_healed_fields() -> void:

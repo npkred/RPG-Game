@@ -103,6 +103,28 @@ static func count(key: String) -> Vector2i:
 	return Vector2i(found, ids.size())
 
 
+## True while the thing a hint (from the "hints" list) leads to is still
+## hidden and can still be reached: not found yet, and its gone_after (if it
+## has one) has not happened.
+static func is_hint_open(hint: Dictionary) -> bool:
+	if has_happened(str(hint.get("id", ""))):
+		return false
+	var gone := str(hint.get("gone_after", ""))
+	return gone == "" or not has_happened(gone)
+
+
+## The places on the map where a piece of heart or a secret is still hidden
+## and can be reached: place id -> how many (the "where" of each hint).
+static func hidden_places() -> Dictionary[String, int]:
+	var places: Dictionary[String, int] = {}
+	for hint: Variant in load_data().get("hints", []):
+		if hint is Dictionary and is_hint_open(hint as Dictionary):
+			var where := str((hint as Dictionary).get("where", ""))
+			if where != "":
+				places[where] = places.get(where, 0) + 1
+	return places
+
+
 ## How many quests are done, and how many there are, as Vector2i(done, total).
 static func count_quests() -> Vector2i:
 	var quests: Array = load_data().get("quests", [])

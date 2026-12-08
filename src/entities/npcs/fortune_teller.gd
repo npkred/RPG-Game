@@ -4,7 +4,8 @@ extends Villager
 ## next secret or piece of heart the hero has not found yet is hidden. The
 ## hints, easiest first, are the "hints" list in data/world/journal.json:
 ## one per secret and per piece of heart. Each hint is paid for once; asking
-## again repeats it for free until that thing is found.
+## again repeats it for free until that thing is found. A hint for something
+## that can no longer be reached (its gone_after has happened) is left out.
 ##
 ## The first talk is free and says First Talk. Later, Talk is said before the
 ## hint, Poor Talk when the hero has too few coins, and Done Talk once every
@@ -25,7 +26,7 @@ extends Villager
 ## secret and piece of heart has been found.
 static func next_hint() -> Dictionary:
 	for hint: Variant in Journal.load_data().get("hints", []):
-		if hint is Dictionary and not Journal.has_happened(str(hint.get("id", ""))):
+		if hint is Dictionary and Journal.is_hint_open(hint as Dictionary):
 			return hint
 	return {}
 

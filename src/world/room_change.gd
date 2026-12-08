@@ -2,16 +2,18 @@ class_name RoomChange
 extends Node
 ## Changes the room it is in once After has happened: tiles are swapped for
 ## others, and the room's name, background colour, ambience and music can
-## change too. The Corrupted Fields have one: once the adventure is over
-## (ship_escaped), the purple ground turns back to grass, the alien walls to
-## stone and the fields get a new name.
+## change too, and things in it can be taken away. The Corrupted Fields have
+## one: once the adventure is over (ship_escaped), the purple ground turns back
+## to grass, the alien walls to stone and the fields get a new name. The Sunny
+## Shore has one that takes away the rockfall in front of the way east.
 ##
 ## Put it straight under the room's top node (the editor: Add Child Node,
 ## Node, then drag this script onto it). In Tile Swaps, each key is a tile's
 ## place in the tile sheet (column, row, counted from 0) and its value is the
 ## tile that takes its place. Swap a solid tile for a solid one and a
 ## walkable tile for a walkable one, so that no way opens or closes; the game
-## tests check that.
+## tests check that. A way that opens later is blocked by something in
+## Removes instead (a boulder, for example), which this takes away.
 
 ## Nothing changes until this has happened (an item id or a saved flag).
 ## Empty: the room is always changed.
@@ -27,6 +29,9 @@ extends Node
 @export var new_ambience: Ambience.Kind = Ambience.Kind.NONE
 ## The room's new music. Empty: it keeps its music.
 @export var new_music: AudioStream = null
+## Nodes of the room taken away (paths from the room's top node, for example
+## Actors/Rockfall).
+@export var removes: Array[NodePath] = []
 
 
 func _ready() -> void:
@@ -43,6 +48,10 @@ func _ready() -> void:
 		room.ambience = new_ambience
 	if new_music != null:
 		room.music = new_music
+	for path: NodePath in removes:
+		var node := room.get_node_or_null(path)
+		if node != null:
+			node.queue_free()
 	var tiles := room.get_node_or_null(^"Tiles") as TileMapLayer
 	if tiles == null:
 		return

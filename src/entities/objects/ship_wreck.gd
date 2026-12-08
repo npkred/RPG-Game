@@ -3,9 +3,10 @@ class_name ShipWreck
 extends StaticBody2D
 ## A heap of the mothership's hull that crashed down into the great hall when
 ## the Overmind fell (docs/STORY.md). It is only there during the escape
-## (src/main/ship_escape.gd); at any other time it is gone. It blocks the way
-## like a wall, so the hero has to run round it. Size is the heap's width and
-## height in pixels, centred on the node; the editor shows it too.
+## (src/main/ship_escape.gd); at any other time it is gone, unless Escape Only
+## is off (the wreck on the shore after the end). It blocks the way like a
+## wall, so the hero has to run round it. Size is the heap's width and height
+## in pixels, centred on the node; the editor shows it too.
 
 const HULL := Color(0.42, 0.46, 0.58)
 const HULL_DARK := Color(0.2, 0.22, 0.3)
@@ -19,6 +20,9 @@ const FLAMES: Array[Color] = [Color(1.0, 0.85, 0.35), Color(1.0, 0.55, 0.2), Col
 		if is_inside_tree():
 			_make_plates()
 
+## On: only there during the escape from the falling ship. Off: always there.
+@export var escape_only: bool = true
+
 var _age: float = 0.0
 var _plates: Array[PackedVector2Array] = []
 var _fires: Array[Vector2] = []
@@ -26,7 +30,7 @@ var _fires: Array[Vector2] = []
 
 func _ready() -> void:
 	if not Engine.is_editor_hint():
-		if not ShipEscape.is_due():
+		if escape_only and not ShipEscape.is_due():
 			queue_free()
 			return
 		var shape := RectangleShape2D.new()

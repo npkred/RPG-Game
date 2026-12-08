@@ -642,7 +642,12 @@ to rocks, and the room is called GREEN FIELDS, with a green colour and
 fireflies. The Whispering Woods and the Hollow have one for their purple
 ground too. Swap a solid tile for a solid one and a walkable tile for a
 walkable one, so that no way opens or closes: the game tests check that
-(lava stays lava and water stays water too), and that After can happen.
+(lava stays lava and water stays water too), and that After can happen. A
+way that opens later is blocked by something else instead, which
+**Removes** takes away (paths from the room's top node): on the Sunny Shore,
+the boulders Rockfall and Rockfall2 stand in a gap in the east cliff, and
+the RoomChange there takes them away after the end, opening the way to the
+Fallen Ship. The game tests check that every path in Removes exists.
 
 **Dark rooms and braziers.** Tick **Dark** on a room's top node and the room
 is pitch dark (`src/effects/darkness.gd` draws it with
@@ -891,7 +896,7 @@ the hint for the first secret or piece of heart not found yet, from the
 `hints` list in `data/world/journal.json` (see "The quest journal"). A hint
 is paid for once: she repeats it for free until that thing is found. With
 too few coins she says **Poor Talk**, and once everything is found **Done
-Talk**. Write `{price}` in her lines for the price. With a **Dialogue File**
+Talk** (a hint whose `gone_after` has happened is skipped). Write `{price}` in her lines for the price. With a **Dialogue File**
 (she has `data/dialogue/orla_seer.json`), what she says before a paid hint
 comes from its stage for the story so far instead of Talk.
 
@@ -1062,7 +1067,8 @@ pieces), Wreck Spread (how far from the hero they land) and Shake Gap. The
 heaps of wreckage in the great hall are **ShipWreck** nodes
 (`src/entities/objects/ship_wreck.tscn`) in
 `src/world/dungeons/dungeon_02_mothership_top.tscn`: they show only during the
-escape. Move one, or set its **Size** (width and height in pixels) in the
+escape. Untick **Escape Only** and a heap is always there, like the burning
+heaps on the beach of the Fallen Ship (`fallen_ship_top.tscn`). Move one, or set its **Size** (width and height in pixels) in the
 Inspector; the editor draws it. Keep a way round them to the portal. A saved
 game that stopped in the middle of the escape starts it again.
 
@@ -1141,7 +1147,13 @@ piece of heart there too, and a hint for it to `hints`: Orla the seer in the
 village sells these, the first one not found yet, so keep the list in the
 order a player finds things (easiest first). Each hint must fit in one
 dialogue box (four lines of 48 letters); write `{jump}`, `{attack}` ... to
-name the player's buttons. The victory screen's COMPLETE percentage counts
+name the player's buttons. Each hint also names its `where`: the id of the
+place on the map (from `data/world/world_map.json`) where that thing is.
+With the scout eye, the map puts a pink sparkle on every place that still
+hides something. `gone_after` (optional) is an id after which that thing can
+no longer be reached: the secret room of the mothership has
+`ship_escaped`, so after the end Orla does not sell its hint and the map
+does not mark it. The game tests check every `where` and `gone_after`. The victory screen's COMPLETE percentage counts
 every quest, every secret and every piece of heart in this file the same,
 so a new quest added here counts towards it at once.
 

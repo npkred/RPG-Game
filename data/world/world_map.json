@@ -22,7 +22,7 @@
 		"res://src/world/interiors/house_02_storehouse_top.tscn": "village",
 		"res://src/world/caves/cave_04_well_side.tscn": "village",
 		"res://src/world/caves/cave_05_den_side.tscn": "village",
-		"res://src/world/overworld/gull_cliffs_side.tscn": "shore"
+		"res://src/world/overworld/gull_cliffs_side.tscn": "shore", "res://src/world/overworld/fallen_ship_top.tscn": "shore"
 	},
 	"paths": [
 		{"a": "village", "b": "fields"},
