@@ -60,7 +60,7 @@ the nearest of the four directions; left or right in side-view rooms) and a
 right click shoots an arrow exactly at the crosshair, at any angle and
 anywhere on the screen, in top-down and side-view rooms alike. The hero turns
 the nearest way. With keys and the gamepad the sword swings the
-way the hero faces, and arrows fly the way he walks, diagonals too: hold up
+way the hero faces, and arrows fly the way the hero walks, diagonals too: hold up
 and right together and the arrow flies up and to the right. Let go of the two
 keys and the hero keeps aiming that way, even if one key comes up a moment
 before the other. In side-view rooms arrows fly left or right, or
@@ -77,6 +77,13 @@ rooms) until you leave the room. The kingdom's creatures bleed red, the
 aliens green, the ghostly ones glowing ectoplasm; the alien gun turret is a
 machine and only goes up in a puff. Switch BLOOD off under OPTIONS for
 none of it.
+
+**Weather:** now and then a shower of rain passes over the kingdom. In
+the outdoor areas the sky darkens, rain slants down, drops splash on the
+ground and you hear it pour; in a heavy shower lightning flashes and
+thunder rolls a moment later. Caves, houses and the alien places stay dry.
+A shower lasts a minute or two and then moves on; the weather is not
+saved, so every adventure starts under a dry sky.
 
 **Damage numbers:** each blow shows how much it took: a small number rises
 from the creature you hit and drifts to one side, and a red "-1" rises over
@@ -466,6 +473,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Sealing a boss room's exits (the red seal, its colour and message) | `src/world/room.gd` (`SEAL_COLOR`, `SEAL_MESSAGE`): every exit of a room with a living boss (a **Boss Name** and a **Boss Id**) gets a seal by itself |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
+| Rain showers (how often, how long, how heavy, the lightning) | How often and how long: `CHECK_TIME`, `RAIN_CHANCE` and `RAIN_TIME` in `src/core/weather.gd`. The rain itself (how many streaks, how dark the sky gets, how often lightning strikes, how loud it is): the values at the top of `src/effects/rain.gd`. Where it rains: tick **Outdoors** on a room's top node |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`, `quiver`, `bomb_bag`, `fishing_rod`, `feather_cloak`) and Amount |

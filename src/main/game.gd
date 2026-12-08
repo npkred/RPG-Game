@@ -81,6 +81,8 @@ var _dialogue: DialogueBox = null
 
 
 func _ready() -> void:
+	# The weather is not saved: every adventure starts under a dry sky.
+	Weather.stop_rain()
 	RoomManager.room_change_requested.connect(_on_room_change_requested)
 	GameState.player_died.connect(_on_player_died)
 	GameState.boss_defeated.connect(_on_boss_defeated)
@@ -102,6 +104,9 @@ func _process(delta: float) -> void:
 	# The clock for the time played stops in the pause menu and after the end.
 	if _pause_menu == null and not _victory_running:
 		GameState.play_time += delta
+	# Showers come and go while the world runs (src/core/weather.gd).
+	if not get_tree().paused:
+		Weather.pass_time(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:

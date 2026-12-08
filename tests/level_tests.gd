@@ -676,3 +676,48 @@ func test_villagers_show_portraits() -> void:
 		game.get_dialogue_box().advance()
 		await _frames(1)
 	await _stop_game()
+
+
+# Showers of rain (src/core/weather.gd) over outdoor rooms (src/effects/rain.gd):
+# the rain fades in and out, splashes, flashes and is heard; caves stay dry.
+func test_rain_showers() -> void:
+	await _start_game(VILLAGE, &"Start")
+	var rain := game.room.get_node_or_null(^"Rain") as Rain
+	_check(rain != null, "an outdoor room has rain ready")
+	if rain == null:
+		await _stop_game()
+		return
+	_check(rain.amount() == 0.0 and not rain.visible, "but the sky is dry at the start")
+	Weather.start_rain(60.0)
+	var wet := await _wait_until(func() -> bool: return rain.amount() >= 1.0, 300)
+	_check(wet and rain.visible, "a shower fades in")
+	_check(rain.is_sounding(), "the rain is heard")
+	_check(rain.splash_count() > 0, "drops splash on the ground")
+	rain.flash()
+	_check(rain.flash_amount() == 1.0, "lightning flashes")
+	var gone := await _wait_until(func() -> bool: return rain.flash_amount() <= 0.0, 120)
+	_check(gone, "and the flash dies away")
+	game.load_room(CAVE, &"Top")
+	await _frames(2)
+	_check(game.room.get_node_or_null(^"Rain") == null, "no rain in a cave")
+	game.load_room(VILLAGE, &"Start")
+	await _frames(2)
+	rain = game.room.get_node(^"Rain") as Rain
+	_check(rain.amount() >= 1.0, "back outside during the shower, it rains at once")
+	Weather.stop_rain()
+	var dry := await _wait_until(func() -> bool: return not rain.visible, 300)
+	_check(dry and not rain.is_sounding(), "the shower passes")
+	# Showers start and end by themselves as time goes by.
+	Weather.enabled = true
+	for i: int in 200:
+		Weather.pass_time(Weather.CHECK_TIME.y)
+		if Weather.is_raining():
+			break
+	_check(Weather.is_raining(), "now and then a shower starts")
+	Weather.pass_time(Weather.RAIN_TIME.y)
+	_check(not Weather.is_raining(), "and it ends again")
+	Weather.enabled = false
+	for i: int in 50:
+		Weather.pass_time(Weather.CHECK_TIME.y)
+	_check(not Weather.is_raining(), "none start while showers are switched off")
+	await _stop_game()

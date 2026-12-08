@@ -61,6 +61,8 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"wall_crumble": "res://assets/audio/sfx/objects/wall_crumble.wav",
 	&"splash": "res://assets/audio/sfx/environment/splash.wav",
 	&"grass_cut": "res://assets/audio/sfx/environment/grass_cut.wav",
+	&"thunder": "res://assets/audio/sfx/environment/thunder.wav",
+	&"rain": "res://assets/audio/sfx/environment/rain.wav",
 	&"pot_break": "res://assets/audio/sfx/objects/pot_break.wav",
 	&"block_push": "res://assets/audio/sfx/objects/block_push.wav",
 	&"block_lock": "res://assets/audio/sfx/objects/block_lock.wav",

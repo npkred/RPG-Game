@@ -8,7 +8,8 @@ extends Node2D
 ## - "Actors": enemies, chests, signs, trees... The hero is added here too.
 ##   It sorts by height (Y Sort), so the hero can walk behind a tree.
 ## Set "Side View" for platformer rooms with gravity, leave it off for
-## top-down rooms. "Music" picks the room's music track. "Clear Flag" is set
+## top-down rooms. Tick "Outdoors" for rooms under the open sky, where it
+## rains now and then. "Music" picks the room's music track. "Clear Flag" is set
 ## once every enemy in the room is beaten (for quests).
 ## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
 ## with the sword: see cut_plants().
@@ -47,6 +48,9 @@ const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK 
 ## On: the room is pitch dark except round the hero, lit braziers and other
 ## lights (src/effects/darkness.gd). The lantern lets the hero see further.
 @export var dark: bool = false
+## On: the room is under the open sky, so it rains here when a shower passes
+## over the kingdom (src/core/weather.gd, src/effects/rain.gd).
+@export var outdoors: bool = false
 ## Set once every enemy in the room has been beaten in one visit, for a quest
 ## (a villager's Gift If, the journal). Empty: nothing happens.
 @export var clear_flag: StringName = &""
@@ -69,6 +73,11 @@ func _ready() -> void:
 		var shade := Darkness.new()
 		shade.name = "Darkness"
 		add_child(shade)
+	if outdoors:
+		var rain := Rain.new()
+		rain.name = "Rain"
+		rain.side_view = side_view
+		add_child(rain)
 	for enemy: Enemy in enemies():
 		track_enemy(enemy)
 	seal_exits_for_boss()

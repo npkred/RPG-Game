@@ -786,6 +786,36 @@ def level_up():
     return mix(1.1, (run, 0.0, 0.35), (ring, 0.0, 0.3), (chord, 0.0, 0.18), (bass, 0.0, 0.35))
 
 
+def thunder():
+    # A sharp crack, a deep boom, then a long rumble that rolls away.
+    n = n_of(3.2)
+    t = times(n, SR)
+    crack = noise(0.14, 700, 7000) * exp_decay(n_of(0.14), SR, 0.035)
+    boom = tone("sine", 72, 34, 1.6) * exp_decay(n_of(1.6), SR, 0.45)
+    rumble = lowpass(noise(3.2), SR, 150) * attack_ramp(n, SR, 0.2) * exp_decay(n, SR, 1.2)
+    roll = lowpass(noise(3.2), SR, 450) * exp_decay(n, SR, 0.7)
+    roll *= 0.6 + 0.4 * np.sin(2 * np.pi * 2.2 * t)
+    return mix(3.2, (crack, 0.0, 0.45), (boom, 0.02, 0.8), (rumble, 0.0, 1.0), (roll, 0.05, 0.5))
+
+
+def rain():
+    # Four seconds of steady rain: a soft hiss with drops pattering in it. It
+    # fades in and out, so that the game can overlap two into one long shower.
+    n = n_of(4.0)
+    hiss = noise(4.0, 1800, 8000) * 0.5
+    low = lowpass(noise(4.0), SR, 700) * 0.35
+    patter = np.zeros(n)
+    for _ in range(260):
+        length = RNG.uniform(0.003, 0.008)
+        drop = noise(length, 1500, 6000) * exp_decay(n_of(length), SR, length / 3)
+        place(patter, drop * RNG.uniform(0.2, 0.6), n_of(RNG.uniform(0.0, 3.95)))
+    x = hiss + low + patter
+    edge = n_of(0.9)
+    x[:edge] *= np.linspace(0.0, 1.0, edge)
+    x[-edge:] *= np.linspace(1.0, 0.0, edge)
+    return x
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -850,6 +880,8 @@ SOUNDS = {
     "player/glide": cloak_glide,
     "enemies/gore_splat": gore_splat,
     "ui/level_up": level_up,
+    "environment/thunder": thunder,
+    "environment/rain": rain,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -892,6 +924,8 @@ LEVEL = {
     "player/glide": 0.5,
     "enemies/gore_splat": 0.85,
     "ui/level_up": 0.75,
+    "environment/thunder": 0.95,
+    "environment/rain": 0.4,
 }
 
 

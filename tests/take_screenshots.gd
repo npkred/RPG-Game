@@ -48,6 +48,8 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	# No boss title cards over the fights, except in the picture of one.
 	BossIntro.enabled = false
+	# No showers by themselves, except in the picture of one.
+	Weather.enabled = false
 	_take_all.call_deferred()
 
 
@@ -368,6 +370,13 @@ func _take_all() -> void:
 	await _frames(5)
 	await _save("15b_options")
 	_game.toggle_pause()
+	# A shower of rain over the village (the next room is dry again).
+	Weather.start_rain(999.0)
+	await _show_room(VILLAGE, &"Start", Vector2(900, 400), "")
+	_game.get_hud().hide_message()
+	await _frames(5)
+	await _save("35d_rain")
+	Weather.stop_rain()
 	await _show_room(VILLAGE, &"Start", Vector2(560, 400), "16_village_people")
 	var elder := _game.room.get_node(^"Actors/ElderWren") as Villager
 	_game.player.position = elder.position + Vector2(26, 22)
