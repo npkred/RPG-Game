@@ -8,6 +8,11 @@ extends Darkness
 ## src/effects/darkness.gd). Fireflies come out with the dark, crickets chirp
 ## (hushed by a shower) and now and then an owl hoots. Room adds this node by
 ## itself.
+##
+## At night a soft night tune (NIGHT_MUSIC, made by
+## raw_assets/audio/synth/make_music.py) takes over from the room's own
+## music, and the room's music comes back at dawn. A boss fight, the
+## Champion's Trial and the like keep their own music.
 
 ## How dark the deepest night is: 0 not at all, 1 black.
 const DEEPEST := 0.68
@@ -33,6 +38,10 @@ const CRICKETS_OVERLAP := 0.9
 ## Seconds between two owl hoots at night, at least and at most.
 const HOOT_GAP := Vector2(18.0, 40.0)
 const HOOT_DB := -6.0
+## Played instead of the room's music at night.
+const NIGHT_MUSIC: AudioStream = preload("res://assets/audio/music/night_theme.ogg")
+## Seconds the room's music takes to fade into the night tune, and back.
+const NIGHT_MUSIC_FADE := 4.0
 
 ## Where the room's tiles are, for the fireflies (pixels).
 var area: Rect2 = Rect2()
@@ -42,6 +51,13 @@ var _crickets: Array[AudioStreamPlayer] = []
 var _next_crickets: int = 0
 var _crickets_in: float = 0.0
 var _hoot_in: float = 0.0
+
+
+## The music for this room now: its own, or the night tune outdoors at night.
+static func music_for(room: Room) -> AudioStream:
+	if room.music != null and room.outdoors and DayNight.is_night():
+		return NIGHT_MUSIC
+	return room.music
 
 
 func _ready() -> void:
@@ -73,6 +89,7 @@ func _process(delta: float) -> void:
 	_age += delta
 	_update_night()
 	_update_sounds(delta)
+	_update_music()
 
 
 ## The fireflies of the night, or null (the tests).
@@ -125,3 +142,17 @@ func _update_sounds(delta: float) -> void:
 		if _hoot_in <= 0.0:
 			_hoot_in = randf_range(HOOT_GAP.x, HOOT_GAP.y)
 			Sound.play(&"owl", 0.06, HOOT_DB)
+
+
+# Night falling or day breaking swaps the room's music and the night tune,
+# slowly. Any other music (a boss, the trial) is left alone.
+func _update_music() -> void:
+	var room := get_parent() as Room
+	if room == null or room.music == null:
+		return
+	var playing := Sound.current_music()
+	if playing != room.music and playing != NIGHT_MUSIC:
+		return
+	var wanted := music_for(room)
+	if playing != wanted:
+		Sound.play_music(wanted, true, NIGHT_MUSIC_FADE)

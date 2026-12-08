@@ -792,6 +792,7 @@ name.
 | `house_theme.ogg` | Cozy Cottage, Old Storehouse |
 | `shrine_theme.ogg` | Forgotten Shrine |
 | `woods_theme.ogg` | Whispering Woods |
+| `night_theme.ogg` | Every outdoor area at night, instead of its own music (`src/effects/night.gd`) |
 | `victory_fanfare.ogg` | Once, when the final boss falls |
 
 **A room's music:** open the room, select its top node and drag a track from

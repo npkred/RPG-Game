@@ -173,11 +173,12 @@ func get_sound(sound: StringName) -> AudioStream:
 
 ## Starts a music track, fading out the one playing now. The same track is
 ## not restarted. loop: off for a tune that plays once (the victory fanfare).
-## null fades the music out.
-func play_music(track: AudioStream, loop: bool = true) -> void:
+## null fades the music out. fade_time: seconds the old track takes to fade
+## into the new one (night falling takes longer, src/effects/night.gd).
+func play_music(track: AudioStream, loop: bool = true, fade_time: float = MUSIC_FADE) -> void:
 	if track == _music and track != null:
 		return
-	_fade_music_out(MUSIC_FADE)
+	_fade_music_out(fade_time)
 	_music = track
 	if track == null:
 		return
@@ -187,7 +188,7 @@ func play_music(track: AudioStream, loop: bool = true) -> void:
 	player.stream = track
 	player.volume_linear = 0.0
 	player.play()
-	_fade(_music_index, 1.0, MUSIC_FADE)
+	_fade(_music_index, 1.0, fade_time)
 
 
 ## Fades the music out. The next play_music() starts its track again, even if

@@ -12,8 +12,8 @@ extends DogTests
 
 # Day and night (src/core/day_night.gd, src/effects/night.gd): the time of day
 # follows the time played. Outdoor rooms grow dark at dusk, with light round
-# the hero and by the house doors, fireflies come out and the birds roost;
-# morning makes it light again. Caves have no night.
+# the hero and by the house doors, fireflies come out, the birds roost and the
+# night tune plays; morning makes it light again. Caves have no night.
 func test_day_and_night() -> void:
 	DayNight.enabled = true
 	await _start_game(VILLAGE, &"Start")
@@ -44,6 +44,7 @@ func test_day_and_night() -> void:
 		"and it is dark at night"
 	)
 	_check(night.crickets_heard(), "crickets chirp at night")
+	_check(Sound.current_music() == Night.NIGHT_MUSIC, "a soft night tune takes over at night")
 	var flies := night.fireflies()
 	_check(
 		flies != null and flies.visible and flies.speck_count() > 0, "fireflies come out at night"
@@ -67,6 +68,7 @@ func test_day_and_night() -> void:
 		birds != null and birds.bird_count() > 0 and birds.on_ground() == 0,
 		"the birds roost at night"
 	)
+	_check(Sound.current_music() == Night.NIGHT_MUSIC, "the night tune plays on in the next room")
 	DayNight.wait_until_hour(5.0)
 	night = game.room.get_node(^"Night") as Night
 	await _frames(10)
@@ -82,9 +84,12 @@ func test_day_and_night() -> void:
 	await _frames(10)
 	_check(night.strength == 0.0, "and the morning is light again")
 	_check(not night.crickets_heard(), "and the crickets are quiet")
+	_check(Sound.current_music() == game.room.music, "and the village's own music is back")
+	DayNight.wait_until_hour(23.0)
 	game.load_room(CAVE, &"Top")
 	await _frames(10)
 	_check(game.room.get_node_or_null(^"Night") == null, "caves have no night")
+	_check(Sound.current_music() == game.room.music, "and keep their own music")
 	DayNight.enabled = false
 	await _stop_game()
 

@@ -207,7 +207,7 @@ func _win() -> void:
 	Sound.play(&"fanfare", 0.0)
 	var room := Room.find_room(self)
 	if music != null and room != null:
-		Sound.play_music(room.music)
+		Sound.play_music(Night.music_for(room))
 	if prize_item != &"":
 		GameState.give_item(prize_item, prize_amount)
 	else:

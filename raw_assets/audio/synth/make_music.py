@@ -587,6 +587,45 @@ SONGS = {
             ["t...t.......t...", "....c.......c..."],
         ],
     },
+    "night_theme": {
+        # Night over the outdoor areas (src/effects/night.gd): a slow lullaby
+        # on the flute over a plucked harp, bell stars twinkling, and only a
+        # soft shaker the second time round.
+        "bpm": 66,
+        "key": ("D", "minor"),
+        "lead": "flute",
+        "harmony": "pluck",
+        "bass": "long",
+        "comp": "pluck_arp",
+        "reverb": (2.6, 0.3),
+        "sparkles": "bell",
+        "chords": [
+            "Dm", "Bb", "F", "C", "Dm", "Gm", "A", "A",
+            "Bb", "C", "F", "Dm", "Gm", "Bb", "A7", "A",
+        ],
+        "melody": [
+            "A4:1.5 D5:.5 F5:2",
+            "D5:1 F5:1 Bb5:2",
+            "A5:1.5 G5:.5 F5:1 C5:1",
+            "E5:3 r:1",
+            "A4:1.5 D5:.5 F5:1 A5:1",
+            "G5:1.5 F5:.5 D5:2",
+            "E5:1 C#5:1 E5:1 G5:1",
+            "C#5:3 r:1",
+            "F5:1.5 G5:.5 Bb5:2",
+            "G5:1.5 A5:.5 C6:2",
+            "A5:1 C6:1 F5:2",
+            "D5:1 F5:1 A5:2",
+            "Bb5:1.5 A5:.5 G5:1 D5:1",
+            "F5:1 D5:1 Bb4:2",
+            "C#5:1 E5:1 G5:1 E5:1",
+            "A4:3 r:1",
+        ],
+        "drums": [
+            ["................"],
+            ["....c.......c...", "................"],
+        ],
+    },
 }
 
 

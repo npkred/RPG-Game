@@ -193,7 +193,8 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	# Remembered for the map in the pause menu.
 	GameState.set_flag(WorldMap.visited_flag(room_path))
 	if room.music != null:
-		Sound.play_music(room.music)
+		# Outdoors at night, the night tune instead (src/effects/night.gd).
+		Sound.play_music(Night.music_for(room))
 	if ShipEscape.is_due() and ShipEscape.SHIP_ROOMS.has(room_path):
 		_start_escape()
 	_save()
