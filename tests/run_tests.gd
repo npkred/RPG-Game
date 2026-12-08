@@ -241,6 +241,7 @@ func test_hero_walks_in_top_down_rooms() -> void:
 	Input.action_release(&"move_up")
 	var y := game.player.position.y
 	_check(y < 245.0, "walking into a wall corner slides around it (y = %.1f)" % y)
+	await _check_diagonals()
 
 
 func test_chests_give_items() -> void:

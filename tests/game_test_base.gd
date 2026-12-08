@@ -108,6 +108,72 @@ func _check(ok: bool, what: String) -> void:
 		_failures.append(what)
 
 
+# Diagonals in the village (a running game; free ground up and right of
+# (400, 300)), then in the cave: the hero faces sideways and aims diagonally,
+# keeps the diagonal when the two keys are let go one after the other, shoots
+# that way with the diagonal arrow picture, and steps evenly across and down.
+func _check_diagonals() -> void:
+	GameState.give_item(Items.BOW)
+	game.player.position = Vector2(400.3, 300.8)
+	game.player.facing = Vector2.DOWN
+	await _frames(10)
+	_hold(&"move_up", true)
+	await _frames(1)
+	_hold(&"move_right", true)
+	var even := true
+	var last := game.player.global_position.round()
+	for i: int in 30:
+		await _frames(1)
+		var step := game.player.global_position.round() - last
+		last = game.player.global_position.round()
+		if i > 6 and absf(step.x) != absf(step.y):
+			even = false
+	var up_right := Vector2(1, -1).normalized()
+	_check(even, "walking diagonally steps as far across as up every frame")
+	_check(game.player.facing == Vector2.RIGHT, "walking up and right faces right")
+	_check(game.player.aim.is_equal_approx(up_right), "and aims up and right")
+	_hold(&"move_up", false)
+	await _frames(2)
+	_hold(&"move_right", false)
+	await _frames(5)
+	_check(game.player.aim.is_equal_approx(up_right), "letting go keeps the diagonal aim")
+	var arrow := await _arrow_from(&"shoot")
+	_check(arrow != null, "the bow button shoots after walking diagonally")
+	if arrow != null:
+		_check(arrow.direction.is_equal_approx(up_right), "the arrow flies up and right")
+		var picture := (arrow.get_node(^"Sprite") as Sprite2D).texture
+		_check(picture == arrow.diagonal_picture, "a diagonal arrow uses the diagonal picture")
+	await _stop_game()
+	await _start_game(CAVE, &"Top")
+	GameState.give_item(Items.BOW)
+	await _frames(30)
+	_hold(&"move_up", true)
+	arrow = await _arrow_from(&"")
+	_hold(&"move_up", false)
+	var forward := Vector2(game.player.facing.x, -1.0).normalized()
+	_check(arrow != null and arrow.direction.is_equal_approx(forward), "side view: up aims up")
+
+
+# Shoots (pressing the action, or calling shoot_arrow() when it is empty) and
+# returns the hero's new arrow, or null.
+func _arrow_from(action: StringName) -> Arrow:
+	var arrows: Array[Arrow] = []
+	var catch := func(node: Node) -> void:
+		if node is Arrow:
+			arrows.append(node as Arrow)
+	game.player.get_parent().child_entered_tree.connect(catch)
+	if action.is_empty():
+		game.player.shoot_arrow()
+	else:
+		_hold(action, true)
+		await _wait_until(func() -> bool: return not arrows.is_empty(), 10)
+		_hold(action, false)
+	game.player.get_parent().child_entered_tree.disconnect(catch)
+	if arrows.is_empty() or not is_instance_valid(arrows[0]):
+		return null
+	return arrows[0]
+
+
 # The alien guard: its shield stops hits from the front but not from behind
 # or from a bomb, and it turns to face the hero, slowly. Needs a running game.
 func _check_alien_guard() -> void:

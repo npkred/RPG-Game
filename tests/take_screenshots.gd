@@ -97,6 +97,14 @@ func _take_all() -> void:
 	_game.player.start_attack()
 	await _frames(4)
 	await _save("04c_grass_cut")
+	# Arrows flying off in the four diagonals.
+	GameState.give_item(Items.BOW)
+	_game.player.position = Vector2(600, 400)
+	await _frames(20)
+	for diagonal: Vector2 in [Vector2(1, -1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		_game.player.shoot_arrow(diagonal)
+	await _frames(7)
+	await _save("04d_diagonal_arrows")
 
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
 	GameState.give_item(Items.BOW)

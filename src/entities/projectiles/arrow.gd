@@ -10,6 +10,9 @@ extends Area2D
 ## the arrow flies along the ground (where walls are) but looks as if it
 ## leaves the hero's chest.
 @export var visual_height: float = 0.0
+## The arrow drawn pointing up and to the right, used for the four diagonals:
+## a straight picture turned by 45 degrees would look ragged.
+@export var diagonal_picture: Texture2D = null
 
 var direction: Vector2 = Vector2.RIGHT
 var _spent: bool = false
@@ -19,6 +22,11 @@ var _spent: bool = false
 
 func _ready() -> void:
 	rotation = direction.angle()
+	if diagonal_picture != null and roundi(rotation / (PI / 4.0)) % 2 != 0:
+		# Nearest to a diagonal: the diagonal picture, turned back by an
+		# eighth of a turn, so it is only ever drawn turned by quarter turns.
+		_sprite.texture = diagonal_picture
+		_sprite.rotation = PI / 4.0
 	# Undo the arrow's own turn, so "above" always means up on the screen.
 	_sprite.position = Vector2(0.0, -visual_height).rotated(-rotation)
 	body_entered.connect(_on_body_entered)

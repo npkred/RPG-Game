@@ -5,6 +5,8 @@
 [ext_resource type="Material" path="res://assets/shaders/wading_material.tres" id="3_wading"]
 [ext_resource type="Script" path="res://src/entities/player/hero_glide.gd" id="4_glide"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/feather_cloak.png" id="5_cloak"]
+[ext_resource type="Script" path="res://src/entities/player/hero_bow.gd" id="6_bow"]
+[ext_resource type="Script" path="res://src/entities/player/hero_walk.gd" id="7_walk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
 size = Vector2(20, 10)
@@ -31,6 +33,12 @@ script = ExtResource("4_glide")
 position = Vector2(0, -50)
 texture = ExtResource("5_cloak")
 hframes = 2
+
+[node name="Bow" type="Node" parent="."]
+script = ExtResource("6_bow")
+
+[node name="Walk" type="Node" parent="."]
+script = ExtResource("7_walk")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 material = ExtResource("3_wading")

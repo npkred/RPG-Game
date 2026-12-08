@@ -369,6 +369,7 @@ smoothed); redraw any of them at full detail when you like.
 | `sprites/enemies/alien_walker.png`, `wisp.png`, `ghost_mage.png`, `blood_bat.png` | your sheets (the wisp from the updated one), enlarged to twice the size to match the hero | the four enemies |
 | `sprites/bosses/horned_brute.png` | your first sheet, enlarged to three times the size | the boss |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the arrow. `sword.png` (the crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show his sword and bow |
+| `sprites/weapons/arrow_diagonal.png` (13 x 13) | the same arrow drawn pointing up and to the right, pixel by pixel, by `raw_assets/sprites/make_arrow_art.py` | arrows flying diagonally (the game turns it by quarter turns for the other diagonals, so it stays crisp). After redrawing `arrow.png`, redraw this one to match |
 | `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
 | `sprites/objects/spikes.png` | drawn for the game in grey steel (your first sheet had red spikes), so it never looks like lava | metal spike traps |
 | `tilesets/overworld/overworld_top.png`, `tilesets/caves/cave_side.png` | redrawn for the game at full 32-pixel detail from your tiles (same colours and the same layout as before) | every floor, wall, pond and decoration outdoors and in the cave |

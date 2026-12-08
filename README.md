@@ -53,8 +53,12 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 
 With the mouse, the sword swings towards the crosshair (in the nearest of the
 four directions; left or right in side-view rooms) and arrows fly towards it
-(in one of eight directions). Keys and gamepad buttons use the direction the
-hero faces. The sword (and the spin attack) also cuts tall grass and bushes;
+(in one of eight directions). With keys and the gamepad the sword swings the
+way the hero faces, and arrows fly the way he walks, diagonals too: hold up
+and right together and the arrow flies up and to the right. Let go of the two
+keys and the hero keeps aiming that way, even if one key comes up a moment
+before the other. In side-view rooms arrows fly left or right, or
+diagonally up (or down) while up (or down) is held. The sword (and the spin attack) also cuts tall grass and bushes;
 now and then a heart or a coin is hiding in them. Pots (and the glowing
 alien canisters on the mothership) break at any hit, from the sword, an arrow
 or a bomb, and often hold a heart or a coin; they are back when you return.
@@ -338,6 +342,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Alien eggs and hatchlings (how often an egg hatches, how many of its brood at once, how fast a hatchling runs) | `src/entities/enemies/alien_egg.tscn` and `alien_hatchling.tscn`: the values are in the Inspector |
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
+| Aiming the bow in eight directions (how long a diagonal is kept after its keys are let go) | `src/entities/player/hero_bow.gd`. The diagonal arrow picture: `assets/sprites/weapons/arrow_diagonal.png` |
+| Walking smoothly (sliding round wall corners, even diagonal steps) | `src/entities/player/hero_walk.gd` |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |
