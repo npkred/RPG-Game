@@ -50,6 +50,10 @@ const BOSS_MESSAGES: Dictionary[StringName, String] = {
 @export var change_scenes: bool = true
 ## Off: never write the save file (the screenshot maker).
 @export var autosave: bool = true
+## Seconds the hero cannot be hurt after arriving in a room or continuing a
+## saved game, so a foe near the way in cannot strike first (0: never; the
+## tests and the screenshot maker).
+@export var arrival_grace: float = 1.0
 
 ## The room the hero is in, and the hero.
 var room: Room = null
@@ -154,6 +158,8 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	player.side_view = room.side_view
 	player.position = room.get_entry_position(entry_name)
 	room.add_actor(player)
+	if arrival_grace > 0.0:
+		player.protect(arrival_grace)
 	player.set_camera_limits(room.get_bounds())
 	_hud.show_room_name(room.display_name)
 	# Remembered for the map in the pause menu.

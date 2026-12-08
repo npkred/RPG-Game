@@ -78,6 +78,7 @@ func _start_game(room_path: String, entry: StringName, new_game: bool = true) ->
 	game = GAME_SCENE.instantiate() as Game
 	game.start_new_game = false
 	game.change_scenes = false
+	game.arrival_grace = 0.0
 	add_child(game)
 	await _frames(2)
 

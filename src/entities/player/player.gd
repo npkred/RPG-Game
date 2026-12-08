@@ -304,6 +304,13 @@ func is_invincible() -> bool:
 	return _invincible_timer > 0.0
 
 
+## Keeps the hero from being hurt for this many seconds (they blink). The
+## Game does it each time the hero arrives in a room, so a foe standing near
+## the way in cannot hit them before they can move.
+func protect(seconds: float) -> void:
+	_invincible_timer = maxf(_invincible_timer, seconds)
+
+
 func is_dashing() -> bool:
 	return _dash_timer > 0.0
 

@@ -154,7 +154,7 @@ position = Vector2(880, 344)
 position = Vector2(560, 216)
 
 [node name="Wisp2" parent="Actors" instance=ExtResource("10_wisp")]
-position = Vector2(784, 664)
+position = Vector2(800, 560)
 
 [node name="GhostMage" parent="Actors" instance=ExtResource("11_mage")]
 position = Vector2(976, 248)

@@ -144,4 +144,4 @@ message = "EAST: THE PROVING RING, WHERE THE\nKNIGHTS OF OLD TESTED THEIR\nSTREN
 position = Vector2(144, 88)
 
 [node name="Wisp" parent="Actors" instance=ExtResource("11_wisp")]
-position = Vector2(560, 88)
+position = Vector2(512, 240)

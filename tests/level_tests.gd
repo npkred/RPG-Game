@@ -187,3 +187,60 @@ func _check_level_save() -> void:
 	_check(HeroStats.rank(HeroStats.HEALTH) == 1, "the HEALTH rank is saved")
 	GameState.new_game()
 	_check(HeroStats.level == 1 and HeroStats.rank(HeroStats.ATTACK) == 0, "a new game resets them")
+
+
+# CONTINUE on the title screen: GameState.load_game(), then a Game that keeps
+# what was loaded (src/main/main.gd does the same).
+func test_continue_a_saved_game() -> void:
+	await _start_game(VILLAGE, &"Start")
+	GameState.give_item(Items.SWORD, 1, false)
+	GameState.add_coins(42)
+	HeroStats.add_xp(HeroStats.xp_to_next_level())
+	RoomManager.go_to(FIELDS, &"West")
+	await _wait_until(func() -> bool: return game.room.scene_file_path == FIELDS, 120)
+	await _stop_game()
+	# As if the game was closed and opened again: everything forgotten.
+	GameState.new_game()
+	RoomManager.new_game()
+	_check(GameState.load_game(), "the saved game loads")
+	await _continue_game()
+	var place := game.room.get_entry_position(&"West")
+	_check(game.room.scene_file_path == FIELDS, "CONTINUE goes back to the room saved last")
+	_check(game.player.position.distance_to(place) < 1.0, "the hero is at its way in")
+	var kept := GameState.coins == 42 and HeroStats.level == 2
+	_check(kept and GameState.has_item(Items.SWORD), "coins, level and items are kept")
+	_check(GameState.health == GameState.max_health, "every heart is full")
+	# A foe right at the way in cannot strike before the hero can move.
+	_check(game.player.is_invincible(), "the hero cannot be hurt just after arriving")
+	game.player.take_damage(1, game.player.global_position + Vector2(8, 0))
+	_check(GameState.health == GameState.max_health, "a blow just after arriving does nothing")
+	await _wait_until(func() -> bool: return not game.player.is_invincible(), 90)
+	_check(not game.player.is_invincible(), "a moment later the hero can be hurt again")
+	await _stop_game()
+	await _check_odd_saves()
+
+
+# A save naming a way in the room no longer has, and an old save with only a
+# few values, still continue.
+func _check_odd_saves() -> void:
+	var file := ConfigFile.new()
+	file.set_value("game", "room", FIELDS)
+	file.set_value("game", "entry", "NoSuchWay")
+	file.set_value("hero", "max_health", 5)
+	file.save(GameState.save_path)
+	_check(GameState.load_game(), "an old save with only a few values loads")
+	_check(GameState.max_health == 5 and GameState.coins == 0, "missing values start from zero")
+	await _continue_game()
+	var first := game.room.get_node(^"Entries").get_child(0) as Node2D
+	var at_first := game.player.global_position.distance_to(first.global_position) < 1.0
+	_check(at_first, "an unknown way in puts the hero at the room's first way in")
+	await _stop_game()
+	GameState.delete_save()
+
+
+func _continue_game() -> void:
+	game = GAME_SCENE.instantiate() as Game
+	game.start_new_game = false
+	game.change_scenes = false
+	add_child(game)
+	await _frames(2)

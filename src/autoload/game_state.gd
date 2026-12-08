@@ -253,21 +253,23 @@ func load_game() -> bool:
 	if not room is String or not ResourceLoader.exists(room as String):
 		return false
 	new_game()
-	max_health = maxi(_number(file.get_value("hero", "max_health"), START_MAX_HEALTH), 1)
+	max_health = maxi(
+		_number(file.get_value("hero", "max_health", START_MAX_HEALTH), START_MAX_HEALTH), 1
+	)
 	health = max_health
-	coins = clampi(_number(file.get_value("hero", "coins"), 0), 0, MAX_COINS)
-	keys = maxi(_number(file.get_value("hero", "keys"), 0), 0)
-	potions = maxi(_number(file.get_value("hero", "potions"), 0), 0)
-	var pieces := _number(file.get_value("hero", "heart_pieces"), 0)
+	coins = clampi(_number(file.get_value("hero", "coins", 0), 0), 0, MAX_COINS)
+	keys = maxi(_number(file.get_value("hero", "keys", 0), 0), 0)
+	potions = maxi(_number(file.get_value("hero", "potions", 0), 0), 0)
+	var pieces := _number(file.get_value("hero", "heart_pieces", 0), 0)
 	heart_pieces = clampi(pieces, 0, PIECES_PER_HEART - 1)
-	for item: String in _names(file.get_value("hero", "items")):
+	for item: String in _names(file.get_value("hero", "items", [])):
 		items[StringName(item)] = true
 	# After the items: the big bomb bag holds more.
-	bombs = clampi(_number(file.get_value("hero", "bombs"), 0), 0, _bomb_limit())
-	for flag: String in _names(file.get_value("world", "done")):
+	bombs = clampi(_number(file.get_value("hero", "bombs", 0), 0), 0, _bomb_limit())
+	for flag: String in _names(file.get_value("world", "done", [])):
 		flags[StringName(flag)] = true
-	play_time = maxi(_number(file.get_value("stats", "play_time"), 0), 0)
-	foes_defeated = maxi(_number(file.get_value("stats", "foes_defeated"), 0), 0)
+	play_time = maxi(_number(file.get_value("stats", "play_time", 0), 0), 0)
+	foes_defeated = maxi(_number(file.get_value("stats", "foes_defeated", 0), 0), 0)
 	var kinds: Variant = file.get_value("stats", "defeated", {})
 	if kinds is Dictionary:
 		for kind: Variant in kinds as Dictionary:

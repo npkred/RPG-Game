@@ -135,7 +135,11 @@ volume.
 you find something, so CONTINUE puts you back at the last room entrance with
 everything you had, including the time played and the foes defeated. The save is the file `save_game.cfg` in Godot's `user://`
 folder; delete it to forget the adventure. NEW GAME over a saved game asks to
-be picked twice.
+be picked twice. Each time the hero arrives in a room (and after CONTINUE)
+they blink for a second and cannot be hurt, so a foe near the way in cannot
+strike before you can move. A save from an older version of the game still
+loads: anything it lacks starts from zero, and if the room's entrance was
+renamed the hero starts at the room's first entrance.
 
 **Changing the buttons:** choose CONTROLS (or press C) on the title screen or
 in the pause menu.

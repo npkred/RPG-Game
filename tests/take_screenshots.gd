@@ -74,6 +74,7 @@ func _take_all() -> void:
 	_game.start_new_game = false
 	_game.change_scenes = false
 	_game.autosave = false
+	_game.arrival_grace = 0.0
 	add_child(_game)
 	await _frames(30)
 	await _save("03_village_start")
