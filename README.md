@@ -69,7 +69,9 @@ diagonally up (or down) while up (or down) is held.
 **Blood and gore:** every hit makes blood spurt out of a creature, the way
 the blow pushes it, and the hero bleeds when hurt. A beaten creature bursts
 in a mist and a spray of blood with a wet splat, is torn into pieces of
-itself and bits of flesh, and leaves a pool of blood that spreads out. The
+itself and bits of flesh, and leaves a pool of blood that spreads out. A
+beaten boss takes a moment longer: it shakes, flashes white and bleeds from
+everywhere before it bursts. The
 blood that lands stays on the floor (and runs down the walls in side-view
 rooms) until you leave the room. The kingdom's creatures bleed red, the
 aliens green, the ghostly ones glowing ectoplasm; the alien gun turret is a
@@ -486,7 +488,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
 | Aiming the bow: exactly at the mouse pointer, or in eight directions with keys (how long a diagonal is kept after its keys are let go) | `src/entities/player/hero_bow.gd`. The arrow turned 32 ways: `assets/sprites/weapons/arrow_turns.png` (drawn by `raw_assets/sprites/make_arrow_art.py`) |
 | Walking smoothly (sliding round wall corners, even diagonal steps) | `src/entities/player/hero_walk.gd` |
-| Blood and gore (how much blood, how many pieces, how far it flies, the hero's blood) | `src/effects/gore.gd`; the flying drops and pieces: `src/effects/blood_spray.gd`; the stains left in a room (how many at most): `src/effects/blood_stains.gd`. Each enemy's blood: select the enemy's top node in its scene, **Blood Color** in the Inspector (Alpha 0: no blood) |
+| Blood and gore (how much blood, how many pieces, how far it flies, the hero's blood) | `src/effects/gore.gd`; a boss's last moments before it bursts (how long, how much it shakes): `src/effects/boss_fall.gd`; the flying drops and pieces: `src/effects/blood_spray.gd`; the stains left in a room (how many at most): `src/effects/blood_stains.gd`. Each enemy's blood: select the enemy's top node in its scene, **Blood Color** in the Inspector (Alpha 0: no blood) |
 | Button names, changing buttons, saving them | `src/core/controls.gd` |
 | Full screen, crosshair pointer | `src/autoload/settings.gd` |
 | Sound effects, music, volumes | `src/autoload/sound.gd` and `assets/audio/`; a room's music: select its top node, **Music** in the Inspector. See "Sound and music" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#13-sound-and-music) |

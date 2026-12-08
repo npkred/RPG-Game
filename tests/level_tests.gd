@@ -4,8 +4,8 @@ extends StoryTests
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
 ## of the pixel text every page uses (src/ui/pixel_text.gd); of the save
-## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode and the
-## title cards of boss fights.
+## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode, and the
+## title cards and last moments of boss fights.
 ## tests/side_area_tests.gd extends this script; this one extends
 ## tests/story_tests.gd.
 
@@ -504,6 +504,48 @@ func test_boss_title_card() -> void:
 		brute.queue_free()
 	await _frames(3)
 	_check(card.shown_name() == "", "the card goes at once when the boss is gone")
+	await _stop_game()
+
+
+# A beaten boss does not just vanish (src/effects/boss_fall.gd): its picture
+# stays a moment, shaking, flashing and bleeding, then bursts. The boss counts
+# as beaten at once. A plain creature bursts at once.
+func test_boss_falls_after_a_moment() -> void:
+	await _start_game(LAIR, &"West")
+	_lots_of_hearts()
+	var brute := _find_actor("HornedBrute") as Enemy
+	_check(brute != null, "the brute is in the lair")
+	if brute == null:
+		return
+	var texture := (brute.get_node(^"Sprite") as Sprite2D).texture
+	for _hit: int in brute.max_health:
+		if is_instance_valid(brute):
+			brute.take_hit(1, brute.position + Vector2(-10, 0), &"sword")
+		await _frames(2)
+	_check(GameState.has_flag(&"horned_brute"), "the brute counts as beaten at once")
+	var fall := _find_actor("BossFall") as BossFall
+	_check(fall != null and fall.picture().texture == texture, "its picture stays where it fell")
+	if fall == null:
+		return
+	var flashed := false
+	var moved := false
+	var home := fall.picture().position
+	for _i: int in 20:
+		await _frames(1)
+		if not is_instance_valid(fall):
+			break
+		flashed = flashed or fall.picture().modulate.r > 1.5
+		moved = moved or fall.picture().position != home
+	_check(flashed and moved, "it shakes and flashes white")
+	await get_tree().create_timer(BossFall.TIME + 0.3).timeout
+	_check(not is_instance_valid(fall), "then it bursts")
+	var walker := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	walker.position = game.player.position + Vector2(120, 0)
+	game.room.add_actor(walker)
+	await _frames(2)
+	walker.take_hit(walker.health, game.player.global_position, &"sword")
+	await _frames(1)
+	_check(_find_actor("BossFall") == null, "a plain creature bursts at once")
 	await _stop_game()
 
 

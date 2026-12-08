@@ -330,6 +330,14 @@ func _take_all() -> void:
 	await get_tree().create_timer(0.5).timeout
 	await _save("09b_boss_card")
 	BossIntro.enabled = false
+	# The brute's last moments, shaking, flashing and bleeding before it bursts
+	# (only its picture: the brute is not counted as beaten).
+	var brute := _game.room.get_node_or_null(^"Actors/HornedBrute") as Enemy
+	if brute != null:
+		BossFall.leave(brute, brute.get_node(^"Sprite") as Sprite2D, Rect2())
+		brute.queue_free()
+		await get_tree().create_timer(0.6).timeout
+		await _save("09c_boss_fall")
 	GameState.add_coins(37)
 	GameState.give_item(Items.KEY, 1, false)
 	await _show_room(COTTAGE, &"Door", Vector2(150, 150), "10_cottage")

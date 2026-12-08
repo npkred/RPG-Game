@@ -464,7 +464,8 @@ shows into squares (the well filled-in ones) and throws them about with its
 blood (`src/effects/gore.gd`), so there is nothing extra to draw: a redrawn
 monster is torn up the same way. The drops, bits of flesh and pools are drawn
 by code. The colour of a creature's blood is its **Blood Color** in the
-Inspector.
+Inspector. A boss's picture shakes and flashes white for a moment before it
+is torn up (`src/effects/boss_fall.gd`): that is drawn from its picture too.
 
 **The hero's animations.** Each `hero_*.png` is a strip of frames side by
 side, every frame 120 x 96 pixels, facing right (the game mirrors them to face

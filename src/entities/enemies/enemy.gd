@@ -144,7 +144,10 @@ func die() -> void:
 	died.emit(self)
 	_on_death()
 	var parent := get_parent()
-	if Gore.shows(blood_color):
+	if boss_name != "":
+		# A boss shakes, flashes and bleeds for a moment before it bursts.
+		BossFall.leave(self, _sprite, _frame_rect())
+	elif Gore.shows(blood_color):
 		_burst()
 	else:
 		var poof := POOF_SCENE.instantiate() as Node2D
@@ -181,17 +184,23 @@ func find_player() -> Player:
 
 # Bursts in blood and gore, torn into pieces of its picture.
 func _burst() -> void:
-	var frame := Rect2()
-	if _sprite.texture != null:
-		var whole := Rect2(Vector2.ZERO, _sprite.texture.get_size())
-		if _sprite.region_enabled:
-			whole = _sprite.region_rect
-		var size := whole.size / Vector2(_sprite.hframes, _sprite.vframes)
-		var row := floorf(float(_sprite.frame) / float(_sprite.hframes))
-		var cell := Vector2(_sprite.frame - row * _sprite.hframes, row)
-		frame = Rect2(whole.position + cell * size, size)
 	var spot := body_centre()
-	Gore.burst(self, spot, global_position, blood_color, body_size(), _sprite.texture, frame)
+	Gore.burst(
+		self, spot, global_position, blood_color, body_size(), _sprite.texture, _frame_rect()
+	)
+
+
+# The part of its picture it shows now (Rect2() without a picture).
+func _frame_rect() -> Rect2:
+	if _sprite.texture == null:
+		return Rect2()
+	var whole := Rect2(Vector2.ZERO, _sprite.texture.get_size())
+	if _sprite.region_enabled:
+		whole = _sprite.region_rect
+	var size := whole.size / Vector2(_sprite.hframes, _sprite.vframes)
+	var row := floorf(float(_sprite.frame) / float(_sprite.hframes))
+	var cell := Vector2(_sprite.frame - row * _sprite.hframes, row)
+	return Rect2(whole.position + cell * size, size)
 
 
 ## Override in an enemy script: runs once when the enemy appears.
