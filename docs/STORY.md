@@ -155,6 +155,11 @@ shield and shatter it; then its eye opens only once its wisps are gone.
 - One last picture: far away, a second green star blinks. (A hook for a
   second game, or the post-game.) **done**: the last ending page, just
   before the victory screen.
+- After the end. **done**: CONTINUE goes on at home in the village, where
+  the five knights now stand and the villagers talk about the victory
+  (Elder Wren keeps an eye on the second star). The portal in the lair has
+  closed, so what is left is finishing the quests, secrets and pieces of
+  heart.
 
 ## Optional on the way
 
@@ -186,8 +191,8 @@ Each step leaves the game playable from start to finish.
    other items), and three new steps in the main quest in
    `data/world/journal.json`. **Done.**
 2. **Elder Wren's story** after the Brute falls, and new lines for the
-   villagers who should react (Pip, Mira, Orla). **Done for the elder and
-   Guard Oswin**; Pip, Mira and Orla still say their old lines.
+   villagers who should react (Pip, Mira, Orla). **Done**: Elder Wren,
+   Guard Oswin, Mira, Pip and Orla follow the story to its end.
 3. **The portal waits for the stones**: it opens after the Brute but sends
    the hero back with a message until all three stones are carried.
    **Done.**

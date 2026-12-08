@@ -323,7 +323,8 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
 - **What lives there now:** `data/world/journal.json` (the quest journal),
   `data/world/bestiary.json` (the creature book), `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
-  `data/dialogue/elder_wren.json` (what Elder Wren says over the story, see
+  `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and
+  `orla_seer.json` (what those villagers say over the story, see
   "Villagers") and `data/items/fish.json` (the fish of the fishing game).
 - **`.csv` files are imported as translation tables.** Godot does that with
   every `.csv` and leaves the file itself out of the exported game, so `.csv`
@@ -813,7 +814,7 @@ node's position is their feet) and fill in the Inspector:
 - **Last If** and **Last Talk:** the same, and they win over Later Talk.
 - **Dialogue File:** for a villager with a lot to say over the whole story,
   pick a `.json` file in `data/dialogue/` here instead (Elder Wren uses
-  `elder_wren.json`). Talk, Later Talk and Last Talk are then not used. The
+  `elder_wren.json`; Baker Mira, Pip and Orla the seer have theirs too). Talk, Later Talk and Last Talk are then not used. The
   file holds a list of `stages`; each has an `if` and its `lines`, and the
   **last** stage whose `if` has happened is said, so keep them in story
   order. `if` is an item id or a flag like Later If, empty for the first
@@ -858,7 +859,19 @@ the hint for the first secret or piece of heart not found yet, from the
 `hints` list in `data/world/journal.json` (see "The quest journal"). A hint
 is paid for once: she repeats it for free until that thing is found. With
 too few coins she says **Poor Talk**, and once everything is found **Done
-Talk**. Write `{price}` in her lines for the price.
+Talk**. Write `{price}` in her lines for the price. With a **Dialogue File**
+(she has `data/dialogue/orla_seer.json`), what she says before a paid hint
+comes from its stage for the story so far instead of Talk.
+
+**After the end.** Once the hero has escaped the falling ship (the flag
+`ship_escaped`), a saved game goes on in the village. The five knights stand
+there on the village road: villagers named KnightCedric, KnightIsolde,
+KnightGareth, KnightBrenna and KnightOsric, each with **Shown If**
+`ship_escaped`. The last stage of each villager's Dialogue File waits for the
+same flag, and Captain Aldric's Last Talk says the knights are home. The
+welcome sign by the start (HintSign) has **Later If** `ship_escaped` and a
+**Later Message** that welcomes the hero home: any sign
+(`src/entities/objects/hint_sign.tscn`) can change its words that way.
 
 The game tests check that every villager has a picture, has something to say
 (Talk, or a Dialogue File whose first stage is said from the start) and does
@@ -906,7 +919,9 @@ empty for a portal that is always open. **Outer Color** and **Inner Color**
 change the swirl. Drag it onto a room's Actors node; its position is the
 ground in the middle of the swirl. Put the target room's entry point at
 least two tiles away from that room's own exits and portals, so the hero
-does not bounce straight back.
+does not bounce straight back. **Gone After** works the other way round: once
+that has happened, the portal is closed for good (the portal in the lair is
+gone after `ship_escaped`, the escape from the falling ship).
 
 **Needs Items** is a list of item ids the hero must all carry to go
 through. Until then an open portal burns red, throws the hero back and

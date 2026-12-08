@@ -3,7 +3,8 @@ extends RoomExit
 ## A swirling alien portal: a room exit with a picture. Walking into it takes
 ## the hero to Target Room, like any exit. With Appears After set (the id of a
 ## boss, chest or door), it stays hidden and shut until that has happened, and
-## then opens with a flash.
+## then opens with a flash. With Gone After set, it is gone for good once
+## that has happened (the lair's portal, once the mothership has fallen).
 ##
 ## With Needs Items set (the three Kingstones in the Alien Lair), an open
 ## portal burns red with alien light until the hero carries every one of
@@ -23,6 +24,8 @@ const MESSAGE_GAP := 4.0
 
 ## Empty: always open. Otherwise the id it waits for, such as &"horned_brute".
 @export var appears_after: StringName = &""
+## Empty: never. Otherwise the id after which the portal is gone for good.
+@export var gone_after: StringName = &""
 @export var outer_color: Color = Color(0.55, 0.25, 0.85)
 @export var inner_color: Color = Color(0.45, 1.0, 0.75)
 ## Item ids the hero must all carry to go through. Empty: anyone can.
@@ -39,7 +42,7 @@ var _message_timer: float = 0.0
 
 func _ready() -> void:
 	super._ready()
-	_open = appears_after == &"" or GameState.has_flag(appears_after)
+	_open = (appears_after == &"" or GameState.has_flag(appears_after)) and not is_gone()
 	_grow = 1.0 if _open else 0.0
 	visible = _open
 	monitoring = _open
@@ -49,7 +52,7 @@ func _process(delta: float) -> void:
 	_age += delta
 	_throw_timer = maxf(_throw_timer - delta, 0.0)
 	_message_timer = maxf(_message_timer - delta, 0.0)
-	if not _open and GameState.has_flag(appears_after):
+	if not _open and GameState.has_flag(appears_after) and not is_gone():
 		open()
 	if _open:
 		_grow = minf(_grow + delta * 1.5, 1.0)
@@ -67,6 +70,11 @@ func open() -> void:
 	visible = true
 	set_deferred(&"monitoring", true)
 	Sound.play(&"secret", 0.0)
+
+
+## True once Gone After has happened: the portal is gone for good.
+func is_gone() -> bool:
+	return gone_after != &"" and GameState.has_flag(gone_after)
 
 
 ## True once the portal has opened (it may still burn: see is_safe()).

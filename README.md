@@ -156,7 +156,9 @@ choices are saved on your computer (in Godot's `user://` folder, file
 screen shake and blood (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
 Signs and item messages always name your own buttons: in a sign's message,
 write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
-in the buttons.
+in the buttons. A sign can change its words as the story goes on: select it
+and fill in **Later If** (an item or a saved flag, like `ship_escaped`) and
+**Later Message**.
 
 **Talking:** walk up to a villager until a hint appears above their head,
 then press the sword button (or left click). Press it again (or Enter, Space,
@@ -373,6 +375,12 @@ there so far:
    counts the same), and shows how long you played and how many foes you
    defeated.
 
+**After the end:** CONTINUE on the title screen takes you home to Meadow
+Village to finish what is left (quests, secrets, pieces of heart). The five
+knights are home, standing on the village road; Elder Wren, Mira, Pip and
+Orla talk about the victory (and that second green star), the sign by the
+start welcomes you home, and the portal in the lair has closed for good.
+
 **Pieces of heart:** sixteen are hidden around the kingdom (the villagers drop
 hints, thickets can be cut open, cracked stone can hide one, and four float
 where only a glide with the feather cloak gets you; Orla the seer sells hints
@@ -442,10 +450,10 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn` (what each stat row says, its colour and icon: the constants at the top of `character_menu.gd`; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
-| Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. A villager with a lot to say over the story (Elder Wren) uses a **Dialogue File** instead: `data/dialogue/elder_wren.json`, a list of stages from the start of the story to its end. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. A villager with a lot to say over the story (Elder Wren, Mira, Pip, Orla the seer) uses a **Dialogue File** instead: `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and `orla_seer.json`, each a list of stages from the start of the story to its end (after the escape too). The five knights in the village after the end are villagers with **Shown If** `ship_escaped`. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The Crypt Warden (health, speeds, how close it swings and how much it hurts, how many hatchlings it calls) | `src/entities/bosses/crypt_warden.tscn`: the values are in the Inspector. Select the CryptWarden in the crypt for **Wakes After** (the braziers that wake it). Captain Aldric is the villager CaptainAldric next to it (**Shown If** the Warden is beaten); his picture and portrait are `knight.png`. The Warden's picture is drawn by `raw_assets/sprites/make_warden_art.py` |
-| The three Kingstones (where they lie, their messages, the portal that waits for them) | The Earth and Sea stones are Kingstones in their rooms (`src/entities/pickups/kingstone.tscn`: **Item Id**, **Appears After**); the Sun stone is Captain Aldric's gift (**Gift Item** of CaptainAldric in the crypt); their messages and icons: `src/core/items.gd`; the pictures are drawn by `raw_assets/sprites/make_kingstone_art.py`. The portal in the lair: select it for **Needs Items** and **Locked Message**. The story they belong to: [docs/STORY.md](docs/STORY.md) |
-| Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Talk**, **Poor Talk**, **Done Talk**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
+| The three Kingstones (where they lie, their messages, the portal that waits for them) | The Earth and Sea stones are Kingstones in their rooms (`src/entities/pickups/kingstone.tscn`: **Item Id**, **Appears After**); the Sun stone is Captain Aldric's gift (**Gift Item** of CaptainAldric in the crypt); their messages and icons: `src/core/items.gd`; the pictures are drawn by `raw_assets/sprites/make_kingstone_art.py`. The portal in the lair: select it for **Needs Items** and **Locked Message** (and **Gone After**, which closes it for good once the hero has escaped the falling ship). The story they belong to: [docs/STORY.md](docs/STORY.md) |
+| Orla the seer's hints and price | The hints are the `hints` list in `data/world/journal.json` (easiest first, one per secret and piece of heart). Her price and lines: select OrlaSeer in the village (**Price**, **First Talk**, **Poor Talk**, **Done Talk**; what she says before each paid hint follows the story, from `data/dialogue/orla_seer.json`, her **Dialogue File**); the scene is `src/entities/npcs/fortune_teller.tscn`. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The dialogue box | `src/ui/dialogue/` (how fast the mouth moves and how often the portraits blink: the constants at the top of `dialogue_box.gd`) |
 | The villagers' portraits | `assets/ui/portraits/`, drawn by `raw_assets/ui/make_portraits.py`; a portrait has the file name of the villager's picture. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |

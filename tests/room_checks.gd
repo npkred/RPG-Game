@@ -409,6 +409,12 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		var what := "%s: energy gate %s" % [path, gate.name]
 		_check(gate.gate_id != &"", what + " has a Gate Id")
 		_check(not gate.opened_by.is_empty(), what + " is opened by something")
+	var sign := node as HintSign
+	if sign != null and sign.later_if != &"":
+		awaited[sign.later_if] = "%s: sign %s" % [path, sign.name]
+	var portal := node as Portal
+	if portal != null and portal.gone_after != &"":
+		awaited[portal.gone_after] = "%s: portal %s" % [path, portal.name]
 	var warden := node as CryptWarden
 	if warden != null:
 		for id: StringName in warden.wakes_after:

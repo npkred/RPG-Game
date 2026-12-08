@@ -20,6 +20,9 @@ const SHIP_ROOMS: Array[String] = [
 	"res://src/world/dungeons/dungeon_02_mothership_top.tscn",
 	"res://src/world/dungeons/dungeon_03_core_top.tscn",
 ]
+## Where a saved game goes on after the escape: home in the village.
+const HOME_ROOM := "res://src/world/overworld/village_top.tscn"
+const HOME_ENTRY := &"Start"
 ## Where the hero tries again when the clock runs out.
 const RETRY_ROOM := "res://src/world/dungeons/dungeon_03_core_top.tscn"
 const RETRY_ENTRY := &"South"

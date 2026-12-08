@@ -6,8 +6,8 @@ extends CreatureTests
 ## from Captain Aldric, once the Crypt Warden falls), the HUD and the QUESTS
 ## page following along, the five knights in pods on the mothership, the
 ## Kingstones shattering the Overmind's shield, the escape from the falling
-## ship (run from tests/run_tests.gd once the Overmind falls), and the ending
-## pages.
+## ship (run from tests/run_tests.gd once the Overmind falls), the ending
+## pages, and the village after the end.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
@@ -354,6 +354,35 @@ func _check_escape() -> void:
 	_check(won and game.get_escape() == null, "the portal home ends the adventure")
 	_check(GameState.has_flag(ShipEscape.ESCAPED_FLAG), "the escape is remembered")
 	_check(Sound.current_music() == Game.VICTORY_MUSIC, "the victory fanfare plays")
+	_check(RoomManager.current_room_path == ShipEscape.HOME_ROOM, "a saved game goes on at home")
+	await _check_after_the_end()
+
+
+# After the end: at home the five knights stand guard and the people talk
+# about what happened, and the lair's portal is gone with the ship.
+func _check_after_the_end() -> void:
+	game.load_room(VILLAGE, &"Start")
+	await _frames(2)
+	var knights := 0
+	for node: Node in get_tree().get_nodes_in_group(&"villagers"):
+		if str(node.name).begins_with("Knight") and (node as Villager).is_here():
+			knights += 1
+	_check(knights == 5, "the five knights are home in the village")
+	var said: Dictionary[String, String] = {}
+	for who: String in ["ElderWren", "BakerMira", "Pip"]:
+		var villager := _find_actor(who) as Villager
+		said[who] = " ".join(villager.current_lines()) if villager != null else ""
+	_check(said["ElderWren"].contains("SECOND GREEN STAR"), "Elder Wren speaks of the second star")
+	_check(said["BakerMira"].contains("KNIGHTS ARE HOME"), "Mira bakes for the knights")
+	_check(said["Pip"].contains("BALL OF FIRE"), "Pip saw the ship fall")
+	var welcome := _find_actor("HintSign") as HintSign
+	var home := welcome != null and welcome.current_message().contains("WELCOME HOME")
+	_check(home, "the sign at the start welcomes the hero home")
+	game.load_room(LAIR, &"West")
+	await _frames(2)
+	var portal := _find_actor("Portal") as Portal
+	var gone := portal != null and portal.is_gone() and not portal.visible
+	_check(gone, "the lair's portal is gone with the ship")
 
 
 ## Gives the hero the three Kingstones, without messages.

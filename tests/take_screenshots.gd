@@ -467,7 +467,8 @@ func _take_all() -> void:
 
 
 # The escape from the falling ship: the Overmind falls and the clock starts,
-# then the great hall with its wreckage and the ceiling coming down.
+# then the great hall with its wreckage and the ceiling coming down, then
+# the village after the end with the knights home.
 func _show_escape() -> void:
 	await _show_room(CORE, &"South", Vector2(320, 300), "")
 	var overmind := _game.room.get_node(^"Actors/Overmind") as Overmind
@@ -486,6 +487,16 @@ func _show_escape() -> void:
 	for _i: int in 100:
 		await get_tree().physics_frame
 	await _save("32c_escape_hall")
+	# Through the portal: home, where the knights now stand guard.
+	var portal := _game.room.get_node(^"Actors/Portal") as Portal
+	_game.player.global_position = portal.global_position
+	for _i: int in 400:
+		if _game.get_escape() == null and not _game.is_busy():
+			break
+		await get_tree().physics_frame
+	_game.get_hud().hide_big_text()
+	await _game.get_hud().fade(0.0, 0.05).finished
+	await _show_room(VILLAGE, &"Start", Vector2(944, 450), "32d_knights_home")
 
 
 # The five ending pages, each with its whole text.

@@ -319,6 +319,9 @@ func _escaped() -> void:
 		player.input_enabled = false
 	_hud.show_big_text(ShipEscape.ESCAPED_TEXT)
 	Sound.play_music(VICTORY_MUSIC, false)
+	# CONTINUE after the end goes on at home: the ship is gone.
+	RoomManager.current_room_path = ShipEscape.HOME_ROOM
+	RoomManager.current_entry = ShipEscape.HOME_ENTRY
 	_save()
 	await get_tree().create_timer(VICTORY_DELAY).timeout
 	await _hud.fade(1.0, 0.5).finished
