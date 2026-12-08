@@ -28,6 +28,7 @@ const STATS_BELOW_COUNTERS := 11.0
 var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0
 var _message_at_top: bool = false
+var _feat_banner: FeatBanner = null
 
 @onready var _bar: HudBar = $Bar
 @onready var _counters: Node2D = $Counters
@@ -54,6 +55,9 @@ func _ready() -> void:
 	GameState.message_requested.connect(show_message)
 	GameState.counters_changed.connect(_on_counters_changed)
 	_boss_bar.boss_appeared.connect(_boss_intro.play)
+	_feat_banner = FeatBanner.new()
+	_feat_banner.name = "FeatBanner"
+	add_child(_feat_banner)
 	_on_counters_changed()
 	_message_box.visible = false
 	_room_name.text = ""
@@ -93,6 +97,16 @@ func hide_message() -> void:
 ## The message on screen right now, or "" when there is none.
 func current_message() -> String:
 	return _message_text.text if _message_box.visible else ""
+
+
+## Shows the FEAT DONE! banner for a feat just earned (src/core/feats.gd).
+func show_feat(feat_name: String) -> void:
+	_feat_banner.show_feat(feat_name)
+
+
+## The name of the feat on the banner now ("" while none shows).
+func shown_feat() -> String:
+	return _feat_banner.shown_name()
 
 
 ## True while the message box sits at the top of the screen.

@@ -751,6 +751,7 @@ func test_elite_creatures() -> void:
 	await _frames(3)
 	_check(_coins_in_room() >= coins + Enemy.ELITE_COINS, "a beaten elite leaves a ring of coins")
 	_check(HeroStats.xp != level_xp or HeroStats.level > 1, "and its XP")
+	_check(GameState.elites_defeated == 1, "a beaten elite is counted (for the feats)")
 	Enemy.elites_appear = true
 	var picked: Enemy = null
 	for _i: int in 300:
@@ -800,4 +801,61 @@ func test_birds() -> void:
 	game.load_room(CAVE, &"Top")
 	await _frames(2)
 	_check(game.room.get_node_or_null(^"Birds") == null, "no birds in a cave")
+	await _stop_game()
+
+
+# Feats (src/core/feats.gd): goals to earn. A new adventure has none; the Game
+# earns one as soon as its goal is met and the HUD shows a banner for it; the
+# FEATS page of the pause menu lists them all.
+func test_feats() -> void:
+	var feats := Feats.all()
+	var ids: Dictionary[String, bool] = {}
+	var kinds_known := true
+	var fits := true
+	for feat: Dictionary in feats:
+		ids[str(feat.get("id", ""))] = true
+		kinds_known = kinds_known and Feats.KINDS.has(str(feat.get("kind", "")))
+		var text := Journal.wrap(str(feat.get("text", "")))
+		fits = fits and str(feat.get("name", "")).length() <= 14 and text.count("\n") <= 1
+	_check(feats.size() >= 8 and ids.size() == feats.size(), "every feat has its own id")
+	_check(kinds_known, "every feat has a kind the game knows")
+	_check(fits, "every feat's name and text fit on the page")
+	await _start_game(FIELDS, &"West")
+	_lots_of_hearts()
+	_check(Feats.count() == Vector2i(0, feats.size()), "a new adventure has no feats")
+	var walker := _find_actor("AlienWalker") as Enemy
+	_check(walker != null, "the fields have a creature to beat")
+	if walker == null:
+		await _stop_game()
+		return
+	walker.take_hit(walker.health, walker.global_position + Vector2(20, 0), &"sword")
+	var hud := game.get_hud()
+	var shown := await _wait_until(func() -> bool: return hud.shown_feat() == "FIRST FOE", 90)
+	_check(shown, "beating a first creature earns FIRST FOE, with a banner")
+	_check(GameState.has_flag(&"feat_first_foe"), "the feat is saved as a flag")
+	_check(Feats.check().is_empty(), "a feat is earned only once")
+	var hunter := feats[ids.keys().find("hunter")]
+	_check(
+		Feats.progress(hunter) == Vector2i(GameState.foes_defeated, 100),
+		"HUNTER counts the creatures beaten"
+	)
+	GameState.give_item(&"champion_crest", 1, false)
+	var crest := Feats.check()
+	_check(
+		crest.size() == 1 and str(crest[0].get("id", "")) == "champion",
+		"the Champion's Crest earns CHAMPION"
+	)
+	game.toggle_pause()
+	await _frames(2)
+	var page := game.get_pause_menu().open_feats()
+	await _frames(2)
+	_check(page.shown_text().begins_with("FIRST FOE   DONE!"), "the FEATS page shows a feat done")
+	page.pick(1)
+	_check(
+		page.shown_text().begins_with("HUNTER   %d OF 100" % GameState.foes_defeated),
+		"and how far along one is"
+	)
+	page.close()
+	await _frames(1)
+	game.toggle_pause()
 	await _stop_game()

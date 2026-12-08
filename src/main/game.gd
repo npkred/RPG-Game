@@ -38,6 +38,8 @@ const VICTORY_DELAY := 3.0
 ## heart container (the Burrower Queen).
 const FINAL_BOSS := &"overmind"
 const LEVEL_UP_COLOR := Color(1.0, 0.85, 0.3)
+## Seconds between two looks at the feats (src/core/feats.gd).
+const FEAT_CHECK_TIME := 0.5
 ## What the screen says when one of the other bosses falls, by boss id.
 const BOSS_MESSAGES: Dictionary[StringName, String] = {
 	&"horned_brute":
@@ -75,6 +77,7 @@ var _victory_running: bool = false
 var _escape: ShipEscape = null
 var _pause_menu: PauseMenu = null
 var _dialogue: DialogueBox = null
+var _feat_check: float = 0.0
 
 @onready var _world: Node2D = $World
 @onready var _hud: Hud = $Hud
@@ -107,6 +110,7 @@ func _process(delta: float) -> void:
 	# Showers come and go while the world runs (src/core/weather.gd).
 	if not get_tree().paused:
 		Weather.pass_time(delta)
+		_check_feats(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -188,6 +192,17 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 		_start_escape()
 	_save()
 	room_loaded.emit(room)
+
+
+## Twice a second, earns the feats whose goals are met (data/world/feats.json)
+## and shows a banner for each one.
+func _check_feats(delta: float) -> void:
+	_feat_check -= delta
+	if _feat_check > 0.0 or _victory_running or not Feats.enabled:
+		return
+	_feat_check = FEAT_CHECK_TIME
+	for feat: Dictionary in Feats.check():
+		_hud.show_feat(str(feat.get("name", "")))
 
 
 func get_hud() -> Hud:

@@ -52,6 +52,8 @@ func _ready() -> void:
 	Weather.enabled = false
 	# No elites by themselves either, except in the picture of one.
 	Enemy.elites_appear = false
+	# No feat banners in the pictures, except in the picture of one.
+	Feats.enabled = false
 	_take_all.call_deferred()
 
 
@@ -530,6 +532,18 @@ func _take_all() -> void:
 	await _save("49_creatures")
 	_game.toggle_pause()
 	await _frames(3)
+	# The FEATS page with a few feats done and HUNTER picked.
+	GameState.foes_defeated = 37
+	GameState.elites_defeated = 3
+	for id: String in ["first_foe", "golden_foe", "seasoned", "stonebearer"]:
+		GameState.set_flag(StringName(Feats.FLAG_PREFIX + id))
+	_game.toggle_pause()
+	await _frames(3)
+	_game.get_pause_menu().open_feats().pick(1)
+	await _frames(5)
+	await _save("49b_feats")
+	_game.toggle_pause()
+	await _frames(3)
 	# The CHARACTER page: level 6 with two points to spend, ATTACK chosen.
 	HeroStats.level = 6
 	HeroStats.xp = 70
@@ -666,6 +680,10 @@ func _show_elite() -> void:
 	_game.player.position = walker.position + Vector2(110, 30)
 	await _frames(25)
 	await _save("05c_elite")
+	# The banner for a feat just earned (src/ui/hud/feat_banner.gd).
+	_game.get_hud().show_feat("GOLDEN FOE")
+	await _frames(30)
+	await _save("05d_feat_banner")
 
 
 # The Crypt Warden raising its sword at the hero, who is kept alive.

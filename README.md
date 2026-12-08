@@ -142,7 +142,7 @@ it.
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
 NEW GAME, OPTIONS, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
 (see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, ITEMS, MAP, QUESTS,
-CREATURES, OPTIONS, CONTROLS and SAVE AND QUIT. ITEMS shows every item you
+CREATURES, FEATS, OPTIONS, CONTROLS and SAVE AND QUIT. ITEMS shows every item you
 can keep, big: pick one with the arrow keys to read what it does (one not
 found yet is a dark shape), and the coins, keys, potions, bombs and pieces of
 heart you carry. OPTIONS (on the title screen
@@ -168,6 +168,12 @@ heart and secrets you have found. CREATURES is the creature book: a box for
 every kind of enemy. A kind you have not beaten yet is only a dark shape;
 once you beat one, the book shows its picture, its name, how many you have
 beaten and a tip about it. Pick a box with the arrow keys or a click.
+FEATS shows sixteen goals to earn over an adventure, as medals: beat 100
+creatures, beat an elite, reach level 12, catch every kind of fish, find
+every secret, win in Hero Mode and more. An earned feat has a gold medal; one
+not earned yet is dark, with a little bar for how far along you are when it
+counts something. Pick a medal to read how to earn it. The moment you earn a
+feat, a banner with its medal slides down at the top of the screen.
 Choose with the arrow keys, W/S, the gamepad or the mouse; Enter or a click
 picks a line; left and right (or a click on the left or right half) change a
 volume.
@@ -482,6 +488,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The hero (speed, jump height, sword, spin attack, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
+| The feats (their names, what each asks for) | `data/world/feats.json`; see "The feats page" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#23-the-feats-page). The banner: `src/ui/hud/feat_banner.gd`; the page: `src/ui/menus/feats_menu.gd`; the medals: `assets/ui/menus/feat_medal.png`, drawn by `raw_assets/ui/make_feat_art.py` |
 | Elite creatures (how often, how much tougher, their reward) | `ELITE_CHANCE`, `ELITE_HEALTH`, `ELITE_XP` and `ELITE_COINS` at the top of `src/entities/enemies/enemy.gd`. A creature that must never be an elite: untick **Can Be Elite** on its scene's top node. The gold outline is `assets/shaders/elite_outline.gdshader`, the sparkles `src/effects/elite_glow.gd` |
 | The escape from the falling ship (time, how often the ceiling falls, the shakes) | `src/main/ship_escape.gd`: Escape Time, Wreck Gap, Wreck Spread and Shake Gap at the top; the wreckage heaps are the ShipWreck nodes in `src/world/dungeons/dungeon_02_mothership_top.tscn` (move them, or change their Size) |
 | The final boss (shield and eye times, attacks, wisps, health, the Kingstones breaking its shield) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
@@ -544,7 +551,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The letters of all text (the font, its outline and shading, the big title letters) | `assets/fonts/pixel_font_5x7.png`, drawn by `raw_assets/ui/make_font.py`; how it is drawn: `src/ui/pixel_text.gd`. See "The font" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md). Big letters on a text node: tick **Big** in the Inspector |
-| Title screen, HUD, pause menu, Controls menu, map, CHARACTER, QUESTS and CREATURES pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| Title screen, HUD, pause menu, Controls menu, map, CHARACTER, QUESTS, CREATURES and FEATS pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 | The ending pages after the final boss (their pictures and text) | `data/dialogue/story_ending.json`, shown by `src/ui/menus/story_ending.tscn`; see the same section |
 

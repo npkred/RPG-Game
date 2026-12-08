@@ -29,6 +29,7 @@ Contents:
 20. [The creature book](#20-the-creature-book)
 21. [The opening story](#21-the-opening-story)
 22. [The items page](#22-the-items-page)
+23. [The feats page](#23-the-feats-page)
 
 ## 1. Where does my file go?
 
@@ -63,6 +64,7 @@ Contents:
 | The quests in the pause menu, the secrets and pieces of heart counted | `data/world/journal.json` | `.json` |
 | The names and words of the ITEMS page in the pause menu | `data/world/items.json` | `.json` |
 | The jobs of the bounty board in the village | `data/world/bounties.json` | `.json` |
+| The goals of the FEATS page in the pause menu | `data/world/feats.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
 | A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
 | Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
@@ -326,6 +328,7 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
 - **What lives there now:** `data/world/journal.json` (the quest journal),
   `data/world/bestiary.json` (the creature book), `data/world/items.json` (the
   ITEMS page), `data/world/bounties.json` (the bounty board),
+  `data/world/feats.json` (the FEATS page),
   `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
   `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and
@@ -436,6 +439,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
 | `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
 | `ui/menus/fishing_fish.png` (6 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp) | the same script | the catch shown in the fishing game, in the order of `data/items/fish.json` |
+| `ui/menus/feat_medal.png` (2 frames of 16 x 20: a gold medal, a dark one) | drawn for the game by `raw_assets/ui/make_feat_art.py` | the medals of the FEATS page (earned, not yet) and of the banner shown when a feat is earned |
 | `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
 | `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
 | `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on the Sunny Shore |
@@ -1268,3 +1272,31 @@ many the hero has in the corner of the box.
 **A new item:** after adding it to `src/core/items.gd` (with its icon), add a
 box for it. The game tests check that every item the hero can keep is
 listed, that each has an icon, and that every text fits.
+
+## 23. The feats page
+
+The **FEATS** page of the pause menu has a medal for every feat, a goal to
+earn over an adventure. The feats are listed in `data/world/feats.json`, in
+the order shown (eight to a row). Each has:
+
+- `id`: never change it once players have saves, because a feat earned is
+  saved as the flag `feat_` plus its id.
+- `name`: short, in capitals (at most 14 letters).
+- `text`: how to earn it, in capitals, at most two lines of 46 letters.
+- `kind`, and for some kinds a `goal`:
+  - `defeated`: creatures beaten; `goal` is how many.
+  - `elites`: elite creatures beaten; `goal` is how many.
+  - `level`: the hero's level; `goal` is which.
+  - `bounties`, `fish`, `heart_pieces`, `secrets`, `creatures`,
+    `kingstones`: every bounty paid, every kind of fish caught, every piece
+    of heart or secret found, one of every kind in the creature book beaten,
+    the three Kingstones gathered. No `goal`: the game counts them.
+  - `flag`: a saved flag; `goal` is its name, such as the id of a boss
+    (`overmind`).
+  - `item`: an item kept; `goal` is its id (`champion_crest`).
+  - `hero_win`: the game won in Hero Mode.
+
+The game looks at the feats twice a second (`src/core/feats.gd`) and shows a
+banner the moment one is earned (`src/ui/hud/feat_banner.gd`). The game tests
+check that every feat has its own id and a kind the game knows, that every
+name and text fits, and that beating a first creature earns FIRST FOE.

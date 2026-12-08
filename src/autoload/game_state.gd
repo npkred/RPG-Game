@@ -68,6 +68,8 @@ var defeated: Dictionary[StringName, int] = {}
 ## The bounty board (src/core/bounties.gd): for each bounty put up, by its id,
 ## how many of its kind of creature had been beaten when it went up.
 var bounty_marks: Dictionary[StringName, int] = {}
+## Elite creatures beaten (src/entities/enemies/enemy.gd), for the feats.
+var elites_defeated: int = 0
 ## Where the adventure is saved. The game tests use a file of their own.
 var save_path: String = DEFAULT_SAVE_PATH
 
@@ -87,6 +89,7 @@ func new_game() -> void:
 	foes_defeated = 0
 	defeated.clear()
 	bounty_marks.clear()
+	elites_defeated = 0
 	HeroStats.reset()
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
@@ -248,6 +251,7 @@ func save_game() -> void:
 	file.set_value("stats", "foes_defeated", foes_defeated)
 	file.set_value("stats", "defeated", defeated)
 	file.set_value("stats", "bounty_marks", bounty_marks)
+	file.set_value("stats", "elites_defeated", elites_defeated)
 	HeroStats.save_into(file)
 	var error := file.save(save_path)
 	if error != OK:
@@ -281,6 +285,7 @@ func load_game() -> bool:
 		flags[StringName(flag)] = true
 	play_time = maxi(_number(file.get_value("stats", "play_time", 0), 0), 0)
 	foes_defeated = maxi(_number(file.get_value("stats", "foes_defeated", 0), 0), 0)
+	elites_defeated = maxi(_number(file.get_value("stats", "elites_defeated", 0), 0), 0)
 	var kinds: Variant = file.get_value("stats", "defeated", {})
 	if kinds is Dictionary:
 		for kind: Variant in kinds as Dictionary:

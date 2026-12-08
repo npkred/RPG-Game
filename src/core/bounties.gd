@@ -32,7 +32,7 @@ static func all() -> Array[Dictionary]:
 ## bounty is paid).
 static func current() -> Dictionary:
 	for bounty: Dictionary in all():
-		if not GameState.has_flag(paid_flag(bounty)):
+		if not is_paid(bounty):
 			return bounty
 	return {}
 
@@ -40,6 +40,11 @@ static func current() -> Dictionary:
 ## The flag set once this bounty is paid.
 static func paid_flag(bounty: Dictionary) -> StringName:
 	return StringName(PAID_PREFIX + str(bounty.get("id", "")))
+
+
+## True once this bounty has been paid.
+static func is_paid(bounty: Dictionary) -> bool:
+	return GameState.has_flag(paid_flag(bounty))
 
 
 ## True once this bounty has gone up on the board.

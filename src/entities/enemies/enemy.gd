@@ -158,6 +158,8 @@ func die() -> void:
 		return
 	_dead = true
 	GameState.foes_defeated += 1
+	if elite:
+		GameState.elites_defeated += 1
 	Bestiary.note_defeat(self)
 	var xp := experience()
 	if xp > 0:
