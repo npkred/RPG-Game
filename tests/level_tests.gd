@@ -768,3 +768,36 @@ func test_elite_creatures() -> void:
 	Enemy.elites_appear = false
 	_check(Enemy.pick_elite(game.room.enemies()) == null, "none while elites are switched off")
 	await _stop_game()
+
+
+# Birds (src/effects/birds.gd) peck about on open ground in the village, fly
+# off when the hero comes near, and leave when it rains; caves have none.
+func test_birds() -> void:
+	await _start_game(VILLAGE, &"Start")
+	var birds := game.room.get_node_or_null(^"Birds") as Birds
+	_check(birds != null, "the village has birds")
+	if birds == null:
+		await _stop_game()
+		return
+	await _wait_until(func() -> bool: return birds.bird_count() > 0, 10)
+	var count := (game.room as Room).birds
+	var grounded := birds.on_ground()
+	_check(
+		birds.bird_count() == count and grounded == count, "they peck on the ground %d" % grounded
+	)
+	var open := true
+	for i: int in birds.bird_count():
+		var spot := birds.bird_spot(i)
+		open = open and not game.room.is_solid_at(spot) and not game.room.is_water_at(spot)
+	_check(open, "each stands on open ground")
+	game.player.global_position = birds.bird_spot(0) + Vector2(24, 0)
+	await _frames(3)
+	_check(birds.is_flying_off(0), "a bird flies off when the hero comes near")
+	Weather.start_rain(60.0)
+	var gone := await _wait_until(func() -> bool: return birds.on_ground() == 0, 300)
+	_check(gone, "the birds fly off when it rains")
+	Weather.stop_rain()
+	game.load_room(CAVE, &"Top")
+	await _frames(2)
+	_check(game.room.get_node_or_null(^"Birds") == null, "no birds in a cave")
+	await _stop_game()

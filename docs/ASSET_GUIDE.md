@@ -450,6 +450,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
+| `sprites/effects/birds.png` (frames of 8 x 8, five across: standing, hopping, pecking, flying with the wings up and down; one row each for a sparrow, a robin and a bluebird) | drawn for the game by `raw_assets/sprites/make_bird_art.py` | the birds that peck about in the outdoor areas (`src/effects/birds.gd`, set by a room's **Birds**) |
 | `fonts/pixel_font_5x7.png` | drawn for the game by `raw_assets/ui/make_font.py` | all text in the game; the outline, the shading and the big title letters are made from it while the game runs |
 
 **A picture with a different size.** Characters and objects stand on their
@@ -547,7 +548,7 @@ Every room is one scene in `src/world/` whose top node uses
 
 | Node | What it is |
 |---|---|
-| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS, LEAVES or WIND; NONE for nothing; drawn by `src/effects/ambience.gd`), **Dark** (see below), **Outdoors** (on for rooms under the open sky: rain falls there during a shower, drawn by `src/effects/rain.gd`; how often showers come is set in `src/core/weather.gd`), **Clear Flag** and **Clear Message** (see below) |
+| top node (for example `VillageTop`) | **Display Name** (shown on entry), **Side View** (on for platformer rooms), **Background Color**, **Music**, **Ambience** (small specks floating over the room: FIREFLIES, SPORES, DUST, EMBERS, SPARKS, LEAVES or WIND; NONE for nothing; drawn by `src/effects/ambience.gd`), **Dark** (see below), **Outdoors** (on for rooms under the open sky: rain falls there during a shower, drawn by `src/effects/rain.gd`; how often showers come is set in `src/core/weather.gd`), **Birds** (how many little birds peck about on the open ground of a top-down room, drawn by `src/effects/birds.gd`; 0 for none), **Clear Flag** and **Clear Message** (see below) |
 | `Background` | only in side-view rooms: a TileMapLayer with tiles far behind, no collision |
 | `Tiles` | the TileMapLayer you paint walls, floors and hazards on. The camera stays inside the painted area |
 | `Entries` | one Marker2D per way in, named in PascalCase (`Start`, `West`, `Cave`). The hero appears there, standing on that point |

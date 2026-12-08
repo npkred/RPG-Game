@@ -51,6 +51,10 @@ const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK 
 ## On: the room is under the open sky, so it rains here when a shower passes
 ## over the kingdom (src/core/weather.gd, src/effects/rain.gd).
 @export var outdoors: bool = false
+## How many small birds peck about on the open ground (top-down rooms only;
+## src/effects/birds.gd). They fly off when the hero comes near and stay
+## away in the rain. 0: none.
+@export_range(0, 20) var birds: int = 0
 ## Set once every enemy in the room has been beaten in one visit, for a quest
 ## (a villager's Gift If, the journal). Empty: nothing happens.
 @export var clear_flag: StringName = &""
@@ -73,6 +77,11 @@ func _ready() -> void:
 		var shade := Darkness.new()
 		shade.name = "Darkness"
 		add_child(shade)
+	if birds > 0 and not side_view:
+		var flock := Birds.new()
+		flock.name = "Birds"
+		flock.count = birds
+		add_child(flock)
 	if outdoors:
 		var rain := Rain.new()
 		rain.name = "Rain"

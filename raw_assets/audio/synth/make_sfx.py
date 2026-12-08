@@ -816,6 +816,33 @@ def rain():
     return x
 
 
+def chirp():
+    # A small bird's call: three quick tweets, the last one falling.
+    out = np.zeros(n_of(0.35))
+    for start, f0, f1, length in [
+        (0.0, 3200, 4600, 0.05),
+        (0.08, 3400, 4800, 0.045),
+        (0.16, 4300, 2900, 0.09),
+    ]:
+        n = n_of(length)
+        shape = np.sin(np.pi * np.linspace(0.0, 1.0, n)) ** 1.5
+        tweet = wave("sine", glide(f0, f1, n, SR, curve="lin"), SR) * shape
+        place(out, tweet, n_of(start))
+    return out
+
+
+def flap():
+    # Wings beating as a bird takes off: soft whooshes, quick, then slower.
+    out = np.zeros(n_of(0.6))
+    start = 0.0
+    for i in range(6):
+        n = n_of(0.05)
+        shape = np.sin(np.pi * np.linspace(0.0, 1.0, n)) * (1.0 - i * 0.13)
+        place(out, filtered_noise(n, SR, RNG, 300, 2200) * shape, n_of(start))
+        start += 0.055 + i * 0.012
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -882,6 +909,8 @@ SOUNDS = {
     "ui/level_up": level_up,
     "environment/thunder": thunder,
     "environment/rain": rain,
+    "environment/chirp": chirp,
+    "environment/flap": flap,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -926,6 +955,8 @@ LEVEL = {
     "ui/level_up": 0.75,
     "environment/thunder": 0.95,
     "environment/rain": 0.4,
+    "environment/chirp": 0.35,
+    "environment/flap": 0.4,
 }
 
 

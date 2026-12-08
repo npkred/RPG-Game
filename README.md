@@ -87,6 +87,12 @@ it.
 A shower lasts a minute or two and then moves on; the weather is not
 saved, so every adventure starts under a dry sky.
 
+**Birds:** little sparrows, robins and bluebirds peck about in the
+village, on the shore, in the woods, at the shrine and round the Proving
+Ring. They hop and chirp, and flutter off with their flock when you (or a
+creature) come near; a while later they land again somewhere else. They
+fly off when it rains and stay away until it is dry.
+
 **Elite creatures:** now and then one ordinary creature in a room is an
 elite: it glows gold with sparkles rising round it, and "ELITE!" pops up
 over it as you come in. An elite has three times the health of its kind,
@@ -484,6 +490,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Sealing a boss room's exits (the red seal, its colour and message) | `src/world/room.gd` (`SEAL_COLOR`, `SEAL_MESSAGE`): every exit of a room with a living boss (a **Boss Name** and a **Boss Id**) gets a seal by itself |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
+| Birds (how many in a room, how close the hero can come, how long they stay away) | How many: **Birds** on a room's top node (top-down rooms). How they behave: the values at the top of `src/effects/birds.gd`. Their pictures: `assets/sprites/effects/birds.png`, drawn by `raw_assets/sprites/make_bird_art.py`; their sounds: `chirp.wav` and `flap.wav` in `assets/audio/sfx/environment/` |
 | Rain showers (how often, how long, how heavy, the lightning) | How often and how long: `CHECK_TIME`, `RAIN_CHANCE` and `RAIN_TIME` in `src/core/weather.gd`. The rain itself (how many streaks, how dark the sky gets, how often lightning strikes, how loud it is): the values at the top of `src/effects/rain.gd`. Where it rains: tick **Outdoors** on a room's top node |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
