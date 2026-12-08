@@ -87,6 +87,12 @@ it.
 A shower lasts a minute or two and then moves on; the weather is not
 saved, so every adventure starts under a dry sky.
 
+**Elite creatures:** now and then one ordinary creature in a room is an
+elite: it glows gold with sparkles rising round it, and "ELITE!" pops up
+over it as you come in. An elite has three times the health of its kind,
+hurts a heart more and is harder to push back, but gives four times the XP
+and leaves a ring of coins. Bosses and alien eggs are never elites.
+
 **Damage numbers:** each blow shows how much it took: a small number rises
 from the creature you hit and drifts to one side, and a red "-1" rises over
 the hero for each heart lost. Switch DAMAGE NUMBERS off under OPTIONS for
@@ -470,6 +476,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The hero (speed, jump height, sword, spin attack, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
+| Elite creatures (how often, how much tougher, their reward) | `ELITE_CHANCE`, `ELITE_HEALTH`, `ELITE_XP` and `ELITE_COINS` at the top of `src/entities/enemies/enemy.gd`. A creature that must never be an elite: untick **Can Be Elite** on its scene's top node. The gold outline is `assets/shaders/elite_outline.gdshader`, the sparkles `src/effects/elite_glow.gd` |
 | The escape from the falling ship (time, how often the ceiling falls, the shakes) | `src/main/ship_escape.gd`: Escape Time, Wreck Gap, Wreck Spread and Shake Gap at the top; the wreckage heaps are the ShipWreck nodes in `src/world/dungeons/dungeon_02_mothership_top.tscn` (move them, or change their Size) |
 | The final boss (shield and eye times, attacks, wisps, health, the Kingstones breaking its shield) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
 | The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |

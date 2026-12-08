@@ -50,6 +50,8 @@ func _ready() -> void:
 	BossIntro.enabled = false
 	# No showers by themselves, except in the picture of one.
 	Weather.enabled = false
+	# No elites by themselves either, except in the picture of one.
+	Enemy.elites_appear = false
 	_take_all.call_deferred()
 
 
@@ -207,6 +209,7 @@ func _take_all() -> void:
 	GameState.restore_full_health()
 
 	await _show_room(FIELDS, &"West", Vector2(520, 380), "05_fields")
+	await _show_elite()
 	GameState.give_item(Items.BOW)
 	await _show_room(FIELDS, &"West", Vector2(1000, 380), "06_fields_crystals")
 	await _show_room(FIELDS, &"West", Vector2(190, 590), "36_lost_goat")
@@ -652,6 +655,17 @@ func _show_room(room_path: String, entry: StringName, spot: Vector2, file_name: 
 	await _frames(40)
 	if file_name != "":
 		await _save(file_name)
+
+
+# An elite alien walker in the fields, glowing gold, just after its ELITE!
+func _show_elite() -> void:
+	var walker := _game.room.get_node_or_null(^"Actors/AlienWalker") as Enemy
+	if walker == null:
+		return
+	walker.make_elite()
+	_game.player.position = walker.position + Vector2(110, 30)
+	await _frames(25)
+	await _save("05c_elite")
 
 
 # The Crypt Warden raising its sword at the hero, who is kept alive.

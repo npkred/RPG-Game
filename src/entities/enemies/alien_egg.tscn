@@ -16,6 +16,7 @@ contact_damage = 0
 knockback_speed = 0.0
 heart_drop_chance = 0.35
 coin_drop_chance = 0.6
+can_be_elite = false
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")

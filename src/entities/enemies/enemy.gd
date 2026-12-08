@@ -8,6 +8,9 @@ extends CharacterBody2D
 ## Each enemy type extends this script and only writes how it moves, in
 ## _move(). An enemy scene needs a Sprite2D called "Sprite" and a collision
 ## shape, and sits on the "enemies" collision layer (layer 3).
+##
+## Now and then a room has an elite: one of its ordinary creatures is tougher
+## than the rest of its kind and glows gold (see make_elite()).
 
 ## Sent when the enemy dies.
 signal died(enemy: Enemy)
@@ -20,6 +23,20 @@ const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 const XP_PER_HEART := 5
 const XP_PER_BOSS_HEART := 10
 const XP_COLOR := Color(0.6, 1.0, 0.55)
+## The chance (0 to 1) that a room has an elite when the hero comes in.
+const ELITE_CHANCE := 0.15
+## An elite has this many times the health of its kind, and gives this many
+## times the XP.
+const ELITE_HEALTH := 3
+const ELITE_XP := 4
+## The coins a beaten elite leaves, each worth twice its Coin Value.
+const ELITE_COINS := 4
+const ELITE_COLOR := Color(1.0, 0.82, 0.25)
+const ELITE_SHADER: Shader = preload("res://assets/shaders/elite_outline.gdshader")
+
+## Off: no elites appear by themselves (the tests and the screenshots switch
+## it off; make_elite() still works).
+static var elites_appear: bool = true
 
 @export var max_health: int = 2
 ## Hearts the hero loses when touching this enemy.
@@ -46,15 +63,21 @@ const XP_COLOR := Color(0.6, 1.0, 0.55)
 ## XP the hero gets for beating it. -1: worked out from Max Health (5 for
 ## each heart, 10 for a boss).
 @export var xp_reward: int = -1
+## Off: this creature is never picked as an elite (an egg, for example).
+## Bosses never are.
+@export var can_be_elite: bool = true
 
 var health: int = 0
 ## True in side-view rooms. Read from the room when the enemy appears.
 var side_view: bool = false
+## True for an elite (see make_elite()).
+var elite: bool = false
 
 var _knockback: Vector2 = Vector2.ZERO
 var _knockback_timer: float = 0.0
 var _flash_timer: float = 0.0
 var _dead: bool = false
+var _elite_xp: int = 0
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -156,14 +179,57 @@ func die() -> void:
 		# collision areas (the heart) must not be added yet.
 		parent.add_child.call_deferred(poof)
 	Loot.drop(parent, position + Vector2(0, -4), heart_drop_chance, coin_drop_chance, coin_value)
+	if elite:
+		# A ring of coins round where it fell.
+		for i: int in ELITE_COINS:
+			var spot := position + Vector2.from_angle(TAU * i / ELITE_COINS) * 16.0
+			Loot.drop(parent, spot + Vector2(0, -4), 0.0, 1.0, coin_value * 2)
 	queue_free()
 
 
 ## The XP the hero gets for beating it.
 func experience() -> int:
+	if elite:
+		return _elite_xp
 	if xp_reward >= 0:
 		return xp_reward
 	return max_health * (XP_PER_BOSS_HEART if boss_name != "" else XP_PER_HEART)
+
+
+## Now and then (ELITE_CHANCE) makes one of these creatures an elite, never a
+## boss or one with Can Be Elite off. Room calls this when the hero comes in.
+## Returns the elite, or null.
+static func pick_elite(foes: Array[Enemy]) -> Enemy:
+	if not elites_appear or randf() >= ELITE_CHANCE:
+		return null
+	var picks: Array[Enemy] = []
+	for foe: Enemy in foes:
+		if foe.can_be_elite and foe.boss_name == "" and foe.is_alive():
+			picks.append(foe)
+	if picks.is_empty():
+		return null
+	var chosen := picks[randi() % picks.size()]
+	chosen.make_elite()
+	return chosen
+
+
+## Makes this creature an elite of its kind: three times the health, a heart
+## more damage, harder to push back, four times the XP and a ring of coins
+## when beaten. It glows gold and sparkles, and says "ELITE!" as it appears.
+func make_elite() -> void:
+	if elite or boss_name != "" or _dead:
+		return
+	_elite_xp = experience() * ELITE_XP
+	elite = true
+	max_health *= ELITE_HEALTH
+	health = max_health
+	contact_damage += 1
+	knockback_speed *= 0.6
+	var glow := ShaderMaterial.new()
+	glow.shader = ELITE_SHADER
+	_sprite.material = glow
+	add_child(EliteGlow.new())
+	FloatText.spawn(self, body_centre() + Vector2(0, -30), "ELITE!", ELITE_COLOR, true)
 
 
 ## The middle of its picture, in the room: where blood spurts from.

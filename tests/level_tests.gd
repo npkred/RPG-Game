@@ -721,3 +721,50 @@ func test_rain_showers() -> void:
 		Weather.pass_time(Weather.CHECK_TIME.y)
 	_check(not Weather.is_raining(), "none start while showers are switched off")
 	await _stop_game()
+
+
+# Elite creatures (Enemy.make_elite()): three times the health, four times the
+# XP, a heart more damage, a gold glow, and a ring of coins when beaten. Rooms
+# pick one now and then, never a boss.
+func test_elite_creatures() -> void:
+	await _start_game(FIELDS, &"West")
+	_lots_of_hearts()
+	var walker := _find_actor("AlienWalker") as Enemy
+	_check(walker != null and not walker.elite, "creatures are ordinary at first")
+	if walker == null:
+		await _stop_game()
+		return
+	var health := walker.max_health
+	var xp := walker.experience()
+	var damage := walker.contact_damage
+	walker.make_elite()
+	_check(walker.elite and walker.max_health == health * Enemy.ELITE_HEALTH, "an elite is tougher")
+	_check(walker.health == walker.max_health, "and starts with all of its health")
+	_check(walker.experience() == xp * Enemy.ELITE_XP, "it gives four times the XP")
+	_check(walker.contact_damage == damage + 1, "it hurts a heart more")
+	var sprite := walker.get_node(^"Sprite") as Sprite2D
+	_check(sprite.material is ShaderMaterial, "it glows gold")
+	_check(walker.get_children().any(func(n: Node) -> bool: return n is EliteGlow), "and sparkles")
+	var coins := _coins_in_room()
+	var level_xp := HeroStats.xp
+	walker.take_hit(walker.health, walker.global_position + Vector2(20, 0), &"sword")
+	await _frames(3)
+	_check(_coins_in_room() >= coins + Enemy.ELITE_COINS, "a beaten elite leaves a ring of coins")
+	_check(HeroStats.xp != level_xp or HeroStats.level > 1, "and its XP")
+	Enemy.elites_appear = true
+	var picked: Enemy = null
+	for _i: int in 300:
+		picked = Enemy.pick_elite(game.room.enemies())
+		if picked != null:
+			break
+	_check(picked != null and picked.elite, "now and then a room has an elite")
+	var brute := (load(BOSS_SCENES[0]) as PackedScene).instantiate() as Enemy
+	var bosses: Array[Enemy] = [brute]
+	var boss_picked := false
+	for _i: int in 100:
+		boss_picked = boss_picked or Enemy.pick_elite(bosses) != null
+	_check(not boss_picked and not brute.elite, "a boss is never an elite")
+	brute.free()
+	Enemy.elites_appear = false
+	_check(Enemy.pick_elite(game.room.enemies()) == null, "none while elites are switched off")
+	await _stop_game()

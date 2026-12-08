@@ -80,6 +80,8 @@ func _ready() -> void:
 		add_child(rain)
 	for enemy: Enemy in enemies():
 		track_enemy(enemy)
+	# Now and then one of the room's creatures is an elite (enemy.gd).
+	Enemy.pick_elite(enemies())
 	seal_exits_for_boss()
 
 

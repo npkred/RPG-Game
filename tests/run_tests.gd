@@ -51,6 +51,8 @@ func _run_all() -> void:
 	GameState.delete_save()
 	# No showers by themselves, so no test meets rain it did not ask for.
 	Weather.enabled = false
+	# No elites by themselves either: a test's creatures are ordinary.
+	Enemy.elites_appear = false
 	var tests: Array[Callable] = [
 		test_rooms_are_wired_correctly,
 		test_menus_and_screens_load,
@@ -69,6 +71,7 @@ func _run_all() -> void:
 		test_boss_falls_after_a_moment,
 		test_bounty_board,
 		test_rain_showers,
+		test_elite_creatures,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,
