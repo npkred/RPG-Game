@@ -79,7 +79,7 @@ func _test_scrap_drops() -> void:
 
 
 # Too little scrap buys nothing; enough buys the iron mail, and then the
-# starmetal mail appears and tempers it.
+# starmetal mail appears and tempers it; after that Hedda buys spare scrap.
 func _test_buying_mail(iron: ShopItem, star: ShopItem) -> void:
 	GameState.coins = 200
 	game.player.global_position = iron.global_position
@@ -114,6 +114,18 @@ func _test_buying_mail(iron: ShopItem, star: ShopItem) -> void:
 	_check(_smith_quest().get("done", false) == true, "and the QUESTS page calls it done")
 	game.player.global_position = AWAY
 	await _frames(3)
+	var trade := _find_actor("ScrapTrade") as ShopItem
+	_check(trade != null and await _wait_until(trade.is_for_sale, 10), "then Hedda buys scrap")
+	if trade == null:
+		return
+	game.player.global_position = trade.global_position
+	await _frames(3)
+	_check(GameState.scrap == 5 and GameState.coins == 60, "5 scrap for 30 coins")
+	message = game.get_hud().current_message()
+	_check(message.contains("A DEAL"), "and says so: " + message)
+	_check(is_instance_valid(trade), "again and again")
+	game.player.global_position = AWAY
+	await _frames(3)
 
 
 # The plates take blows before the hearts, mend by themselves, and are all in
@@ -137,7 +149,7 @@ func _test_plates() -> void:
 	GameState.save_game()
 	GameState.scrap = 0
 	GameState.load_game()
-	_check(GameState.scrap == 10, "the scrap is saved")
+	_check(GameState.scrap == 5, "the scrap is saved")
 	_check(GameState.armor_plates == 2, "and every plate is back in place in a loaded game")
 
 

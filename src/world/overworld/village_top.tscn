@@ -398,3 +398,11 @@ scrap_price = 15
 sold_id = &"mail_tempered"
 shown_if = &"mail"
 picture = ExtResource("35_star_mail")
+
+[node name="ScrapTrade" parent="Actors" instance=ExtResource("34_shop")]
+position = Vector2(1040, 272)
+item_id = &"coins"
+amount = 30
+price = 0
+scrap_price = 5
+shown_if = &"mail_tempered"

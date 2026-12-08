@@ -1,13 +1,15 @@
 class_name ShopItem
 extends Area2D
 ## Something for sale, with its price below it. Touching it buys it when the
-## hero has enough coins (and enough alien scrap, at Hedda the smith's forge).
+## hero has enough coins (and enough alien scrap, at Hedda the smith's forge;
+## with a Price of 0 it costs only scrap, like the coins Hedda gives for it).
 
 ## The item sold: an id from src/core/items.gd, such as &"potion".
 @export var item_id: StringName = &"potion"
 ## How many the hero gets for the price (coins, keys, potions).
 @export_range(1, 99) var amount: int = 1
-@export_range(1, 999) var price: int = 20
+## Coins asked. 0: none (then set a Scrap Price).
+@export_range(0, 999) var price: int = 20
 ## Alien scrap asked as well as the coins (Hedda the smith). 0: none.
 @export_range(0, 99) var scrap_price: int = 0
 ## Empty: it can be bought again and again. A name (no other chest or door
@@ -32,7 +34,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	_icon.texture = picture if picture != null else Items.icon(item_id)
-	_price.text = str(price) if scrap_price <= 0 else "%d\n%d SCRAP" % [price, scrap_price]
+	_price.text = _cost().replace(" + ", "\n").replace(" COINS", "")
 	_waiting = not _is_shown()
 	visible = not _waiting
 	body_entered.connect(_on_body_entered)
@@ -79,13 +81,31 @@ func _on_body_entered(body: Node2D) -> void:
 	GameState.give_item(item_id, amount, false)
 	Sound.play(&"purchase", 0.0)
 	if Items.is_counted(item_id):
-		GameState.show_message("THANK YOU! YOU PAID %d COINS." % price)
+		GameState.show_message(_thanks())
 	else:
 		# Something kept for good: say what it does.
 		Sound.play(&"item_get", 0.0)
 		GameState.show_message("THANK YOU!\n" + Items.found_message(item_id, amount))
 	if sold_id != &"":
 		queue_free()
+
+
+# The price in words: "50 COINS", "5 SCRAP" or "50 COINS + 5 SCRAP".
+func _cost() -> String:
+	if scrap_price <= 0:
+		return "%d COINS" % price
+	if price <= 0:
+		return "%d SCRAP" % scrap_price
+	return "%d COINS + %d SCRAP" % [price, scrap_price]
+
+
+# What the hero is told after buying something counted (coins, keys...).
+func _thanks() -> String:
+	if scrap_price <= 0:
+		return "THANK YOU! YOU PAID %s." % _cost()
+	if price <= 0 and item_id == Items.COINS:
+		return "A DEAL: %d SCRAP\nFOR %d COINS!" % [scrap_price, amount]
+	return "THANK YOU!\nYOU PAID %s." % _cost()
 
 
 # What the hero is told when the coins (or the scrap) are not enough.
@@ -95,7 +115,7 @@ func _short_message() -> String:
 			"THAT COSTS %d COINS.\nYOU HAVE %d. ENEMIES DROP\nCOINS, AND CHESTS HOLD THEM."
 			% [price, GameState.coins]
 		)
-	return (
-		"THAT COSTS %d COINS + %d SCRAP.\nYOU HAVE %d AND %d. BEATEN\nALIENS DROP SCRAP."
-		% [price, scrap_price, GameState.coins, GameState.scrap]
-	)
+	var have := str(GameState.scrap)
+	if price > 0:
+		have = "%d AND %d" % [GameState.coins, GameState.scrap]
+	return "THAT COSTS %s.\nYOU HAVE %s. BEATEN\nALIENS DROP SCRAP." % [_cost(), have]
