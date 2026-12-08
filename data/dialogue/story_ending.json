@@ -1,0 +1,24 @@
+{
+	"pages": [
+		{
+			"picture": "res://assets/ui/menus/ending_01_fall.png",
+			"text": "WITH ITS MIND DESTROYED, THE GREAT SHIP FELL BURNING FROM THE SKY AND SANK INTO THE SEA OFF THE SUNNY SHORE."
+		},
+		{
+			"picture": "res://assets/ui/menus/ending_02_home.png",
+			"text": "THE PURPLE FADED FROM THE FIELDS, THE CRYSTALS CRUMBLED TO DUST, AND THE KING'S KNIGHTS CAME HOME AT LAST."
+		},
+		{
+			"picture": "res://assets/ui/menus/ending_03_feast.png",
+			"text": "THAT NIGHT THE VILLAGE HELD A FEAST BY THE BONFIRE. FAMILIES WERE WHOLE AGAIN, AND MIRA BAKED UNTIL DAWN."
+		},
+		{
+			"picture": "res://assets/ui/menus/ending_04_knighted.png",
+			"text": "BEFORE THE WHOLE KINGDOM, ELDER WREN TOUCHED THE OLD SWORD TO THE HERO'S SHOULDER: ARISE, A KNIGHT OF THE REALM!"
+		},
+		{
+			"picture": "res://assets/ui/menus/ending_05_second_star.png",
+			"text": "PEACE CAME BACK TO THE LAND. AND YET, FAR AWAY IN THE NIGHT SKY, A SECOND GREEN STAR BEGAN TO BLINK..."
+		}
+	]
+}

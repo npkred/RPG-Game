@@ -4,8 +4,8 @@ extends CreatureTests
 ## Alien Lair that burns until the hero carries the three Kingstones, Elder
 ## Wren who tells where they are, each stone in its place (the Sun stone
 ## from Captain Aldric, once the Crypt Warden falls), the HUD and the QUESTS
-## page following along, the five knights in pods on the mothership, and
-## the Kingstones shattering the Overmind's shield.
+## page following along, the five knights in pods on the mothership, the
+## Kingstones shattering the Overmind's shield, and the ending pages.
 ## tests/level_tests.gd extends this script; this one extends
 ## tests/creature_tests.gd.
 
@@ -44,6 +44,7 @@ func test_the_three_kingstones() -> void:
 	_check(portal != null and portal.is_safe(), "with all three stones the portal is safe")
 	await _check_knights()
 	await _check_overmind_stones()
+	await _check_story_ending()
 
 
 # After the brute, Elder Wren tells of the Kingstones: the QUESTS page and
@@ -264,6 +265,33 @@ func _check_overmind_stones() -> void:
 	_check(opened, "with its wisps gone, its eye opens")
 	overmind.take_hit(3, overmind.position + Vector2(0, 40), &"arrow")
 	_check(overmind.health < full, "and an arrow in the open eye hurts it")
+
+
+# The ending pages the game opens once the Overmind falls: five pictures with
+# text that fits, the victory screen next, and the last page ends them.
+func _check_story_ending() -> void:
+	var scene := load(Game.ENDING_SCENE) as PackedScene
+	var ending := scene.instantiate() as StoryIntro if scene != null else null
+	if ending == null:
+		_check(false, "the game has its ending pages")
+		return
+	var next := ending.next_scene
+	_check(next.ends_with("victory_screen.tscn") and ResourceLoader.exists(next), "then victory")
+	# Not on to the victory screen from here: the test only listens for the end.
+	ending.next_scene = ""
+	ending.music = null
+	var ended: Array[bool] = [false]
+	ending.finished.connect(func() -> void: ended[0] = true)
+	add_child(ending)
+	var pages := StoryIntro.pages(ending.data_file)
+	_check(pages.size() == 5 and ending.page_count() == 5, "the ending has five pages")
+	_check_story_pages(pages)
+	await get_tree().create_timer(StoryIntro.START_DELAY + 0.05).timeout
+	_check(ending.page_index() == 0, "the ending starts on its first page")
+	for i: int in pages.size() * 2:
+		ending.advance()
+	await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
+	_check(ended[0], "turning its last page ends it")
 
 
 ## Gives the hero the three Kingstones, without messages.

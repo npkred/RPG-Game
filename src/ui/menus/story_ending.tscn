@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/story_intro.tscn" id="1_intro"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/village_theme.ogg" id="2_music"]
+
+[node name="StoryEnding" instance=ExtResource("1_intro")]
+data_file = "res://data/dialogue/story_ending.json"
+next_scene = "res://src/ui/menus/victory_screen.tscn"
+music = ExtResource("2_music")
+music_delay = 2.5

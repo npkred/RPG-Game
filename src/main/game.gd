@@ -9,7 +9,7 @@ extends Node
 
 ## A room finished loading and the hero is in it.
 signal room_loaded(room: Room)
-## The final boss is beaten and the victory screen is next.
+## The final boss is beaten and the ending (then the victory screen) is next.
 signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
@@ -18,14 +18,16 @@ const DIALOGUE_BOX: PackedScene = preload("res://src/ui/dialogue/dialogue_box.ts
 ## A hero lower than this on the screen (pixels) gets the dialogue box at the
 ## top, so it does not hide him.
 const DIALOGUE_TOP_FROM_Y := 236.0
-const VICTORY_SCENE := "res://src/ui/menus/victory_screen.tscn"
+## The ending pages, shown after the final boss. They open the victory
+## screen (src/ui/menus/victory_screen.tscn) when they end.
+const ENDING_SCENE := "res://src/ui/menus/story_ending.tscn"
 const TITLE_SCENE := "res://src/main/main.tscn"
 const VICTORY_MUSIC: AudioStream = preload("res://assets/audio/music/victory_fanfare.ogg")
 ## Seconds the screen takes to go dark (and bright again) between rooms.
 const FADE_TIME := 0.15
 ## Seconds GAME OVER stays on screen before the hero tries again.
 const GAME_OVER_TIME := 2.0
-## Seconds between beating the final boss and the victory screen.
+## Seconds between beating the final boss and the ending.
 const VICTORY_DELAY := 3.0
 ## The boss whose defeat ends the adventure. Other bosses only open the way
 ## on (the Horned Brute opens the portal to the mothership) or leave a
@@ -273,7 +275,7 @@ func _on_boss_defeated(boss_id: StringName) -> void:
 	_victory_running = false
 	victory_reached.emit()
 	if change_scenes:
-		get_tree().change_scene_to_file(VICTORY_SCENE)
+		get_tree().change_scene_to_file(ENDING_SCENE)
 
 
 # A new level: a burst of light round the hero, a big word over them, a

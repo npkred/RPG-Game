@@ -303,16 +303,7 @@ func _check_story_intro(title: Node) -> void:
 		return
 	var pages := StoryIntro.pages()
 	_check(pages.size() >= 3 and intro.page_count() == pages.size(), "the story has its pages")
-	for page: Dictionary in pages:
-		var path := str(page.get("picture", ""))
-		var picture := load(path) as Texture2D
-		var right_size := picture != null and picture.get_size() == Vector2(300, 130)
-		_check(right_size, "a story picture is 300 x 130 pixels (%s)" % path)
-		var lines := Journal.wrap(str(page.get("text", "")), StoryIntro.MAX_LETTERS).split("\n")
-		var fits := lines.size() <= StoryIntro.MAX_LINES
-		for line: String in lines:
-			fits = fits and line.length() <= StoryIntro.MAX_LETTERS
-		_check(fits, "a story text fits in %d lines (%s)" % [StoryIntro.MAX_LINES, path])
+	_check_story_pages(pages)
 	await get_tree().create_timer(StoryIntro.START_DELAY + 0.05).timeout
 	var typing := intro.page_index() == 0 and not intro.is_page_complete()
 	_check(typing, "the first page of the story types out its text")
@@ -328,6 +319,21 @@ func _check_story_intro(title: Node) -> void:
 	_press_key(KEY_ESCAPE)
 	await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
 	_check(ended[0], "Escape skips the rest of the story")
+
+
+# Each page of a story (the opening or the ending) has a picture of 300 x 130
+# pixels and a text that fits under it.
+func _check_story_pages(pages: Array[Dictionary]) -> void:
+	for page: Dictionary in pages:
+		var path := str(page.get("picture", ""))
+		var picture := load(path) as Texture2D
+		var right_size := picture != null and picture.get_size() == Vector2(300, 130)
+		_check(right_size, "a story picture is 300 x 130 pixels (%s)" % path)
+		var lines := Journal.wrap(str(page.get("text", "")), StoryIntro.MAX_LETTERS).split("\n")
+		var fits := lines.size() <= StoryIntro.MAX_LINES
+		for line: String in lines:
+			fits = fits and line.length() <= StoryIntro.MAX_LETTERS
+		_check(fits, "a story text fits in %d lines (%s)" % [StoryIntro.MAX_LINES, path])
 
 
 # An alien drone circles the hero once they come close, stops and turns red,

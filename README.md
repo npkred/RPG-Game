@@ -355,7 +355,10 @@ there so far:
    stays shut while its wisps live (purple threads tie them to it): cut them
    down and the eye opens, marked by yellow corners. Strike it then, with
    the sword, arrows or a bomb, before it shuts again behind new wisps.
-   Below half health it attacks faster and calls more wisps. Destroy it to reach
+   Below half health it attacks faster and calls more wisps. Destroy it and
+   the ending is told in five pictures (the ship falls into the sea, the
+   knights come home, a feast, Elder Wren knights the hero, and far away a
+   second green star). Then comes
    the victory screen, which counts your hearts, coins, the quests you
    finished, the secrets you found (the four cracked walls that hide
    places, the shrine's seal, the big bomb bag in the Old Well and Doran's
@@ -447,6 +450,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The letters of all text (the font, its outline and shading, the big title letters) | `assets/fonts/pixel_font_5x7.png`, drawn by `raw_assets/ui/make_font.py`; how it is drawn: `src/ui/pixel_text.gd`. See "The font" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md). Big letters on a text node: tick **Big** in the Inspector |
 | Title screen, HUD, pause menu, Controls menu, map, CHARACTER, QUESTS and CREATURES pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
+| The ending pages after the final boss (their pictures and text) | `data/dialogue/story_ending.json`, shown by `src/ui/menus/story_ending.tscn`; see the same section |
 
 The art is a mix of your two sprite sheets (cut into single pictures; the
 hero posed into animation frames, your first five monsters drawn again at full

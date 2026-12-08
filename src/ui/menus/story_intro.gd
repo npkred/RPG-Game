@@ -8,7 +8,11 @@ extends CanvasLayer
 ## a "text" (broken into lines by itself). The sword button, Enter, Space or a
 ## click shows the whole text at once, then turns the page. The pause button
 ## (or Escape) skips the rest of the story. When it ends it says finished and
-## frees itself.
+## frees itself, or opens Next Scene when that is set.
+##
+## The same script shows the ending (src/ui/menus/story_ending.tscn, opened
+## when the Overmind falls): its Data File is data/dialogue/story_ending.json
+## and its Next Scene the victory screen.
 
 signal finished
 
@@ -20,6 +24,15 @@ const LETTERS_PER_SECOND := 40.0
 ## A short wait, so the button that picked NEW GAME does not turn a page.
 const START_DELAY := 0.3
 const FADE_TIME := 0.4
+
+## Where the pages come from (see above).
+@export_file("*.json") var data_file: String = DATA
+## The scene opened when the story ends. Empty: the story just frees itself.
+@export_file("*.tscn") var next_scene: String = ""
+## Music started a moment after the story opens (Music Delay, in seconds).
+## None: the music playing now goes on.
+@export var music: AudioStream = null
+@export var music_delay: float = 0.0
 
 var _pages: Array[Dictionary] = []
 var _page: int = -1
@@ -35,7 +48,9 @@ var _ending: bool = false
 
 
 func _ready() -> void:
-	_pages = pages()
+	_pages = pages(data_file)
+	if music != null:
+		_start_music.call_deferred()
 	_hint.text = (
 		"%s OR ENTER: NEXT    %s: SKIP"
 		% [Controls.describe(&"attack", 1), Controls.describe(&"pause", 1)]
@@ -80,12 +95,13 @@ func _input(event: InputEvent) -> void:
 		advance()
 
 
-## The pages of the story, each a Dictionary with "picture" and "text".
-static func pages() -> Array[Dictionary]:
+## The pages of a story (the opening one unless another file is given),
+## each a Dictionary with "picture" and "text".
+static func pages(path: String = DATA) -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
-	var json := load(DATA) as JSON
+	var json := load(path) as JSON
 	if json == null or not json.data is Dictionary:
-		push_error("StoryIntro: cannot read " + DATA)
+		push_error("StoryIntro: cannot read " + path)
 		return list
 	for entry: Variant in (json.data as Dictionary).get("pages", []):
 		if entry is Dictionary:
@@ -152,7 +168,17 @@ func _show_page(index: int) -> void:
 	create_tween().tween_property(_picture, ^"modulate:a", 1.0, FADE_TIME)
 
 
+func _start_music() -> void:
+	if music_delay > 0.0:
+		await get_tree().create_timer(music_delay).timeout
+	if is_inside_tree():
+		Sound.play_music(music)
+
+
 func _end() -> void:
 	_ending = true
 	finished.emit()
-	queue_free()
+	if next_scene != "":
+		get_tree().change_scene_to_file(next_scene)
+	else:
+		queue_free()

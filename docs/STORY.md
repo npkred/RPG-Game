@@ -144,13 +144,15 @@ shield and shatter it; then its eye opens only once its wisps are gone.
 - The Overmind dies. The mothership shakes and starts to fall. **new**: a
   short escape: the hero runs back to the portal through the falling ship
   before a timer runs out (the freed knights hold the doors).
-- The ship falls into the sea off the Sunny Shore. **new**: an ending in
-  pictures, like the opening pages: the purple fades from the fields, the
-  knights come home, a feast in the village, Elder Wren knights the hero.
+- The ship falls into the sea off the Sunny Shore. **done**: an ending in
+  pictures, like the opening pages: the ship falls, the purple fades from
+  the fields, the knights come home, a feast in the village, Elder Wren
+  knights the hero.
 - The victory screen with the time played, the quests and the secrets.
   **ready**
-- After the credits, one last picture: far away, a second green star
-  blinks. (A hook for a second game, or the post-game.)
+- One last picture: far away, a second green star blinks. (A hook for a
+  second game, or the post-game.) **done**: the last ending page, just
+  before the victory screen.
 
 ## Optional on the way
 
@@ -195,7 +197,8 @@ Each step leaves the game playable from start to finish.
    **Done.**
 6. **The knights in pods** on the mothership. **Done.**
 7. **The Overmind's shield** breaks for good with the stones. **Done.**
-8. **The escape and the ending pages**, then the victory screen.
+8. **The escape and the ending pages**, then the victory screen. The
+   ending pages are **done**; the escape is next.
 9. **A title**: "RPG Game" is a working name. Some ideas, all original:
    *Starfall Kingdom*, *The Kingstone Squire*, *Purple Blight*,
    *Green Star Falling*.

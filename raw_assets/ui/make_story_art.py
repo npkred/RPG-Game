@@ -1,4 +1,5 @@
-"""Draws the four pictures of the opening story (shown after NEW GAME).
+"""Draws the pictures of the opening story (shown after NEW GAME) and of
+the ending (shown after the Overmind falls, before the victory screen).
 
 Run from the project folder:  python3 raw_assets/ui/make_story_art.py
 Needs Pillow. Writes into assets/ (overwriting the old pictures):
@@ -11,6 +12,16 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                          their ship in the sky
   assets/ui/menus/story_04_hero.png      dawn over the village; the hero on
                                          the road, looking at the purple east
+  assets/ui/menus/ending_01_fall.png     dusk: the burning ship falls into the
+                                         sea while the hero watches from a cliff
+  assets/ui/menus/ending_02_home.png     green fields again; the knights walk
+                                         home up the road to the village
+  assets/ui/menus/ending_03_feast.png    night: a feast in the village, a
+                                         bonfire, lanterns and long tables
+  assets/ui/menus/ending_04_knighted.png Elder Wren knights the kneeling hero
+                                         before the castle, knights and people
+  assets/ui/menus/ending_05_second_star.png  the calm kingdom at night; far
+                                         away, a second green star blinks
 
 Each picture is 300 x 130 pixels. The game shows them twice as big, so one
 pixel here is a 2 x 2 block on the screen, like the menu text.
@@ -405,12 +416,259 @@ def picture_hero():
     return img
 
 
+# --- The ending (shown after the Overmind falls) ----------------------------
+
+
+def ship_alone(img, cx, cy, hull, hull_dark, dome, light):
+    """The ship of picture 3 without its beam, on its own layer."""
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - 40, cy - 6, cx + 40, cy + 8], fill=hull_dark)
+    d.ellipse([cx - 40, cy - 8, cx + 40, cy + 5], fill=hull)
+    d.ellipse([cx - 16, cy - 18, cx + 16, cy + 2], fill=dome)
+    d.ellipse([cx - 10, cy - 15, cx - 2, cy - 9], fill=mix(dome, (255, 255, 255), 0.5))
+    for i in range(-3, 4):
+        disc(img, cx + i * 10, cy + 1, 1, light)
+
+
+def smoke(img, points, seed):
+    """Dark puffs along a line, bigger and paler further back."""
+    rnd = random.Random(seed)
+    for i, (x, y) in enumerate(points):
+        r = 3 + i // 2
+        shade = mix(rgb("#2a2030"), rgb("#6a5a6a"), min(1.0, i / len(points)))
+        disc(img, x + rnd.randrange(-2, 3), y + rnd.randrange(-2, 3), r, shade)
+
+
+def flames(img, x, y, size, seed):
+    rnd = random.Random(seed)
+    for _ in range(size * 3):
+        fx, fy = x + rnd.randrange(-size, size + 1), y + rnd.randrange(-size, size // 2 + 1)
+        disc(img, fx, fy, rnd.randrange(1, 3), rnd.choice([rgb("#ffd060"), rgb("#ff8a3a"),
+                                                           rgb("#e04828")]))
+
+
+def picture_fall():
+    """Dusk: the burning mothership falls into the sea off the shore."""
+    img = Image.new("RGBA", (W, H))
+    sky(img, [rgb("#2a1a48"), rgb("#7a3a6a"), rgb("#e0704a"), rgb("#ffc070")], HORIZON + 4)
+    disc(img, 136, HORIZON, 10, rgb("#fff0b0"))  # the sun going down into the sea
+    for x, y, w in [(110, 26, 44), (230, 16, 36)]:
+        cloud(img, x, y, w, rgb("#c06a7a"), rgb("#8a4a6a"))
+    sea(img, HORIZON, [rgb("#5a4a8a"), rgb("#3a3a7a"), rgb("#2a2a60")], rgb("#ffb08a"), 8)
+    for i in range(1, 12):  # the sun's path on the water
+        w = 12 - i
+        put_row = HORIZON + i * 4
+        for x in range(136 - w, 136 + w, 2):
+            put(img, x + i % 2, put_row, rgb("#ffd890"))
+    # The shore and its cliff on the left, dark against the sunset.
+    land(img, 88, 6, NEAR, rgb("#2a2a3a"), rgb("#3a3a4a"), right_edge=110)
+    smoke(img, [(206 - i * 6, 58 - i * 5) for i in range(11)], 4)
+    layer = Image.new("RGBA", (W, H))
+    ship_alone(layer, 210, 66, rgb("#8a90a8"), rgb("#4a4e66"), rgb("#7a3aa8"), rgb("#ff8a3a"))
+    layer = layer.rotate(-24, resample=Image.NEAREST, center=(210, 66))
+    img.alpha_composite(layer)
+    flames(img, 200, 62, 9, 6)
+    flames(img, 226, 74, 6, 7)
+    # Where it hits the water: a big white splash and rings on the sea.
+    d = ImageDraw.Draw(img)
+    for i in range(9):
+        x = 222 + i * 4 - 16
+        top = HORIZON - 8 - (8 - abs(i - 4) * 2)
+        d.line([x, HORIZON + 2, x + (i - 4), top], fill=rgb("#f0f4ff"))
+    for r in (14, 24, 34):
+        d.arc([222 - r, HORIZON + 2 - r // 6, 222 + r, HORIZON + 4 + r // 6], 0, 180,
+              fill=rgb("#c8c0e8"))
+    hero(img, 52, ridge(52, 88, 6, NEAR, right_edge=110) + 1)  # watching from the cliff
+    return img
+
+
+def knight_small(img, x, ground, tabard, helmet=True, spear=False):
+    """A knight seen from the front, small: steel armour, a coloured tabard."""
+    d = ImageDraw.Draw(img)
+    d.rectangle([x - 2, ground - 3, x - 1, ground], fill=rgb("#4a4a5a"))
+    d.rectangle([x + 1, ground - 3, x + 2, ground], fill=rgb("#4a4a5a"))
+    d.rectangle([x - 3, ground - 10, x + 3, ground - 4], fill=rgb("#b8bccc"))
+    d.rectangle([x - 2, ground - 9, x + 2, ground - 4], fill=tabard)
+    d.ellipse([x - 3, ground - 15, x + 3, ground - 9],
+              fill=rgb("#c8ccdc") if helmet else rgb("#e8b890"))
+    if helmet:
+        d.line([x - 1, ground - 12, x + 1, ground - 12], fill=rgb("#3a3a4a"))
+    else:
+        put(img, x - 1, ground - 12, rgb("#2a2020"))
+        put(img, x + 1, ground - 12, rgb("#2a2020"))
+    if spear:
+        d.line([x + 5, ground, x + 5, ground - 19], fill=rgb("#8a5a3a"))
+        put(img, x + 5, ground - 20, rgb("#e8e8f0"))
+    else:
+        d.line([x + 4, ground - 3, x + 4, ground - 9], fill=rgb("#e8e8f0"))
+
+
+TABARDS = [rgb("#c83a48"), rgb("#3a5ac8"), rgb("#3a9a5a"), rgb("#d8a83a"), rgb("#8a4ab0"),
+           rgb("#c83a48")]
+
+
+def picture_home():
+    """Morning: the fields are green again and the knights walk home."""
+    img = Image.new("RGBA", (W, H))
+    sky(img, DAY["sky"], HORIZON + 4)
+    disc(img, 262, 22, 9, rgb("#fff4b0"), rgb("#ffe080"))
+    for x, y, w in [(30, 18, 40), (150, 12, 34), (205, 34, 28)]:
+        cloud(img, x, y, w, rgb("#ffffff"), rgb("#d6e6f6"))
+    kingdom(img, DAY, lit=False)
+    # The last purple specks fading away in the grass.
+    rnd = random.Random(41)
+    for _ in range(30):
+        x, y = rnd.randrange(160, W), rnd.randrange(100, H)
+        if img.getpixel((x, y))[1] > img.getpixel((x, y))[2]:
+            put(img, x, y, rgb("#c88ad8"))
+    # The knights on the path, the captain in front.
+    for i, (x, y) in enumerate([(146, 124), (160, 121), (134, 118), (150, 114), (128, 110),
+                                (140, 107)]):
+        knight_small(img, x, y, TABARDS[i], helmet=i % 2 == 1, spear=i in (2, 4))
+    return img
+
+
+def bonfire(img, x, ground):
+    d = ImageDraw.Draw(img)
+    d.line([x - 5, ground, x + 5, ground - 2], fill=rgb("#5a3a28"))
+    d.line([x - 5, ground - 2, x + 5, ground], fill=rgb("#5a3a28"))
+    d.polygon([(x - 5, ground - 1), (x + 5, ground - 1), (x, ground - 14)], fill=rgb("#ff8a3a"))
+    d.polygon([(x - 3, ground - 1), (x + 3, ground - 1), (x + 1, ground - 9)], fill=rgb("#ffd060"))
+    for r in range(18, 30, 3):  # warm light on the ground
+        for a in range(0, 360, 7):
+            gx = x + round(r * math.cos(math.radians(a)))
+            gy = ground + round(r * 0.3 * math.sin(math.radians(a)))
+            if 0 <= gx < W and 0 <= gy < H and (gx + gy) % 2 == 0:
+                img.putpixel((gx, gy), mix(img.getpixel((gx, gy)), rgb("#ffb060"), 0.35))
+
+
+def picture_feast():
+    """Night: a feast in the village, a bonfire, lanterns and a long table."""
+    img = Image.new("RGBA", (W, H))
+    sky(img, NIGHT["sky"], HORIZON + 4)
+    stars(img, 110, 7, HORIZON, [rgb("#ffffff"), rgb("#c8d0ff"), rgb("#fff0c0")])
+    disc(img, 250, 20, 8, rgb("#f0f0d8"), rgb("#c8c8b0"))
+    land(img, 70, 5, HILLS, NIGHT["far"], NIGHT["far_top"])
+    castle(img, 60, ridge(60, 70, 5, HILLS) + 2, NIGHT["stone"], NIGHT["stone_dark"],
+           NIGHT["roof"], NIGHT["window"], rgb("#e04848"))
+    land(img, 96, 3, NEAR, rgb("#2a4a2a"), rgb("#3a5a32"))
+    for i, hx in enumerate([10, 40, 236, 266]):
+        g = ridge(hx + 6, 96, 3, NEAR) + 2
+        house(img, hx, g, NIGHT["wall"], NIGHT["wall_dark"], NIGHT["house_roof"][i % 2],
+              NIGHT["roof_dark"], NIGHT["window"])
+    # Strings of lanterns across the square.
+    d = ImageDraw.Draw(img)
+    colours = [rgb("#ffd060"), rgb("#ff6a6a"), rgb("#6ad0ff"), rgb("#8aff8a")]
+    for x0, x1, y in [(30, 150, 74), (150, 270, 74)]:
+        for i in range(0, x1 - x0 + 1, 2):
+            x = x0 + i
+            sag = round(10 * math.sin(math.pi * i / (x1 - x0)))
+            put(img, x, y + sag, rgb("#3a3040"))
+            if i % 12 == 6:
+                disc(img, x, y + sag + 2, 1, colours[(i // 12) % 4])
+    bonfire(img, 150, 112)
+    # The long table with people on both sides.
+    d.rectangle([60, 116, 120, 119], fill=rgb("#8a5a3a"))
+    d.rectangle([180, 116, 240, 119], fill=rgb("#8a5a3a"))
+    rnd = random.Random(17)
+    for tx in list(range(64, 120, 7)) + list(range(184, 240, 7)):
+        body = rnd.choice([rgb("#c8503c"), rgb("#3a5ac8"), rgb("#e8d8b0"), rgb("#6a9a4a"),
+                           rgb("#b8bccc")])
+        d.rectangle([tx - 2, 109, tx + 2, 115], fill=body)
+        disc(img, tx, 106, 2, rnd.choice([rgb("#e8b890"), rgb("#c8906a"), rgb("#a86a4a")]))
+        put(img, tx + 1, 115, rgb("#ffd060") if tx % 3 == 0 else body)  # a cup
+    for x in (70, 90, 110, 190, 210, 230):  # bread and pies on the table
+        d.rectangle([x, 114, x + 3, 115], fill=rgb("#e8b060"))
+    return img
+
+
+def person_side(img, x, ground, body, head, hair, kneel=False, facing=1):
+    """A small person seen from the side (facing 1: right, -1: left)."""
+    d = ImageDraw.Draw(img)
+    if kneel:
+        a, b = sorted((x - 2 * facing, x + 3 * facing))
+        d.rectangle([a, ground - 3, b, ground], fill=rgb("#3a3a4a"))
+        top = ground - 9
+    else:
+        d.rectangle([x - 1, ground - 4, x + 1, ground], fill=rgb("#3a3a4a"))
+        top = ground - 12
+    d.rectangle([x - 2, top, x + 2, top + 7], fill=body)
+    disc(img, x, top - 3, 3, head)
+    d.rectangle([x - 3, top - 7, x + 3, top - 5], fill=hair)
+    put(img, x - 3 * facing, top - 4, hair)
+
+
+def picture_knighted():
+    """Golden hour by the castle: Elder Wren knights the kneeling hero."""
+    img = Image.new("RGBA", (W, H))
+    sky(img, [rgb("#3a4a9a"), rgb("#8a7ac0"), rgb("#ffb08a"), rgb("#ffe0a0")], 100)
+    for x, y, w in [(20, 24, 40), (220, 18, 46)]:
+        cloud(img, x, y, w, rgb("#ffd0b0"), rgb("#d09a9a"))
+    land(img, 84, 5, HILLS, rgb("#5a8a6a"), rgb("#7aaa7a"))
+    castle(img, 150, ridge(150, 84, 5, HILLS) + 2, DAY["stone"], DAY["stone_dark"], DAY["roof"],
+           DAY["window"], DAY["flag"])
+    land(img, 104, 2, NEAR, rgb("#3f8a3c"), rgb("#69b34f"))
+    flowers(img, 23, 108, DAY["flowers"], 120)
+    d = ImageDraw.Draw(img)
+    # Banners on poles either side.
+    for bx, col in [(70, rgb("#c83a48")), (230, rgb("#3a5ac8"))]:
+        d.line([bx, 120, bx, 86], fill=rgb("#6a4428"))
+        d.polygon([(bx + 1, 87), (bx + 12, 87), (bx + 12, 101), (bx + 6, 98), (bx + 1, 101)],
+                  fill=col)
+        disc(img, bx + 6, 92, 2, rgb("#ffd060"))
+    # Elder Wren (left, purple robe, white beard) holds the old sword over
+    # the kneeling hero's shoulder.
+    ground = 122
+    person_side(img, 138, ground, rgb("#6a4aa8"), rgb("#e8c8a8"), rgb("#e8e8f0"), facing=1)
+    d.line([138, ground - 9, 138, ground - 16], fill=rgb("#e8e8f0"))  # beard
+    d.line([141, ground - 9, 156, ground - 12], fill=rgb("#e8e8f8"))  # the sword
+    put(img, 141, ground - 9, rgb("#ffd060"))
+    # The hero kneels, facing the elder: blue hair, red cape.
+    d.polygon([(158, ground - 9), (164, ground - 9), (166, ground), (158, ground)],
+              fill=rgb("#b83a3a"))
+    person_side(img, 160, ground, rgb("#a8acc0"), rgb("#e8b890"), rgb("#2a4ab8"), kneel=True,
+                facing=-1)
+    # The knights stand in a row behind, and villagers cheer at the sides.
+    for i, x in enumerate([100, 112, 124, 176, 188, 200]):
+        knight_small(img, x, 112, TABARDS[i], helmet=i % 2 == 0, spear=i in (1, 4))
+    rnd = random.Random(29)
+    for x in [24, 34, 44, 256, 266, 276]:
+        person_side(img, x, 126, rnd.choice([rgb("#c8503c"), rgb("#e8d8b0"), rgb("#6a9a4a")]),
+                    rgb("#e8b890"), rnd.choice([rgb("#5a3a28"), rgb("#d8b060"), rgb("#2a2020")]),
+                    facing=1 if x < 150 else -1)
+    return img
+
+
+def picture_second_star():
+    """Years later, the calm kingdom at night; far away, a green star."""
+    img = Image.new("RGBA", (W, H))
+    sky(img, NIGHT["sky"], HORIZON + 4)
+    stars(img, 160, 13, HORIZON, [rgb("#ffffff"), rgb("#c8d0ff"), rgb("#fff0c0")])
+    disc(img, 44, 20, 8, rgb("#e8e8d0"), rgb("#b8b8a8"))
+    disc(img, 47, 18, 7, NIGHT["sky"][0])
+    kingdom(img, NIGHT, lit=True)
+    # A small green star, blinking: a glow, a bright heart and a twinkle.
+    d = ImageDraw.Draw(img)
+    x, y = 236, 14
+    for r, c in ((5, rgb("#1c4a3a")), (3, rgb("#2a8a5a"))):
+        disc(img, x, y, r, c)
+    disc(img, x, y, 1, rgb("#e8ffe0"))
+    for dx, dy in ((6, 0), (-6, 0), (0, 6), (0, -6)):
+        d.line([x, y, x + dx, y + dy], fill=rgb("#58ff9a"))
+    return img
+
+
 def main():
     pictures = {
         "story_01_kingdom.png": picture_kingdom(),
         "story_02_star.png": picture_star(),
         "story_03_invasion.png": picture_invasion(),
         "story_04_hero.png": picture_hero(),
+        "ending_01_fall.png": picture_fall(),
+        "ending_02_home.png": picture_home(),
+        "ending_03_feast.png": picture_feast(),
+        "ending_04_knighted.png": picture_knighted(),
+        "ending_05_second_star.png": picture_second_star(),
     }
     for name, img in pictures.items():
         img.save(OUT + name)

@@ -439,6 +439,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/items/kingstones.png` (3 frames of 22 x 22: Earth, Sea, Sun), `ui/icons/icon_earth_stone.png`, `icon_sea_stone.png`, `icon_sun_stone.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_kingstone_art.py` | the three Kingstones of the story lying in their rooms; the icons in the HUD's sockets and in their messages |
 | `sprites/enemies/alien_skimmer.png` (3 frames of 48 x 32: wings up, wings down, then wings folded for a dive with its eye red) | drawn for the game by `raw_assets/sprites/make_skimmer_art.py` | the alien skimmer of the Gull Cliffs. The picture faces left; the game mirrors it |
 | `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
+| `ui/menus/ending_01_fall.png`, `ending_02_home.png`, `ending_03_feast.png`, `ending_04_knighted.png`, `ending_05_second_star.png` (300 x 130 each) | drawn for the game by `raw_assets/ui/make_story_art.py` | the five pictures of the ending |
 | `sprites/objects/trial_gong.png` (2 frames of 64 x 64: at rest, just struck) | drawn for the game by `raw_assets/sprites/make_ring_art.py` | the gong of the Proving Ring. The shake and the rings of sound are done by `trial_gong.gd` |
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
@@ -997,7 +998,7 @@ In the Inspector: Shield Time and Open Time (seconds the shield stays up and
 the eye stays open), Attack Gap, Shot Speed, Max Wisps (the wisps that guard
 its shut eye) and, under Enemy, Max Health and Boss Name (the name over its health bar at the top of the screen;
 any enemy with a Boss Name gets that bar). Beating the boss named `FINAL_BOSS` in `src/main/game.gd` starts the
-victory screen; any other boss only opens the way on (the Horned Brute opens
+ending pages (section 21) and then the victory screen; any other boss only opens the way on (the Horned Brute opens
 the portal) or leaves a heart container (the Burrower Queen in the Hollow).
 What the screen says when one of them falls is in `BOSS_MESSAGES` in
 `src/main/game.gd`, by the boss's **Boss Id**.
@@ -1153,3 +1154,11 @@ has:
 To change the story, edit the text; to add a page, add an entry. The game
 tests check that every picture loads and has the right size, and that every
 text fits.
+
+**The ending** works the same way. When the final boss falls, the game opens
+`src/ui/menus/story_ending.tscn`, whose pages are in
+`data/dialogue/story_ending.json` (the same `picture` and `text` for each
+page). In the Inspector of that scene: Data File (the pages), Next Scene (what
+opens when the pages end: the victory screen), and Music with Music Delay
+(the village tune, started once the victory fanfare is over). The pictures
+are drawn by `raw_assets/ui/make_story_art.py`, like the opening ones.

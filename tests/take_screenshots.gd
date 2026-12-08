@@ -13,6 +13,7 @@ const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const TITLE_SCENE: PackedScene = preload("res://src/main/main.tscn")
 const VICTORY_SCENE: PackedScene = preload("res://src/ui/menus/victory_screen.tscn")
 const STORY_SCENE: PackedScene = preload("res://src/ui/menus/story_intro.tscn")
+const ENDING_SCENE: PackedScene = preload("res://src/ui/menus/story_ending.tscn")
 const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 const VILLAGE := "res://src/world/overworld/village_top.tscn"
 const FIELDS := "res://src/world/overworld/fields_top.tscn"
@@ -455,12 +456,28 @@ func _take_all() -> void:
 	await _save("49c_hud_level")
 
 	_game.queue_free()
+	await _show_ending()
 	var victory := VICTORY_SCENE.instantiate()
 	add_child(victory)
 	await _frames(10)
 	await _save("14_victory")
 	print("Screenshots saved in " + ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
+
+
+# The five ending pages, each with its whole text.
+func _show_ending() -> void:
+	var ending := ENDING_SCENE.instantiate() as StoryIntro
+	ending.next_scene = ""
+	ending.music = null
+	add_child(ending)
+	for i: int in ending.page_count():
+		await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
+		ending.advance()
+		await _frames(3)
+		await _save("14a_ending_%d" % (i + 1))
+		ending.advance()
+	ending.queue_free()
 
 
 # Shows a room with the hero at spot and takes a picture (none when
