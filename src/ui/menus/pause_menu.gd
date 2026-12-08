@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu: RESUME, CHARACTER, MAP, QUESTS, CREATURES, OPTIONS (the
+## The pause menu: RESUME, CHARACTER, ITEMS, MAP, QUESTS, CREATURES, OPTIONS (the
 ## volumes, full screen, screen shake, blood and damage numbers: see
 ## src/ui/menus/options_menu.gd), CONTROLS and SAVE AND QUIT. The Game opens
 ## it when the pause button is pressed.
@@ -20,6 +20,7 @@ const JOURNAL: PackedScene = preload("res://src/ui/menus/journal_menu.tscn")
 const BESTIARY: PackedScene = preload("res://src/ui/menus/bestiary_menu.tscn")
 const CHARACTER: PackedScene = preload("res://src/ui/menus/character_menu.tscn")
 const OPTIONS: PackedScene = preload("res://src/ui/menus/options_menu.tscn")
+const ITEMS: PackedScene = preload("res://src/ui/menus/items_menu.tscn")
 
 var _controls_menu: ControlsMenu = null
 var _map: WorldMap = null
@@ -27,6 +28,7 @@ var _journal: JournalMenu = null
 var _bestiary: BestiaryMenu = null
 var _character: CharacterMenu = null
 var _options: OptionsMenu = null
+var _items: ItemsMenu = null
 
 @onready var _choices: MenuList = $Menu
 
@@ -35,6 +37,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_choices.add_item(&"resume", "RESUME")
 	_choices.add_item(&"character", "CHARACTER")
+	_choices.add_item(&"items", "ITEMS")
 	_choices.add_item(&"map", "MAP")
 	_choices.add_item(&"quests", "QUESTS")
 	_choices.add_item(&"creatures", "CREATURES")
@@ -47,7 +50,7 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if _controls_menu != null or _map != null or _journal != null or _bestiary != null:
 		return
-	if _character != null or _options != null:
+	if _character != null or _options != null or _items != null:
 		return
 	# F11 / Alt+Enter still switch full screen (the Settings autoload).
 	if event.is_action_pressed(&"toggle_fullscreen"):
@@ -113,6 +116,15 @@ func open_character() -> CharacterMenu:
 	return _character
 
 
+## Opens the ITEMS page (every item found, and what it does) over the menu.
+func open_items() -> ItemsMenu:
+	if _items == null:
+		_items = ITEMS.instantiate() as ItemsMenu
+		_items.closed.connect(_on_items_closed)
+		add_child(_items)
+	return _items
+
+
 ## Opens the OPTIONS page over the menu.
 func open_options() -> OptionsMenu:
 	if _options == null:
@@ -133,6 +145,8 @@ func _on_chosen(id: StringName) -> void:
 			resume()
 		&"options":
 			open_options()
+		&"items":
+			open_items()
 		&"map":
 			open_map()
 		&"quests":
@@ -176,3 +190,7 @@ func _on_character_closed() -> void:
 
 func _on_options_closed() -> void:
 	_options = null
+
+
+func _on_items_closed() -> void:
+	_items = null

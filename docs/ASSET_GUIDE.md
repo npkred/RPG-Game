@@ -28,6 +28,7 @@ Contents:
 19. [Waystones](#19-waystones)
 20. [The creature book](#20-the-creature-book)
 21. [The opening story](#21-the-opening-story)
+22. [The items page](#22-the-items-page)
 
 ## 1. Where does my file go?
 
@@ -60,6 +61,7 @@ Contents:
 | Dialogue or story text | `data/dialogue/` | `.json` |
 | The map in the pause menu | `data/world/world_map.json` | `.json` |
 | The quests in the pause menu, the secrets and pieces of heart counted | `data/world/journal.json` | `.json` |
+| The names and words of the ITEMS page in the pause menu | `data/world/items.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
 | A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
 | Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
@@ -321,7 +323,8 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   game, so the game would work in the editor and then fail to find the file
   after export. Save the data as `.json` or `.tres` instead.
 - **What lives there now:** `data/world/journal.json` (the quest journal),
-  `data/world/bestiary.json` (the creature book), `data/world/world_map.json`
+  `data/world/bestiary.json` (the creature book), `data/world/items.json` (the
+  ITEMS page), `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
   `data/dialogue/elder_wren.json`, `mira.json`, `pip.json` and
   `orla_seer.json` (what those villagers say over the story, see
@@ -1237,3 +1240,24 @@ page). In the Inspector of that scene: Data File (the pages), Next Scene (what
 opens when the pages end: the victory screen), and Music with Music Delay
 (the village tune, started once the victory fanfare is over). The pictures
 are drawn by `raw_assets/ui/make_story_art.py`, like the opening ones.
+
+## 22. The items page
+
+The **ITEMS** page of the pause menu has a box for every item the hero can
+keep, with its icon from `assets/ui/icons/` shown twice as big as in the HUD.
+The boxes are listed in `data/world/items.json`: `rows` holds the rows of
+boxes (at most eight to a row), left to right. Each box has:
+
+- `id`: the item's id, as `src/core/items.gd` names it (`feather_cloak`).
+  The icon is the one that file gives the item.
+- `name`: shown once the hero has found the item.
+- `text`: what the item does, at most three lines of 46 letters. `{attack}`,
+  `{shoot}`, `{bomb}`, `{jump}` or `{dash}` show the player's own buttons.
+
+An item not found yet shows as a dark shape, with ??? and NOT FOUND YET.
+Coins, keys, potions, bombs and pieces of heart are always shown, with how
+many the hero has in the corner of the box.
+
+**A new item:** after adding it to `src/core/items.gd` (with its icon), add a
+box for it. The game tests check that every item the hero can keep is
+listed, that each has an icon, and that every text fits.

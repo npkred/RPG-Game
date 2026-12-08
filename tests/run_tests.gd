@@ -61,6 +61,7 @@ func _run_all() -> void:
 		test_continue_a_saved_game,
 		test_villagers_show_portraits,
 		test_damage_numbers,
+		test_items_page,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,

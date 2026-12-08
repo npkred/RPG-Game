@@ -501,6 +501,14 @@ func _take_all() -> void:
 	_game.toggle_pause()
 	await _frames(3)
 	await _save("49c_hud_level")
+	# The ITEMS page, the sword picked.
+	_game.toggle_pause()
+	await _frames(3)
+	_game.get_pause_menu().open_items().pick_item(Items.SWORD)
+	await _frames(5)
+	await _save("49d_items")
+	_game.toggle_pause()
+	await _frames(3)
 	await _show_escape()
 	await _show_champion()
 

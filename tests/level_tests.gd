@@ -367,6 +367,57 @@ func test_damage_numbers() -> void:
 	await _stop_game()
 
 
+# The ITEMS page lists every item the hero can keep, each with a picture. A
+# found one shows its name and what it does, one not found yet ???, a counted
+# one how many; the arrow keys move from box to box.
+func test_items_page() -> void:
+	await _start_game(VILLAGE, &"Start")
+	var listed: Array[StringName] = []
+	for item: Dictionary in ItemsMenu.items():
+		listed.append(StringName(str(item.get("id", ""))))
+	var missing: Array[StringName] = []
+	var constants := (load("res://src/core/items.gd") as Script).get_script_constant_map()
+	for value: Variant in constants.values():
+		var keepable: bool = value is StringName and value != Items.HEART_CONTAINER
+		if keepable and not value in listed:
+			missing.append(value as StringName)
+	_check(missing.is_empty(), "the ITEMS page lists every item %s" % [missing])
+	var no_picture := listed.filter(func(id: StringName) -> bool: return Items.icon(id) == null)
+	_check(no_picture.is_empty(), "every listed item has a picture %s" % [no_picture])
+	var too_long: Array[String] = []
+	for item: Dictionary in ItemsMenu.items():
+		var text := Journal.wrap(Controls.fill_in(str(item.get("text", ""))))
+		if text.split("\n").size() > 3:
+			too_long.append(str(item.get("id", "")))
+	_check(too_long.is_empty(), "every item's text fits in three lines %s" % [too_long])
+	GameState.give_item(Items.BOW, 1, false)
+	GameState.potions = 2
+	_check(ItemsMenu.found_count().x == 1, "the page counts the one item found")
+	game.toggle_pause()
+	await _frames(1)
+	var pause_menu := game.get_pause_menu()
+	_check(pause_menu.get_choices().ids()[2] == &"items", "ITEMS is third in the pause menu")
+	var page := pause_menu.open_items()
+	page.pick_item(Items.BOW)
+	var shown := page.shown_text()
+	_check(
+		shown.begins_with("BOW\n") and shown.contains("CRYSTALS"), "a found item says what it does"
+	)
+	page.pick_item(Items.LANTERN)
+	_check(page.shown_text().begins_with("???"), "an item not found yet shows ???")
+	page.pick_item(Items.POTION)
+	_check(page.shown_text().begins_with("POTIONS   2"), "potions show how many there are")
+	page.pick_item(Items.SWORD)
+	_press_key(KEY_RIGHT)
+	_press_key(KEY_DOWN)
+	_check(page.picked_id() == Items.FISHING_ROD, "right, then down, picks the box below")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(page), "Esc closes the ITEMS page")
+	game.toggle_pause()
+	await _stop_game()
+
+
 # How many rising words in the room read text.
 func _float_words(text: String) -> int:
 	var count := 0

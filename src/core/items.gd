@@ -2,7 +2,8 @@ class_name Items
 extends RefCounted
 ## The list of items the hero can find, with their icons and messages.
 ##
-## To add an item: add an id constant, then a line in each function below.
+## To add an item: add an id constant, then a line in each function below,
+## and a box for it on the ITEMS page (data/world/items.json).
 ## Chests name the item they hold with the same id (for example &"bow"), and
 ## an amount for items that are counted (coins, keys, potions, bombs).
 ##

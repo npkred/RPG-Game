@@ -118,8 +118,11 @@ it.
 
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
 NEW GAME, OPTIONS, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
-(see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, MAP, QUESTS,
-CREATURES, OPTIONS, CONTROLS and SAVE AND QUIT. OPTIONS (on the title screen
+(see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, ITEMS, MAP, QUESTS,
+CREATURES, OPTIONS, CONTROLS and SAVE AND QUIT. ITEMS shows every item you
+can keep, big: pick one with the arrow keys to read what it does (one not
+found yet is a dark shape), and the coins, keys, potions, bombs and pieces of
+heart you carry. OPTIONS (on the title screen
 and in the pause menu) holds the MUSIC and SOUNDS volumes, FULL SCREEN,
 SCREEN SHAKE (switch it off if the shaking of bomb blasts and boss landings
 bothers you), BLOOD (switch it off for no blood or gore) and DAMAGE NUMBERS;

@@ -1,0 +1,33 @@
+{
+	"_help": "The ITEMS page of the pause menu. Each row is a row of boxes (at most 8), left to right. id is the item's id in src/core/items.gd (the picture comes from there). name and text are shown when the box is picked once the item has been found: text is at most three lines of 46 letters, and {attack}, {shoot}, {bomb}, {jump} or {dash} name the player's own buttons. Coins, keys, potions, bombs and pieces of heart are always shown, with how many the hero has. The game tests check that every item the hero can keep is listed.",
+	"rows": [
+		[
+			{"id": "sword", "name": "SWORD", "text": "PRESS {attack} TO SWING IT. HOLD IT DOWN, THEN LET GO FOR A SPIN ATTACK THAT HITS ALL AROUND."},
+			{"id": "sword_upgrade", "name": "GOLDEN EDGE", "text": "YOUR SWORD AND YOUR SPIN ATTACK HIT TWICE AS HARD."},
+			{"id": "bow", "name": "BOW", "text": "PRESS {shoot} TO SHOOT WHERE THE MOUSE POINTS. ARROWS SHATTER CRYSTALS."},
+			{"id": "bow_upgrade", "name": "STEEL ARROWHEADS", "text": "YOUR ARROWS HIT TWICE AS HARD."},
+			{"id": "quiver", "name": "ROWAN'S QUIVER", "text": "YOUR BOW SHOOTS THREE ARROWS AT ONCE, FANNING OUT."},
+			{"id": "shield", "name": "SHIELD", "text": "SHOTS THAT FLY AT THE SIDE YOU FACE GLANCE OFF IT."},
+			{"id": "bombs", "name": "BOMBS", "text": "PRESS {bomb} TO SET ONE DOWN, THEN STEP BACK. THE BLAST HURTS FOES AND BREAKS CRACKED WALLS."},
+			{"id": "bomb_bag", "name": "BIG BOMB BAG", "text": "YOU CAN CARRY TWICE AS MANY BOMBS."}
+		],
+		[
+			{"id": "lantern", "name": "LANTERN", "text": "YOU SEE MUCH FURTHER IN THE DARK, AND WALKING UP TO AN OLD BRAZIER LIGHTS IT."},
+			{"id": "fishing_rod", "name": "FISHING ROD", "text": "STAND BY A FISHING SPOT AND PRESS {attack} TO FISH."},
+			{"id": "feather_cloak", "name": "FEATHER CLOAK", "text": "HOLD {jump} WHILE FALLING TO GLIDE. RISING WIND CARRIES A GLIDING HERO UP."},
+			{"id": "wind_boots", "name": "WIND BOOTS", "text": "YOU RUN FASTER, AND YOUR DASH IS READY AGAIN SOONER."},
+			{"id": "lucky_charm", "name": "LUCKY CHARM", "text": "FOES, CUT PLANTS AND BROKEN POTS LEAVE HEARTS TWICE AS OFTEN."},
+			{"id": "champion_crest", "name": "CHAMPION'S CREST", "text": "WHILE NO FOE HURTS YOU, YOUR HEARTS SLOWLY MEND."},
+			{"id": "scout_eye", "name": "SCOUT EYE", "text": "THE MAP MARKS EACH PLACE WHERE A PIECE OF HEART OR A SECRET STILL HIDES."}
+		],
+		[
+			{"id": "earth_stone", "name": "EARTH KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT HUMS LIKE THE DEEP ROCK."},
+			{"id": "sea_stone", "name": "SEA KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT IS COOL AND SMELLS OF SALT."},
+			{"id": "sun_stone", "name": "SUN KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT GLOWS WARM IN THE DARK."},
+			{"id": "heart_piece", "name": "PIECES OF HEART", "text": "FOUR PIECES MAKE ONE MORE HEART. THEY HIDE ALL OVER THE KINGDOM."},
+			{"id": "potion", "name": "POTIONS", "text": "WHEN YOUR LAST HEART IS LOST, A POTION IS DRUNK BY ITSELF AND FILLS EVERY HEART."},
+			{"id": "key", "name": "KEYS", "text": "EACH KEY OPENS ONE LOCKED DOOR."},
+			{"id": "coins", "name": "COINS", "text": "SPEND THEM IN THE COTTAGE SHOP, AND ON ORLA'S HINTS."}
+		]
+	]
+}
