@@ -1,6 +1,6 @@
 extends Node
 ## Remembers the current adventure: hearts, pieces of heart, items, coins, keys,
-## potions, bombs, everything already done (opened chests and doors, broken
+## potions, bombs, alien scrap, everything already done (opened chests and doors, broken
 ## crystals, defeated bosses), the time played and the number of foes defeated.
 ## The hero's level and stats are kept by HeroStats (src/autoload/
 ## hero_stats.gd) and saved in the same file.
@@ -40,6 +40,8 @@ const MAX_BOMBS := 20
 const BAG_BOMBS := 40
 ## Pieces of heart that make one more heart.
 const PIECES_PER_HEART := 4
+## The most alien scrap the hero can carry.
+const MAX_SCRAP := 99
 const DEFAULT_SAVE_PATH := "user://save_game.cfg"
 ## Written into the save file, so a later version of the game can tell old
 ## saves apart.
@@ -58,6 +60,13 @@ var potions: int = 0
 var bombs: int = 0
 ## Pieces of heart towards the next heart (0 to PIECES_PER_HEART - 1).
 var heart_pieces: int = 0
+## Alien scrap: aliens drop it (src/entities/pickups/scrap_pickup.gd), and
+## Hedda the smith asks for it with her coins (src/entities/objects/
+## shop_item.gd).
+var scrap: int = 0
+## The steel plates of the hero's mail still in place (src/core/armor.gd).
+## Not saved: they are all back in place when a game is loaded.
+var armor_plates: int = 0
 ## Seconds played in this adventure (the Game counts them, not while paused).
 var play_time: float = 0.0
 ## Seconds the clock of the day was moved on by sleeping (the cottage bed,
@@ -89,6 +98,8 @@ func new_game() -> void:
 	potions = 0
 	bombs = 0
 	heart_pieces = 0
+	scrap = 0
+	armor_plates = 0
 	play_time = 0.0
 	time_slept = 0.0
 	foes_defeated = 0
@@ -126,6 +137,10 @@ func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> v
 			counters_changed.emit()
 		Items.HEART_CONTAINER:
 			add_heart_container()
+		Items.MAIL:
+			# New mail (or mail tempered by Hedda): every plate in place.
+			items[item_id] = true
+			Armor.fill()
 		Items.HEART_PIECE:
 			heart_pieces += amount
 			while heart_pieces >= PIECES_PER_HEART:
@@ -213,6 +228,7 @@ func heal(amount: int) -> void:
 
 func restore_full_health() -> void:
 	health = max_health
+	armor_plates = Armor.max_plates()
 	health_changed.emit(health, max_health)
 
 
@@ -236,7 +252,7 @@ func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
 
 
-## Saves the adventure (hearts, items, coins, keys, potions, bombs, everything done,
+## Saves the adventure (hearts, items, coins, keys, potions, bombs, scrap, everything done,
 ## the time played, the foes defeated and of which kinds, the bounties put up,
 ## and the room and entry point the hero used last) into save_path.
 func save_game() -> void:
@@ -250,6 +266,7 @@ func save_game() -> void:
 	file.set_value("hero", "potions", potions)
 	file.set_value("hero", "bombs", bombs)
 	file.set_value("hero", "heart_pieces", heart_pieces)
+	file.set_value("hero", "scrap", scrap)
 	file.set_value("hero", "items", PackedStringArray(items.keys()))
 	file.set_value("world", "done", PackedStringArray(flags.keys()))
 	file.set_value("stats", "play_time", floori(play_time))
@@ -283,12 +300,15 @@ func load_game() -> bool:
 	potions = maxi(_number(file.get_value("hero", "potions", 0), 0), 0)
 	var pieces := _number(file.get_value("hero", "heart_pieces", 0), 0)
 	heart_pieces = clampi(pieces, 0, PIECES_PER_HEART - 1)
+	scrap = clampi(_number(file.get_value("hero", "scrap", 0), 0), 0, MAX_SCRAP)
 	for item: String in _names(file.get_value("hero", "items", [])):
 		items[StringName(item)] = true
 	# After the items: the big bomb bag holds more.
 	bombs = clampi(_number(file.get_value("hero", "bombs", 0), 0), 0, _bomb_limit())
 	for flag: String in _names(file.get_value("world", "done", [])):
 		flags[StringName(flag)] = true
+	# After the items and flags: the mail and whether it was tempered.
+	armor_plates = Armor.max_plates()
 	play_time = maxi(_number(file.get_value("stats", "play_time", 0), 0), 0)
 	time_slept = maxi(_number(file.get_value("stats", "time_slept", 0), 0), 0)
 	foes_defeated = maxi(_number(file.get_value("stats", "foes_defeated", 0), 0), 0)

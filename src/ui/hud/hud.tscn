@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/boss_bar.gd" id="8_boss_bar"]
 [ext_resource type="Script" path="res://src/ui/hud/hud_stats.gd" id="9_stats"]
 [ext_resource type="Script" path="res://src/ui/hud/boss_intro.gd" id="10_boss_intro"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/hud_scrap.png" id="11_scrap"]
 
 [node name="Hud" type="CanvasLayer"]
 scale = Vector2(2, 2)
@@ -57,6 +58,18 @@ centered = false
 
 [node name="BombCount" type="Node2D" parent="Counters"]
 position = Vector2(85, 0)
+script = ExtResource("3_text")
+text = "0"
+
+[node name="ScrapIcon" type="Sprite2D" parent="Counters"]
+visible = false
+position = Vector2(118, 0)
+texture = ExtResource("11_scrap")
+centered = false
+
+[node name="ScrapCount" type="Node2D" parent="Counters"]
+visible = false
+position = Vector2(127, 0)
 script = ExtResource("3_text")
 text = "0"
 

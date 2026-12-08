@@ -68,6 +68,9 @@ EXTRA = {
     "knight_osric": dict(eyes=(110, 120, 140), back=(112, 40, 52), old=2, brows_thick=True),
     # Vesper, who comes to the village at night to watch the stars.
     "stargazer": dict(eyes=(120, 150, 220), back=(26, 32, 74), old=2, sparkles=True),
+    # Hedda the smith, sooty from the forge, its glow behind her.
+    "smith": dict(eyes=(96, 70, 48), back=(150, 66, 40), soot=True, glow=True,
+                  brows_thick=True, freckles=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

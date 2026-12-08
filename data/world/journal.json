@@ -225,6 +225,16 @@
 				{"where": "", "until": ["dug_village", "dug_woods", "dug_fields", "dug_shore", "dug_hollow", "dug_ring"], "text": "YOUR DOG CAN SMELL BURIED THINGS. WALK THE KINGDOM WITH IT AND LET IT DIG UP ALL SIX."}
 			],
 			"done": "YOUR DOG DUG UP ALL SIX BURIED THINGS. GOOD DOG!"
+		},
+		{
+			"id": "smith",
+			"title": "HEDDA'S FORGE",
+			"known_if": "smith_met",
+			"steps": [
+				{"where": "village", "until": "mail", "text": "BEATEN ALIENS DROP SCRAP. HEDDA THE SMITH FORGES IRON MAIL FOR 5 SCRAP AND 50 COINS."},
+				{"where": "village", "until": "mail_tempered", "text": "FOR 15 SCRAP AND 120 COINS, HEDDA CAN TEMPER YOUR MAIL INTO STARMETAL MAIL."}
+			],
+			"done": "HEDDA FORGED YOU STARMETAL MAIL: TWO STEEL PLATES GUARD YOUR HEARTS."
 		}
 	],
 	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall", "mine_savings"],

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/forge.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/forge.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hearth"]
+size = Vector2(46, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_anvil"]
+size = Vector2(20, 10)
+
+[node name="Forge" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -40)
+hframes = 3
+
+[node name="Hearth" type="CollisionShape2D" parent="."]
+position = Vector2(-19, -8)
+shape = SubResource("RectangleShape2D_hearth")
+
+[node name="Anvil" type="CollisionShape2D" parent="."]
+position = Vector2(23, -6)
+shape = SubResource("RectangleShape2D_anvil")

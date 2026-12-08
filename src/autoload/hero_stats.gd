@@ -79,6 +79,8 @@ func _process(delta: float) -> void:
 	if _rest_timer <= 0.0 and stamina < max_stamina():
 		stamina = minf(stamina + STAMINA_REGEN * delta, max_stamina())
 	_mend(delta)
+	# The plates of Hedda's mail mend too (src/core/armor.gd).
+	Armor.mend(delta, get_tree().get_first_node_in_group(&"player") as Node2D)
 
 
 ## Back to level 1 with no points spent (a new game).

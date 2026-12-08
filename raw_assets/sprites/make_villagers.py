@@ -590,6 +590,14 @@ def draw_held(c, held, hx, y, b, foot, arm_bottom):
         c.pixels([(i, top + 5) for i in range(hx - 1, hx + 2)], shade(brass, 0.5))
         c.pixels([(hx - 1, i) for i in range(arm_bottom + b, arm_bottom + 6 + b, 2)],
                  light(brass))
+    elif held == "hammer":
+        # A smith's hammer hanging from the hand: a short handle and an iron
+        # head with a bright striking face.
+        iron = (110, 114, 128)
+        top = arm_bottom + 1 + b
+        c.part(c.rect(hx, top, hx + 1, top + 9), (126, 86, 50), shading=False)
+        c.part(c.rect(hx - 3, top + 9, hx + 4, top + 13), iron, gloss=True)
+        c.pixels([(hx + 4, top + 10), (hx + 4, top + 11), (hx + 4, top + 12)], light(iron, 1.5))
     elif held == "orb":
         # A crystal ball held up at the hand, glowing violet.
         oy = arm_bottom - 4 + b
@@ -702,6 +710,13 @@ VILLAGERS = {
         hat_color=(30, 38, 90), belt=(200, 206, 230), buckle=False, hair=(206, 208, 222),
         hair_style="short", beard=(206, 208, 222), held="telescope",
         stars=(214, 222, 255), shoulders=20, waist=17,
+    ),
+    # Hedda the smith, who works the forge in Meadow Village: bare arms, a
+    # leather apron and her hammer.
+    "smith": dict(
+        skin=(206, 144, 104), shirt=(150, 62, 46), sleeves=(206, 144, 104),
+        legs=(72, 62, 58), shoes=(50, 38, 30), apron=(112, 76, 48), belt=(70, 50, 36),
+        hair=(58, 40, 36), hair_style="short", held="hammer", shoulders=25, waist=21,
     ),
 }
 

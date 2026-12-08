@@ -928,6 +928,54 @@ def dig():
     return out
 
 
+def anvil():
+    # A hammer on the anvil: a heavy knock and a long bright ring.
+    out = np.zeros(n_of(0.9))
+    knock = noise(0.03, 400, 5000) * exp_decay(n_of(0.03), SR, 0.008)
+    place(out, knock * 0.6, 0)
+    for f, amp, length in ((880, 0.45, 0.35), (1320, 0.3, 0.25), (2250, 0.28, 0.18),
+                           (3400, 0.16, 0.1)):
+        n = n_of(0.9)
+        ring = wave("sine", np.full(n, f), SR) * exp_decay(n, SR, length)
+        place(out, ring * amp, 0)
+    return out
+
+
+def armor_clang():
+    # A blow stopped by a steel plate: a dull thud under a short, low clang.
+    out = np.zeros(n_of(0.4))
+    thud = noise(0.06, 80, 900) * exp_decay(n_of(0.06), SR, 0.02)
+    place(out, thud * 0.8, 0)
+    for f, amp, length in ((520, 0.5, 0.12), (790, 0.35, 0.09), (1460, 0.25, 0.05)):
+        n = n_of(0.4)
+        ring = wave("sine", np.full(n, f), SR) * exp_decay(n, SR, length)
+        place(out, ring * amp, 0)
+    return out
+
+
+def scrap_pickup():
+    # A shard of alien metal picked up: two quick tinny clinks and a warble.
+    out = np.zeros(n_of(0.35))
+    for start, f in ((0.0, 2400), (0.07, 3100)):
+        n = n_of(0.2)
+        ping = wave("sine", np.full(n, float(f)), SR) * exp_decay(n, SR, 0.04)
+        place(out, ping * 0.5, n_of(start))
+    n = n_of(0.25)
+    warble = wave("sine", glide(900, 1500, n, SR), SR) * exp_decay(n, SR, 0.08) * 0.25
+    place(out, warble, n_of(0.08))
+    return out
+
+
+def plate_mend():
+    # A steel plate back in place: a soft rising two-note chime.
+    out = np.zeros(n_of(0.5))
+    for start, name in ((0.0, "E6"), (0.08, "B6")):
+        n = n_of(0.4)
+        note = wave("sine", np.full(n, freq(midi(name))), SR) * exp_decay(n, SR, 0.12)
+        place(out, note * 0.4, n_of(start))
+    return out
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -1002,6 +1050,10 @@ SOUNDS = {
     "environment/bark": bark,
     "environment/whine": whine,
     "environment/dig": dig,
+    "objects/anvil": anvil,
+    "player/armor_clang": armor_clang,
+    "objects/scrap_pickup": scrap_pickup,
+    "player/plate_mend": plate_mend,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -1054,6 +1106,10 @@ LEVEL = {
     "environment/bark": 0.6,
     "environment/whine": 0.4,
     "environment/dig": 0.5,
+    "objects/anvil": 0.55,
+    "player/armor_clang": 0.75,
+    "objects/scrap_pickup": 0.5,
+    "player/plate_mend": 0.4,
 }
 
 

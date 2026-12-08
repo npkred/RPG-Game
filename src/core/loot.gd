@@ -1,13 +1,16 @@
 class_name Loot
 extends RefCounted
 ## Hearts and coins left behind: by a defeated enemy, a cut plant or a broken
-## pot. Every one of them uses drop() so they all behave the same.
+## pot. Every one of them uses drop() so they all behave the same. Beaten
+## aliens can also leave alien scrap (drop_scrap()).
 
 const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
 const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
+const SCRAP_SCENE: PackedScene = preload("res://src/entities/pickups/scrap_pickup.tscn")
 ## Seconds a dropped heart or coin stays before it fades away.
 const HEART_LIFETIME := 8.0
 const COIN_LIFETIME := 10.0
+const SCRAP_LIFETIME := 12.0
 ## With Doran's lucky charm, hearts are left this many times as often...
 const CHARM_FACTOR := 2.0
 ## ...but never with a chance above this.
@@ -36,6 +39,17 @@ static func drop(
 		dropped.position = position
 		parent.add_child.call_deferred(dropped)
 	return dropped
+
+
+## Leaves count pieces of alien scrap round position in parent (added a
+## moment later, like drop()).
+static func drop_scrap(parent: Node, position: Vector2, count: int) -> void:
+	for i: int in count:
+		var shard := SCRAP_SCENE.instantiate() as ScrapPickup
+		shard.lifetime = SCRAP_LIFETIME
+		var spread := Vector2.ZERO if count == 1 else Vector2.from_angle(TAU * i / count) * 10.0
+		shard.position = position + spread
+		parent.add_child.call_deferred(shard)
 
 
 ## The chance of a heart for a drop whose own chance is base: higher once the

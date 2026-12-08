@@ -1,7 +1,7 @@
 class_name Enemy
 extends CharacterBody2D
 ## Shared code for every enemy: health, getting hit, knockback, flashing,
-## bleeding, dropping hearts or coins and dying (in a burst of blood and
+## bleeding, dropping hearts, coins or alien scrap and dying (in a burst of blood and
 ## gore, see src/effects/gore.gd), which gives the hero experience (XP, see
 ## src/autoload/hero_stats.gd).
 ##
@@ -33,12 +33,17 @@ const ELITE_HEALTH := 3
 const ELITE_XP := 4
 ## The coins a beaten elite leaves, each worth twice its Coin Value.
 const ELITE_COINS := 4
+## The pieces of alien scrap a beaten elite leaves, if its kind leaves scrap.
+const ELITE_SCRAP := 3
 const ELITE_COLOR := Color(1.0, 0.82, 0.25)
 const ELITE_SHADER: Shader = preload("res://assets/shaders/elite_outline.gdshader")
 
 ## Off: no elites appear by themselves (the tests and the screenshots switch
 ## it off; make_elite() still works).
 static var elites_appear: bool = true
+## Off: beaten aliens leave no alien scrap (the tests and the screenshots
+## switch it off, so no message about it pops up where it is not expected).
+static var scrap_drops: bool = true
 
 @export var max_health: int = 2
 ## Hearts the hero loses when touching this enemy.
@@ -68,6 +73,10 @@ static var elites_appear: bool = true
 ## Off: this creature is never picked as an elite (an egg, for example).
 ## Bosses never are.
 @export var can_be_elite: bool = true
+## Chance (0 to 1) of leaving a piece of alien scrap (aliens only; Hedda the
+## smith forges it, src/core/armor.gd). An elite of a kind with a chance
+## leaves ELITE_SCRAP pieces. 0: never.
+@export_range(0.0, 1.0) var scrap_chance: float = 0.0
 
 var health: int = 0
 ## True in side-view rooms. Read from the room when the enemy appears.
@@ -188,6 +197,9 @@ func die() -> void:
 		for i: int in ELITE_COINS:
 			var spot := position + Vector2.from_angle(TAU * i / ELITE_COINS) * 16.0
 			Loot.drop(parent, spot + Vector2(0, -4), 0.0, 1.0, coin_value * 2)
+	if scrap_chance > 0.0 and scrap_drops:
+		var scrap := ELITE_SCRAP if elite else (1 if randf() < scrap_chance else 0)
+		Loot.drop_scrap(parent, position + Vector2(8, -2), scrap)
 	queue_free()
 
 

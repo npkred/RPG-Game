@@ -127,6 +127,18 @@ Proving Ring (coins, and a potion), and the QUESTS page counts them. Near a
 piece of heart or a cracked wall it sits and barks. It never gets lost: if
 it falls far behind, it is back at your side at once.
 
+**Hedda the smith:** Hedda keeps a forge on the east side of Meadow
+Village, beside the bounty board; you hear her anvil ring as you come near.
+Beaten aliens sometimes leave **alien scrap**, a twisted shard with a green
+seam (an elite alien always leaves three). It flies to you like a coin, and
+from then on a scrap counter shows next to the others under the hearts. For
+5 scrap and 50 coins Hedda forges **iron mail**: a steel plate, drawn after
+your hearts, takes a heart's worth of a blow for you, with a CLANG! instead
+of blood. A plate knocked away mends by itself after 8 seconds without a
+blow. For 15 scrap and 120 coins more she tempers it into **starmetal mail**,
+with two plates. The QUESTS page follows along. Your scrap is saved with the
+game, and every plate is back in place when you load it.
+
 **Birds:** little sparrows, robins and bluebirds peck about in the
 village, on the shore, in the woods, at the shrine and round the Proving
 Ring. They hop and chirp, and flutter off with their flock when you (or a
@@ -272,7 +284,8 @@ there so far:
    "!" over it means a new bounty or a reward is waiting. Only creatures
    beaten after a bounty goes up count; the QUESTS page shows how far
    along it is, and a message tells you when it is done. Walk back to the
-   board for the coins and XP. The chest in the old
+   board for the coins and XP. Beside it stands Hedda the smith's forge
+   (see **Hedda the smith** above). The chest in the old
    stone ruins north of the start holds the sword. Walk into the door of the left house to enter
    the **Cozy Cottage**: one chest holds a key, another holds coins, and
    potions, bombs, the Golden Edge (50 coins: your sword hits twice as
@@ -546,13 +559,14 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Birds (how many in a room, how close the hero can come, how long they stay away) | How many: **Birds** on a room's top node (top-down rooms). How they behave: the values at the top of `src/effects/birds.gd`. Their pictures: `assets/sprites/effects/birds.png`, drawn by `raw_assets/sprites/make_bird_art.py`; their sounds: `chirp.wav` and `flap.wav` in `assets/audio/sfx/environment/` |
 | Alien prowlers (the night hunters) | Where they are: the AlienProwler nodes in the fields, woods and shore rooms (top-down rooms only). How fast they stalk and pounce, how close they keep: select one for **Stalk Speed**, **Stalk Distance**, **Notice Distance** and **Pounce Speed**; how long they crouch and rest: the values at the top of `src/entities/enemies/alien_prowler.gd`. Health and coins: `src/entities/enemies/alien_prowler.tscn`. The picture: `raw_assets/sprites/make_prowler_art.py`; the growl: `growl.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/woods_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in the village, fields, woods, shore, Hollow and Proving Ring rooms (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
+| Hedda the smith, alien scrap and the mail (the prices, how many plates, how fast they mend, which aliens leave scrap) | Hedda: HeddaSmith in `src/world/overworld/village_top.tscn`; what she says: `data/dialogue/hedda.json`. Her forge: Forge in the same room (`src/entities/objects/forge.tscn`; its glow, light and anvil: the values at the top of `forge.gd`). The prices: select IronMail or StarmetalMail in the village, **Price** and **Scrap Price**. How many plates and how fast they mend: `IRON_PLATES`, `STARMETAL_PLATES` and `MEND_TIME` in `src/core/armor.gd`. Which aliens leave scrap: select the enemy's top node in its scene, **Scrap Chance** in the Inspector (an elite leaves `ELITE_SCRAP`, in `src/entities/enemies/enemy.gd`). The quest: `smith` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_smithy_art.py` (Hedda: `make_villagers.py`; portrait: `raw_assets/ui/make_portraits.py`); the anvil, the clang, the scrap and the mending: `anvil.wav`, `armor_clang.wav`, `scrap_pickup.wav` and `plate_mend.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |
 | Vesper and the fallen stars (the shards, the Moon Pendant) | Vesper: VesperStargazer in `src/world/overworld/village_top.tscn` (**Night Only**, and the gift settings); what Vesper says: `data/dialogue/vesper.json`; the quest on the QUESTS page: `stars` in `data/world/journal.json`. The shards: the StarShard nodes in the fields, woods and shore rooms (`src/entities/pickups/star_shard.tscn`, each with its own **Pickup Id**); their message and glow: `src/entities/pickups/star_shard.gd`. How much harder the pendant strikes: `moon_bonus` in `src/core/day_night.gd`. The sun or moon on the HUD: `src/ui/hud/day_clock.gd` |
 | Day and night (how long a day is, when dusk and dawn come, how dark the night is) | How long and when: `DAY_LENGTH`, `START_HOUR`, `DUSK` and `DAWN` in `src/core/day_night.gd`. How it looks (how dark, its colours, how far the hero sees, the fireflies): the values at the top of `src/effects/night.gd`. The lamps by the house doors: `light_radius` in `src/entities/objects/house.gd`. The night tune: `NIGHT_MUSIC` and `NIGHT_MUSIC_FADE` in `src/effects/night.gd` (the tune is `night_theme` in `raw_assets/audio/synth/make_music.py`). The crickets and the owl: how loud and how often at the top of `src/effects/night.gd`; the sounds are `crickets.wav` and `owl.wav` in `assets/audio/sfx/environment/`, made by `raw_assets/audio/synth/make_sfx.py`. Where it gets dark: tick **Outdoors** on a room's top node. Elites at night: `ELITE_NIGHT_CHANCE` in `src/entities/enemies/enemy.gd`; fish at night: `night` and `night_chance` in `data/items/fish.json` |
 | Rain showers (how often, how long, how heavy, the lightning) | How often and how long: `CHECK_TIME`, `RAIN_CHANCE` and `RAIN_TIME` in `src/core/weather.gd`. The rain itself (how many streaks, how dark the sky gets, how often lightning strikes, how loud it is): the values at the top of `src/effects/rain.gd`. Where it rains: tick **Outdoors** on a room's top node |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
-| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`, `quiver`, `bomb_bag`, `fishing_rod`, `feather_cloak`) and Amount |
+| What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`, `quiver`, `bomb_bag`, `fishing_rod`, `feather_cloak`, `mail`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrower (how fast it tunnels, how long it stays up) and the forest trees | `src/entities/enemies/alien_burrower.tscn` and `src/entities/objects/forest_tree.tscn`: the values are in the Inspector |
 | Updrafts and the feather cloak (side-view rooms) | `src/entities/objects/updraft.tscn`; select an Updraft in its room for its **Size** (the wind's width and height; the node sits at the vent, in the middle of the bottom edge), **Lift**, **Show Vent** (off: no vent, as for the heat over the Old Mine's lava) and **Streak Color**. How slowly a gliding hero sinks and how hard the wind pushes: the constants at the top of `src/entities/player/hero_glide.gd`. See "Updrafts" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |

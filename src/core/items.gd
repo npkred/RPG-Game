@@ -48,6 +48,10 @@ extends RefCounted
 ## - Moon pendant (from Vesper the stargazer, for the three fallen star
 ##   shards): at night, out under the sky, the sword and the spin attack hit
 ##   one harder (src/core/day_night.gd).
+## - Mail (forged by Hedda the smith in Meadow Village for coins and alien
+##   scrap): steel plates after the hearts take blows for the hero and mend
+##   by themselves; Hedda can temper it into starmetal mail with more plates
+##   (src/core/armor.gd). Its picture shows which mail it is.
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -72,6 +76,7 @@ const FEATHER_CLOAK := &"feather_cloak"
 const CHAMPION_CREST := &"champion_crest"
 const SCOUT_EYE := &"scout_eye"
 const MOON_PENDANT := &"moon_pendant"
+const MAIL := &"mail"
 const EARTH_STONE := &"earth_stone"
 const SEA_STONE := &"sea_stone"
 const SUN_STONE := &"sun_stone"
@@ -109,6 +114,8 @@ const FEATHER_CLOAK_ICON_PATH := "res://assets/ui/icons/icon_feather_cloak.png"
 const CHAMPION_CREST_ICON_PATH := "res://assets/ui/icons/icon_champion_crest.png"
 const SCOUT_EYE_ICON_PATH := "res://assets/ui/icons/icon_scout_eye.png"
 const MOON_PENDANT_ICON_PATH := "res://assets/ui/icons/icon_moon_pendant.png"
+const MAIL_ICON_PATH := "res://assets/ui/icons/icon_mail.png"
+const STAR_MAIL_ICON_PATH := "res://assets/ui/icons/icon_star_mail.png"
 const EARTH_STONE_ICON_PATH := "res://assets/ui/icons/icon_earth_stone.png"
 const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
 const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
@@ -169,6 +176,9 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(SCOUT_EYE_ICON_PATH) as Texture2D
 		MOON_PENDANT:
 			return load(MOON_PENDANT_ICON_PATH) as Texture2D
+		MAIL:
+			var tempered := GameState.has_flag(Armor.TEMPERED_FLAG)
+			return load(STAR_MAIL_ICON_PATH if tempered else MAIL_ICON_PATH) as Texture2D
 		EARTH_STONE:
 			return load(EARTH_STONE_ICON_PATH) as Texture2D
 		SEA_STONE:
@@ -231,6 +241,13 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "THE CHAMPION'S CREST! WHILE NO\nFOE HURTS YOU, YOUR HEARTS\nSLOWLY MEND."
 		MOON_PENDANT:
 			return "THE MOON PENDANT! AT NIGHT, OUT\nUNDER THE SKY, YOUR SWORD HITS\nHARDER."
+		MAIL:
+			if GameState.has_flag(Armor.TEMPERED_FLAG):
+				return "STARMETAL MAIL! NOW TWO STEEL\nPLATES GUARD YOUR HEARTS."
+			return (
+				"IRON MAIL! A STEEL PLATE GUARDS\nYOUR HEARTS. IT TAKES A BLOW\n"
+				+ "FOR YOU, THEN MENDS BY ITSELF."
+			)
 		SCOUT_EYE:
 			return (
 				"THE ALIENS' SCOUT EYE! YOUR MAP\nNOW MARKS WHERE PIECES OF HEART\n"

@@ -7,13 +7,17 @@ extends Node2D
 ## (or found one), three sockets under the sword and bow fill as they are
 ## found.
 ## Pieces of heart found so far fill an empty heart after the last one, a
-## quarter each.
+## quarter each. The steel plates of Hedda's mail (src/core/armor.gd) come
+## after the hearts: bright while in place, an empty outline once knocked
+## away.
 ## The Hud redraws it whenever hearts or items change. Down to the last heart
 ## (with at least three heart containers), that heart blinks and a soft
 ## warning beeps now and then.
 
 const HEART_FULL: Texture2D = preload("res://assets/ui/hud/heart_full.png")
 const HEART_EMPTY: Texture2D = preload("res://assets/ui/hud/heart_empty.png")
+const PLATE_FULL: Texture2D = preload("res://assets/ui/hud/plate_full.png")
+const PLATE_EMPTY: Texture2D = preload("res://assets/ui/hud/plate_empty.png")
 const HEART_SPACING := 8.0
 const HEARTS_PER_ROW := 10
 ## The quarters of a heart picture that pieces of heart fill, in order: top
@@ -94,6 +98,10 @@ func _draw() -> void:
 		for i: int in mini(GameState.heart_pieces, PIECE_PARTS.size()):
 			var part := PIECE_PARTS[i]
 			draw_texture_rect_region(HEART_FULL, Rect2(spot + part.position, part.size), part)
+	var first_plate := hearts_shown()
+	for i: int in Armor.max_plates():
+		var plate := PLATE_FULL if i < GameState.armor_plates else PLATE_EMPTY
+		draw_texture(plate, _heart_spot(first_plate + i))
 	var golden := GameState.has_item(Items.SWORD) and GameState.has_item(Items.SWORD_UPGRADE)
 	_draw_slot(SWORD_SLOT, Items.SWORD_UPGRADE if golden else Items.SWORD)
 	var steel := GameState.has_item(Items.BOW) and GameState.has_item(Items.BOW_UPGRADE)
@@ -110,6 +118,12 @@ func _draw() -> void:
 		draw_rect(box, Color(1, 1, 1, 0.5), false, 1.0)
 		for i: int in count:
 			_draw_kingstone(KINGSTONE_SPOT + Vector2(i * KINGSTONE_STEP, 0), Items.KINGSTONES[i])
+
+
+## The hearts drawn, with the one the pieces of heart fill (if any). The
+## plates come after them.
+static func hearts_shown() -> int:
+	return GameState.max_health + (1 if GameState.heart_pieces > 0 else 0)
 
 
 ## True once the Kingstone sockets are shown.

@@ -31,6 +31,10 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/bounty_board.tscn" id="29_bounty"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer.png" id="30_picture"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="31_dig"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/forge.tscn" id="32_forge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/smith.png" id="33_picture"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/shop_item.tscn" id="34_shop"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_star_mail.png" id="35_star_mail"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFields"]
 size = Vector2(32, 64)
@@ -369,3 +373,28 @@ picture = ExtResource("30_picture")
 position = Vector2(272, 704)
 pickup_id = &"dug_village"
 amount = 15
+
+[node name="Forge" parent="Actors" instance=ExtResource("32_forge")]
+position = Vector2(1064, 184)
+
+[node name="HeddaSmith" parent="Actors" instance=ExtResource("13_villager")]
+position = Vector2(1128, 200)
+speaker_name = "HEDDA THE SMITH"
+dialogue_file = "res://data/dialogue/hedda.json"
+picture = ExtResource("33_picture")
+
+[node name="IronMail" parent="Actors" instance=ExtResource("34_shop")]
+position = Vector2(1040, 272)
+item_id = &"mail"
+price = 50
+scrap_price = 5
+sold_id = &"mail_forged"
+
+[node name="StarmetalMail" parent="Actors" instance=ExtResource("34_shop")]
+position = Vector2(1112, 272)
+item_id = &"mail"
+price = 120
+scrap_price = 15
+sold_id = &"mail_tempered"
+shown_if = &"mail"
+picture = ExtResource("35_star_mail")

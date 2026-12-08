@@ -55,6 +55,8 @@ func _run_all() -> void:
 	DayNight.enabled = false
 	# No elites by themselves either: a test's creatures are ordinary.
 	Enemy.elites_appear = false
+	# And no alien scrap, so its first message does not pop up in other tests.
+	Enemy.scrap_drops = false
 	var tests: Array[Callable] = [
 		test_rooms_are_wired_correctly,
 		test_menus_and_screens_load,
@@ -81,6 +83,7 @@ func _run_all() -> void:
 		test_sleeping,
 		test_alien_prowler,
 		test_stray_dog,
+		test_smithy,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,

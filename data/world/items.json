@@ -28,7 +28,8 @@
 			{"id": "heart_piece", "name": "PIECES OF HEART", "text": "FOUR PIECES MAKE ONE MORE HEART. THEY HIDE ALL OVER THE KINGDOM."},
 			{"id": "potion", "name": "POTIONS", "text": "WHEN YOUR LAST HEART IS LOST, A POTION IS DRUNK BY ITSELF AND FILLS EVERY HEART."},
 			{"id": "key", "name": "KEYS", "text": "EACH KEY OPENS ONE LOCKED DOOR."},
-			{"id": "coins", "name": "COINS", "text": "SPEND THEM IN THE COTTAGE SHOP, AND ON ORLA'S HINTS."}
+			{"id": "coins", "name": "COINS", "text": "SPEND THEM IN THE COTTAGE SHOP, AND ON ORLA'S HINTS."},
+			{"id": "mail", "name": "SMITH'S MAIL", "text": "STEEL PLATES AFTER YOUR HEARTS TAKE BLOWS FOR YOU AND MEND BY THEMSELVES. HEDDA THE SMITH FORGES IT."}
 		]
 	]
 }

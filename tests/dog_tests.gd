@@ -1,11 +1,11 @@
 class_name DogTests
-extends StoryTests
+extends SmithyTests
 ## Game checks of the hero's dog: the stray hiding in the Whispering Woods,
 ## petting it until it comes along, the dog following the hero into top-down
 ## rooms (never side-view ones), sitting, hopping back when it falls behind,
 ## digging up buried things and barking at hidden ones.
 ## tests/night_tests.gd extends this script; this one extends
-## tests/story_tests.gd.
+## tests/smithy_tests.gd.
 
 
 # The stray dog (src/entities/npcs/stray_dog.gd) and the hero's dog

@@ -1,7 +1,9 @@
 class_name Hud
 extends CanvasLayer
-## The on-screen display: hearts, coins, keys, potions, bombs, the level with
-## the stamina and XP bars, items, room names, messages and fades.
+## The on-screen display: hearts (and the plates of Hedda's mail after them),
+## coins, keys, potions, bombs, alien scrap (once the hero has found some),
+## the level with the stamina and XP bars, items, room names, messages and
+## fades.
 ## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the
 ## Hud node), so it fills the 640 x 360 screen with chunky, readable pixels.
 
@@ -39,6 +41,8 @@ var _feat_banner: FeatBanner = null
 @onready var _key_count: PixelText = $Counters/KeyCount
 @onready var _potion_count: PixelText = $Counters/PotionCount
 @onready var _bomb_count: PixelText = $Counters/BombCount
+@onready var _scrap_icon: Sprite2D = $Counters/ScrapIcon
+@onready var _scrap_count: PixelText = $Counters/ScrapCount
 @onready var _room_name: PixelText = $RoomName
 @onready var _message_box: ColorRect = $MessageBox
 @onready var _message_text: PixelText = $MessageBox/Text
@@ -180,9 +184,10 @@ func _on_health_changed(_health: int, _max_health: int) -> void:
 	_place_counters()
 
 
-# Keeps the counters and the level bars just under the last row of hearts.
+# Keeps the counters and the level bars just under the last row of hearts
+# (and plates).
 func _place_counters() -> void:
-	var hearts := GameState.max_health + (1 if GameState.heart_pieces > 0 else 0)
+	var hearts := HudBar.hearts_shown() + Armor.max_plates()
 	var rows := maxi(ceili(hearts / float(HudBar.HEARTS_PER_ROW)), 1)
 	_counters.position.y = COUNTERS_Y + (rows - 1) * HudBar.HEART_SPACING
 	_stats.position.y = _counters.position.y + STATS_BELOW_COUNTERS
@@ -197,4 +202,8 @@ func _on_counters_changed() -> void:
 	_key_count.text = str(GameState.keys)
 	_potion_count.text = str(GameState.potions)
 	_bomb_count.text = str(GameState.bombs)
+	_scrap_count.text = str(GameState.scrap)
+	var scrap_known := GameState.scrap > 0 or GameState.has_flag(ScrapPickup.FOUND_FLAG)
+	_scrap_icon.visible = scrap_known
+	_scrap_count.visible = scrap_known
 	_place_counters()

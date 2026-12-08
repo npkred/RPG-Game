@@ -4,8 +4,9 @@ extends Node
 ## game, waiting, made-up key presses, recording what went wrong, and a few
 ## longer checks. The chain of test scripts: run_tests.gd extends
 ## side_area_tests.gd, which extends level_tests.gd, which extends
-## night_tests.gd, which extends dog_tests.gd, which extends story_tests.gd,
-## which extends creature_tests.gd, which extends this script.
+## night_tests.gd, which extends dog_tests.gd, which extends smithy_tests.gd,
+## which extends story_tests.gd, which extends creature_tests.gd, which
+## extends this script.
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")

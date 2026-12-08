@@ -441,6 +441,9 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 		Sound.play(&"shield_block")
 		return
 	_invincible_timer = invincible_time
+	# Twice the hearts in Hero Mode (src/core/hero_mode.gd); the plates of the
+	# hero's mail take what they can first (src/core/armor.gd).
+	var hearts := Armor.soak(self, HeroMode.blow(amount))
 	var away := from_position.direction_to(global_position)
 	if away == Vector2.ZERO:
 		away = -facing
@@ -456,12 +459,14 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	_knockback_timer = knockback_time
 	_walk_velocity = Vector2.ZERO
 	_lunge = Vector2.ZERO
+	if hearts <= 0:
+		# The mail took all of it: pushed back, but no blood.
+		shake_camera(2.0, 0.15)
+		return
 	Gore.spurt(self, global_position + BODY_CENTRE, global_position, away, Gore.RED, 8)
 	shake_camera(4.0, 0.25)
 	Sound.play(&"player_hurt")
 	hurt.emit()
-	# Twice the hearts in Hero Mode (src/core/hero_mode.gd).
-	var hearts := HeroMode.blow(amount)
 	FloatText.spawn_damage(self, global_position + Vector2(0, -82), hearts, true)
 	GameState.damage(hearts)
 

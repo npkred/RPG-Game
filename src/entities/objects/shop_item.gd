@@ -1,18 +1,27 @@
 class_name ShopItem
 extends Area2D
 ## Something for sale, with its price below it. Touching it buys it when the
-## hero has enough coins.
+## hero has enough coins (and enough alien scrap, at Hedda the smith's forge).
 
 ## The item sold: an id from src/core/items.gd, such as &"potion".
 @export var item_id: StringName = &"potion"
 ## How many the hero gets for the price (coins, keys, potions).
 @export_range(1, 99) var amount: int = 1
 @export_range(1, 999) var price: int = 20
+## Alien scrap asked as well as the coins (Hedda the smith). 0: none.
+@export_range(0, 99) var scrap_price: int = 0
 ## Empty: it can be bought again and again. A name (no other chest or door
 ## uses it): it is sold only once, and stays gone.
 @export var sold_id: StringName = &""
+## Only for sale once this has happened (an item id or a flag); until then it
+## is not there. Empty: always.
+@export var shown_if: StringName = &""
+## The picture above it. Empty: the item's own icon.
+@export var picture: Texture2D = null
 
 var _age: float = 0.0
+# True while waiting for Shown If: unseen, and touching it does nothing.
+var _waiting: bool = false
 
 @onready var _icon: Sprite2D = $Icon
 @onready var _price: PixelText = $Price
@@ -22,28 +31,51 @@ func _ready() -> void:
 	if sold_id != &"" and GameState.has_flag(sold_id):
 		queue_free()
 		return
-	_icon.texture = Items.icon(item_id)
-	_price.text = str(price)
+	_icon.texture = picture if picture != null else Items.icon(item_id)
+	_price.text = str(price) if scrap_price <= 0 else "%d\n%d SCRAP" % [price, scrap_price]
+	_waiting = not _is_shown()
+	visible = not _waiting
 	body_entered.connect(_on_body_entered)
 
 
 func _process(delta: float) -> void:
+	if _waiting:
+		if not _is_shown():
+			return
+		_waiting = false
+		visible = true
+		var poof := Villager.POOF_SCENE.instantiate() as Node2D
+		poof.position = position + Vector2(0, -16)
+		get_parent().add_child(poof)
 	_age += delta
 	_icon.position.y = roundf(sin(_age * 3.0) * 2.0) - 22.0
 
 
+## True once it is for sale (Shown If has happened).
+func is_for_sale() -> bool:
+	return not _waiting
+
+
+func _is_shown() -> bool:
+	return shown_if == &"" or GameState.has_item(shown_if) or GameState.has_flag(shown_if)
+
+
 func _on_body_entered(body: Node2D) -> void:
-	if not body.is_in_group(&"player"):
+	if _waiting or not body.is_in_group(&"player"):
 		return
-	if not GameState.spend_coins(price):
+	if GameState.coins < price or GameState.scrap < scrap_price:
 		Sound.play(&"locked", 0.0)
-		GameState.show_message(
-			(
-				"THAT COSTS %d COINS.\nYOU HAVE %d. ENEMIES DROP\nCOINS, AND CHESTS HOLD THEM."
-				% [price, GameState.coins]
-			)
-		)
+		GameState.show_message(_short_message())
 		return
+	GameState.spend_coins(price)
+	if scrap_price > 0:
+		GameState.scrap -= scrap_price
+		GameState.counters_changed.emit()
+		Sound.play(&"anvil", 0.0)
+	# Before the item: something sold once (Hedda's tempering) can change what
+	# the item gives and says.
+	if sold_id != &"":
+		GameState.set_flag(sold_id)
 	GameState.give_item(item_id, amount, false)
 	Sound.play(&"purchase", 0.0)
 	if Items.is_counted(item_id):
@@ -53,5 +85,17 @@ func _on_body_entered(body: Node2D) -> void:
 		Sound.play(&"item_get", 0.0)
 		GameState.show_message("THANK YOU!\n" + Items.found_message(item_id, amount))
 	if sold_id != &"":
-		GameState.set_flag(sold_id)
 		queue_free()
+
+
+# What the hero is told when the coins (or the scrap) are not enough.
+func _short_message() -> String:
+	if scrap_price <= 0:
+		return (
+			"THAT COSTS %d COINS.\nYOU HAVE %d. ENEMIES DROP\nCOINS, AND CHESTS HOLD THEM."
+			% [price, GameState.coins]
+		)
+	return (
+		"THAT COSTS %d COINS + %d SCRAP.\nYOU HAVE %d AND %d. BEATEN\nALIENS DROP SCRAP."
+		% [price, scrap_price, GameState.coins, GameState.scrap]
+	)

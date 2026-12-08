@@ -140,6 +140,8 @@ func check_journal() -> void:
 	var known := flags.duplicate()
 	# Saved by the game itself once the hero escapes the falling ship.
 	known[ShipEscape.ESCAPED_FLAG] = true
+	# Saved by the game itself when the first piece of alien scrap is picked up.
+	known[ScrapPickup.FOUND_FLAG] = true
 	var items := (load("res://src/core/items.gd") as Script).get_script_constant_map()
 	for value: Variant in items.values():
 		if value is StringName:
