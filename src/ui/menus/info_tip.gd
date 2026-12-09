@@ -4,7 +4,8 @@ extends Node2D
 ## picture, a name, a few lines about the thing in focus, and in green what
 ## Enter or a click does with it. It sits next to the box it tells about
 ## (below it when there is room, else above, else beside it) with a little
-## arrow pointing at that box, and never leaves the screen.
+## arrow pointing at that box, and never leaves the screen. The tips over
+## things in a room (src/ui/hud/world_tip.gd) use it too.
 
 ## The most letters in a line of the tip.
 const LINE_LETTERS := 32
@@ -21,6 +22,9 @@ const EDGE := Color(1.0, 0.82, 0.3)
 const DARK_EDGE := Color(0.02, 0.01, 0.05)
 const TEXT_COLOR := Color(0.92, 0.9, 1.0)
 const HINT_COLOR := Color(0.55, 1.0, 0.6)
+
+## True: above the box it tells about when there is room (before below).
+var above_first: bool = false
 
 var _box := Rect2()
 var _anchor := Rect2()
@@ -60,6 +64,7 @@ func show_tip(anchor: Rect2, tip: Dictionary) -> void:
 	_text.text = Journal.wrap(_words, LINE_LETTERS)
 	var hint := str(tip.get("hint", ""))
 	_hint.text = "> " + hint if hint != "" else ""
+	_hint.color = tip.get("hint_color", HINT_COLOR)
 	_lay_out()
 	visible = true
 	queue_redraw()
@@ -111,14 +116,15 @@ func _lay_out() -> void:
 	_hint.position = Vector2(inside.x, y)
 
 
-# Below the anchor when there is room, else above, else to its right, else
-# to its left; always inside the screen.
+# Below the anchor when there is room, else above (above first with Above
+# First), else to its right, else to its left; always inside the screen.
 func _place(size: Vector2) -> Vector2:
 	var x := clampf(_anchor.get_center().x - size.x / 2.0, 3.0, 317.0 - size.x)
-	if _anchor.end.y + GAP + size.y <= BOTTOM:
+	var above_fits := _anchor.position.y - GAP - size.y >= TOP
+	if _anchor.end.y + GAP + size.y <= BOTTOM and not (above_first and above_fits):
 		_side = 0
 		return Vector2(x, _anchor.end.y + GAP).round()
-	if _anchor.position.y - GAP - size.y >= TOP:
+	if above_fits:
 		_side = 1
 		return Vector2(x, _anchor.position.y - GAP - size.y).round()
 	var y := clampf(_anchor.get_center().y - size.y / 2.0, TOP, BOTTOM - size.y)

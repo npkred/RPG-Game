@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The on-screen display: hearts (and the plates of Hedda's mail after them),
 ## coins, keys, potions, bombs, alien scrap (once the hero has found some),
 ## the level with the stamina and XP bars, items, room names, messages and
-## fades.
+## fades, and the tips over things in the room (src/ui/hud/world_tip.gd).
 ## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the
 ## Hud node), so it fills the 640 x 360 screen with chunky, readable pixels.
 
@@ -33,6 +33,7 @@ var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0
 var _message_at_top: bool = false
 var _feat_banner: FeatBanner = null
+var _world_tip: WorldTip = null
 
 @onready var _bar: HudBar = $Bar
 @onready var _counters: Node2D = $Counters
@@ -64,6 +65,9 @@ func _ready() -> void:
 	_feat_banner = FeatBanner.new()
 	_feat_banner.name = "FeatBanner"
 	add_child(_feat_banner)
+	_world_tip = WorldTip.new()
+	_world_tip.name = "WorldTip"
+	add_child(_world_tip)
 	# The sun or moon at the end of the counters (src/ui/hud/day_clock.gd).
 	var clock := DayClock.new()
 	clock.name = "DayClock"
@@ -118,6 +122,11 @@ func show_feat(feat_name: String) -> void:
 ## The name of the feat on the banner now ("" while none shows).
 func shown_feat() -> String:
 	return _feat_banner.shown_name()
+
+
+## The tip over things in the room, like shop items.
+func get_world_tip() -> WorldTip:
+	return _world_tip
 
 
 ## True while the message box sits at the top of the screen.

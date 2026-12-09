@@ -9,8 +9,9 @@ extends Node2D
 ## A page fills in the functions marked "A page fills this in". A tip is a
 ## Dictionary: "icon" (Texture2D, may be missing), "title", "text", "hint"
 ## (what Enter or a click does, may be empty) and "color" (the title's);
-## "icon_zoom" (how big the icon is drawn, 2 if missing) and "icon_tint"
-## (UNKNOWN_TINT for a thing not found yet) may be added.
+## "icon_zoom" (how big the icon is drawn, 2 if missing), "icon_tint"
+## (UNKNOWN_TINT for a thing not found yet) and "hint_color" (green if
+## missing) may be added.
 ## The drawing helpers at the bottom keep all pages looking alike.
 
 const BOX_COLOR := Color(0.13, 0.1, 0.22)

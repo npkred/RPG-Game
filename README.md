@@ -200,6 +200,11 @@ Under the hearts and counters, the HUD shows your level ("LV3", gold with a
 + while you have a point to spend), the green stamina bar and the gold XP bar.
 Your level, XP, points and ranks are saved with the game.
 
+Point the mouse at anything in the HUD (the hearts, the steel plates, the
+coins, keys, potions, bombs and scrap, the sun or moon, the level, the bars,
+an item slot or a Kingstone socket) and a **tip** shows what it is, how many
+you have and what it does, the same tips as on the HERO screen.
+
 The sword (and the spin attack) also cuts tall grass and bushes;
 now and then a heart or a coin is hiding in them. Pots (and the glowing
 alien canisters on the mothership) break at any hit, from the sword, an arrow
@@ -346,7 +351,10 @@ there so far:
    potions, bombs, the Golden Edge (50 coins: your sword hits twice as
    hard, and its swing turns gold) and a shield (40 coins: enemy shots that
    fly at your front glance off it, except while you swing the sword) are
-   for sale (walk into one to buy it). Stand by the bed in the corner and
+   for sale (walk into one to buy it). In every shop, stand near a thing
+   for sale or point at it with the mouse and a tip shows its picture, what
+   it does and its price, and in red how many more coins you need when you
+   are short. Stand by the bed in the corner and
    press the sword button to sleep: by day you wake after dark, at night you
    wake in the morning, and every heart is full again. Against the back
    wall stands your trophy cabinet: a trophy appears in it for each boss
@@ -695,7 +703,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Alien pods (the captured knights) | `src/entities/objects/alien_pod.tscn`. Select an AlienPod on the mothership: Pod Id, Knight (which of the five sleeps inside), Hits, Gift Item, Gift Amount and Freed Message. The knight by the portal whose Shown If is the Pod Id appears when it breaks. See "Alien pods" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | Pots and alien canisters | `src/entities/objects/pot.tscn`. Select a Pot in its room to change its Picture, shard colour and the chances of a heart or a coin. Every heart and coin that enemies, plants and pots leave behind comes from `src/core/loot.gd` |
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
-| Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price |
+| Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price. Its tip takes the item's name and words from `data/world/items.json`; **Tip Name** and **Tip Text** in the Inspector replace them (the fish stew in the tavern uses them). How near the hero must stand for a tip: `NEAR` in `src/ui/hud/world_tip.gd` |
+| The HUD's tips (what pointing the mouse at the hearts, counters, bars and slots says) | `src/ui/hud/hud_tips.gd` (the words: the constants at the top; the items' names and words come from `data/world/items.json`); the tip box itself: `src/ui/hud/world_tip.gd` and `src/ui/menus/info_tip.gd` |
 | Items and their messages | `src/core/items.gd` |
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
 | The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |

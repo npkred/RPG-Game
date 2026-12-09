@@ -67,3 +67,5 @@ position = Vector2(336, 248)
 position = Vector2(208, 180)
 item_id = &"meal"
 price = 10
+tip_name = "FISH STEW"
+tip_text = "A HOT BOWL OF GRETA'S FISH STEW. IT FILLS EVERY HEART AT ONCE."

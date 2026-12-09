@@ -91,9 +91,9 @@ func _draw() -> void:
 	for i: int in GameState.max_health:
 		var texture := HEART_FULL if i < GameState.health else HEART_EMPTY
 		var faded := dim and i == GameState.health - 1
-		draw_texture(texture, _heart_spot(i), Color(1, 1, 1, 0.3) if faded else Color.WHITE)
+		draw_texture(texture, heart_spot(i), Color(1, 1, 1, 0.3) if faded else Color.WHITE)
 	if GameState.heart_pieces > 0:
-		var spot := _heart_spot(GameState.max_health)
+		var spot := heart_spot(GameState.max_health)
 		draw_texture(HEART_EMPTY, spot)
 		for i: int in mini(GameState.heart_pieces, PIECE_PARTS.size()):
 			var part := PIECE_PARTS[i]
@@ -101,7 +101,7 @@ func _draw() -> void:
 	var first_plate := hearts_shown()
 	for i: int in Armor.max_plates():
 		var plate := PLATE_FULL if i < GameState.armor_plates else PLATE_EMPTY
-		draw_texture(plate, _heart_spot(first_plate + i))
+		draw_texture(plate, heart_spot(first_plate + i))
 	var golden := GameState.has_item(Items.SWORD) and GameState.has_item(Items.SWORD_UPGRADE)
 	_draw_slot(SWORD_SLOT, Items.SWORD_UPGRADE if golden else Items.SWORD)
 	var steel := GameState.has_item(Items.BOW) and GameState.has_item(Items.BOW_UPGRADE)
@@ -143,8 +143,9 @@ func shown_icon(item_id: StringName) -> Texture2D:
 	return _icons.get(item_id)
 
 
-# Top-left corner of heart number i (counted from 0).
-func _heart_spot(i: int) -> Vector2:
+## Top-left corner of heart number i (counted from 0; the plates come after
+## the hearts).
+static func heart_spot(i: int) -> Vector2:
 	var row := floori(i / float(HEARTS_PER_ROW))
 	var column := i - row * HEARTS_PER_ROW
 	return Vector2(4.0 + column * HEART_SPACING, 4.0 + row * HEART_SPACING)

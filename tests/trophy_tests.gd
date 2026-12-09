@@ -4,7 +4,8 @@ extends SmithyTests
 ## (src/entities/objects/trophy_shelf.gd): empty in a new game, a trophy for
 ## each boss beaten and one for the Champion's Crest, each new one named
 ## once, and all of it kept in a saved game. Also holds the check of the
-## map's tips, which tests/run_tests.gd calls.
+## map's tips, which tests/run_tests.gd calls, and of the shop tips and the
+## HUD's tips (src/ui/hud/world_tip.gd, src/ui/hud/hud_tips.gd).
 ## tests/dog_tests.gd extends this script; this one extends
 ## tests/smithy_tests.gd.
 
@@ -12,6 +13,11 @@ extends SmithyTests
 const BY_CABINET := Vector2(256, 124)
 # Somewhere away from it, to walk off.
 const AWAY_FROM_CABINET := Vector2(256, 200)
+# Where the hero stands to read a shop item's tip, from the item: just in
+# front of it, not touching it.
+const BY_SHOP_ITEM := Vector2(0, 26)
+# A spot in the cottage far from every shop item.
+const AWAY_FROM_SHOP := Vector2(176, 112)
 
 
 func test_trophy_shelf() -> void:
@@ -47,6 +53,80 @@ func test_trophy_shelf() -> void:
 	_check(TrophyShelf.count() == 6, "the trophies are kept in a saved game")
 	_check(TrophyShelf.new_trophies().is_empty(), "and so is which ones the hero has seen")
 	await _stop_game()
+
+
+func test_shop_tips() -> void:
+	await _start_game(COTTAGE, &"Door")
+	var potion := _shop_item(Items.POTION)
+	var lantern := _shop_item(Items.LANTERN)
+	_check(potion != null and lantern != null, "the cottage sells potions and a lantern")
+	if potion == null or lantern == null:
+		await _stop_game()
+		return
+	var tips := game.get_hud().get_world_tip()
+	GameState.coins = 0
+	var tip := await _shop_tip(potion)
+	_check(tips.get_spot() == potion, "standing by the potions shows their tip")
+	_check(
+		tip.contains("POTIONS X1") and tip.contains("PRICE: 20 COINS"), "it says the price: " + tip
+	)
+	_check(tip.contains("YOU NEED 20 MORE COINS"), "and how many more coins it needs")
+	GameState.add_coins(30)
+	tip = await _shop_tip(lantern)
+	_check(tip.contains("LANTERN") and tip.contains("SEE MUCH FURTHER"), "it says what it does")
+	_check(tip.contains("WALK INTO IT TO BUY IT"), "and with enough coins how to buy it: " + tip)
+	game.player.global_position = AWAY_FROM_SHOP
+	await _frames(2)
+	_check(tips.shown_text() == "", "walking away hides the tip")
+	var middle := potion.tip_area().get_center()
+	_check(tips.spot_under(middle) == potion, "the mouse over the potions points at them")
+	_check(tips.spot_under(AWAY_FROM_SHOP) == null, "and away from them at nothing")
+	game.player.global_position = lantern.global_position + Vector2(0, 4)
+	await _frames(3)
+	_check(GameState.has_item(Items.LANTERN), "walking into the lantern buys it")
+	_check(tips.shown_text() == "", "the tip hides while the message about it shows")
+	await _check_hud_tips()
+	await _stop_game()
+
+
+# The HUD's tips (src/ui/hud/hud_tips.gd): the mouse on the hearts, a counter,
+# the level or an item slot finds a tip that says what it is.
+func _check_hud_tips() -> void:
+	var hud := game.get_hud()
+	GameState.potions = 2
+	var hearts := _hud_tip_title(hud, HudBar.heart_spot(0) + Vector2(3, 3))
+	_check(hearts.begins_with("HEARTS"), "the mouse on a heart finds its tip: " + hearts)
+	var counters := (hud.get_node(^"Counters") as Node2D).position
+	var potions := _hud_tip_title(hud, counters + Vector2(58, 3))
+	_check(potions == "POTIONS 2", "on the potions, how many: " + potions)
+	var level := _hud_tip_title(hud, (hud.get_node(^"Stats") as Node2D).position + Vector2(4, 3))
+	_check(level == "LEVEL %d" % HeroStats.level, "on the level: " + level)
+	var lantern := _hud_tip_title(hud, HudBar.SWORD_SLOT + Vector2(-18 + 7, 7))
+	_check(lantern == "LANTERN", "on the slot of the lantern just bought: " + lantern)
+	_check(HudTips.spot_at(hud, Vector2(160, 90)).is_empty(), "the middle of the screen has none")
+
+
+# The title of the HUD's tip at this point (HUD pixels), or "".
+func _hud_tip_title(hud: Hud, point: Vector2) -> String:
+	var spot := HudTips.spot_at(hud, point)
+	return "" if spot.is_empty() else str((spot["tip"] as Dictionary).get("title", ""))
+
+
+# The shop item in the room that sells this item, or null.
+func _shop_item(item_id: StringName) -> ShopItem:
+	for node: Node in game.room.get_node(^"Actors").get_children():
+		if node is ShopItem and (node as ShopItem).item_id == item_id:
+			return node as ShopItem
+	return null
+
+
+# Walks away, then stands in front of a shop item; returns its tip's words.
+func _shop_tip(item: ShopItem) -> String:
+	game.player.global_position = AWAY_FROM_SHOP
+	await _frames(2)
+	game.player.global_position = item.global_position + BY_SHOP_ITEM
+	await _frames(2)
+	return game.get_hud().get_world_tip().shown_text()
 
 
 # Walks off the cabinet and up to it again; returns what it says.

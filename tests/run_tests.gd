@@ -84,6 +84,7 @@ func _run_all() -> void:
 		test_smithy,
 		test_batting_orbs_back,
 		test_trophy_shelf,
+		test_shop_tips,
 		test_old_saves_come_over,
 		test_hero_wades_through_water,
 		test_fishing_on_the_shore,

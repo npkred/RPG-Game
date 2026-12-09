@@ -428,6 +428,7 @@ amount = 30
 price = 0
 scrap_price = 5
 shown_if = &"mail_tempered"
+tip_text = "HEDDA PAYS COINS FOR THE ALIEN SCRAP YOU BRING HER."
 
 [node name="StarmetalEdge" parent="Actors" instance=ExtResource("34_shop")]
 position = Vector2(1112, 272)

@@ -3,6 +3,11 @@ extends Area2D
 ## Something for sale, with its price below it. Touching it buys it when the
 ## hero has enough coins (and enough alien scrap, at Hedda the smith's forge;
 ## with a Price of 0 it costs only scrap, like the coins Hedda gives for it).
+## While the hero stands near it, or the mouse points at it, a tip tells what
+## it is, what it does and what it costs (src/ui/hud/world_tip.gd).
+
+## The colour of the tip's last line when the hero cannot pay.
+const SHORT_COLOR := Color(1.0, 0.45, 0.4)
 
 ## The item sold: an id from src/core/items.gd, such as &"potion".
 @export var item_id: StringName = &"potion"
@@ -22,6 +27,11 @@ extends Area2D
 @export var also_shown_if: StringName = &""
 ## The picture above it. Empty: the item's own icon.
 @export var picture: Texture2D = null
+## The name in its tip. Empty: the item's name in data/world/items.json.
+@export var tip_name: String = ""
+## What its tip says it does. Empty: the item's words in
+## data/world/items.json.
+@export_multiline var tip_text: String = ""
 
 var _age: float = 0.0
 # True while waiting for Shown If: unseen, and touching it does nothing.
@@ -39,6 +49,7 @@ func _ready() -> void:
 	_price.text = _cost().replace(" + ", "\n").replace(" COINS", "")
 	_waiting = not _is_shown()
 	visible = not _waiting
+	add_to_group(WorldTip.GROUP)
 	body_entered.connect(_on_body_entered)
 
 
@@ -58,6 +69,36 @@ func _process(delta: float) -> void:
 ## True once it is for sale (Shown If has happened).
 func is_for_sale() -> bool:
 	return not _waiting
+
+
+## Where it is in the room, for its tip: the picture and the price.
+func tip_area() -> Rect2:
+	return Rect2(global_position + Vector2(-12, -34), Vector2(24, 44))
+
+
+## Its tip: the picture, the name (and how many), what it does, the price,
+## and whether the hero can pay it.
+func world_tip() -> Dictionary:
+	var entry := ItemsPage.item(item_id)
+	# Hedda's tempering sells the better kind of an item the hero has.
+	var later := sold_id != &"" and str(entry.get("later_if", "")) == str(sold_id)
+	var prefix := "later_" if later else ""
+	var title := tip_name if tip_name != "" else str(entry.get(prefix + "name", ""))
+	if Items.is_counted(item_id):
+		title += " X%d" % amount
+	var words := tip_text if tip_text != "" else str(entry.get(prefix + "text", ""))
+	var tip := {
+		"icon": _icon.texture,
+		"title": title,
+		"text": Controls.fill_in(words + " PRICE: " + _cost() + "."),
+		"color": ScreenPage.GOLD,
+		"hint": "WALK INTO IT TO BUY IT",
+	}
+	var missing := _missing()
+	if missing != "":
+		tip["hint"] = "YOU NEED " + missing
+		tip["hint_color"] = SHORT_COLOR
+	return tip
 
 
 func _is_shown() -> bool:
@@ -99,6 +140,17 @@ func _cost() -> String:
 	if price <= 0:
 		return "%d SCRAP" % scrap_price
 	return "%d COINS + %d SCRAP" % [price, scrap_price]
+
+
+# What the hero still needs to pay the price ("12 MORE COINS AND 3 MORE
+# SCRAP"), or "" when the hero can pay it.
+func _missing() -> String:
+	var parts := PackedStringArray()
+	if GameState.coins < price:
+		parts.append("%d MORE COINS" % (price - GameState.coins))
+	if GameState.scrap < scrap_price:
+		parts.append("%d MORE SCRAP" % (scrap_price - GameState.scrap))
+	return " AND ".join(parts)
 
 
 # What the hero is told after buying something counted (coins, keys...).
