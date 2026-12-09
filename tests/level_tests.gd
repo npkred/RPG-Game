@@ -248,6 +248,15 @@ func _check_odd_saves() -> void:
 	var at_first := game.player.global_position.distance_to(first.global_position) < 1.0
 	_check(at_first, "an unknown way in puts the hero at the room's first way in")
 	await _stop_game()
+	# A save without a way in at all: the first one too, not the room's corner.
+	file.erase_section_key("game", "entry")
+	file.save(GameState.save_path)
+	_check(GameState.load_game(), "a save without a way in loads")
+	await _continue_game()
+	first = game.room.get_node(^"Entries").get_child(0) as Node2D
+	at_first = game.player.global_position.distance_to(first.global_position) < 1.0
+	_check(at_first, "a save without a way in puts the hero at the room's first way in")
+	await _stop_game()
 	GameState.delete_save()
 
 

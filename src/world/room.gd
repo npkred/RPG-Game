@@ -138,10 +138,14 @@ static func find_room(node: Node) -> Room:
 
 ## Where the hero appears when arriving through the entry point with this name.
 func get_entry_position(entry_name: StringName) -> Vector2:
-	var marker := get_node_or_null(NodePath("Entries/" + String(entry_name))) as Node2D
+	# No name (a save without one) would find "Entries" itself, at the corner.
+	var marker: Node2D = null
+	if entry_name != &"":
+		marker = get_node_or_null(NodePath("Entries/" + String(entry_name))) as Node2D
 	if marker == null:
 		# An old save, or a renamed entry point: the room's first one instead.
-		push_warning('Room %s has no entry point named "%s".' % [name, entry_name])
+		if entry_name != &"":
+			push_warning('Room %s has no entry point named "%s".' % [name, entry_name])
 		var entries := get_node_or_null(^"Entries")
 		if entries == null or entries.get_child_count() == 0:
 			return Vector2(160, 90)

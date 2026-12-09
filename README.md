@@ -262,7 +262,7 @@ slots shows up as slot 1); delete a file to forget that adventure. Each time the
 they blink for a second and cannot be hurt, so a foe near the way in cannot
 strike before you can move. A save from an older version of the game still
 loads: anything it lacks starts from zero, and if the room's entrance was
-renamed the hero starts at the room's first entrance.
+renamed (or the save names none) the hero starts at the room's first entrance.
 
 **Changing the buttons:** choose CONTROLS (or press C) on the title screen or
 in the pause menu.
