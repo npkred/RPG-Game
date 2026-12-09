@@ -377,11 +377,11 @@ been drawn again at full detail from your designs, with animation frames.
 
 | Picture | From | Used for |
 |---|---|---|
-| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame (in flat colours, kept in `raw_assets/sprites/hero_plain/`), then given its detail by `raw_assets/sprites/make_hero_detail.py`: polished metal shading on every armour plate, steel-blue boots with gold bands, highlights in the hair | the hero's animations (see below) |
+| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame (in flat colours, kept in `raw_assets/sprites/hero_plain/`), then given its detail by `raw_assets/sprites/make_hero_detail.py`: polished metal shading on every armour plate, steel-blue boots with gold bands, highlights in the hair; then `raw_assets/sprites/hero_gear.py` paints the gear from your second Hydra sketch: a dark gunmetal plate over the shoulders, striped chest vents, diamonds on the arms, dark gloves and bracers, dark eyes with slash marks on the cheeks, and the sword as a steel blade with a dark crossguard and a blue gem | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png` (4 frames of 48 x 64: a walk cycle, frame 0 standing, 1 and 3 a step with one leg lifted) | your crystal alien sketch (a diamond head with a glowing core, wide V-shaped shoulders, a chest narrowing to a point, arms and legs of crystal shards with diamond joints), drawn in the pink of the aliens' crystals by `raw_assets/sprites/make_crystal_walker_art.py` | the crystal walker (the game still calls its scene `alien_walker`). It faces left; the game mirrors it. It breaks into pink shards |
 | `sprites/enemies/wisp.png` (4 frames of 28 x 40: the flame flickering), `ghost_mage.png` (5 frames of 48 x 64: 4 of the robe waving, then casting with a hand raised), `blood_bat.png` (4 frames of 58 x 40: the wings flapping) | your designs from your sheets (the flame wisp, the hatted mage, the red bat), drawn again at full detail with shading and animation by `raw_assets/sprites/make_original_enemies_art.py` (which also keeps the drawing of your first, green one-eyed walker) | the three enemies. The mage faces left; the game mirrors it |
 | `sprites/bosses/horned_brute.png` (4 frames of 80 x 96: two of walking, head down to charge, dizzy) | your design from your first sheet, drawn again at full detail by `raw_assets/sprites/make_original_enemies_art.py` | the boss of the lair. It faces right; the game mirrors it |
-| `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the source of the arrow pictures below. `sword.png` (the crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show the sword and bow |
+| `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the source of the arrow pictures below. `sword.png` (the old crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show the sword and bow |
 | `sprites/weapons/arrow_turns.png` (32 frames of 20 x 20 in one row) | the same arrow already turned 32 ways, in steps of 11.25 degrees, clockwise from pointing right, by `raw_assets/sprites/make_arrow_art.py` (frame 0 is `arrow.png` itself) | flying arrows: the game shows the frame nearest to the way the arrow flies, so it stays crisp at any angle (a pixel-art picture turned by the game looks ragged). After redrawing `arrow.png`, run the script again |
 | `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png`, `house.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
 | `sprites/objects/spikes.png` | drawn for the game in grey steel (your first sheet had red spikes), so it never looks like lava | metal spike traps |
@@ -391,7 +391,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/items/heart_small.png`, `heart_container.png`, `sprites/weapons/energy_orb.png`, `sprites/effects/hit_spark.png` | placeholder, twice the size | pickups, enemy shots, hit effect |
 | `sprites/weapons/energy_orb_batted.png` (14 x 14) | the alien orb with its pinks turned gold by `raw_assets/sprites/make_batted_orb_art.py` (run it again after redrawing the orb) | an orb the hero's sword has batted back |
 | `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
-| `ui/icons/icon_sword.png` (10 x 10) | drawn for the game: the crystal blade | the sword in the HUD and above the chest that holds it |
+| `ui/icons/icon_sword.png` (10 x 10) | drawn for the game, then turned into Hydra's steel sword from your sketch (dark crossguard, blue gem) by `raw_assets/sprites/make_upgrade_art.py` | the sword in the HUD and above the chest that holds it |
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
 | `ui/icons/icon_stamina.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_stat_icons.py` | the STAMINA row of the HERO page of the HERO screen (its other rows use `icon_heart_container.png`, `icon_sword.png` and `icon_shield.png`) |
 | `sprites/items/heart_piece.png` (26 x 22), `ui/icons/icon_heart_piece.png` (10 x 10) | the top-left quarter of the heart container pictures, with the rest drawn faint, by `raw_assets/sprites/make_heart_piece_art.py` (run it again after redrawing a heart container) | a piece of heart lying in a room; the icon above a chest that holds one |
@@ -510,8 +510,9 @@ left). In every frame the hero's boots stand at pixel (60, 94), so the hero
 does not jump around when the animation changes. To redraw a frame, open the
 strip in a pixel-art editor (Aseprite, LibreSprite or Piskel, for example),
 draw inside that frame's 120 x 96 box, keep the boots at the same spot and
-save over the old file. The detail (metal shading, boots, hair highlights) is
-added by a script: you can draw the pose in the flat colours of the strips in
+save over the old file. The detail (metal shading, boots, hair highlights, and
+the gear from your sketch: shoulder plate, vents, arm diamonds, gloves,
+bracers, face marks, the steel sword) is added by a script: you can draw the pose in the flat colours of the strips in
 `raw_assets/sprites/hero_plain/` (two greys for the armour, a darker grey for
 the far arm and leg, two blues for the hair, two skin colours, black lines)
 and run `python3 raw_assets/sprites/make_hero_detail.py`, which shades every
@@ -526,13 +527,15 @@ of frames and Vertical to 1). The game asks for these animation names, so keep
 them: `idle_down`, `idle_up`, `idle_side`, `walk_down`, `walk_up`,
 `walk_side`, `attack_down`, `attack_up`, `attack_side`, `shoot_down`,
 `shoot_up`, `shoot_side`, `jump_side`, `fall_side`. `_down` shows the hero's
-front (walking towards the screen), `_up` his back, `_side` his right side.
+front (walking towards the screen), `_up` their back, `_side` their right side.
 Swings and shots play once; the others loop. The sword in the swing frames is
-the crystal blade (pale cyan, gold crossguard, a cyan gem in the pommel); the
+Hydra's sword from your sketch (a steel blade with a dark line down its
+middle, a dark crossguard with a blue gem); in the plain strips it is still
+drawn in the old crystal colours, which `hero_gear.py` turns into steel. The
 crescent of light that follows a swing is drawn by
 `src/effects/sword_slash.gd` (code, not a picture), whose colours and size can be
 changed in its exported settings. The light blue water line over
-his legs while he wades is a shader (`assets/shaders/wading.gdshader`), not
+their legs while they wade is a shader (`assets/shaders/wading.gdshader`), not
 part of the pictures. The hero is 73 pixels tall; the Sprite node in
 `src/entities/player/player.tscn` has the Offset `(0, -46)`.
 
@@ -1049,7 +1052,7 @@ costs her price once and she knows when everything is found.
 Bombs are counted like potions (the number next to the bomb under the
 hearts). The bomb button (E or I, gamepad Y) sets one down in front of the
 hero; it blinks for a moment, then blows up. The blast hurts enemies and
-breaks cracked walls, and costs the hero a heart if he is still standing next
+breaks cracked walls, and costs the hero a heart if they are still standing next
 to it. A sword or arrow only chips a cracked wall, with a hint that a blast
 could break it. Crystals ignore bombs: they still need arrows.
 

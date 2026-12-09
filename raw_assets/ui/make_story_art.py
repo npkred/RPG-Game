@@ -379,13 +379,15 @@ def picture_invasion():
 
 
 def hero(img, x, ground):
-    """The hero, from behind: blue spiky hair, grey armour, a red cape."""
+    """The hero, from behind: blue spiky hair, grey armour with a dark
+    gunmetal plate over the shoulders, a red cape."""
     d = ImageDraw.Draw(img)
     d.rectangle([x - 2, ground - 3, x - 1, ground], fill=rgb("#3a3a4a"))  # legs
     d.rectangle([x + 1, ground - 3, x + 2, ground], fill=rgb("#3a3a4a"))
     d.rectangle([x - 3, ground - 10, x + 3, ground - 4], fill=rgb("#a8acc0"))  # body
     d.polygon([(x - 3, ground - 10), (x + 3, ground - 10), (x + 4, ground - 3),
                (x - 4, ground - 3)], fill=rgb("#b83a3a"))  # cape
+    d.rectangle([x - 4, ground - 10, x + 4, ground - 9], fill=rgb("#4a4e6e"))  # shoulder plate
     d.ellipse([x - 3, ground - 15, x + 3, ground - 9], fill=rgb("#2a4ab8"))  # hair
     for sx in (-3, 0, 3):
         put(img, x + sx, ground - 16, rgb("#2a4ab8"))

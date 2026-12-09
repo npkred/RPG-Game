@@ -13,22 +13,28 @@ script keeps every pose and outline exactly as drawn and adds the detail:
   cool reflected light along its shadowed edge;
 - the lines drawn inside the armour and the hair become dark steel and dark
   blue instead of black, so the plates look fitted together; the outline
-  round the whole hero stays black, so he stands out everywhere;
+  round the whole hero stays black, so Hydra stands out everywhere;
 - the boots become blue steel, with gold bands where the drawn lines cross
   them;
 - the hair gets bright streaks along the top of its spikes and deep shade
   underneath; the face gets a shadow under the fringe;
 - the far arm and leg (side views) are shaded darker than the near ones.
 
-The sword, the bow and anything else keeps its own colours. Each strip is a
-row of 120 x 96 frames, as hero_frames.tres expects. To change a pose,
-redraw it in the plain strip (flat colours, the same frame size) and run the
-script again.
+Then hero_gear.py (next to this script) paints Hydra's gear from the
+owner's second sketch over it: a dark gunmetal plate over the shoulders,
+striped chest vents, diamonds on the arms, dark gloves and bracers, dark eyes
+with slash marks on the cheeks, and the sword as a plain steel blade with a
+dark crossguard and a blue gem. The bow and anything else keeps its own
+colours. Each strip is a row of 120 x 96 frames, as hero_frames.tres expects.
+To change a pose, redraw it in the plain strip (flat colours, the same frame
+size) and run the script again.
 """
 
 from pathlib import Path
 
 from PIL import Image
+
+import hero_gear
 
 PLAIN = Path("raw_assets/sprites/hero_plain")
 OUT = Path("assets/sprites/player")
@@ -133,7 +139,9 @@ class Frame:
         return found
 
 
-def detailed(plain: Image.Image) -> Image.Image:
+def detailed(plain: Image.Image, view: str = "", action: str = "") -> Image.Image:
+    """The detailed frame; with a view (down, up or side) and an action
+    (idle, walk, attack ...) also Hydra's gear (hero_gear.py)."""
     frame = Frame(plain)
     out = plain.copy()
     boots = frame.boots()
@@ -147,6 +155,8 @@ def detailed(plain: Image.Image) -> Image.Image:
                 line = inner_line(frame, x, y)
                 if line is not None:
                     out.putpixel((x, y), line + (255,))
+    if view:
+        hero_gear.apply(frame, out, view, action)
     return out
 
 
@@ -212,11 +222,12 @@ def inner_line(frame: Frame, x: int, y: int) -> tuple[int, int, int] | None:
 
 def main() -> None:
     for path in sorted(PLAIN.glob("hero_*.png")):
+        _, action, view = path.stem.split("_")
         strip = Image.open(path).convert("RGBA")
         result = Image.new("RGBA", strip.size, (0, 0, 0, 0))
         for left in range(0, strip.width, FRAME):
             frame = strip.crop((left, 0, left + FRAME, strip.height))
-            result.paste(detailed(frame), (left, 0))
+            result.paste(detailed(frame, view, action), (left, 0))
         result.save(OUT / path.name)
         print("wrote", OUT / path.name)
 

@@ -1,8 +1,8 @@
 class_name SwordSlash
 extends Node2D
 ## The crescent of light a sword swing leaves in the air: thick in the middle,
-## sharp at both ends, with a cyan glow around a bright core (the colours of
-## the crystal blade) and a sparkle at its leading tip. It sweeps around its
+## sharp at both ends, with a cyan glow around a bright core (the blue of the
+## gem in the sword's crossguard) and a sparkle at its leading tip. It sweeps around its
 ## position in the direction it is turned to, then fades.
 ##
 ## Make one with SwordSlash.new(), set rotation to the swing direction and add

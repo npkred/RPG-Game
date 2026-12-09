@@ -58,13 +58,15 @@ OUT = Path("assets/ui/icons")
 
 COLORS = {
     "O": (22, 16, 38, 255),  # outline
-    # Hydra: pink hair, skin, a blue tunic
-    "H": (236, 120, 176, 255),
-    "h": (168, 70, 124, 255),
+    # Hydra: blue hair, skin, slash marks on the cheeks, the dark gunmetal
+    # shoulder plate
+    "H": (72, 136, 232, 255),
+    "h": (28, 66, 148, 255),
     "S": (248, 206, 170, 255),
     "s": (206, 150, 122, 255),
-    "C": (86, 128, 214, 255),
-    "c": (52, 82, 152, 255),
+    "x": (128, 62, 84, 255),
+    "C": (90, 96, 130, 255),
+    "c": (58, 60, 88, 255),
     # leather and gold
     "B": (182, 122, 70, 255),
     "b": (126, 80, 44, 255),
@@ -101,12 +103,12 @@ COLORS = {
 
 ICONS = {
     "icon_tab_hero": [
-        "..OOOOOO..",
-        ".OHHHHHHO.",
-        "OHHHHHHhHO",
-        "OHSSSSSShO",
-        "OHSOSSOShO",
-        ".OSSSSSSO.",
+        ".O.O.OO.O.",
+        "OHOHOHHOHO",
+        "OHHHHHHHhO",
+        "OHSSHHSShO",
+        "OSSOSSOSSO",
+        ".OxSSSSxO.",
         "..OssssO..",
         ".OCCOOCCO.",
         "OCCcCCcCCO",
