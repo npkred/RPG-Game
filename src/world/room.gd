@@ -12,7 +12,8 @@ extends Node2D
 ## rains now and then. "Music" picks the room's music track. "Clear Flag" is set
 ## once every enemy in the room is beaten (for quests).
 ## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
-## with the sword: see cut_plants().
+## with the sword: see cut_plants(). Tiles with a "terrain" in the tile set get
+## wavy borders, wall faces and shadows drawn over them (tile_shading.gd).
 ## A room with a living boss (an enemy in the group "bosses" with a Boss Id)
 ## seals every exit with an energy gate until the boss falls, so the hero
 ## cannot walk out of the fight. An exit that already has a gate waiting for
@@ -73,6 +74,14 @@ const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK 
 func _ready() -> void:
 	add_to_group(&"room")
 	RenderingServer.set_default_clear_color(background_color)
+	# Wavy borders between grounds, wall faces and shadows over the tiles
+	# (src/world/tile_shading.gd), when the tile set tells grounds apart.
+	if tiles != null and TileShading.applies_to(tiles):
+		var shading := TileShading.new()
+		shading.name = "TileShading"
+		add_child(shading)
+		move_child(shading, tiles.get_index() + 1)
+		shading.shade(tiles)
 	if ambience != Ambience.Kind.NONE:
 		var specks := Ambience.new()
 		specks.name = "Ambience"

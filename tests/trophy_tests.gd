@@ -5,7 +5,8 @@ extends SmithyTests
 ## each boss beaten and one for the Champion's Crest, each new one named
 ## once, and all of it kept in a saved game. Also holds the check of the
 ## map's tips, which tests/run_tests.gd calls, and of the shop tips and the
-## HUD's tips (src/ui/hud/world_tip.gd, src/ui/hud/hud_tips.gd).
+## HUD's tips (src/ui/hud/world_tip.gd, src/ui/hud/hud_tips.gd), and of the
+## edges and shadows laid over overworld tiles (src/world/tile_shading.gd).
 ## tests/dog_tests.gd extends this script; this one extends
 ## tests/smithy_tests.gd.
 
@@ -222,3 +223,28 @@ func _check_map_tips(world_map: WorldMap) -> void:
 	_check(about.contains("QUESTS GO ON HERE"), "and that a quest goes on there")
 	world_map.point(world_map.place_rect("fields").get_center())
 	_check(world_map.tip_text().begins_with("???"), "a way not taken yet tells only ???")
+
+
+func test_tile_shading() -> void:
+	await _start_game(VILLAGE, &"Start")
+	var shading := game.room.get_node_or_null(^"TileShading") as TileShading
+	_check(shading != null, "an overworld room lays its edges and shadows over the tiles")
+	if shading == null:
+		await _stop_game()
+		return
+	var tiles := game.room.tiles
+	_check(shading.get_index() == tiles.get_index() + 1, "just above the tiles, under the rest")
+	_check(shading.piece_count() > 100, "with many pieces: %d" % shading.piece_count())
+	var plain := PackedStringArray(["grass", "grass", "grass", "grass"])
+	var found_plain := false
+	var found_edge := false
+	for cell: Vector2i in tiles.get_used_cells():
+		var sides := shading.sides_at(cell)
+		found_plain = found_plain or sides == plain
+		found_edge = found_edge or (sides[0] != "" and sides[0] != sides[2])
+	_check(found_plain, "a grass tile is grass on all four sides")
+	_check(found_edge, "an edge tile has a different ground on two sides")
+	await _stop_game()
+	await _start_game(CAVE, &"Top")
+	_check(game.room.get_node_or_null(^"TileShading") == null, "a cave room has no such layer")
+	await _stop_game()
