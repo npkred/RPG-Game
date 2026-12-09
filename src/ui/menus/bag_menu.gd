@@ -18,11 +18,11 @@ extends CanvasLayer
 signal closed
 
 const FISH_PICTURES: Texture2D = preload("res://assets/ui/menus/fishing_fish.png")
-## The most boxes in a row.
-const COLUMNS := 6
+## The most boxes in a row (three rows fit above the text).
+const COLUMNS := 7
 ## Where the first box is, and the space each box takes.
-const ORIGIN := Vector2(16, 30)
-const CELL := Vector2(48, 30)
+const ORIGIN := Vector2(15, 30)
+const CELL := Vector2(42, 30)
 ## The gap between two boxes.
 const GAP := 4.0
 ## The size of one fish picture.

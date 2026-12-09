@@ -6,7 +6,7 @@ extends SideAreaTests
 ## of fish (Tab), selling the catch and the catch of the day, the harbor's
 ## store, tavern and inn, and saved games brought over from the game's old
 ## name.
-## tests/run_tests.gd extends this script; this one extends
+## tests/isle_tests.gd extends this script; this one extends
 ## tests/side_area_tests.gd.
 
 ## Size of one tile in pixels. Positions in the tests are written in tiles.

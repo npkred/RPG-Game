@@ -58,6 +58,9 @@ extends RefCounted
 ##   allowed before the line snaps (src/ui/fishing/fishing_game.gd).
 ## - Shiny lure (sold by Tobin in Meadow Harbor): fish bite sooner, and the
 ##   rarest fish bite twice as often.
+## - Golden hook (from Tamsin, the keeper of Lighthouse Isle, once the lamp of
+##   the lighthouse burns again): in the fishing game a fish is landed with one
+##   good pull fewer.
 ## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern in Meadow
 ##   Harbor): every heart is full again at once. Eaten on the spot, not kept,
 ##   so it is not on the ITEMS page.
@@ -92,6 +95,7 @@ const MAIL := &"mail"
 const MEAL := &"meal"
 const STURDY_LINE := &"sturdy_line"
 const SHINY_LURE := &"shiny_lure"
+const GOLDEN_HOOK := &"golden_hook"
 ## Set once the fish log holds this many kinds of fish: Captain Corwin then
 ## gives the sturdy line.
 const FISH_LOG_FOR_LINE := 8
@@ -139,6 +143,7 @@ const STAR_MAIL_ICON_PATH := "res://assets/ui/icons/icon_star_mail.png"
 const MEAL_ICON_PATH := "res://assets/ui/icons/icon_meal.png"
 const STURDY_LINE_ICON_PATH := "res://assets/ui/icons/icon_sturdy_line.png"
 const SHINY_LURE_ICON_PATH := "res://assets/ui/icons/icon_shiny_lure.png"
+const GOLDEN_HOOK_ICON_PATH := "res://assets/ui/icons/icon_golden_hook.png"
 const EARTH_STONE_ICON_PATH := "res://assets/ui/icons/icon_earth_stone.png"
 const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
 const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
@@ -196,6 +201,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(STURDY_LINE_ICON_PATH) as Texture2D
 		SHINY_LURE:
 			return load(SHINY_LURE_ICON_PATH) as Texture2D
+		GOLDEN_HOOK:
+			return load(GOLDEN_HOOK_ICON_PATH) as Texture2D
 		FEATHER_CLOAK:
 			return load(FEATHER_CLOAK_ICON_PATH) as Texture2D
 		CHAMPION_CREST:
@@ -267,6 +274,8 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "A STURDY LINE! IT TAKES ONE\nMORE MISS BEFORE IT SNAPS."
 		SHINY_LURE:
 			return "A SHINY LURE! FISH BITE SOONER,\nAND RARE FISH MORE OFTEN."
+		GOLDEN_HOOK:
+			return "THE GOLDEN HOOK! FISH ARE\nLANDED WITH ONE PULL FEWER."
 		FEATHER_CLOAK:
 			return Controls.fill_in(
 				"A FEATHER CLOAK! HOLD {jump} WHILE\nFALLING TO GLIDE. RISING WIND\nCARRIES YOU UP."

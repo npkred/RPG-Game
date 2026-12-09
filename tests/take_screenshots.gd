@@ -348,6 +348,7 @@ func _take_all() -> void:
 	await _show_harbor()
 	await _show_deep_sea()
 	await _show_cards()
+	await _show_isle()
 	await _show_cliffs()
 	# Two pieces of heart found: half a heart after the last one in the HUD.
 	GameState.heart_pieces = 2

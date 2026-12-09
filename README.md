@@ -396,6 +396,21 @@ there so far:
    rare ones twice as often. Both show on the ITEMS page of the pause menu,
    and the QUESTS page follows Corwin's line and the hunt for the starfin.
    On the map the harbor counts as part of the village.
+   A **rowing boat** waits at the end of the harbor's first dock: stand by
+   it and press the sword button (ROW) to row out to **Lighthouse Isle**
+   (top-down), and its own boat rows you back. Round the isle the shallows
+   are a **reef** (the fishing box says REEF FISHING), where coral snappers,
+   pufferfish (they like the rain) and parrotfish bite; past the reef the
+   water is deep-sea water. **Keeper Tamsin** lives by the lighthouse: its
+   great lamp went cold when aliens nested in the tower. Inside, the tower
+   is a dark climb (side view) of planks, crumbling boards, bats, a hopper
+   and a skimmer; walk up to the lamp at the top with the lantern to light
+   it, and the dark lifts. From then on the lighthouse shines, and at night
+   its beams sweep the sea. Tamsin gives you her **golden hook**: a fish is
+   landed with two good pulls instead of three. Then she tells of the
+   **moonray**: once you have caught the three reef fish it may bite at
+   night (never by day), and it is worth 120 coins. The QUESTS page follows
+   both. On the map the isle counts as part of the village too.
    A gap in the shore's west cliff leads to **the Gull Cliffs** (side view,
    optional): sea cliffs in the open air, with a waist-deep sea, a hopper,
    a wisp and alien skimmers: flat fliers that sweep to and fro and, when

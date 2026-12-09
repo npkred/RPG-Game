@@ -1,4 +1,4 @@
-extends LifeTests
+extends IsleTests
 ## Plays the real game without a window and checks the main features: moving,
 ## dashing, sliding around corners, mouse aiming, chests and their items, the
 ## shop, potions, the sword, the bow, room exits, house doors and locks, lava,
@@ -94,6 +94,9 @@ func _run_all() -> void:
 		test_deep_sea_fish,
 		test_catch_of_the_day,
 		test_card_game,
+		test_rowing_to_the_isle,
+		test_reef_fish,
+		test_the_dark_lighthouse,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,
 		test_messages_stay_in_their_room,

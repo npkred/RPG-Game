@@ -11,8 +11,8 @@ extends CanvasLayer
 ## - BITE: the float is pulled under. Press the sword button quickly to hook
 ##   the fish, or it gets away.
 ## - REEL: a marker runs to and fro along a bar. Press when it is inside the
-##   green part: PULLS_NEEDED good pulls land the fish, MISSES_ALLOWED misses
-##   snap the line.
+##   green part: PULLS_NEEDED good pulls land the fish (one fewer with the
+##   golden hook), MISSES_ALLOWED misses snap the line.
 ## - CAUGHT or LOST: press again to cast once more.
 ## The cancel button (Esc) puts the rod away at any time.
 ##
@@ -24,7 +24,9 @@ extends CanvasLayer
 ## until the others have been caught. Once the fish log holds
 ## Items.FISH_LOG_FOR_LINE kinds, Items.FISH_LOG_FLAG is set (Captain Corwin
 ## then gives the sturdy line: one more miss allowed). With the shiny lure
-## fish bite sooner and the rarest ones more often.
+## fish bite sooner and the rarest ones more often. A fish with an "if" bites
+## only once that flag is set (the moonray: once the lamp of Lighthouse Isle
+## burns again).
 ## Laid out on a 320 x 180 grid and drawn twice as big, like the HUD.
 
 ## The rod was put away: the game goes on.
@@ -42,8 +44,11 @@ const BITE_TIME := 0.75
 ## Good pulls that land a fish, and misses that lose it.
 const PULLS_NEEDED := 3
 const MISSES_ALLOWED := 2
-## In deep water the fish of the sea bite this much as often as there.
+## In deep water and on the reef the fish of the sea bite this much as often
+## as there.
 const DEEP_SEA_SHARE := 1.0 / 3.0
+## The waters where the fish of the sea bite too (DEEP_SEA_SHARE as often).
+const SEA_LIKE: Array[String] = ["deep", "reef"]
 ## With the shiny lure the wait for a bite is this part of the usual, and
 ## fish worth coins that bite at most this often (their weight) bite twice
 ## as often.
@@ -66,6 +71,7 @@ const WATER_COLORS: Dictionary[String, Array] = {
 	"sea": [Color(0.1, 0.27, 0.45), Color(0.16, 0.42, 0.62), Color(0.5, 0.78, 0.9)],
 	"alien": [Color(0.24, 0.08, 0.32), Color(0.42, 0.14, 0.5), Color(0.5, 1.0, 0.82)],
 	"deep": [Color(0.04, 0.12, 0.28), Color(0.08, 0.22, 0.44), Color(0.4, 0.62, 0.9)],
+	"reef": [Color(0.04, 0.32, 0.38), Color(0.1, 0.56, 0.58), Color(0.62, 0.95, 0.88)],
 }
 ## What the box is called for each kind of water.
 const WATER_TITLES: Dictionary[String, String] = {
@@ -73,6 +79,7 @@ const WATER_TITLES: Dictionary[String, String] = {
 	"sea": "SEA FISHING",
 	"alien": "ALIEN POOL",
 	"deep": "DEEP SEA",
+	"reef": "REEF FISHING",
 }
 const LINE_COLOR := Color(0.92, 0.92, 0.85, 0.8)
 const ZONE_COLOR := Color(0.3, 0.86, 0.36)
@@ -212,7 +219,7 @@ func press() -> void:
 			if marker_in_zone():
 				pulls += 1
 				Sound.play(&"reel", 0.05)
-				if pulls >= PULLS_NEEDED:
+				if pulls >= pulls_needed():
 					_land()
 				else:
 					_move_zone()
@@ -242,19 +249,25 @@ func marker_in_zone() -> bool:
 	return marker >= zone_start and marker <= zone_start + zone_size
 
 
+## Good pulls that land a fish: one fewer with the golden hook.
+static func pulls_needed() -> int:
+	return PULLS_NEEDED - (1 if GameState.has_item(Items.GOLDEN_HOOK) else 0)
+
+
 ## Misses that snap the line: one more with the sturdy line.
 static func misses_allowed() -> int:
 	return MISSES_ALLOWED + (1 if GameState.has_item(Items.STURDY_LINE) else 0)
 
 
 ## True if this fish bites in this kind of water (its "waters"; a fish
-## without them bites anywhere). The fish of the sea bite in deep water too
-## (but not one that needs others caught first, like the golden carp).
+## without them bites anywhere). The fish of the sea bite in deep water and on
+## the reef too (but not one that needs others caught first, like the golden
+## carp).
 static func bites_in(entry: Dictionary, water: String) -> bool:
 	if not entry.has("waters"):
 		return true
 	var waters: Array = entry["waters"]
-	var from_sea := water == "deep" and "sea" in waters and not entry.has("needs")
+	var from_sea := water in SEA_LIKE and "sea" in waters and not entry.has("needs")
 	return water in waters or from_sea
 
 
@@ -272,6 +285,8 @@ func pick_fish() -> Dictionary:
 		if not bites_in(entry, water_kind):
 			continue
 		if bool(entry.get("once", false)) and has_caught(str(entry.get("id", ""))):
+			continue
+		if entry.has("if") and not GameState.has_flag(StringName(str(entry["if"]))):
 			continue
 		if entry.has("needs"):
 			var unlocked := true
@@ -302,12 +317,13 @@ func pick_fish() -> Dictionary:
 
 
 # How often this fish bites here, before rain and night: a third as often
-# for a sea fish in deep water, twice as often for a rare fish with the lure
-# (one worth coins that bites at most LURE_RARE_WEIGHT often; never junk).
+# for a sea fish in deep water or on the reef, twice as often for a rare fish
+# with the lure (one worth coins that bites at most LURE_RARE_WEIGHT often;
+# never junk).
 func _weight_of(entry: Dictionary) -> float:
 	var weight := float(entry.get("weight", 0.0))
 	var rare := weight <= LURE_RARE_WEIGHT and int(entry.get("coins", 0)) > 0
-	if water_kind == "deep" and not "deep" in (entry.get("waters", []) as Array):
+	if water_kind in SEA_LIKE and not water_kind in (entry.get("waters", []) as Array):
 		weight *= DEEP_SEA_SHARE
 	if rare and GameState.has_item(Items.SHINY_LURE):
 		weight *= 2.0
@@ -399,7 +415,8 @@ func _show() -> void:
 		State.REEL:
 			_title.text = "REEL IT IN!"
 			_info.text = (
-				"PULLS %d OF %d   MISSES %d OF %d" % [pulls, PULLS_NEEDED, misses, misses_allowed()]
+				"PULLS %d OF %d   MISSES %d OF %d"
+				% [pulls, pulls_needed(), misses, misses_allowed()]
 			)
 			_zone.position.x = zone_start * BAR_WIDTH
 			_zone.size.x = zone_size * BAR_WIDTH

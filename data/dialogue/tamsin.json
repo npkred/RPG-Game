@@ -1,0 +1,44 @@
+{
+	"_help": "What Keeper Tamsin of Lighthouse Isle says. The villager's Dialogue File in src/world/overworld/isle_top.tscn points here; the villager sets tamsin_met when talked to (Sets Flag). The LAST stage whose if has happened is said, so keep them in order. lighthouse_lit is set by the great lamp at the top of the tower (a brazier); the villager then hands over her golden hook (Gift If / Gift Item in the scene), which sets tamsin_hook. caught_<fish id> is set when that fish is first landed. sets: the flag said once that stage is told (the QUESTS page waits for moonray_told). The game tests check every id.",
+	"stages": [
+		{
+			"if": "",
+			"lines": [
+				"AHOY, A VISITOR! I'M TAMSIN, KEEPER OF THIS LIGHTHOUSE. FOR THIRTY YEARS ITS LAMP NEVER WENT OUT.",
+				"THEN THE ALIENS CAME. THEY NESTED IN MY TOWER, AND THE GREAT LAMP WENT COLD. MY OLD KNEES CAN'T CHASE THEM OUT.",
+				"WITHOUT THE LIGHT, NO BOAT DARES THE REEF AT NIGHT. AND THE MOONRAY HAS STOPPED COMING.",
+				"IF YOU HAVE A LANTERN, CLIMB TO THE TOP AND LIGHT THE GREAT LAMP. MY GOLDEN HOOK IS YOURS IF YOU DO."
+			]
+		},
+		{
+			"if": ["tamsin_met", "lantern"],
+			"lines": [
+				"THAT LANTERN WILL DO NICELY! THE DOOR AT THE FOOT OF THE TOWER IS OPEN.",
+				"MIND THE ALIENS ON THE STAIRS, AND THE OLD PLANKS HALFWAY UP. THEY GIVE WAY IF YOU STAND ON THEM TOO LONG."
+			]
+		},
+		{
+			"if": "lighthouse_lit",
+			"lines": [
+				"THE LAMP BURNS AGAIN! LOOK AT IT SWEEP THE SEA. THANK YOU, HYDRA.",
+				"HERE, MY GOLDEN HOOK, AS PROMISED. A FISH ON IT COMES IN WITH ONE GOOD PULL FEWER."
+			]
+		},
+		{
+			"if": "tamsin_hook",
+			"sets": "moonray_told",
+			"lines": [
+				"NOW THAT THE LIGHT IS BACK, THE MOONRAY MAY RETURN: A GREAT GLOWING RAY THAT COMES TO THE LIGHTHOUSE AT NIGHT.",
+				"IT ONLY BITES FOR AN ANGLER WHO HAS CAUGHT A CORAL SNAPPER, A PUFFERFISH AND A PARROTFISH ON MY REEF.",
+				"FISH FROM THE BEACH OR THE LAGOON. THE DARK WATER PAST THE REEF IS DEEP-SEA WATER: OTHER FISH LIVE OUT THERE."
+			]
+		},
+		{
+			"if": "caught_moonray",
+			"lines": [
+				"THE MOONRAY! I HAVEN'T SEEN ONE SINCE I WAS A GIRL. MY LIGHT AND YOUR LINE: WHAT A PAIR WE MAKE.",
+				"TOBIN WILL PAY A FORTUNE FOR IT. OR KEEP IT IN YOUR BAG AND BOAST. I KNOW WHAT I WOULD DO."
+			]
+		}
+	]
+}

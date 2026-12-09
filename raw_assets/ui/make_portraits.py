@@ -81,6 +81,8 @@ EXTRA = {
                  sparkles=True),
     "dealer": dict(eyes=(90, 70, 50), back=(90, 40, 46), stubble=True, earrings=True,
                    scar=True),
+    # Tamsin, the keeper of the lighthouse, its lamp glowing behind.
+    "keeper": dict(eyes=(110, 130, 160), back=(40, 62, 104), old=2, freckles=True, glow=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

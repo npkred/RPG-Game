@@ -57,9 +57,10 @@ const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK 
 @export_range(0, 20) var birds: int = 0
 ## What bites when the hero fishes in this room's water (the "waters" of
 ## data/items/fish.json): fresh (ponds and rivers), sea, alien (glowing
-## pools) or deep. Tiles with "deep" on in the tile set (the dark water off
-## the end of a dock) are always deep: see water_kind_at().
-@export_enum("fresh", "sea", "alien", "deep") var water_kind: String = "fresh"
+## pools), deep or reef (the warm water round Lighthouse Isle). Tiles with
+## "deep" on in the tile set (the dark water off the end of a dock) are always
+## deep: see water_kind_at().
+@export_enum("fresh", "sea", "alien", "deep", "reef") var water_kind: String = "fresh"
 ## Set once every enemy in the room has been beaten in one visit, for a quest
 ## (a villager's Gift If, the journal). Empty: nothing happens.
 @export var clear_flag: StringName = &""

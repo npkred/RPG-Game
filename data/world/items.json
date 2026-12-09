@@ -17,13 +17,14 @@
 			{"id": "fishing_rod", "name": "FISHING ROD", "text": "FACE ANY WATER AND PRESS {attack} TO FISH. {bag} SHOWS YOUR CATCH."},
 			{"id": "sturdy_line", "name": "STURDY LINE", "text": "CAPTAIN CORWIN'S OLD LINE. A FISH CAN SLIP AWAY ONE MORE TIME BEFORE THE LINE SNAPS."},
 			{"id": "shiny_lure", "name": "SHINY LURE", "text": "FISH BITE SOONER, AND THE RAREST FISH BITE TWICE AS OFTEN. TOBIN SOLD IT TO YOU."},
+			{"id": "golden_hook", "name": "GOLDEN HOOK", "text": "FROM TAMSIN, THE KEEPER OF LIGHTHOUSE ISLE: A FISH IS LANDED WITH ONE GOOD PULL FEWER."},
 			{"id": "feather_cloak", "name": "FEATHER CLOAK", "text": "HOLD {jump} WHILE FALLING TO GLIDE. RISING WIND CARRIES A GLIDING HERO UP."},
 			{"id": "wind_boots", "name": "WIND BOOTS", "text": "YOU RUN FASTER, AND YOUR DASH IS READY AGAIN SOONER."},
 			{"id": "lucky_charm", "name": "LUCKY CHARM", "text": "FOES, CUT PLANTS AND BROKEN POTS LEAVE HEARTS TWICE AS OFTEN."},
-			{"id": "champion_crest", "name": "CHAMPION'S CREST", "text": "WHILE NO FOE HURTS YOU, YOUR HEARTS SLOWLY MEND."},
-			{"id": "scout_eye", "name": "SCOUT EYE", "text": "THE MAP MARKS EACH PLACE WHERE A PIECE OF HEART OR A SECRET STILL HIDES."}
+			{"id": "champion_crest", "name": "CHAMPION'S CREST", "text": "WHILE NO FOE HURTS YOU, YOUR HEARTS SLOWLY MEND."}
 		],
 		[
+			{"id": "scout_eye", "name": "SCOUT EYE", "text": "THE MAP MARKS EACH PLACE WHERE A PIECE OF HEART OR A SECRET STILL HIDES."},
 			{"id": "moon_pendant", "name": "MOON PENDANT", "text": "AT NIGHT, OUT UNDER THE SKY, YOUR SWORD AND YOUR SPIN ATTACK HIT ONE HARDER."},
 			{"id": "earth_stone", "name": "EARTH KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT HUMS LIKE THE DEEP ROCK."},
 			{"id": "sea_stone", "name": "SEA KINGSTONE", "text": "ONE OF THE THREE STONES OF THE OLD KINGS. IT IS COOL AND SMELLS OF SALT."},

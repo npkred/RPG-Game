@@ -3,11 +3,12 @@ extends Node
 ## What the game tests in tests/run_tests.gd share: starting and stopping the
 ## game, waiting, made-up key presses, recording what went wrong, and a few
 ## longer checks. The chain of test scripts: run_tests.gd extends
-## life_tests.gd, which extends side_area_tests.gd, which extends
-## level_tests.gd, which extends night_tests.gd, which extends
-## dog_tests.gd, which extends trophy_tests.gd, which extends
-## smithy_tests.gd, which extends story_tests.gd, which extends
-## creature_tests.gd, which extends this script.
+## isle_tests.gd, which extends life_tests.gd, which extends
+## side_area_tests.gd, which extends level_tests.gd, which extends
+## night_tests.gd, which extends dog_tests.gd, which extends
+## trophy_tests.gd, which extends smithy_tests.gd, which extends
+## story_tests.gd, which extends creature_tests.gd, which extends this
+## script.
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
 const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
@@ -46,6 +47,8 @@ const HARBOR := "res://src/world/overworld/harbor_top.tscn"
 const STORE := "res://src/world/interiors/house_03_store_top.tscn"
 const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
+const ISLE := "res://src/world/overworld/isle_top.tscn"
+const TOWER := "res://src/world/interiors/house_06_lighthouse_side.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	VILLAGE,
@@ -73,6 +76,8 @@ const ROOMS := [
 	STORE,
 	TAVERN,
 	INN,
+	ISLE,
+	TOWER,
 ]
 
 var game: Game = null

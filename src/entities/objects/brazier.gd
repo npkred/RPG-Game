@@ -19,6 +19,8 @@ const FLAME_SPEED := 8.0
 @export var light_offset: Vector2 = Vector2(0, -36)
 ## 1: its light is warm, orange firelight.
 @export_range(0.0, 1.0) var light_warmth: float = 1.0
+## Shown when the hero walks up to it cold, without the lantern.
+@export_multiline var cold_message: String = COLD_MESSAGE
 
 var _age: float = 0.0
 var _hint_cooldown: float = 0.0
@@ -75,4 +77,4 @@ func _on_light_zone_body_entered(body: Node2D) -> void:
 		light()
 	elif _hint_cooldown <= 0.0:
 		_hint_cooldown = 3.0
-		GameState.show_message(COLD_MESSAGE)
+		GameState.show_message(cold_message)

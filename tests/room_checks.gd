@@ -326,6 +326,24 @@ func _check_quest_item(path: String, node: Node, tiles: TileMapLayer) -> void:
 
 # A bed stands clear of walls, beside the bed in the tiles, and sends the
 # hero to sleep until it is night, or until it is morning.
+# A rowing boat goes to an entry of a room that exists, and the hero can
+# stand close enough to step in.
+func _check_boat(path: String, boat: RowBoat, tiles: TileMapLayer) -> void:
+	var what := "%s: rowing boat %s" % [path, boat.name]
+	var target := load(boat.target_room) as PackedScene if boat.target_room != "" else null
+	_check(target != null, what + " rows to a room that exists")
+	if target != null:
+		var room := target.instantiate()
+		var entry := room.get_node_or_null(NodePath("Entries/" + String(boat.target_entry)))
+		_check(entry != null, what + " lands at an entry of that room")
+		room.free()
+	var standing := false
+	for offset: Vector2 in [Vector2(-16, 0), Vector2(16, 0), Vector2(0, -16), Vector2(0, 16)]:
+		var spot := boat.position + offset
+		standing = standing or not (is_solid(tiles, spot) or is_hazard(tiles, spot))
+	_check(standing, what + " can be reached on foot")
+
+
 func _check_bed(path: String, bed: Bed, tiles: TileMapLayer) -> void:
 	var what := "%s: bed %s" % [path, bed.name]
 	_check(not is_solid(tiles, bed.position), what + " is inside a wall")
@@ -475,6 +493,9 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 	var villager := node as Villager
 	if villager is Bed:
 		_check_bed(path, villager as Bed, tiles)
+		villager = null
+	if villager is RowBoat:
+		_check_boat(path, villager as RowBoat, tiles)
 		villager = null
 	if villager != null:
 		var who := "%s: villager %s" % [path, villager.name]

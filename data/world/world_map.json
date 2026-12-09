@@ -26,7 +26,9 @@
 		"res://src/world/overworld/harbor_top.tscn": "village",
 		"res://src/world/interiors/house_03_store_top.tscn": "village",
 		"res://src/world/interiors/house_04_tavern_top.tscn": "village",
-		"res://src/world/interiors/house_05_inn_top.tscn": "village"
+		"res://src/world/interiors/house_05_inn_top.tscn": "village",
+		"res://src/world/overworld/isle_top.tscn": "village",
+		"res://src/world/interiors/house_06_lighthouse_side.tscn": "village"
 	},
 	"paths": [
 		{"a": "village", "b": "fields"},

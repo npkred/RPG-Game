@@ -8,14 +8,17 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                            a bucket, ripples in the water in
                                            front of it. The post's foot (the
                                            node's position) is at (24, 40).
-  assets/ui/menus/fishing_fish.png         16 frames of 32 x 16: minnow,
+  assets/ui/menus/fishing_fish.png         20 frames of 32 x 16: minnow,
                                            perch, silver eel, alien guppy, old
                                            boot, golden carp, brook trout, mud
                                            catfish, flounder, red crab, goo
                                            leech, star squid, then the fish of
                                            the deep sea: sea bass, lanternfish,
-                                           giant tuna and the starfin (the
-                                           order of data/items/fish.json)
+                                           giant tuna and the starfin, then the
+                                           reef of Lighthouse Isle: coral
+                                           snapper, pufferfish, parrotfish and
+                                           the moonray (the order of
+                                           data/items/fish.json)
   assets/ui/menus/fishing_float.png        2 frames of 8 x 12: the float
                                            bobbing, then pulled under
   assets/ui/icons/icon_fishing_rod.png     10 x 10, Maren's spare rod
@@ -23,6 +26,8 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                            (Captain Corwin's reward)
   assets/ui/icons/icon_shiny_lure.png      10 x 10, a silver spoon lure with
                                            a red bead (sold by Tobin)
+  assets/ui/icons/icon_golden_hook.png     10 x 10, a golden fish hook (from
+                                           Tamsin, the lighthouse keeper)
 """
 
 import math
@@ -549,6 +554,90 @@ def draw_starfin():
     return img
 
 
+def draw_snapper():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    red = (176, 40, 52, 255)
+    # A spiny red back fin, a deep red body with a pale belly, a yellow eye.
+    for x in range(9, 20):
+        rect(img, x, 2 + (x % 3 == 0), x, 4, (214, 70, 76, 255))
+    fish_body(img, 14, 8, 10, 4.5, red, (222, 74, 80, 255), (250, 150, 140, 255),
+              (252, 214, 200, 255))
+    for x in range(9, 21, 4):
+        put(img, x, 7, (250, 170, 160, 255))
+    tail(img, 24, 8, 6, (200, 54, 64, 255))
+    rect(img, 4, 9, 6, 9, OUTLINE)
+    rect(img, 12, 12, 14, 13, (230, 96, 100, 255))
+    eye(img, 7, 6, (255, 220, 80, 255))
+    outline(img)
+    return img
+
+
+def draw_puffer():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    tan = (214, 176, 92, 255)
+    # A round, puffed-up fish with spikes all round, dark spots and a pout.
+    for a in range(0, 360, 30):
+        r = math.radians(a)
+        for d in (6.5, 7.5):
+            put(img, round(15 + d * 1.15 * math.cos(r)), round(8 + d * math.sin(r)),
+                (150, 120, 60, 255))
+    fish_body(img, 15, 8, 7, 6, (168, 132, 62, 255), tan, (244, 222, 150, 255),
+              (250, 244, 214, 255))
+    for x, y in [(13, 4), (17, 5), (19, 8), (15, 7), (12, 9)]:
+        put(img, x, y, (110, 82, 40, 255))
+    tail(img, 22, 8, 4, (196, 156, 80, 255))
+    rect(img, 7, 8, 8, 9, (220, 120, 110, 255))    # the little round mouth
+    put(img, 7, 8, OUTLINE)
+    eye(img, 10, 5)
+    outline(img)
+    return img
+
+
+def draw_parrotfish():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    green = (36, 150, 120, 255)
+    # A long blue-green body in bright patches, a pink fin and a parrot beak.
+    rect(img, 11, 2, 19, 4, (232, 110, 170, 255))
+    fish_body(img, 15, 8, 10, 4.5, (24, 104, 110, 255), green, (110, 220, 190, 255),
+              (120, 200, 230, 255))
+    for x, y in [(11, 6), (12, 6), (16, 9), (17, 9), (20, 6), (21, 7)]:
+        put(img, x, y, (250, 200, 70, 255))
+    for x, y in [(14, 6), (18, 7), (13, 9), (19, 10)]:
+        put(img, x, y, (232, 110, 170, 255))
+    tail(img, 25, 8, 6, (232, 110, 170, 255))
+    # The beak: two pale teeth plates at the front.
+    rect(img, 4, 7, 6, 8, (236, 236, 214, 255))
+    put(img, 4, 8, OUTLINE)
+    eye(img, 8, 6, (255, 240, 120, 255))
+    outline(img)
+    return img
+
+
+def draw_moonray():
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+    dark = (70, 92, 164, 255)
+    pale = (190, 214, 250, 255)
+    glow = (236, 250, 255, 255)
+    # A ray seen from above: wide pointed wings, a pale glowing back with moon
+    # marks, and a long thin tail to the right.
+    for y in range(1, 15):
+        half = 11 - abs(y - 7.5) * 1.35
+        if half > 0:
+            rect(img, round(13 - half), y, round(13 + half * 0.7), y, dark)
+    ellipse(img, 12, 7.5, 6, 3.5, (122, 150, 214, 255))
+    ellipse(img, 11, 7, 3.5, 2, pale)
+    for x in range(21, 31):
+        put(img, x, 8 + (x > 27), (110, 132, 196, 255))
+    put(img, 4, 6, OUTLINE)
+    put(img, 4, 9, OUTLINE)
+    outline(img)
+    # The moon marks and the glow on its wings (after the outline).
+    for x, y in [(9, 7), (12, 6), (14, 9), (6, 4), (6, 11), (16, 5), (16, 10)]:
+        put(img, x, y, glow)
+    put(img, 30, 9, glow)
+    return img
+
+
 # --- the float and the rod -----------------------------------------------------
 
 
@@ -629,6 +718,27 @@ def draw_lure_icon():
     return img
 
 
+def draw_hook_icon():
+    img = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+    gold = (250, 206, 70, 255)
+    gold_dark = (190, 130, 30, 255)
+    colors = {"O": OUTLINE, "G": gold, "g": gold_dark, "L": WHITE}
+    picture = [
+        "....OOO...",
+        "....OLO...",
+        "....OGO...",
+        "....OGO...",
+        "....OGO...",
+        ".O..OGO...",
+        "OLO.OGO...",
+        "OGOOOgO...",
+        ".OgGGgO...",
+        "..OOOO....",
+    ]
+    from_rows(img, picture, colors)
+    return img
+
+
 def main():
     spot = Image.new("RGBA", (96, 64), (0, 0, 0, 0))
     for i in range(2):
@@ -636,7 +746,8 @@ def main():
     spot.save(ROOT + "assets/sprites/objects/fishing_spot.png")
     makers = (draw_minnow, draw_perch, draw_eel, draw_guppy, draw_boot, draw_carp,
               draw_trout, draw_catfish, draw_flounder, draw_crab, draw_leech, draw_squid,
-              draw_bass, draw_lanternfish, draw_tuna, draw_starfin)
+              draw_bass, draw_lanternfish, draw_tuna, draw_starfin,
+              draw_snapper, draw_puffer, draw_parrotfish, draw_moonray)
     fish = Image.new("RGBA", (32 * len(makers), 16), (0, 0, 0, 0))
     for i, make in enumerate(makers):
         fish.paste(make(), (i * 32, 0))
@@ -648,6 +759,7 @@ def main():
     draw_rod_icon().save(ROOT + "assets/ui/icons/icon_fishing_rod.png")
     draw_line_icon().save(ROOT + "assets/ui/icons/icon_sturdy_line.png")
     draw_lure_icon().save(ROOT + "assets/ui/icons/icon_shiny_lure.png")
+    draw_hook_icon().save(ROOT + "assets/ui/icons/icon_golden_hook.png")
     print("Wrote fishing_spot.png, fishing_fish.png, fishing_float.png and the icons")
 
 

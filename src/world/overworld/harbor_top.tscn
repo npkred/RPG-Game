@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="10_pot"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/sailor.png" id="11_sailor"]
 [ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="12_villager"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/row_boat.tscn" id="13_row_boat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 64)
@@ -45,6 +46,9 @@ position = Vector2(1000, 362)
 
 [node name="Docks" type="Marker2D" parent="Entries"]
 position = Vector2(272, 432)
+
+[node name="Boat" type="Marker2D" parent="Entries"]
+position = Vector2(272, 560)
 
 [node name="Exits" type="Node2D" parent="."]
 
@@ -124,3 +128,14 @@ dialogue_file = "res://data/dialogue/corwin.json"
 gift_if = &"seasoned_angler"
 gift_item = &"sturdy_line"
 gift_id = &"corwin_line"
+
+[node name="RowBoat" parent="Actors" instance=ExtResource("13_row_boat")]
+position = Vector2(288, 592)
+target_room = "res://src/world/overworld/isle_top.tscn"
+target_entry = &"Dock"
+
+[node name="HintSign3" parent="Actors" instance=ExtResource("9_hint_sign")]
+position = Vector2(216, 432)
+message = "THE ROWING BOAT ON THIS DOCK
+GOES TO LIGHTHOUSE ISLE. ITS
+LAMP HAS BEEN DARK FOR WEEKS."

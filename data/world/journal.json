@@ -218,6 +218,27 @@
 			"done": "YOU LANDED THE STARFIN, THE FISH WITH A STAR INSIDE. CORWIN IS AMAZED."
 		},
 		{
+			"id": "lighthouse",
+			"title": "THE DARK LIGHTHOUSE",
+			"known_if": "tamsin_met",
+			"steps": [
+				{"where": "village", "until": "lantern", "text": "THE LIGHTHOUSE LAMP IS COLD. THE COTTAGE IN THE VILLAGE SELLS A LANTERN."},
+				{"where": "village", "until": "lighthouse_lit", "text": "CLIMB THE DARK LIGHTHOUSE ON THE ISLE AND LIGHT THE GREAT LAMP AT THE TOP."},
+				{"where": "village", "until": "tamsin_hook", "text": "THE LAMP BURNS AGAIN! TELL KEEPER TAMSIN AT THE FOOT OF THE TOWER."}
+			],
+			"done": "THE LAMP BURNS AGAIN. TAMSIN GAVE YOU HER GOLDEN HOOK: ONE PULL FEWER."
+		},
+		{
+			"id": "moonray",
+			"title": "THE MOONRAY",
+			"known_if": "moonray_told",
+			"steps": [
+				{"where": "village", "until": ["caught_coral_snapper", "caught_pufferfish", "caught_parrotfish"], "text": "CATCH A CORAL SNAPPER, A PUFFERFISH AND A PARROTFISH ON THE ISLE'S REEF."},
+				{"where": "village", "until": "caught_moonray", "text": "NOW THE MOONRAY MAY COME TO THE LIGHTHOUSE'S GLOW. IT BITES ONLY AT NIGHT."}
+			],
+			"done": "YOU LANDED THE MOONRAY. KEEPER TAMSIN HAS NOT SEEN ONE IN YEARS."
+		},
+		{
 			"id": "cliffs",
 			"title": "THE GULL CLIFFS",
 			"known_if": "visited_gull_cliffs_side",

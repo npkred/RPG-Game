@@ -34,6 +34,8 @@ const HARBOR := "res://src/world/overworld/harbor_top.tscn"
 const STORE := "res://src/world/interiors/house_03_store_top.tscn"
 const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
+const ISLE := "res://src/world/overworld/isle_top.tscn"
+const TOWER := "res://src/world/interiors/house_06_lighthouse_side.tscn"
 const SENTRY_PATH := "res://src/entities/enemies/alien_sentry.tscn"
 
 var _out_dir: String = "user://screenshots"
@@ -545,6 +547,36 @@ func _show_cards() -> void:
 	await _save("57n_high_or_low")
 	cards.stop()
 	await get_tree().create_timer(0.3).timeout
+
+
+# Lighthouse Isle: the dock and the reef by day, Keeper Tamsin, a cast onto
+# the reef, the dark climb inside the lighthouse, its great lamp lit, and the
+# lighthouse shining over the sea at night. The lamp and the lantern are put
+# out again after.
+func _show_isle() -> void:
+	await _show_room(ISLE, &"Dock", Vector2(19 * 32 + 16, 19 * 32), "57o_isle")
+	await _show_room(ISLE, &"Lighthouse", Vector2(14 * 32, 11 * 32), "57p_isle_lighthouse")
+	var tamsin := _game.room.get_node(^"Actors/KeeperTamsin") as Villager
+	await _show_talk(tamsin, "57q_keeper_tamsin")
+	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _show_room(ISLE, &"Lighthouse", Vector2(6 * 32 + 16, 9 * 32 + 16), "")
+	_game.player.facing = Vector2.LEFT
+	if FishingLine.try_cast(_game.player):
+		await _frames(20)
+		await _save("57r_reef_fishing")
+		var line := get_tree().get_first_node_in_group(&"fishing_lines") as FishingLine
+		if line != null and line.get_game() != null:
+			line.get_game().stop()
+		await get_tree().create_timer(0.3).timeout
+	GameState.give_item(Items.LANTERN, 1, false)
+	await _show_room(TOWER, &"Door", Vector2(4 * 32, 18 * 32), "57s_lighthouse_climb")
+	await _show_room(TOWER, &"Door", Vector2(9 * 32 + 8, 6 * 32), "57t_lighthouse_lamp_lit")
+	DayNight.enabled = true
+	DayNight.wait_until_hour(22.0)
+	await _show_room(ISLE, &"Lighthouse", Vector2(17 * 32, 5 * 32 + 16), "57u_isle_night")
+	DayNight.enabled = false
+	GameState.items.erase(Items.LANTERN)
+	GameState.flags.erase(Lighthouse.LIT_FLAG)
 
 
 # The Gull Cliffs: the gap in the shore's west cliff, the climb and the vent,

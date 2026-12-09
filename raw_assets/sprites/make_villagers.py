@@ -796,6 +796,14 @@ VILLAGERS = {
         hat_color=(176, 44, 50), hair=(40, 34, 36), hair_style="messy",
         beard=(40, 34, 36), held="cards", shoulders=23, waist=20,
     ),
+    # Tamsin, the keeper of the lighthouse on Lighthouse Isle: a yellow oilskin
+    # coat and rain hat, grey hair in a bun and a lantern.
+    "keeper": dict(
+        skin=(222, 172, 132), shirt=(226, 182, 54), sleeves=(226, 182, 54),
+        legs=(60, 64, 80), shoes=(46, 40, 38), belt=(90, 70, 50), hat="bucket",
+        hat_color=(220, 176, 50), hair=(176, 176, 184), hair_style="bun",
+        held="lantern", shoulders=22, waist=21,
+    ),
     # Lyra, the bard who sings for coins in the Salty Gull.
     "bard": dict(
         skin=(240, 200, 160), shirt=(56, 120, 112), sleeves=(232, 222, 194),

@@ -29,6 +29,7 @@ fields turn green again, and Hydra is knighted.
 |---|---|
 | Meadow Village | The hero's home and the hub: people, the shop, the well |
 | Meadow Harbor | West of the village, by the sea: Tobin's store, the Salty Gull tavern, the Rose and Anchor inn (rest and save) and docks out to the deep water |
+| Lighthouse Isle | An island off the harbor, reached by rowing boat: a reef full of fish and a lighthouse whose lamp went cold when aliens nested in its tower (side quest) |
 | Corrupted Fields | The first purple land; the road east is blocked by pink crystals |
 | Crystal Cave | The bow lies deep inside |
 | Alien Lair | The aliens' first nest on the ground; the Horned Brute guards it |
@@ -59,6 +60,7 @@ fields turn green again, and Hydra is knighted.
 | Hedda the smith | Forges mail, and later tempers the Golden Edge into the Starmetal Edge, from the scrap of beaten aliens: the aliens' own metal turned against them (side quest) |
 | Orla the seer | Sells hints. Reads the stars: she knows the Overmind is the head of the swarm |
 | The harbor folk | Tobin the shopkeeper (buys any fish), Greta the barkeep (fish stew), Fenwick the innkeeper (beds that save), Lyra the bard (songs and rumours), Marlow the card dealer (High or Low) and Captain Corwin, the harbor master (his sturdy line for eight kinds of fish, and the tale of the starfin) |
+| Keeper Tamsin | The old keeper of the lighthouse on Lighthouse Isle. Asks the hero to light its great lamp again, gives the golden hook and tells of the moonray (side quest) |
 | Captain Aldric (new) | Leader of the lost knights. Found in the crypt, taken over by an alien parasite |
 | The Overmind | The great alien mind. It turns living lands into nests, and its creatures are its hands |
 
