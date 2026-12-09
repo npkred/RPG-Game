@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/house.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/storehouse.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/padlock.png" id="3_lock"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(22, 8)
+
+[node name="Storehouse" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(3, -69)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-63, 0, 21, 0, 65, -24, -19, -24)
+
+[node name="Door" type="Area2D" parent="."]
+position = Vector2(-20, 0)
+collision_layer = 64
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Door"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Padlock" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(-20, -18)
+texture = ExtResource("3_lock")

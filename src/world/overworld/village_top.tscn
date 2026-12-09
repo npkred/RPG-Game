@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/chest.tscn" id="4_chest"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/hint_sign.tscn" id="5_sign"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/house.tscn" id="6_house"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/storehouse.tscn" id="6_storehouse"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/waystone.tscn" id="7_waystone"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/willow_tree.tscn" id="8_tree"]
 [ext_resource type="PackedScene" path="res://src/entities/enemies/alien_walker.tscn" id="9_walker"]
@@ -188,7 +189,7 @@ position = Vector2(608, 220)
 interior_room = "res://src/world/interiors/house_01_cottage_top.tscn"
 interior_entry = &"Door"
 
-[node name="House2" parent="Actors" instance=ExtResource("6_house")]
+[node name="Storehouse" parent="Actors" instance=ExtResource("6_storehouse")]
 position = Vector2(896, 220)
 interior_room = "res://src/world/interiors/house_02_storehouse_top.tscn"
 interior_entry = &"Door"

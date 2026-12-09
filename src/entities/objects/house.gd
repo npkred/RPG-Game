@@ -5,7 +5,8 @@ extends StaticBody2D
 ## the door for good. At night a warm light shines by its door
 ## (src/effects/night.gd).
 ##
-## house.tscn is the village house; general_store.tscn, tavern.tscn and
+## house.tscn is the hero's cottage and storehouse.tscn the storehouse next to
+## it, both in Meadow Village; general_store.tscn, tavern.tscn and
 ## inn.tscn are the buildings of Meadow Harbor, each with its own picture,
 ## walls and door (the Door node, at the bottom edge of the walls).
 
