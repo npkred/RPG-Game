@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/menus/info_tip.gd" id="6_tip"]
 [ext_resource type="Script" path="res://src/ui/menus/creatures_page.gd" id="7_creatures"]
 [ext_resource type="Script" path="res://src/ui/menus/feats_page.gd" id="8_feats"]
+[ext_resource type="Script" path="res://src/ui/menus/quests_page.gd" id="9_quests"]
 
 [node name="HeroScreen" type="CanvasLayer"]
 process_mode = 3
@@ -29,6 +30,10 @@ script = ExtResource("3_items")
 [node name="UpgradesPage" type="Node2D" parent="Pages"]
 visible = false
 script = ExtResource("4_upgrades")
+
+[node name="QuestsPage" type="Node2D" parent="Pages"]
+visible = false
+script = ExtResource("9_quests")
 
 [node name="FishPage" type="Node2D" parent="Pages"]
 visible = false

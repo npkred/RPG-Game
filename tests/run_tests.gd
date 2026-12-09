@@ -810,6 +810,7 @@ func test_pause_stops_the_world() -> void:
 	await _frames(1)
 	_check(not is_instance_valid(world_map), "Esc closes the map")
 	await _check_journal(pause_menu)
+	await _check_long_quest_list(pause_menu)
 	await _check_bestiary(pause_menu)
 	_press_key(KEY_ENTER)
 	var controls := pause_menu.open_controls_menu()

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The pause menu: RESUME, CHARACTER, ITEMS, MAP, QUESTS, CREATURES, FEATS,
 ## OPTIONS (the volumes, full screen, screen shake, blood and damage numbers:
 ## see src/ui/menus/options_menu.gd), CONTROLS and SAVE AND QUIT. CHARACTER,
-## ITEMS, CREATURES and FEATS open the HERO screen
+## ITEMS, QUESTS, CREATURES and FEATS open the HERO screen
 ## (src/ui/menus/hero_screen.gd) on that page. The Game opens the menu when
 ## the pause button is pressed.
 ##
@@ -19,7 +19,6 @@ signal quit_requested
 
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 const WORLD_MAP: PackedScene = preload("res://src/ui/menus/world_map.tscn")
-const JOURNAL: PackedScene = preload("res://src/ui/menus/journal_menu.tscn")
 const HERO_SCREEN: PackedScene = preload("res://src/ui/menus/hero_screen.tscn")
 const OPTIONS: PackedScene = preload("res://src/ui/menus/options_menu.tscn")
 
@@ -42,7 +41,6 @@ const ICON_FOLDER := "res://assets/ui/icons/"
 
 var _controls_menu: ControlsMenu = null
 var _map: WorldMap = null
-var _journal: JournalMenu = null
 var _hero_screen: HeroScreen = null
 var _options: OptionsMenu = null
 
@@ -62,7 +60,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _controls_menu != null or _map != null or _journal != null:
+	if _controls_menu != null or _map != null:
 		return
 	if _hero_screen != null or _options != null:
 		return
@@ -103,13 +101,10 @@ func open_map() -> WorldMap:
 	return _map
 
 
-## Opens the QUESTS page on top of this menu.
-func open_journal() -> JournalMenu:
-	if _journal == null:
-		_journal = JOURNAL.instantiate() as JournalMenu
-		_journal.closed.connect(_on_journal_closed)
-		add_child(_journal)
-	return _journal
+## Opens the HERO screen on its QUESTS page (what each quest asks next, and
+## the pieces of heart and secrets found) over the menu.
+func open_journal() -> HeroScreen:
+	return open_hero_screen(HeroScreen.Tab.QUESTS)
 
 
 ## Opens the HERO screen on its CREATURES page (the creature book) over the
@@ -206,10 +201,6 @@ func _on_map_travel_chosen(room_path: String) -> void:
 	_map = null
 	resume()
 	RoomManager.go_to(room_path, Waystone.ENTRY)
-
-
-func _on_journal_closed() -> void:
-	_journal = null
 
 
 func _on_hero_screen_closed() -> void:

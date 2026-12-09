@@ -736,16 +736,20 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	_check(Journal.count("secrets") == Vector2i(1, 7), "the journal counts the secrets")
 	var lines := Journal.wrap("AAA BBB CCC", 7).split("\n")
 	_check(lines == PackedStringArray(["AAA BBB", "CCC"]), "journal text wraps at spaces")
-	var journal := pause_menu.open_journal()
+	var screen := pause_menu.open_journal()
 	await _frames(1)
-	_check(journal.shown_titles().size() == 3, "the QUESTS page shows the three quests")
-	var summary := (journal.get_node(^"Summary") as PixelText).text
-	_check(summary.contains("SECRETS 1 OF 7"), "the QUESTS page counts the secrets")
-	_press_key(KEY_DOWN)
-	_check(journal.shown_titles()[0] == "SAVE THE KINGDOM", "nothing to scroll on a short list")
+	_check(screen.get_tab() == HeroScreen.Tab.QUESTS, "QUESTS opens the QUESTS page")
+	var page := screen.get_page() as QuestsPage
+	_check(page.shown_titles().size() == 3, "the QUESTS page shows the three quests")
+	_check(page.shown_text().contains("SECRETS 1 OF 7"), "the QUESTS page counts the secrets")
+	_check(not page.scroll(1), "nothing to scroll on a short list")
+	_check(screen.tip_text().begins_with("SAVE THE KINGDOM"), "the main quest has a tip")
+	_check(screen.tip_text().contains("WHERE: FIELDS."), "the tip names the place")
+	screen.focus_id(&"goat")
+	_check(screen.tip_text().contains("DONE!"), "a finished quest's tip says it is done")
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
-	_check(not is_instance_valid(journal), "Esc closes the QUESTS page")
+	_check(not is_instance_valid(screen), "Esc closes the QUESTS page")
 	GameState.flags = flags
 	GameState.items = items
 

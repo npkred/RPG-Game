@@ -1,10 +1,10 @@
 class_name ScreenPage
 extends Node2D
 ## One page of the HERO screen (src/ui/menus/hero_screen.gd): HERO, ITEMS,
-## UPGRADES or FISH. A page draws itself and lists its spots: the boxes the
-## player can point at with the mouse or move to with the arrow keys. The
-## screen draws the frame round the spot in focus and the tip that tells
-## about it, so every page works the same way.
+## UPGRADES, QUESTS, FISH, CREATURES or FEATS. A page draws itself and lists
+## its spots: the boxes the player can point at with the mouse or move to
+## with the arrow keys. The screen draws the frame round the spot in focus
+## and the tip that tells about it, so every page works the same way.
 ##
 ## A page fills in the functions marked "A page fills this in". A tip is a
 ## Dictionary: "icon" (Texture2D, may be missing), "title", "text", "hint"
@@ -29,6 +29,8 @@ const SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.85)
 const UNKNOWN_MARK := Color(0.7, 0.66, 0.9)
 ## The icon of a thing not found yet in its tip: only its shape.
 const UNKNOWN_TINT := Color(0.3, 0.27, 0.42)
+## What step_from() gives when the screen should find the nearest spot.
+const FIND_NEAREST := -2
 ## Words of a tip about something not found yet.
 const UNKNOWN_TITLE := "???"
 const UNKNOWN_TEXT := "NOT FOUND YET."
@@ -79,6 +81,22 @@ func use_words() -> String:
 ## fills this in when it shows numbers.
 func refresh() -> void:
 	queue_redraw()
+
+
+## The spot that moving the focus that way (Vector2.UP, DOWN, LEFT or RIGHT)
+## from spot number index goes to: -1 for nowhere, or FIND_NEAREST to let the
+## screen take the nearest spot that way. A page whose spots are not all
+## shown at once (a list that scrolls) fills this in.
+func step_from(_index: int, _direction: Vector2) -> int:
+	return FIND_NEAREST
+
+
+## The mouse wheel over the page: moves a list that is too long to show
+## whole one row up (step -1) or down (step 1). Returns false when the page
+## has nothing to scroll, so the wheel changes the page instead. A page with
+## such a list fills this in.
+func scroll(_step: int) -> bool:
+	return false
 
 
 ## The spot to start on when the page is opened.

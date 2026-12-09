@@ -1,14 +1,16 @@
 class_name HeroScreen
 extends CanvasLayer
 ## The HERO screen, opened with the bag button (Tab) while playing, or with
-## CHARACTER, ITEMS, CREATURES or FEATS in the pause menu: everything about
-## Hydra on six pages, each behind a tab with a picture (the tab in front
-## also shows its name):
+## CHARACTER, ITEMS, QUESTS, CREATURES or FEATS in the pause menu:
+## everything about Hydra on seven pages, each behind a tab with a picture
+## (the tab in front also shows its name):
 ## - HERO (src/ui/menus/hero_page.gd): the level, the experience, the points
 ##   to spend and the four stats; Enter or a click on a stat spends a point.
 ## - ITEMS (items_page.gd): every item the hero can keep.
 ## - UPGRADES (upgrades_page.gd): each piece of gear step by step, and where
 ##   to look for the next step.
+## - QUESTS (quests_page.gd): every quest heard of, its steps and where it
+##   goes on, and the pieces of heart, secrets and quests found or done.
 ## - FISH (fish_page.gd): the bag of fish and the fish log.
 ## - CREATURES (creatures_page.gd): the creature book.
 ## - FEATS (feats_page.gd): goals to earn and how far along they are.
@@ -17,7 +19,8 @@ extends CanvasLayer
 ## moving to it with the arrow keys, WASD, the D-pad or the stick, frames
 ## it in gold and shows a tip that tells what it is and what it does (see
 ## src/ui/menus/info_tip.gd). Q and E, the shoulder buttons, the mouse
-## wheel, the keys 1 to 6 or a click on a tab change the page. The bar at
+## wheel (over the tabs, or over a page with nothing to scroll), the keys 1
+## to 7 or a click on a tab change the page. The bar at
 ## the bottom names the player's own keys. Tab, Esc, the pause button or
 ## the X in the corner close the screen; nothing else does, so a stray
 ## click never throws the player out. Laid out on a 320 x 180 grid and drawn
@@ -26,13 +29,16 @@ extends CanvasLayer
 ## The screen was closed.
 signal closed
 
-enum Tab { HERO, ITEMS, UPGRADES, FISH, CREATURES, FEATS }
+enum Tab { HERO, ITEMS, UPGRADES, QUESTS, FISH, CREATURES, FEATS }
 
-const TAB_NAMES: Array[String] = ["HERO", "ITEMS", "UPGRADES", "FISH", "CREATURES", "FEATS"]
+const TAB_NAMES: Array[String] = [
+	"HERO", "ITEMS", "UPGRADES", "QUESTS", "FISH", "CREATURES", "FEATS"
+]
 const TAB_ICONS: Array[Texture2D] = [
 	preload("res://assets/ui/icons/icon_tab_hero.png"),
 	preload("res://assets/ui/icons/icon_tab_items.png"),
 	preload("res://assets/ui/icons/icon_tab_upgrades.png"),
+	preload("res://assets/ui/icons/icon_menu_quests.png"),
 	preload("res://assets/ui/icons/icon_tab_fish.png"),
 	preload("res://assets/ui/icons/icon_menu_creatures.png"),
 	preload("res://assets/ui/icons/icon_menu_feats.png"),
@@ -41,6 +47,7 @@ const TAB_HELP: Array[String] = [
 	"YOUR LEVEL, EXPERIENCE AND STATS. SPEND YOUR POINTS HERE.",
 	"EVERY ITEM YOU CAN KEEP, AND WHAT IT DOES.",
 	"YOUR GEAR STEP BY STEP, AND WHERE TO LOOK FOR THE NEXT STEP.",
+	"EVERY QUEST YOU HAVE HEARD OF: WHAT TO DO NEXT, AND WHERE.",
 	"THE FISH IN YOUR BAG, WHAT THEY ARE WORTH, AND YOUR FISH LOG.",
 	"EVERY KIND OF CREATURE, AND HOW MANY OF EACH YOU HAVE BEATEN.",
 	"GOALS TO EARN ON YOUR ADVENTURE, AND HOW FAR ALONG YOU ARE.",
@@ -94,6 +101,7 @@ var _keycaps: Array[Rect2] = []
 	$Pages/HeroPage as ScreenPage,
 	$Pages/ItemsPage as ScreenPage,
 	$Pages/UpgradesPage as ScreenPage,
+	$Pages/QuestsPage as ScreenPage,
 	$Pages/FishPage as ScreenPage,
 	$Pages/CreaturesPage as ScreenPage,
 	$Pages/FeatsPage as ScreenPage,
@@ -164,7 +172,8 @@ func close() -> void:
 	queue_free()
 
 
-## Shows a page (a Tab: HERO, ITEMS, UPGRADES, FISH, CREATURES or FEATS).
+## Shows a page (a Tab: HERO, ITEMS, UPGRADES, QUESTS, FISH, CREATURES or
+## FEATS).
 func show_tab(tab: int) -> void:
 	_tab = clampi(tab, 0, _pages.size() - 1)
 	last_tab = _tab
@@ -256,7 +265,7 @@ func click(point: Vector2) -> void:
 
 
 # The tab in front shows its picture and its name, the others only their
-# picture (their tips tell their names), so that all six fit.
+# picture (their tips tell their names), so that all seven fit.
 func _lay_out_tabs() -> void:
 	var widths: Array[float] = []
 	var total := 0.0
@@ -329,9 +338,20 @@ func _handle_mouse(event: InputEventMouse) -> void:
 		MOUSE_BUTTON_LEFT:
 			click(point)
 		MOUSE_BUTTON_WHEEL_UP:
-			_change_tab(-1)
+			_wheel(point, -1)
 		MOUSE_BUTTON_WHEEL_DOWN:
-			_change_tab(1)
+			_wheel(point, 1)
+
+
+# The wheel over a page with a long list scrolls it; anywhere else it
+# changes the page.
+func _wheel(point: Vector2, step: int) -> void:
+	var page := get_page()
+	if PANEL.has_point(point) and page.scroll(step):
+		focus_spot(page.focused)
+		hover(point)
+	else:
+		_change_tab(step)
 
 
 # A tab number, CLOSE or NOTHING.
@@ -355,11 +375,21 @@ func _pick_tab(tab: int) -> void:
 	show_tab(tab)
 
 
-# Moves the focus to the nearest spot that way. Sideways only spots no
-# further off to the side than ahead count; up and down take the nearest
-# spot above or below, however far to the side.
+# Moves the focus that way: where the page says, or to the nearest spot.
 func _step(direction: Vector2) -> void:
 	var page := get_page()
+	var best := page.step_from(page.focused, direction)
+	if best == ScreenPage.FIND_NEAREST:
+		best = _nearest(page, direction)
+	if best >= 0:
+		Sound.play(&"menu_move", 0.0)
+		focus_spot(best)
+
+
+# The nearest spot that way. Sideways only spots no further off to the side
+# than ahead count; up and down take the nearest spot above or below,
+# however far to the side.
+func _nearest(page: ScreenPage, direction: Vector2) -> int:
 	var from := page.spot_rect(page.focused).get_center()
 	var best := -1
 	var best_score := INF
@@ -375,9 +405,7 @@ func _step(direction: Vector2) -> void:
 		if score < best_score:
 			best_score = score
 			best = i
-	if best >= 0:
-		Sound.play(&"menu_move", 0.0)
-		focus_spot(best)
+	return best
 
 
 func _use(index: int) -> void:
@@ -428,7 +456,7 @@ func _is_button(event: InputEvent, button: JoyButton) -> bool:
 	return pad != null and pad.pressed and pad.button_index == button
 
 
-# 0 to 5 for the keys 1 to 6, else -1.
+# 0 to 6 for the keys 1 to 7, else -1.
 func _number_key(event: InputEvent) -> int:
 	for i: int in _pages.size():
 		if _is_key(event, KEY_1 + i):

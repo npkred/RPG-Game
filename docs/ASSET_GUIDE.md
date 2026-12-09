@@ -1235,9 +1235,14 @@ stop one at a pillar, drop one into a socket and break the seal.
 
 ## 18. The quest journal
 
-The **QUESTS** page of the pause menu lists the main quest and every side
-quest the hero has heard of, each with what to do next; finished quests move
-to the end with an `[X]`. It reads `data/world/journal.json`; open it in a
+The **QUESTS** page of the HERO screen (section 22; QUESTS in the pause
+menu opens it) lists the main quest and every side quest the hero has heard
+of, each with a dot for every step and the place where it goes on; its tip
+tells what to do next. Finished quests move to the end with a green tick.
+The page is `src/ui/menus/quests_page.gd`; its pictures (the crown of the
+main quest, the note of a side quest, the tick and the chest of the
+secrets) are drawn by `raw_assets/ui/make_ui_icons.py`. It reads
+`data/world/journal.json`; open it in a
 text editor (or in Godot, which shows `.json` files as text).
 
 Each quest under `quests` has an `id`, a `title` in capitals, a `known_if`,
@@ -1255,7 +1260,8 @@ a list of `steps` and a `done` text:
 - A step's `where` is the `id` of a place in `data/world/world_map.json`
   (`village`, `cave`, `shore` ...) where that step happens. The map in the
   pause menu marks it: a gold diamond for the main quest, a small dot for
-  the others. Leave it out for no mark. A room "inside" another place on
+  the others, and the QUESTS page names the place. Leave it out for no
+  mark. A room "inside" another place on
   the map (the Old Well is inside `village`) uses that place.
 - `done` is shown once every step is done.
 
@@ -1369,15 +1375,16 @@ are drawn by `raw_assets/ui/make_story_art.py`, like the opening ones.
 ## 22. The HERO screen: items and upgrades
 
 **Tab** (or Back / Select on a gamepad) opens the **HERO screen**, and the
-CHARACTER, ITEMS, CREATURES and FEATS lines of the pause menu open it too. It
-has six pages, picked with its tabs (Q and E, the shoulder buttons, 1 to 6,
-or a click): HERO (the level, the stats and the points to spend), ITEMS,
-UPGRADES, FISH, CREATURES (the creature book, section 20) and FEATS
-(section 23). Every box on every page has an icon; resting the mouse on it,
+CHARACTER, ITEMS, QUESTS, CREATURES and FEATS lines of the pause menu open it
+too. It has seven pages, picked with its tabs (Q and E, the shoulder buttons,
+1 to 7, or a click): HERO (the level, the stats and the points to spend),
+ITEMS, UPGRADES, QUESTS (section 18), FISH, CREATURES (the creature book,
+section 20) and FEATS (section 23). Every box on every page has an icon; resting the mouse on it,
 or moving to it with the arrows, shows a tip with its name and what it does.
 The screen is built in `src/ui/menus/hero_screen.tscn`, one script for each
 page next to it (`hero_page.gd`, `items_page.gd`, `upgrades_page.gd`,
-`fish_page.gd`, `creatures_page.gd`, `feats_page.gd`), and the tips are drawn
+`quests_page.gd`, `fish_page.gd`, `creatures_page.gd`, `feats_page.gd`), and
+the tips are drawn
 by `info_tip.gd`.
 
 The **ITEMS** page has a box for every item the hero can keep, with its icon

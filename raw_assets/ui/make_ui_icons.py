@@ -31,6 +31,11 @@ pixel, "." is see-through).
     icon_opt_numbers.png    a 12 (DAMAGE NUMBERS)
     icon_opt_text.png       a speech bubble (TEXT SPEED)
     icon_opt_flash.png      a bolt of lightning (FLASHING)
+  The QUESTS page of the HERO screen (src/ui/menus/quests_page.gd):
+    icon_quest_main.png    a golden crown (the main quest)
+    icon_quest_side.png    a note with a red "!" (a side quest)
+    icon_quest_done.png    a green tick (a finished quest)
+    icon_secret.png        a little treasure chest (the secrets found)
   Small pictures on the HERO screen:
     icon_clock.png         the time played
     icon_skull.png         the foes defeated
@@ -339,6 +344,54 @@ ICONS = {
         "...OYO....",
         "..OYO.....",
         "..OO......",
+    ],
+    "icon_quest_main": [
+        "....OO....",
+        ".O.OWYO.O.",
+        "OYOOYYOOYO",
+        "OYYOYYOYYO",
+        "OYYYYYYYyO",
+        "OYRYFFYRyO",
+        "OYYYYYYYyO",
+        "OyyyyyyyyO",
+        "OOOOOOOOOO",
+        "..........",
+    ],
+    "icon_quest_side": [
+        ".OOOOOOOO.",
+        "OppppppppO",
+        ".OPPRRPPO.",
+        ".OPPRrPPO.",
+        ".OPPRrPPO.",
+        ".OPPRrPPO.",
+        ".OPPPPPPO.",
+        ".OPPRrPPO.",
+        "OppppppppO",
+        ".OOOOOOOO.",
+    ],
+    "icon_quest_done": [
+        "..........",
+        "........OO",
+        ".......OLO",
+        "OO....OGgO",
+        "OLO..OGgO.",
+        "OGGOOGgO..",
+        ".OGGGgO...",
+        "..OGgO....",
+        "...OO.....",
+        "..........",
+    ],
+    "icon_secret": [
+        "..........",
+        ".OOOOOOOO.",
+        "OBBBBBBBbO",
+        "ObbbbbbbbO",
+        "OOOOYYOOOO",
+        "OBBBYyBBbO",
+        "OBBBOOBBbO",
+        "OBBBBBBBbO",
+        "OOOOOOOOOO",
+        "..........",
     ],
     "icon_clock": [
         "...OOOO...",

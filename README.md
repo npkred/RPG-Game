@@ -52,7 +52,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Spin attack (uses stamina): after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
-| HERO screen: your level and stats, items, upgrades and fish (see below) | Tab | Back / Select |
+| HERO screen: your level and stats, items, upgrades, quests, fish and more (see below) | Tab | Back / Select |
 | Pause menu | Esc or P | Start |
 | Controls menu (on the title screen and in the pause menu) | C | |
 | Full screen on or off | F11 or Alt+Enter | |
@@ -239,16 +239,13 @@ arrow keys and press Enter (or click it) to travel there at once. There is no
 travelling while a boss is fighting you, and no walking out either: while a
 boss lives, a red alien seal shuts every way out of its room, and it breaks
 when the boss falls.
-QUESTS lists what to do next in the adventure and in every side quest you
-have heard of (finished ones last, ticked off), the bounty up on the
-village's bounty board and how far along it is, and counts the pieces of
-heart and secrets you have found. The moment you earn a feat (see the FEATS
+QUESTS opens the QUESTS page of the HERO screen (see below). The moment you earn a feat (see the FEATS
 page below), a banner with its medal slides down at the top of the screen.
 Choose with the arrow keys, W/S, the gamepad or the mouse; Enter or a click
 picks a line; left and right (or a click on the left or right half) change a
 volume.
 
-**The HERO screen (Tab):** everything about the hero on six pages, each
+**The HERO screen (Tab):** everything about the hero on seven pages, each
 behind a tab with a picture (the open tab also shows its name): **HERO** (level, experience, points and the
 four stats, and along the bottom the hearts, the steel plates of your mail,
 the stamina, the coins, the foes defeated and the time played), **ITEMS**
@@ -256,7 +253,15 @@ the stamina, the coins, the foes defeated and the time played), **ITEMS**
 keys, potions, bombs and pieces of heart you carry), **UPGRADES** (a card for
 each piece of gear, SWORD, BOW, ARMOR, BOMBS, FISHING and EXPLORING, showing
 its steps left to right with arrows between them and how many you have
-found) and **FISH** (a box for every kind of fish, the coins, what your catch
+found), **QUESTS** (a row for every quest you have heard of, finished ones
+last: a crown for the main quest, a note for a side quest, a skull for the
+bounty up on the village's bounty board and a green tick once done; a dot
+for each step, green once done and gold for the step you are on; and the
+place on the map where it goes on. Its tip tells what to do next. When the
+list is longer than the page, moving down past the last row, the mouse wheel
+over the list or the little arrows at the right scroll it. Under the list,
+the pieces of heart, the secrets and the quests done are counted), **FISH**
+(a box for every kind of fish, the coins, what your catch
 is worth, the fish log and the catch of the day), **CREATURES** (the
 creature book: a box for every kind of enemy; a kind you have not beaten yet
 is only a dark shape, and once you beat one its tip tells its name, how many
@@ -270,8 +275,9 @@ everyone: point at anything with the mouse, or move to it with the arrow
 keys, WASD, the D-pad or the stick, and a gold frame goes round it and a
 **tip** pops up next to it with its picture, its name and what it does.
 Something not found yet is a dark shape with a ?, and its tip tells
-**where to look for it**. Q and E, the shoulder buttons, the mouse wheel,
-the keys 1 to 6 or a click on a tab change the page; Enter or a click on a
+**where to look for it**. Q and E, the shoulder buttons, the mouse wheel
+(over a page with nothing to scroll), the keys 1 to 7 or a click on a tab
+change the page; Enter or a click on a
 stat spends a point. The bar along the bottom shows the keys as keycaps
 (your own bag key included). Tab, Esc, the pause button or the X in the
 top corner close the screen; nothing else does, so a stray click never
@@ -727,7 +733,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The letters of all text (the font, its outline and shading, the big title letters) | `assets/fonts/pixel_font_5x7.png`, drawn by `raw_assets/ui/make_font.py`; how it is drawn: `src/ui/pixel_text.gd`. See "The font" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md). Big letters on a text node: tick **Big** in the Inspector |
 | Title screen, HUD, pause menu, Controls menu, map, QUESTS page, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
-| The HERO screen (Tab): its tabs, the tip, the bar of keys, and its six pages | `src/ui/menus/hero_screen.tscn` and `hero_screen.gd` (tabs, keys, moving the focus), `info_tip.gd` (the tip), `screen_page.gd` (what every page shares), `hero_page.gd`, `items_page.gd`, `upgrades_page.gd`, `fish_page.gd`, `creatures_page.gd`, `feats_page.gd`. The names, words and where-to-look hints of the items, and the UPGRADES cards: `data/world/items.json`. The pictures of the tabs and the pause menu: `raw_assets/ui/make_ui_icons.py` |
+| The HERO screen (Tab): its tabs, the tip, the bar of keys, and its seven pages | `src/ui/menus/hero_screen.tscn` and `hero_screen.gd` (tabs, keys, moving the focus), `info_tip.gd` (the tip), `screen_page.gd` (what every page shares), `hero_page.gd`, `items_page.gd`, `upgrades_page.gd`, `quests_page.gd`, `fish_page.gd`, `creatures_page.gd`, `feats_page.gd`. The names, words and where-to-look hints of the items, and the UPGRADES cards: `data/world/items.json`. The pictures of the tabs and the pause menu: `raw_assets/ui/make_ui_icons.py` |
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 | The ending pages after the final boss (their pictures and text) | `data/dialogue/story_ending.json`, shown by `src/ui/menus/story_ending.tscn`; see the same section |
 

@@ -59,6 +59,41 @@ func _look_at_cabinet() -> String:
 	return game.get_hud().current_message()
 
 
+# With more quests than fit on the QUESTS page, moving the focus past the
+# last row shown scrolls the list, a click on the little arrow scrolls it
+# back, and down from the last row goes to the counts below.
+func _check_long_quest_list(pause_menu: PauseMenu) -> void:
+	var flags := GameState.flags.duplicate()
+	for quest: Dictionary in Journal.load_data().get("quests", []):
+		if str(quest.get("known_if", "")) != "":
+			GameState.set_flag(StringName(str(quest["known_if"])))
+	var screen := pause_menu.open_journal()
+	await _frames(1)
+	var page := screen.get_page() as QuestsPage
+	var rows := page.get_entries().size()
+	_check(rows > QuestsPage.ROWS_SHOWN, "the QUESTS page lists every quest heard of")
+	_check(page.shown_titles().size() == QuestsPage.ROWS_SHOWN, "nine quests fit on the page")
+	for _i: int in QuestsPage.ROWS_SHOWN:
+		_press_key(KEY_DOWN)
+	var shown := page.shown_titles()
+	var tip_title := screen.tip_text().get_slice("\n", 0)
+	_check(
+		page.focused == QuestsPage.ROWS_SHOWN and shown[shown.size() - 1] == tip_title,
+		"moving past the last row scrolls the list"
+	)
+	screen.click(QuestsPage.UP_ARROW.get_center())
+	_check(page.shown_titles()[0] == "SAVE THE KINGDOM", "a click on the arrow scrolls back up")
+	screen.focus_spot(rows - 1)
+	_press_key(KEY_DOWN)
+	_check(page.spot_id(page.focused) == &"secrets", "down from the last quest goes to the counts")
+	_check(screen.tip_text().begins_with("SECRETS"), "the count of secrets has a tip")
+	_press_key(KEY_UP)
+	_check(page.focused == rows - 1, "up from the counts goes back to the last quest")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	GameState.flags = flags
+
+
 # Pointing at a place on the map shows its tip: the village, where the hero
 # is and the main quest goes on, and the fields, a way not taken yet.
 func _check_map_tips(world_map: WorldMap) -> void:

@@ -29,7 +29,9 @@ static func has_happened(id: String) -> bool:
 
 ## The quests the hero knows about, the unfinished ones first, then the bounty
 ## up on the board in the village (src/core/bounties.gd), then the finished
-## quests; each as {"id", "title", "text", "done", "where"}.
+## quests; each as {"id", "title", "text", "done", "where", "step", "steps"}:
+## "step" is how many of the quest's "steps" are done (the bounty has
+## neither).
 static func entries() -> Array[Dictionary]:
 	var shown: Array[Dictionary] = []
 	var finished: Array[Dictionary] = []
@@ -54,12 +56,16 @@ static func entry_for(quest: Dictionary) -> Dictionary:
 	var known := has_happened(str(quest.get("known_if", "")))
 	var text := ""
 	var where := ""
-	for step: Dictionary in quest.get("steps", []):
+	var steps: Array = quest.get("steps", [])
+	var step_now := steps.size()
+	for i: int in steps.size():
+		var step: Dictionary = steps[i]
 		if all_happened(step.get("until", "")):
 			known = true
 		elif text == "":
 			text = str(step.get("text", ""))
 			where = str(step.get("where", ""))
+			step_now = i
 	if not known:
 		return {}
 	var done := text == ""
@@ -71,6 +77,8 @@ static func entry_for(quest: Dictionary) -> Dictionary:
 		"text": text,
 		"done": done,
 		"where": where,
+		"step": step_now,
+		"steps": steps.size(),
 	}
 
 
