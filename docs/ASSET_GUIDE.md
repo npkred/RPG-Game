@@ -28,7 +28,7 @@ Contents:
 19. [Waystones](#19-waystones)
 20. [The creature book](#20-the-creature-book)
 21. [The opening story](#21-the-opening-story)
-22. [The items page](#22-the-items-page)
+22. [The HERO screen: items and upgrades](#22-the-hero-screen-items-and-upgrades)
 23. [The feats page](#23-the-feats-page)
 
 ## 1. Where does my file go?
@@ -62,7 +62,7 @@ Contents:
 | Dialogue or story text | `data/dialogue/` | `.json` |
 | The map in the pause menu | `data/world/world_map.json` | `.json` |
 | The quests in the pause menu, the secrets and pieces of heart counted | `data/world/journal.json` | `.json` |
-| The names and words of the ITEMS page in the pause menu | `data/world/items.json` | `.json` |
+| The names, words and where-to-look hints of the ITEMS and UPGRADES pages of the HERO screen (Tab) | `data/world/items.json` | `.json` |
 | The jobs of the bounty board in the village | `data/world/bounties.json` | `.json` |
 | The goals of the FEATS page in the pause menu | `data/world/feats.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
@@ -327,7 +327,7 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
   after export. Save the data as `.json` or `.tres` instead.
 - **What lives there now:** `data/world/journal.json` (the quest journal),
   `data/world/bestiary.json` (the creature book), `data/world/items.json` (the
-  ITEMS page), `data/world/bounties.json` (the bounty board),
+  ITEMS and UPGRADES pages of the HERO screen), `data/world/bounties.json` (the bounty board),
   `data/world/feats.json` (the FEATS page),
   `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
@@ -392,10 +392,10 @@ been drawn again at full detail from your designs, with animation frames.
 | `ui/hud/heart_full.png`, `heart_empty.png`, `ui/icons/icon_bow.png` | placeholder (drawn twice as big by the HUD) | the HUD, and the item shown above an opened chest |
 | `ui/icons/icon_sword.png` (10 x 10) | drawn for the game: the crystal blade | the sword in the HUD and above the chest that holds it |
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
-| `ui/icons/icon_stamina.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_stat_icons.py` | the STAMINA row of the CHARACTER page (its other rows use `icon_heart_container.png`, `icon_sword.png` and `icon_shield.png`) |
+| `ui/icons/icon_stamina.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_stat_icons.py` | the STAMINA row of the HERO page of the HERO screen (its other rows use `icon_heart_container.png`, `icon_sword.png` and `icon_shield.png`) |
 | `sprites/items/heart_piece.png` (26 x 22), `ui/icons/icon_heart_piece.png` (10 x 10) | the top-left quarter of the heart container pictures, with the rest drawn faint, by `raw_assets/sprites/make_heart_piece_art.py` (run it again after redrawing a heart container) | a piece of heart lying in a room; the icon above a chest that holds one |
 | `ui/icons/icon_sword_upgrade.png` (10 x 10) | the sword icon with its blade turned gold by `raw_assets/sprites/make_upgrade_art.py` (run it again after redrawing the sword icon) | the Golden Edge on the cottage shop table, and in the HUD's sword slot once bought |
-| `ui/icons/icon_star_edge.png` (10 x 10) | the sword icon with its blade turned pale violet by the same script | the Starmetal Edge on Hedda's table, then in the HUD's sword slot and on the ITEMS page |
+| `ui/icons/icon_star_edge.png` (10 x 10) | the sword icon with its blade turned pale violet by the same script | the Starmetal Edge on Hedda's table, then in the HUD's sword slot and on the ITEMS page of the HERO screen |
 | `ui/icons/cursor_crosshair.png` (13 x 13) | drawn for the game | the mouse pointer; the game draws it as big as its pixels on your screen, with the middle pixel as the point that aims |
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
 | `sprites/items/coin.png` | drawn for the game: 4 frames of 12 x 12 side by side (a spinning coin) | coins dropped by enemies |
@@ -440,11 +440,11 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
 | `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
-| `ui/menus/fishing_fish.png` (20 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp, brook trout, mud catfish, flounder, red crab, goo leech, star squid, sea bass, lanternfish, giant tuna, starfin, coral snapper, pufferfish, parrotfish, moonray) | the same script | the catch shown in the fishing game and the boxes of the BAG screen, in the order of `data/items/fish.json` (a new fish needs a new frame at the end) |
+| `ui/menus/fishing_fish.png` (20 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp, brook trout, mud catfish, flounder, red crab, goo leech, star squid, sea bass, lanternfish, giant tuna, starfin, coral snapper, pufferfish, parrotfish, moonray) | the same script | the catch shown in the fishing game and the boxes of the FISH page of the HERO screen, in the order of `data/items/fish.json` (a new fish needs a new frame at the end) |
 | `ui/menus/feat_medal.png` (2 frames of 16 x 20: a gold medal, a dark one) | drawn for the game by `raw_assets/ui/make_feat_art.py` | the medals of the FEATS page (earned, not yet) and of the banner shown when a feat is earned |
 | `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
 | `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
-| `ui/icons/icon_sturdy_line.png`, `icon_shiny_lure.png`, `icon_golden_hook.png` (10 x 10) | the same script | Captain Corwin's sturdy line, Tobin's shiny lure and Keeper Tamsin's golden hook, on the ITEMS page |
+| `ui/icons/icon_sturdy_line.png`, `icon_shiny_lure.png`, `icon_golden_hook.png` (10 x 10) | the same script | Captain Corwin's sturdy line, Tobin's shiny lure and Keeper Tamsin's golden hook, on the ITEMS page of the HERO screen |
 | `ui/menus/cards.png` (10 frames of 28 x 40: the back of a card, then the cards 1 to 9) | drawn for the game by `raw_assets/ui/make_card_art.py` | the cards of High or Low, the card game in the Salty Gull (`src/ui/cards/card_game.tscn`) |
 | `sprites/npcs/dealer.png` (2 frames of 48 x 80) and `ui/portraits/dealer.png` | `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py` | Marlow, who deals cards in the Salty Gull (`src/entities/npcs/card_dealer.tscn`) |
 | `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on the Sunny Shore |
@@ -463,7 +463,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/trophies.png` (6 frames of 20 x 24) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the six trophies in the cabinet, each on its own little stand: the Horned Brute's horn, the Burrower Queen's fang, the Great Hopper's crest, the Crypt Warden's broken blade, the Overmind's eye in a jar and the champion's cup. Keep the order: `EARNED_BY` in `trophy_shelf.gd` follows it |
 | `sprites/items/scrap.png` (4 frames of 12 x 12), `ui/hud/hud_scrap.png` (7 x 7) | the same script | alien scrap left by beaten aliens, a glint running down its green seam; the scrap counter under the hearts |
 | `ui/hud/plate_full.png`, `plate_empty.png` (7 x 7) | the same script | the steel plates of the hero's mail, drawn after the hearts (`src/ui/hud/hud_bar.gd`): in place, and knocked away |
-| `ui/icons/icon_mail.png`, `icon_star_mail.png` (10 x 10) | the same script | the iron mail and the starmetal mail, on Hedda's table and on the ITEMS page |
+| `ui/icons/icon_mail.png`, `icon_star_mail.png` (10 x 10) | the same script | the iron mail and the starmetal mail, on Hedda's table and on the ITEMS page of the HERO screen |
 | `sprites/npcs/smith.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Hedda the smith in the village, in a leather apron, with a hammer |
 | `ui/menus/story_01_kingdom.png`, `story_02_star.png`, `story_03_invasion.png`, `story_04_hero.png` (300 x 130 each, shown twice as big) | drawn for the game by `raw_assets/ui/make_story_art.py` | the four pictures of the opening story |
 | `ui/menus/ending_01_fall.png`, `ending_02_home.png`, `ending_03_feast.png`, `ending_04_knighted.png`, `ending_05_second_star.png` (300 x 130 each) | drawn for the game by `raw_assets/ui/make_story_art.py` | the five pictures of the ending |
@@ -473,6 +473,9 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/effects/birds.png` (frames of 8 x 8, five across: standing, hopping, pecking, flying with the wings up and down; one row each for a sparrow, a robin and a bluebird) | drawn for the game by `raw_assets/sprites/make_bird_art.py` | the birds that peck about in the outdoor areas (`src/effects/birds.gd`, set by a room's **Birds**) |
 | `sprites/objects/general_store.png` (160 x 120), `tavern.png` (176 x 128), `inn.png` (176 x 152) | drawn for the game by `raw_assets/sprites/make_harbor_art.py` | the three buildings of Meadow Harbor: Tobin's Goods (blue slate roof, an awning and a window of goods, a sack sign), the Salty Gull tavern (red tiles, lit windows, a double door, a mug sign) and the Rose and Anchor inn (green slate roof with dormers, flower boxes, an INN sign). Each stands on the bottom of its picture |
 | `ui/icons/icon_meal.png` (10 x 10) | the same script | Greta's bowl of fish stew, on the tavern floor |
+| `ui/icons/icon_tab_hero.png`, `icon_tab_items.png`, `icon_tab_upgrades.png`, `icon_tab_fish.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_ui_icons.py` (each icon is a little picture of letters in that file; run it again after changing one) | the four tabs of the HERO screen (Tab): HERO, ITEMS, UPGRADES and FISH |
+| `ui/icons/icon_menu_resume.png`, `icon_menu_map.png`, `icon_menu_quests.png`, `icon_menu_creatures.png`, `icon_menu_feats.png`, `icon_menu_options.png`, `icon_menu_controls.png`, `icon_menu_quit.png` (10 x 10) | the same script | the lines of the pause menu (CHARACTER and ITEMS use the HERO and ITEMS tab icons) |
+| `ui/icons/icon_clock.png`, `icon_skull.png`, `icon_star.png`, `icon_gem.png` (10 x 10) | the same script | on the HERO screen: the time played and the creatures beaten on the HERO page, the catch of the day on the FISH page, and the gem that shows a point to spend |
 | rows 9 and 10 of `tilesets/overworld/overworld_top.png`, rows 6 to 10 of `tilesets/interiors/interior_top.png` | the same script (it keeps the rows above as they are) | deep water, docks and harbor things outdoors; the tavern, store and inn furniture indoors (see the sheet layouts below) |
 | `sprites/objects/lighthouse.png` (2 frames of 112 x 240: dark, lit), `palm_tree.png` (80 x 112), `lighthouse_lamp.png` (4 frames of 48 x 56: cold, then three of a burning flame) | drawn for the game by `raw_assets/sprites/make_isle_art.py` | the lighthouse of Lighthouse Isle (its door in the middle of the bottom edge; `lighthouse.gd` shows the lit frame and draws the beams at night), the isle's palm trees and the great lamp at the top of the tower (a brazier) |
 | row 11 of `tilesets/overworld/overworld_top.png` | the same script (it keeps the eleven rows above as they are) | the round corners where the sea goes round a beach or the deep water round the shallows, coral on the reef and shells on the sand (see the sheet layout below) |
@@ -770,7 +773,7 @@ list `reef`. A fish with `if` bites only once that flag is set (the moonray
 waits for `lighthouse_lit`). A new fish
 needs a picture: add a frame at the end of
 `fishing_fish.png` (`raw_assets/sprites/make_fishing_art.py`). Fish go into
-the hero's bag (Tab shows it) and are sold to a villager with **Buys
+the hero's bag (the FISH page of the HERO screen, on Tab, shows it) and are sold to a villager with **Buys
 Catch** ticked (Maren on the Sunny Shore, Tobin in Meadow Harbor). Each
 day one kind of fish (never one worth nothing, never one with `needs`) is
 the catch of the day and sells for `FishBag.DAY_BONUS` (3) times its
@@ -1361,26 +1364,53 @@ opens when the pages end: the victory screen), and Music with Music Delay
 (the village tune, started once the victory fanfare is over). The pictures
 are drawn by `raw_assets/ui/make_story_art.py`, like the opening ones.
 
-## 22. The items page
+## 22. The HERO screen: items and upgrades
 
-The **ITEMS** page of the pause menu has a box for every item the hero can
-keep, with its icon from `assets/ui/icons/` shown twice as big as in the HUD.
-The boxes are listed in `data/world/items.json`: `rows` holds the rows of
-boxes (at most eight to a row), left to right. Each box has:
+**Tab** (or the left shoulder button) opens the **HERO screen**, and the
+CHARACTER and ITEMS lines of the pause menu open it too. It has four pages,
+picked with its tabs (Q and E, the shoulder buttons, 1 to 4, or a click):
+HERO (the level, the stats and the points to spend), ITEMS, UPGRADES and FISH.
+Every box on every page has an icon; resting the mouse on it, or moving to it
+with the arrows, shows a tip with its name and what it does. The screen is
+built in `src/ui/menus/hero_screen.tscn`, one script for each page next to it
+(`hero_page.gd`, `items_page.gd`, `upgrades_page.gd`, `fish_page.gd`), and the
+tips are drawn by `info_tip.gd`.
+
+The **ITEMS** page has a box for every item the hero can keep, with its icon
+from `assets/ui/icons/` shown twice as big as in the HUD. The boxes are listed
+in `data/world/items.json`: `rows` holds the rows of boxes (at most nine to a
+row), left to right. Each box has:
 
 - `id`: the item's id, as `src/core/items.gd` names it (`feather_cloak`).
   The icon is the one that file gives the item.
-- `name`: shown once the hero has found the item.
+- `name`: shown in the tip once the hero has found the item.
 - `text`: what the item does, at most three lines of 46 letters. `{attack}`,
-  `{shoot}`, `{bomb}`, `{jump}` or `{dash}` show the player's own buttons.
+  `{shoot}`, `{bomb}`, `{jump}`, `{dash}` or `{bag}` show the player's own
+  buttons.
+- `where`: where to look for it, shown in the tip while the item is not found
+  yet (`SOLD IN THE COTTAGE IN MEADOW VILLAGE.`). Every item needs one.
+- `later_if`, `later_name`, `later_text`, `later_where` (only for an item that
+  gets better later, such as the Golden Edge): once `later_if` has happened
+  (an item id or a flag such as `sword_tempered`), `later_name` and
+  `later_text` are shown instead; `later_where` tells how to get there.
 
-An item not found yet shows as a dark shape, with ??? and NOT FOUND YET.
-Coins, keys, potions, bombs and pieces of heart are always shown, with how
-many the hero has in the corner of the box.
+An item not found yet shows as a dark shape with a ?, and its tip says ???,
+NOT FOUND YET and where to look. Coins, keys, potions, bombs and pieces of
+heart are always shown, with how many the hero has in the corner of the box.
+
+The **UPGRADES** page shows a card for each thing the hero can make better,
+two to a row. The cards are the `upgrades` list in the same file. Each has a
+`name` (`BOW`), `steps` (at most four item ids, in order; an id with `+` after
+it is that item's later step, such as `sword_upgrade+` for the Starmetal
+Edge), and `chain`: `true` draws arrows between the steps, because each one
+makes the one before it better; `false` (EXPLORING) is a set of separate
+items. Each card says how many of its steps are found, or ALL FOUND.
 
 **A new item:** after adding it to `src/core/items.gd` (with its icon), add a
-box for it. The game tests check that every item the hero can keep is
-listed, that each has an icon, and that every text fits.
+box for it, with a `where` hint, and put it on a card in `upgrades` if it
+makes something better. The game tests check that every item the hero can
+keep is listed, that each has an icon and a `where` hint, that every text
+fits, and that every step of a card is a real item.
 
 ## 23. The feats page
 

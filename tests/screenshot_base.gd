@@ -414,7 +414,7 @@ func _show_fishing() -> void:
 
 
 # Fishing by any water: a line cast into the village pond, a trout landed,
-# then the BAG screen (Tab) with a catch in it.
+# then the FISH page of the HERO screen (Tab) with a catch in it.
 func _show_pond_fishing() -> void:
 	GameState.give_item(Items.FISHING_ROD, 1, false)
 	await _show_room(VILLAGE, &"Start", Vector2(17.5 * 32, 14.5 * 32), "")
@@ -447,14 +447,12 @@ func _show_pond_fishing() -> void:
 		FishBag.add(id)
 		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
 	GameState.set_flag(&"caught_old_boot")
-	_game.open_bag()
+	var screen := _game.open_hero_screen()
+	screen.show_tab(HeroScreen.Tab.FISH)
+	screen.focus_spot(1)
 	await _frames(6)
-	var bag := _game.get_bag()
-	if bag != null:
-		bag.pick(1)
-		await _frames(2)
-		await _save("54g_bag")
-		bag.close()
+	await _save("54g_bag")
+	screen.close()
 	await get_tree().create_timer(0.3).timeout
 
 
@@ -512,14 +510,12 @@ func _show_deep_sea() -> void:
 	for id: StringName in [&"sea_bass", &"sea_bass", &"lanternfish", &"giant_tuna", &"flounder"]:
 		FishBag.add(id)
 		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
-	_game.open_bag()
+	var screen := _game.open_hero_screen()
+	screen.show_tab(HeroScreen.Tab.FISH)
+	screen.focus_spot(15)
 	await _frames(6)
-	var bag := _game.get_bag()
-	if bag != null:
-		bag.pick(15)
-		await _frames(2)
-		await _save("57j_bag_deep_fish")
-		bag.close()
+	await _save("57j_bag_deep_fish")
+	screen.close()
 	await get_tree().create_timer(0.3).timeout
 
 

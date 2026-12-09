@@ -157,8 +157,8 @@ func _test_star_edge() -> void:
 	game.toggle_pause()
 	await _frames(1)
 	var page := game.get_pause_menu().open_items()
-	page.pick_item(Items.SWORD_UPGRADE)
-	_check(page.shown_text().begins_with("STARMETAL EDGE"), "and so does the ITEMS page")
+	page.focus_id(Items.SWORD_UPGRADE)
+	_check(page.tip_text().begins_with("STARMETAL EDGE"), "and so does the ITEMS page")
 	page.close()
 	game.toggle_pause()
 	game.player.global_position = AWAY

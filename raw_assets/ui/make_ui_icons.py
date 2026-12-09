@@ -1,0 +1,292 @@
+"""Draws the icons of the HERO screen (the Tab screen) and the pause menu.
+
+Run from the project folder:  python3 raw_assets/ui/make_ui_icons.py
+
+Each icon is 10 x 10 like the others in assets/ui/icons/, with the same dark
+outline, and is drawn from a little picture made of letters (one letter per
+pixel, "." is see-through).
+
+  The tabs of the HERO screen (src/ui/menus/hero_screen.gd):
+    icon_tab_hero.png      Hydra's head (also the CHARACTER line of the
+                           pause menu)
+    icon_tab_items.png     a leather backpack (also the ITEMS line)
+    icon_tab_upgrades.png  a green arrow pointing up, with a sparkle
+    icon_tab_fish.png      a blue fish
+  The lines of the pause menu (src/ui/menus/pause_menu.gd):
+    icon_menu_resume.png    a green play arrow
+    icon_menu_map.png       a folded map with a red path and an X
+    icon_menu_quests.png    a scroll with writing
+    icon_menu_creatures.png an alien head with big dark eyes
+    icon_menu_feats.png     a golden cup
+    icon_menu_options.png   a grey cog
+    icon_menu_controls.png  a gamepad
+    icon_menu_quit.png      a door with an arrow going out
+  Small pictures on the HERO screen:
+    icon_clock.png         the time played
+    icon_skull.png         the foes defeated
+    icon_star.png          the level and experience
+    icon_gem.png           the points to spend on stats
+"""
+
+from pathlib import Path
+
+from PIL import Image
+
+OUT = Path("assets/ui/icons")
+
+COLORS = {
+    "O": (22, 16, 38, 255),  # outline
+    # Hydra: pink hair, skin, a blue tunic
+    "H": (236, 120, 176, 255),
+    "h": (168, 70, 124, 255),
+    "S": (248, 206, 170, 255),
+    "s": (206, 150, 122, 255),
+    "C": (86, 128, 214, 255),
+    "c": (52, 82, 152, 255),
+    # leather and gold
+    "B": (182, 122, 70, 255),
+    "b": (126, 80, 44, 255),
+    "Y": (252, 210, 76, 255),
+    "y": (196, 136, 34, 255),
+    "W": (246, 244, 236, 255),
+    # green
+    "L": (200, 255, 190, 255),
+    "G": (104, 222, 112, 255),
+    "g": (44, 146, 70, 255),
+    # water blue
+    "F": (110, 176, 238, 255),
+    "f": (54, 104, 182, 255),
+    "e": (190, 226, 255, 255),
+    # parchment and red
+    "P": (238, 218, 168, 255),
+    "p": (190, 160, 110, 255),
+    "R": (214, 58, 52, 255),
+    # grey metal
+    "M": (170, 176, 196, 255),
+    "m": (104, 110, 134, 255),
+    # door wood
+    "D": (150, 96, 56, 255),
+    "d": (104, 64, 38, 255),
+    # alien green and eye
+    "A": (150, 232, 120, 255),
+    "a": (84, 168, 80, 255),
+    "E": (40, 22, 58, 255),
+    # bone
+    "K": (234, 228, 208, 255),
+    "k": (170, 160, 140, 255),
+}
+
+ICONS = {
+    "icon_tab_hero": [
+        "..OOOOOO..",
+        ".OHHHHHHO.",
+        "OHHHHHHhHO",
+        "OHSSSSSShO",
+        "OHSOSSOShO",
+        ".OSSSSSSO.",
+        "..OssssO..",
+        ".OCCOOCCO.",
+        "OCCcCCcCCO",
+        "OOOOOOOOOO",
+    ],
+    "icon_tab_items": [
+        "...OOOO...",
+        "..OO..OO..",
+        ".OOOOOOOO.",
+        "OBBBBBBBBO",
+        "ObBOOOOBbO",
+        "ObBOYYOBbO",
+        "ObBOOOOBbO",
+        "ObBBBBBBbO",
+        "ObbbbbbbbO",
+        ".OOOOOOOO.",
+    ],
+    "icon_tab_upgrades": [
+        "....OO..Y.",
+        "...OLGOYWY",
+        "..OLGGGOY.",
+        ".OLGGGGGO.",
+        "OOOOGgOOOO",
+        "...OGgO...",
+        "...OGgO...",
+        "...OGgO...",
+        "...OGgO...",
+        "...OOOO...",
+    ],
+    "icon_tab_fish": [
+        "..........",
+        "....OOOO..",
+        "O..OeeFFO.",
+        "OO.OFFFFOO",
+        "OFOFFFFOFO",
+        "OfOFFFFFFO",
+        "OO.OfffffO",
+        "O..OffffO.",
+        "....OOOO..",
+        "..........",
+    ],
+    "icon_menu_resume": [
+        ".OO.......",
+        ".OLO......",
+        ".OLGO.....",
+        ".OLGGO....",
+        ".OLGGGO...",
+        ".OGGGgO...",
+        ".OGGgO....",
+        ".OGgO.....",
+        ".OgO......",
+        ".OO.......",
+    ],
+    "icon_menu_map": [
+        "OOOOOOOOOO",
+        "OPPpPPRpRO",
+        "OPPpPPpRPO",
+        "OPPpPPRpRO",
+        "OPPpPRpPPO",
+        "OPPpRPpPPO",
+        "OPRRPPpPPO",
+        "ORPpPPpPPO",
+        "OPPpPPpPPO",
+        "OOOOOOOOOO",
+    ],
+    "icon_menu_quests": [
+        ".OOOOOOOO.",
+        "OppppppppO",
+        ".OPPPPPPO.",
+        ".OPbbbbPO.",
+        ".OPPPPPPO.",
+        ".OPbbbPPO.",
+        ".OPPPPPPO.",
+        ".OPbbbbPO.",
+        "OppppppppO",
+        ".OOOOOOOO.",
+    ],
+    "icon_menu_creatures": [
+        "..OOOOOO..",
+        ".OAAAAAAO.",
+        "OAAAAAAAaO",
+        "OAEEAAEEaO",
+        "OAWEAAWEaO",
+        "OAEEAAEEaO",
+        ".OAAAAAaO.",
+        "..OAaaaO..",
+        "...OaaO...",
+        "....OO....",
+    ],
+    "icon_menu_feats": [
+        "OOOOOOOOOO",
+        "OYOWYYYOYO",
+        "OYOWYYYOYO",
+        ".OOYYYyOO.",
+        "..OYYYyO..",
+        "...OYyO...",
+        "....OO....",
+        "...OYyO...",
+        "..OyyyyO..",
+        "..OOOOOO..",
+    ],
+    "icon_menu_options": [
+        "...OOOO...",
+        ".O.OMMO.O.",
+        "OMOMMMMOMO",
+        ".OMMOOMMO.",
+        "OMMO..OmmO",
+        "OMMO..OmmO",
+        ".OMmOOmmO.",
+        "OmOmmmmOmO",
+        ".O.OmmO.O.",
+        "...OOOO...",
+    ],
+    "icon_menu_controls": [
+        "..........",
+        ".OOOOOOOO.",
+        "OMMMMMMMMO",
+        "OMOMMMMRMO",
+        "OOOOMMRMRO",
+        "OMOMMMMRMO",
+        "OMMMMMMMMO",
+        "OmmOOOOmmO",
+        ".OO....OO.",
+        "..........",
+    ],
+    "icon_menu_quit": [
+        "OOOOOO....",
+        "ODDDDO....",
+        "ODddDO.O..",
+        "ODDDDOOGO.",
+        "ODDYDGGGGO",
+        "ODDDDOOgO.",
+        "ODddDO.O..",
+        "ODDDDO....",
+        "ODDDDO....",
+        "OOOOOO....",
+    ],
+    "icon_clock": [
+        "...OOOO...",
+        ".OOWWWWOO.",
+        ".OWWWOWWO.",
+        "OWWWWOWWWO",
+        "OWWWWOWWWO",
+        "OWWWWOOOWO",
+        "OWWWWWWWWO",
+        ".OWWWWWWO.",
+        ".OOWWWWOO.",
+        "...OOOO...",
+    ],
+    "icon_skull": [
+        "..OOOOOO..",
+        ".OKKKKKKO.",
+        "OKKKKKKKkO",
+        "OKOOKKOOkO",
+        "OKOOKKOOkO",
+        "OKKKOOKKkO",
+        ".OKKKKKkO.",
+        "..OKOKOkO.",
+        "..OOOOOOO.",
+        "..........",
+    ],
+    "icon_star": [
+        "....OO....",
+        "...OWYO...",
+        "OOOOYYOOOO",
+        "OWYYYYYYyO",
+        ".OYYYYYyO.",
+        "..OYYYyO..",
+        ".OYYOOyyO.",
+        ".OYO..OyO.",
+        ".OO....OO.",
+        "..........",
+    ],
+    "icon_gem": [
+        "....OO....",
+        "...OWYO...",
+        "..OWYYYO..",
+        ".OWYYYYyO.",
+        "OWYYYYYYyO",
+        "OYYYYYYyyO",
+        ".OYYYYyyO.",
+        "..OYYyyO..",
+        "...OyyO...",
+        "....OO....",
+    ],
+}
+
+
+def draw(rows: list[str]) -> Image.Image:
+    image = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+    for y, row in enumerate(rows[:10]):
+        for x, mark in enumerate(row[:10]):
+            if mark in COLORS:
+                image.putpixel((x, y), COLORS[mark])
+    return image
+
+
+def main() -> None:
+    for name, rows in ICONS.items():
+        out = OUT / (name + ".png")
+        draw(rows).save(out)
+        print("wrote", out)
+
+
+if __name__ == "__main__":
+    main()

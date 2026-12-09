@@ -582,7 +582,7 @@ func _take_all() -> void:
 	await _save("49b_feats")
 	_game.toggle_pause()
 	await _frames(3)
-	# The CHARACTER page: level 6 with two points to spend, ATTACK chosen.
+	# The HERO page: level 6 with two points to spend, ATTACK in focus.
 	HeroStats.level = 6
 	HeroStats.xp = 70
 	HeroStats.points = 2
@@ -591,18 +591,28 @@ func _take_all() -> void:
 	HeroStats.xp_changed.emit()
 	_game.toggle_pause()
 	await _frames(3)
-	_game.get_pause_menu().open_character().pick(HeroStats.ATTACK)
+	_game.get_pause_menu().open_character().focus_id(HeroStats.ATTACK)
 	await _frames(5)
 	await _save("49b_character")
 	_game.toggle_pause()
 	await _frames(3)
 	await _save("49c_hud_level")
-	# The ITEMS page, the sword picked.
+	# The ITEMS page with the sword in focus, then the lantern (not found
+	# yet: its tip tells where to look), the UPGRADES page and the tip of a
+	# tab under the mouse.
 	_game.toggle_pause()
 	await _frames(3)
-	_game.get_pause_menu().open_items().pick_item(Items.SWORD)
+	var screen := _game.get_pause_menu().open_items()
+	screen.focus_id(Items.SWORD)
 	await _frames(5)
 	await _save("49d_items")
+	screen.focus_id(Items.LANTERN)
+	await _frames(3)
+	await _save("49e_items_not_found")
+	screen.show_tab(HeroScreen.Tab.UPGRADES)
+	screen.focus_id(Items.BOW_UPGRADE)
+	await _frames(3)
+	await _save("49f_upgrades")
 	_game.toggle_pause()
 	await _frames(3)
 	await _show_escape()

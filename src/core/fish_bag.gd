@@ -3,8 +3,8 @@ extends RefCounted
 ## The catch the hero carries. A fish landed with the rod goes into the bag
 ## (GameState.catches, kept in the saved game) until it is sold to someone
 ## who buys fish (a villager with Buys Catch on, such as Maren on the Sunny
-## Shore). The BAG screen (Tab, src/ui/menus/bag_menu.gd) shows the catch
-## and what it is worth. What each fish is worth: data/items/fish.json.
+## Shore). The FISH page of the HERO screen (Tab, src/ui/menus/fish_page.gd)
+## shows the catch and what it is worth. What each fish is worth: data/items/fish.json.
 ##
 ## Each day (DayNight.day()) one kind of fish is the catch of the day: it
 ## sells for DAY_BONUS times its worth. Never junk, and never a fish that
@@ -14,7 +14,7 @@ extends RefCounted
 const MAX_PER_KIND := 99
 ## The catch of the day sells for this many times its worth.
 const DAY_BONUS := 3
-## What each kind of water is called on the BAG screen.
+## What each kind of water is called in the tips of the FISH page.
 const WATER_NAMES: Dictionary[String, String] = {
 	"fresh": "PONDS AND RIVERS",
 	"sea": "THE SEA",

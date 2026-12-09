@@ -93,9 +93,11 @@ func test_pixel_text() -> void:
 	await _frames(1)
 
 
-# The CHARACTER page: second in the pause menu; it shows the hero, the level
-# and the points; Enter on HEALTH spends the point on one more heart; with no
-# point left nothing changes; Esc goes back.
+# The HERO page of the HERO screen: CHARACTER, second in the pause menu,
+# opens it. It shows the hero, the level and the points, with the focus on a
+# stat a point can go to; Enter on HEALTH spends the point on one more heart;
+# with no point left nothing changes; the tip tells what a stat does and what
+# one more rank gives; E and Q change the page; Esc goes back.
 func _check_character_page() -> void:
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
@@ -104,30 +106,43 @@ func _check_character_page() -> void:
 		_check(false, "the pause menu opens")
 		return
 	_check(pause_menu.get_choices().ids()[1] == &"character", "CHARACTER is second in the menu")
+	var about := pause_menu.get_node(^"About") as PixelText
+	_check(about.text.contains("ADVENTURE"), "the line at the bottom tells what RESUME does")
 	_press_key(KEY_DOWN)
+	_check(about.text.contains("LEVEL AND STATS"), "and follows the line chosen: " + about.text)
 	_press_key(KEY_ENTER)
 	await _frames(1)
-	var page := pause_menu.open_character()
-	var text := page.shown_text()
+	var screen := pause_menu.open_character()
+	_check(screen.get_tab() == HeroScreen.Tab.HERO, "CHARACTER opens the HERO page")
+	var text := screen.shown_text()
 	var shows := text.contains("LEVEL 2") and text.contains("POINTS TO SPEND: 1")
-	_check(shows, "the CHARACTER page shows the level and the points")
+	_check(shows, "the HERO page shows the level and the points")
+	var page := screen.get_page() as HeroPage
 	var hero := page.get_node(^"Hero") as AnimatedSprite2D
 	_check(hero.is_playing() and hero.animation == &"idle_down", "the page shows the hero")
+	var start := page.spot_id(page.focused)
+	_check(start == HeroStats.HEALTH, "the focus starts where a point can go: %s" % start)
+	_check(screen.tip_text().contains("SPEND A POINT"), "the tip says Enter spends a point")
 	var hearts := GameState.max_health
 	_press_key(KEY_ENTER)
 	var raised := HeroStats.rank(HeroStats.HEALTH) == 1 and HeroStats.points == 0
 	_check(raised and GameState.max_health == hearts + 1, "Enter on HEALTH gives one more heart")
-	_check(page.shown_text().contains("HEALTH: 1/5"), "the page shows the new rank")
+	_check(screen.shown_text().contains("HEALTH: 1/5"), "the page shows the new rank")
 	_check(page.is_cheering(), "the hero swings the sword for a spent point")
 	_press_key(KEY_DOWN)
+	_check(page.spot_id(page.focused) == HeroStats.STAMINA, "down moves to STAMINA")
 	_press_key(KEY_ENTER)
 	_check(HeroStats.rank(HeroStats.STAMINA) == 0, "with no point left nothing is raised")
-	var about := page.shown_text()
-	_check(about.contains("MORE DASHES"), "the page tells what STAMINA does")
-	_check(about.contains("NOW 100 > NEXT 125"), "and what one more rank would give")
+	var tip := screen.tip_text()
+	_check(tip.contains("MORE DASHES"), "the tip tells what STAMINA does")
+	_check(tip.contains("NOW: 100. NEXT RANK: 125."), "and what one more rank gives: " + tip)
+	_press_key(KEY_E)
+	_check(screen.get_tab() == HeroScreen.Tab.ITEMS, "E shows the next page")
+	_press_key(KEY_Q)
+	_check(screen.get_tab() == HeroScreen.Tab.HERO, "Q the one before")
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
-	_check(not is_instance_valid(page), "Esc closes the CHARACTER page")
+	_check(not is_instance_valid(screen), "Esc closes the HERO screen")
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
 	_check(not get_tree().paused, "Esc again goes back to the game")
@@ -454,13 +469,15 @@ func test_damage_numbers() -> void:
 	await _stop_game()
 
 
-# The ITEMS page lists every item the hero can keep, each with a picture. A
-# found one shows its name and what it does, one not found yet ???, a counted
-# one how many; the arrow keys move from box to box.
+# The ITEMS page of the HERO screen lists every item the hero can keep, each
+# with a picture. A found one's tip tells its name and what it does, one not
+# found yet ??? and where to look, a counted one how many; the arrow keys
+# move from box to box, and pointing with the mouse moves the focus too. The
+# UPGRADES page shows each piece of gear step by step; the X closes.
 func test_items_page() -> void:
 	await _start_game(VILLAGE, &"Start")
 	var listed: Array[StringName] = []
-	for item: Dictionary in ItemsMenu.items():
+	for item: Dictionary in ItemsPage.items():
 		listed.append(StringName(str(item.get("id", ""))))
 	var missing: Array[StringName] = []
 	var constants := (load("res://src/core/items.gd") as Script).get_script_constant_map()
@@ -474,39 +491,66 @@ func test_items_page() -> void:
 	_check(missing.is_empty(), "the ITEMS page lists every item %s" % [missing])
 	var no_picture := listed.filter(func(id: StringName) -> bool: return Items.icon(id) == null)
 	_check(no_picture.is_empty(), "every listed item has a picture %s" % [no_picture])
-	var too_long: Array[String] = []
-	for item: Dictionary in ItemsMenu.items():
-		for key: String in ["text", "later_text"]:
-			var text := Journal.wrap(Controls.fill_in(str(item.get(key, ""))))
-			if text.split("\n").size() > 3:
-				too_long.append(str(item.get("id", "")))
-	_check(too_long.is_empty(), "every item's text fits in three lines %s" % [too_long])
+	var no_hint: Array[String] = []
+	for item: Dictionary in ItemsPage.items():
+		var id := StringName(str(item.get("id", "")))
+		if not id in ItemsPage.COUNTED and str(item.get("where", "")) == "":
+			no_hint.append(str(id))
+	_check(no_hint.is_empty(), "every item says where to look for it %s" % [no_hint])
+	_check_upgrade_steps(listed)
 	GameState.give_item(Items.BOW, 1, false)
 	GameState.potions = 2
-	_check(ItemsMenu.found_count().x == 1, "the page counts the one item found")
+	_check(ItemsPage.found_count().x == 1, "the page counts the one item found")
 	game.toggle_pause()
 	await _frames(1)
 	var pause_menu := game.get_pause_menu()
 	_check(pause_menu.get_choices().ids()[2] == &"items", "ITEMS is third in the pause menu")
-	var page := pause_menu.open_items()
-	page.pick_item(Items.BOW)
-	var shown := page.shown_text()
+	var screen := pause_menu.open_items()
+	_check(screen.get_tab() == HeroScreen.Tab.ITEMS, "it opens the ITEMS page")
+	screen.focus_id(Items.BOW)
+	var shown := screen.tip_text()
 	_check(
 		shown.begins_with("BOW\n") and shown.contains("CRYSTALS"), "a found item says what it does"
 	)
-	page.pick_item(Items.LANTERN)
-	_check(page.shown_text().begins_with("???"), "an item not found yet shows ???")
-	page.pick_item(Items.POTION)
-	_check(page.shown_text().begins_with("POTIONS   2"), "potions show how many there are")
-	page.pick_item(Items.SWORD)
+	screen.focus_id(Items.LANTERN)
+	shown = screen.tip_text()
+	var hint := shown.begins_with("???") and shown.contains("WHERE TO LOOK")
+	_check(hint and shown.contains("COTTAGE"), "one not found yet says where to look: " + shown)
+	screen.focus_id(Items.POTION)
+	_check(screen.tip_text().begins_with("POTIONS   2"), "potions show how many there are")
+	screen.focus_id(Items.SWORD)
 	_press_key(KEY_RIGHT)
 	_press_key(KEY_DOWN)
-	_check(page.picked_id() == Items.FISHING_ROD, "right, then down, picks the box below")
-	_press_key(KEY_ESCAPE)
+	var page := screen.get_page()
+	_check(page.spot_id(page.focused) == Items.FISHING_ROD, "right, then down, picks the box below")
+	var box := page.spot_rect(page.find_spot(Items.KEY))
+	screen.hover(box.get_center())
+	_check(screen.tip_text().begins_with("KEYS"), "pointing at a box shows its tip")
+	_check(screen.get_tip().get_box().intersects(box) == false, "the tip never hides its box")
+	screen.click(screen.tab_rect(HeroScreen.Tab.UPGRADES).get_center())
+	_check(screen.get_tab() == HeroScreen.Tab.UPGRADES, "a click on a tab shows its page")
+	var cards := screen.shown_text()
+	_check(cards.contains("BOW 1 OF 3"), "the BOW card counts the bow found: " + cards)
+	screen.focus_id(Items.BOW_UPGRADE)
+	_check(screen.tip_text().contains("WOODS"), "the next step says where to look")
+	screen.click(HeroScreen.CLOSE_BOX.get_center())
 	await _frames(1)
-	_check(not is_instance_valid(page), "Esc closes the ITEMS page")
+	_check(not is_instance_valid(screen), "the X closes the screen")
 	game.toggle_pause()
 	await _stop_game()
+
+
+# Every step of the UPGRADES page names an item of the ITEMS page, and a
+# later step (an id with + after it) an item that has later words.
+func _check_upgrade_steps(listed: Array[StringName]) -> void:
+	var wrong: Array[String] = []
+	for card: Dictionary in ItemsPage.upgrades():
+		for step: Variant in card.get("steps", []):
+			var id := StringName(str(step).trim_suffix(UpgradesPage.LATER_MARK))
+			var later := str(step).ends_with(UpgradesPage.LATER_MARK)
+			if not id in listed or (later and not ItemsPage.item(id).has("later_if")):
+				wrong.append(str(step))
+	_check(wrong.is_empty(), "every upgrade step is an item %s" % [wrong])
 
 
 # Hero Mode: foes have half as much health again, a blow costs the hero twice

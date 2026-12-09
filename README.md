@@ -52,7 +52,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Spin attack (uses stamina): after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
-| Bag: the fish you carry, what they are worth, and the fish log | Tab | Back / Select |
+| HERO screen: your level and stats, items, upgrades and fish (see below) | Tab | Back / Select |
 | Pause menu | Esc or P | Start |
 | Controls menu (on the title screen and in the pause menu) | C | |
 | Full screen on or off | F11 or Alt+Enter | |
@@ -174,13 +174,15 @@ none.
 **Levels and stats:** every creature you beat gives experience (XP; "+10
 XP" rises over it). Enough XP raises your level: a pillar of golden light
 rises round the hero, "LEVEL UP!" pops up over them, every heart and the
-stamina bar fill up, and you get one point to spend. Pause and choose
-CHARACTER: under their name, HYDRA, the hero turns slowly on a lit pedestal above a ribbon with your
-level, the gold bar shows the XP still needed for the next level, and each
-stat has a row with its icon, five gems for its rank, what it gives now and
-a green + while a point can go there. The box below tells what the chosen
-stat does and what one more rank would give (for example NOW 20% > NEXT
-40%). Press Enter (or click) on a stat to spend a point on it: its new gem
+stamina bar fill up, and you get one point to spend. Press **Tab** (or
+pause and choose CHARACTER) for the HERO page of the HERO screen: the hero
+turns slowly on a lit pedestal above a ribbon with your level, the gold bar
+shows the XP still needed for the next level, and each stat has a row with
+its icon, five gems for its rank, what it gives now and a green + while a
+point can go there. The tip of a stat tells what it does and what one more
+rank would give (for example NOW: 20%. NEXT RANK: 40%.). While you have a
+point to spend, a gold gem pulses on the HERO tab. Press Enter (or click)
+on a stat to spend a point on it: its new gem
 lights up with sparks and the hero swings the sword. Without a point the
 row just shakes. Each stat goes up to rank 5:
 
@@ -209,10 +211,9 @@ it.
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
 NEW GAME, OPTIONS, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
 (see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, ITEMS, MAP, QUESTS,
-CREATURES, FEATS, OPTIONS, CONTROLS and SAVE AND QUIT. ITEMS shows every item you
-can keep, big: pick one with the arrow keys to read what it does (one not
-found yet is a dark shape), and the coins, keys, potions, bombs and pieces of
-heart you carry. OPTIONS (on the title screen
+CREATURES, FEATS, OPTIONS, CONTROLS and SAVE AND QUIT, each with a picture;
+the line at the bottom tells what the chosen one does. CHARACTER and ITEMS
+open the HERO screen on that page. OPTIONS (on the title screen
 and in the pause menu) holds the MUSIC and SOUNDS volumes, FULL SCREEN,
 SCREEN SHAKE (switch it off if the shaking of bomb blasts and boss landings
 bothers you), BLOOD (switch it off for no blood or gore), DAMAGE NUMBERS and
@@ -245,6 +246,27 @@ feat, a banner with its medal slides down at the top of the screen.
 Choose with the arrow keys, W/S, the gamepad or the mouse; Enter or a click
 picks a line; left and right (or a click on the left or right half) change a
 volume.
+
+**The HERO screen (Tab):** everything about the hero on four pages, each
+behind a tab with a picture: **HERO** (level, experience, points and the
+four stats, and along the bottom the hearts, the steel plates of your mail,
+the stamina, the coins, the foes defeated and the time played), **ITEMS**
+(a box with its picture for every item you can keep, with how many coins,
+keys, potions, bombs and pieces of heart you carry), **UPGRADES** (a card for
+each piece of gear, SWORD, BOW, ARMOR, BOMBS, FISHING and EXPLORING, showing
+its steps left to right with arrows between them and how many you have
+found) and **FISH** (a box for every kind of fish, the coins, what your catch
+is worth, the fish log and the catch of the day). It is made to be easy for
+everyone: point at anything with the mouse, or move to it with the arrow
+keys, WASD, the D-pad or the stick, and a gold frame goes round it and a
+**tip** pops up next to it with its picture, its name and what it does.
+Something not found yet is a dark shape with a ?, and its tip tells
+**where to look for it**. Q and E, the shoulder buttons, the mouse wheel,
+the keys 1 to 4 or a click on a tab change the page; Enter or a click on a
+stat spends a point. The bar along the bottom shows the keys as keycaps
+(your own bag key included). Tab, Esc, the pause button or the X in the
+top corner close the screen; nothing else does, so a stray click never
+throws you out. The screen opens on the page you looked at last.
 
 **Saving:** the game saves by itself each time you enter a room and whenever
 you find something, so CONTINUE puts you back at the last room entrance with
@@ -359,12 +381,14 @@ there so far:
    catfish that feeds at night), the sea (flounder, red crabs, glowing
    guppies) and the alien pools in the lair and the hatchery (goo leeches
    and the rare star squid). A fish you land goes into your **bag**: press
-   **Tab** to see it, with a box for every kind of fish, what each is worth
-   and where it bites (a kind never caught shows only where it bites), the
-   coins your whole catch would fetch, and the fish log. Bring the catch to
+   **Tab** and pick the FISH page to see it, with a box for every kind of
+   fish; its tip tells what it is worth and where it bites (a kind never
+   caught shows only where it bites). Below are the coins your whole catch
+   would fetch and the fish log. Bring the catch to
    Maren: talking to her sells it all. Old boots are tossed back. Every day
    one kind of fish is the **catch of the day** and sells for three times
-   its worth: whoever buys fish names it, and its box in the bag says 3X.
+   its worth: whoever buys fish names it, and its box on the FISH page
+   says 3X.
    Catch a minnow, a perch, a silver eel and an alien guppy, and the
    **golden carp** may bite: it pulls hard and is worth 100 coins. Fish
    bite best in the rain: silver eels and glowing guppies come more often,
@@ -393,7 +417,8 @@ there so far:
    Land **eight kinds** of fish (any water counts) and he gives you his
    **sturdy line**: a fish can slip away one more time before it snaps.
    Tobin sells a **shiny lure** for 40 coins: fish bite sooner, and the
-   rare ones twice as often. Both show on the ITEMS page of the pause menu,
+   rare ones twice as often. Both show on the ITEMS and UPGRADES pages of
+   the HERO screen (Tab),
    and the QUESTS page follows Corwin's line and the hunt for the starfin.
    On the map the harbor counts as part of the village.
    A **rowing boat** waits at the end of the harbor's first dock: stand by
@@ -591,7 +616,7 @@ NEW GAME asks NORMAL or HERO MODE after you pick a slot. In Hero Mode every
 foe has half as much health again (and gives half as much XP again), every
 blow costs you twice the hearts, and foes, plants and pots leave hearts half
 as often. The slot's line on the title screen says (HERO), and so does the
-CHARACTER page.
+HERO page of the HERO screen.
 
 **Pieces of heart:** sixteen are hidden around the kingdom (the villagers drop
 hints, thickets can be cut open, cracked stone can hide one, and four float
@@ -658,7 +683,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
 | The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
-| Fishing (the fish, what each is worth, in which waters it bites, how often, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). Which water a room has: **Water Kind** on the room's top node (fresh, sea, alien or deep). How long a bite takes and how many good pulls land a fish: the constants at the top of `src/ui/fishing/fishing_game.gd`. Casting by any water (how far the line reaches, how near a creature may be): the constants at the top of `src/entities/objects/fishing_line.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod). The bag: `src/core/fish_bag.gd` (how many of one kind it holds, what the waters are called) and the BAG screen `src/ui/menus/bag_menu.tscn`. Who buys fish: tick **Buys Catch** on a villager |
+| Fishing (the fish, what each is worth, in which waters it bites, how often, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). Which water a room has: **Water Kind** on the room's top node (fresh, sea, alien or deep). How long a bite takes and how many good pulls land a fish: the constants at the top of `src/ui/fishing/fishing_game.gd`. Casting by any water (how far the line reaches, how near a creature may be): the constants at the top of `src/entities/objects/fishing_line.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod). The bag: `src/core/fish_bag.gd` (how many of one kind it holds, what the waters are called) and the FISH page of the HERO screen, `src/ui/menus/fish_page.gd`. Who buys fish: tick **Buys Catch** on a villager |
 | The card game in the Salty Gull (what a game costs, the pots, the cards) | `STAKE`, `POTS`, `LOWEST` and `HIGHEST` at the top of `src/ui/cards/card_game.gd`; Marlow's rules: Talk on MarlowDealer in `src/world/interiors/house_04_tavern_top.tscn` (his scene is `src/entities/npcs/card_dealer.tscn`) |
 | Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. The silver ChampionGong there is the Champion's Trial after the end: **Appears After**, **Start Message**, **Music** and **Prize Item** (the Champion's Crest); its bosses are in ChampionWave1 to ChampionWave3, each with an empty **Boss Id**. How fast the crest mends a heart: `mend_time` in `src/autoload/hero_stats.gd`. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
@@ -675,7 +700,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Remaking the sounds and tunes | `raw_assets/audio/synth/` (Python scripts; its README explains them) |
 | Hearts at the start, pieces of heart, coins, keys, potions, saving and loading the adventure | `src/autoload/game_state.gd` |
 | Save slots (how many, their file names, what a slot line on the title says) | `src/core/save_slots.gd`; the slot screens of the title: `src/main/main.gd` |
-| Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The CHARACTER page: `src/ui/menus/character_menu.tscn` (what each stat row says, its colour and icon: the constants at the top of `character_menu.gd`; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
+| Levels and stats (XP per level, the highest level and rank, stamina, what a dash and a spin cost, the chances of a critical hit and a block) | the constants at the top of `src/autoload/hero_stats.gd`. The XP a creature gives: select the enemy's top node in its scene, **Xp Reward** in the Inspector (-1: 5 XP for each of its hearts, 10 for a boss; `XP_PER_HEART` in `src/entities/enemies/enemy.gd`). The HERO page of the HERO screen: `src/ui/menus/hero_page.gd` (what each stat row and tip says, its colour and icon: the constants at the top; the stamina icon is drawn by `raw_assets/ui/make_stat_icons.py`); the burst of light at a new level: `src/effects/level_up_burst.gd`; the level and bars in the HUD: `src/ui/hud/hud_stats.gd` |
 | The room a new game starts in | `src/autoload/room_manager.gd` |
 | The bounty board's jobs (which creatures, how many, the coins and XP) | `data/world/bounties.json`, one bounty after another; the board is `src/entities/objects/bounty_board.tscn` (in the village), the rules `src/core/bounties.gd` |
 | Villagers and what they say | Select the villager in its room: Speaker Name, Picture, Talk, and Later If / Later Talk and Last If / Last Talk for what they say further on. A villager with a lot to say over the story (Elder Wren, Mira, Pip, Orla the seer, Captain Corwin) uses a **Dialogue File** instead: `data/dialogue/elder_wren.json`, `mira.json`, `pip.json`, `orla_seer.json` and `corwin.json`, each a list of stages from the start of the story to its end (after the escape too). The five knights in the village after the end are villagers with **Shown If** `ship_escaped`. The scene is `src/entities/npcs/villager.tscn`; see "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
@@ -692,7 +717,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The letters of all text (the font, its outline and shading, the big title letters) | `assets/fonts/pixel_font_5x7.png`, drawn by `raw_assets/ui/make_font.py`; how it is drawn: `src/ui/pixel_text.gd`. See "The font" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md). Big letters on a text node: tick **Big** in the Inspector |
-| Title screen, HUD, pause menu, Controls menu, map, CHARACTER, QUESTS, CREATURES and FEATS pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| Title screen, HUD, pause menu, Controls menu, map, QUESTS, CREATURES and FEATS pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| The HERO screen (Tab): its tabs, the tip, the bar of keys, and its four pages | `src/ui/menus/hero_screen.tscn` and `hero_screen.gd` (tabs, keys, moving the focus), `info_tip.gd` (the tip), `screen_page.gd` (what every page shares), `hero_page.gd`, `items_page.gd`, `upgrades_page.gd`, `fish_page.gd`. The names, words and where-to-look hints of the items, and the UPGRADES cards: `data/world/items.json`. The pictures of the tabs and the pause menu: `raw_assets/ui/make_ui_icons.py` |
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 | The ending pages after the final boss (their pictures and text) | `data/dialogue/story_ending.json`, shown by `src/ui/menus/story_ending.tscn`; see the same section |
 

@@ -291,7 +291,8 @@ func test_fishing_anywhere() -> void:
 	await _stop_game()
 
 
-# The bag button (Tab) opens the BAG screen: a box for every kind of fish,
+# The bag button (Tab) opens the HERO screen on the page shown last. Its
+# FISH page has a box for every kind of fish,
 # those in the bag counted, with what they are worth and where they bite.
 # The catch is kept in a saved game; a full purse takes no more coins.
 func test_bag_screen() -> void:
@@ -302,24 +303,27 @@ func test_bag_screen() -> void:
 	GameState.set_flag(&"caught_perch")
 	_check(not FishBag.add(&"old_boot"), "a fish worth nothing is never kept")
 	_check(FishBag.total() == 3 and FishBag.worth() == 9, "three perch are worth 9 coins")
+	HeroScreen.last_tab = HeroScreen.Tab.FISH
 	_press_key(KEY_TAB)
 	await _frames(2)
-	var bag := game.get_bag()
-	_check(bag != null and get_tree().paused, "Tab opens the bag and the world waits")
+	var bag := game.get_hero_screen()
+	_check(bag != null and get_tree().paused, "Tab opens the HERO screen and the world waits")
 	if bag == null:
 		await _stop_game()
 		return
-	var text := bag.shown_text()
+	_check(bag.get_tab() == HeroScreen.Tab.FISH, "on the page shown last: FISH")
+	bag.focus_spot(0)
+	var text := bag.tip_text()
 	var hidden := text.contains("???") and text.contains("PONDS AND RIVERS")
 	_check(hidden, "a fish never caught shows only where it bites: " + text)
-	bag.pick(1)
+	bag.focus_id(&"perch")
 	text = bag.shown_text()
 	_check(text.contains("PERCH   3 IN THE BAG"), "a fish in the bag is counted: " + text)
 	_check(text.contains("ALL 3: 9 COINS"), "and what they are worth")
 	_check(text.contains("WORTH 9") and text.contains("FISH LOG 1 OF"), "the totals add up")
 	_press_key(KEY_TAB)
 	await get_tree().create_timer(0.25).timeout
-	_check(game.get_bag() == null and not get_tree().paused, "Tab closes it again")
+	_check(game.get_hero_screen() == null and not get_tree().paused, "Tab closes it again")
 	GameState.save_game()
 	GameState.catches.clear()
 	GameState.load_game()
@@ -616,11 +620,12 @@ func test_catch_of_the_day() -> void:
 	GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + today))
 	_press_key(KEY_TAB)
 	await _frames(2)
-	var bag := game.get_bag()
+	var bag := game.get_hero_screen()
 	if bag != null:
-		_check(bag.has_node(^"Board/DayBadge"), "the BAG marks the catch of the day")
-		bag.pick(FishBag.all_fish().find(fish))
-		_check(bag.shown_text().contains("CATCH OF THE DAY"), "and says so: " + bag.shown_text())
+		var badge := bag.get_page().get_node_or_null(^"DayBadge") as PixelText
+		_check(badge != null and badge.visible, "the FISH page marks the catch of the day")
+		bag.focus_id(today)
+		_check(bag.tip_text().contains("CATCH OF THE DAY"), "and says so: " + bag.tip_text())
 		_press_key(KEY_TAB)
 		await get_tree().create_timer(0.25).timeout
 	var tobin := _find_actor("TobinShopkeeper") as Villager

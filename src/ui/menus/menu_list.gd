@@ -6,12 +6,16 @@ extends Node2D
 ## such as a volume.
 ##
 ## Fill it with add_item(), then hand it the menu's input events with
-## handle_input(). Each line is centred on this node.
+## handle_input(). Each line is centred on this node, unless it has a
+## picture (set_icon()): then the picture stands at the left end of the bar
+## and the words follow it.
 
 ## A line was picked (Enter, Space, the gamepad's A button or a click).
 signal chosen(id: StringName)
 ## Left or right was pressed on a line that shows a value: step is -1 or 1.
 signal adjusted(id: StringName, step: int)
+## Another line was chosen (up, down, or the mouse).
+signal highlighted(id: StringName)
 
 ## The usual distance from the top of one line to the next, in pixels.
 const LINE_HEIGHT := 13.0
@@ -22,6 +26,12 @@ const BAR_COLOR := Color(0.96, 0.56, 0.82, 0.35)
 ## starts, and how tall it is (the letters with their outline and shadow).
 const BAR_TOP := 6.0
 const BAR_HEIGHT := 11.0
+## A line's picture: how far right of the left end of the bar, and the space
+## it takes before the words.
+const ICON_INSET := 3.0
+const ICON_ROOM := 15.0
+## Pictures of the lines not chosen are a little dimmer.
+const ICON_DIM := Color(1, 1, 1, 0.6)
 
 ## Width of the bar behind the chosen line, in pixels.
 @export var bar_width: float = 150.0
@@ -35,6 +45,7 @@ var _ids: Array[StringName] = []
 var _labels: Array[String] = []
 var _values: Array[String] = []
 var _texts: Array[PixelText] = []
+var _icons: Dictionary[StringName, Texture2D] = {}
 var _pressed_line: int = -1
 
 
@@ -57,6 +68,7 @@ func clear() -> void:
 	for text: PixelText in _texts:
 		text.free()
 	_ids.clear()
+	_icons.clear()
 	_labels.clear()
 	_values.clear()
 	_texts.clear()
@@ -71,6 +83,19 @@ func set_label(id: StringName, label: String) -> void:
 	if line >= 0:
 		_labels[line] = label
 		_refresh()
+
+
+## Gives a line a picture (10 x 10, like the icons in assets/ui/icons/).
+func set_icon(id: StringName, icon: Texture2D) -> void:
+	var line := _ids.find(id)
+	if line < 0:
+		return
+	_icons[id] = icon
+	_texts[line].centered = false
+	_texts[line].position = Vector2(
+		-bar_width / 2.0 + ICON_INSET + ICON_ROOM, line * line_height - 5.0
+	)
+	queue_redraw()
 
 
 ## Changes the value a line shows.
@@ -94,8 +119,11 @@ func selected_id() -> StringName:
 func select(id: StringName) -> void:
 	var line := _ids.find(id)
 	if line >= 0:
+		var moved := line != selected
 		selected = line
 		_refresh()
+		if moved:
+			highlighted.emit(id)
 
 
 ## What a line shows right now, for example "MUSIC: 60%".
@@ -130,6 +158,11 @@ func _draw() -> void:
 	if _ids.is_empty():
 		return
 	draw_rect(_line_rect(selected), BAR_COLOR)
+	for line: int in _ids.size():
+		var icon: Texture2D = _icons.get(_ids[line], null)
+		if icon != null:
+			var spot := Vector2(-bar_width / 2.0 + ICON_INSET, line * line_height - 5.0)
+			draw_texture(icon, spot, Color.WHITE if line == selected else ICON_DIM)
 
 
 func _handle_mouse(event: InputEventMouse) -> bool:
@@ -139,6 +172,7 @@ func _handle_mouse(event: InputEventMouse) -> bool:
 			selected = line
 			Sound.play(&"menu_move", 0.0)
 			_refresh()
+			highlighted.emit(_ids[line])
 		return line >= 0
 	var button := event as InputEventMouseButton
 	if button == null or line < 0:
@@ -169,6 +203,7 @@ func _move(step: int) -> void:
 	selected = wrapi(selected + step, 0, _ids.size())
 	Sound.play(&"menu_move", 0.0)
 	_refresh()
+	highlighted.emit(_ids[selected])
 
 
 func _adjust(step: int) -> void:

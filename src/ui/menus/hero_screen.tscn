@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menus/hero_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://src/ui/menus/hero_page.gd" id="2_hero"]
+[ext_resource type="Script" path="res://src/ui/menus/items_page.gd" id="3_items"]
+[ext_resource type="Script" path="res://src/ui/menus/upgrades_page.gd" id="4_upgrades"]
+[ext_resource type="Script" path="res://src/ui/menus/fish_page.gd" id="5_fish"]
+[ext_resource type="Script" path="res://src/ui/menus/info_tip.gd" id="6_tip"]
+
+[node name="HeroScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+scale = Vector2(2, 2)
+script = ExtResource("1_screen")
+
+[node name="Back" type="Node2D" parent="."]
+
+[node name="Pages" type="Node2D" parent="."]
+
+[node name="HeroPage" type="Node2D" parent="Pages"]
+script = ExtResource("2_hero")
+
+[node name="ItemsPage" type="Node2D" parent="Pages"]
+visible = false
+script = ExtResource("3_items")
+
+[node name="UpgradesPage" type="Node2D" parent="Pages"]
+visible = false
+script = ExtResource("4_upgrades")
+
+[node name="FishPage" type="Node2D" parent="Pages"]
+visible = false
+script = ExtResource("5_fish")
+
+[node name="Front" type="Node2D" parent="."]
+
+[node name="Tip" type="Node2D" parent="."]
+script = ExtResource("6_tip")

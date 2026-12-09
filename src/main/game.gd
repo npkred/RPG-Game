@@ -19,7 +19,7 @@ signal victory_reached
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
 const DOG_SCENE: PackedScene = preload("res://src/entities/npcs/dog.tscn")
 const PAUSE_MENU: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
-const BAG_MENU: PackedScene = preload("res://src/ui/menus/bag_menu.tscn")
+const HERO_SCREEN: PackedScene = preload("res://src/ui/menus/hero_screen.tscn")
 const DIALOGUE_BOX: PackedScene = preload("res://src/ui/dialogue/dialogue_box.tscn")
 ## A hero lower than this on the screen (pixels) gets the dialogue box at the
 ## top, so it does not hide him.
@@ -78,7 +78,7 @@ var _game_over_running: bool = false
 var _victory_running: bool = false
 var _escape: ShipEscape = null
 var _pause_menu: PauseMenu = null
-var _bag: BagMenu = null
+var _hero_screen: HeroScreen = null
 var _dialogue: DialogueBox = null
 var _feat_check: float = 0.0
 
@@ -120,23 +120,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") and not get_tree().paused and not is_busy():
 		toggle_pause()
 	elif event.is_action_pressed(&"bag") and not get_tree().paused and not is_busy():
-		open_bag()
+		open_hero_screen()
 
 
-## Opens the BAG screen (the fish the hero carries) and stops the world.
-func open_bag() -> void:
-	if _bag != null:
-		return
+## Opens the HERO screen (the hero, the items, the upgrades and the fish;
+## src/ui/menus/hero_screen.gd) on the page shown last, and stops the world.
+func open_hero_screen() -> HeroScreen:
+	if _hero_screen != null:
+		return _hero_screen
 	get_tree().paused = true
 	Sound.play(&"pause", 0.0)
-	_bag = BAG_MENU.instantiate() as BagMenu
-	_bag.closed.connect(_on_bag_closed)
-	add_child(_bag)
+	_hero_screen = HERO_SCREEN.instantiate() as HeroScreen
+	_hero_screen.closed.connect(_on_hero_screen_closed)
+	add_child(_hero_screen)
+	return _hero_screen
 
 
-## The BAG screen while it is open, or null.
-func get_bag() -> BagMenu:
-	return _bag
+## The HERO screen opened with the bag button while it is open, or null.
+func get_hero_screen() -> HeroScreen:
+	return _hero_screen
 
 
 ## Opens the pause menu and stops the world, or closes it and goes on.
@@ -280,11 +282,11 @@ func _on_dialogue_finished() -> void:
 		get_tree().paused = false
 
 
-func _on_bag_closed() -> void:
-	_bag = null
+func _on_hero_screen_closed() -> void:
+	_hero_screen = null
 	# A moment later, so the button that closed it does nothing else.
 	await get_tree().create_timer(0.1).timeout
-	if is_inside_tree() and _bag == null and _pause_menu == null and _dialogue == null:
+	if is_inside_tree() and _hero_screen == null and _pause_menu == null and _dialogue == null:
 		get_tree().paused = false
 
 
@@ -395,7 +397,10 @@ func _on_leveled_up(new_level: int) -> void:
 		LevelUpBurst.spawn(player)
 		var spot := player.global_position + Vector2(0, -96)
 		FloatText.spawn(player, spot, "LEVEL UP!", LEVEL_UP_COLOR, true)
-	var hint := "PAUSE AND PICK CHARACTER TO\nRAISE HEALTH, STAMINA, ATTACK OR DEFENSE."
+	var hint := (
+		"PRESS %s AND PICK HERO TO\nRAISE HEALTH, STAMINA, ATTACK OR DEFENSE."
+		% Controls.describe(&"bag", 1)
+	)
 	_hud.show_message("LEVEL %d! YOU HAVE A POINT TO SPEND.\n" % new_level + hint)
 	_on_progress()
 
