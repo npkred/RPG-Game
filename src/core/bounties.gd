@@ -81,7 +81,7 @@ static func read_board() -> String:
 	return _pay(bounty)
 
 
-## A bounty's words: what to beat, then the reward ("BEAT 10 ALIEN WALKERS.
+## A bounty's words: what to beat, then the reward ("BEAT 10 CRYSTAL WALKERS.
 ## REWARD: 20 COINS AND 40 XP."), each ending with a new line.
 static func wanted(bounty: Dictionary) -> String:
 	return (

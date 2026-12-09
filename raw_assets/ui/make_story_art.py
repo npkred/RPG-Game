@@ -8,8 +8,8 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                          hill, the village, the sea
   assets/ui/menus/story_02_star.png      the same land at night, and a green
                                          star falling towards the shore
-  assets/ui/menus/story_03_invasion.png  purple fields, crystals, aliens and
-                                         their ship in the sky
+  assets/ui/menus/story_03_invasion.png  purple fields, crystals, crystal
+                                         walkers and their ship in the sky
   assets/ui/menus/story_04_hero.png      dawn over the village; the hero on
                                          the road, looking at the purple east
   assets/ui/menus/ending_01_fall.png     dusk: the burning ship falls into the
@@ -316,15 +316,20 @@ def crystal(img, x, ground, height, light, mid, dark):
     d.line([x - 1, ground - 2, x, ground - height + 2], fill=light)
 
 
-def alien(img, x, ground, body, dark, eye):
-    """A one-eyed alien walker, seen from the side, small."""
+def alien(img, x, ground, light, mid, dark, core):
+    """A crystal walker, small: a diamond head with a glowing core, wide
+    V-shaped shoulders, a chest narrowing to a point, and shard arms and legs.
+    The left side is lit, the right side shaded."""
     d = ImageDraw.Draw(img)
-    d.rectangle([x - 2, ground - 4, x - 1, ground], fill=dark)  # legs
-    d.rectangle([x + 1, ground - 4, x + 2, ground], fill=dark)
-    d.ellipse([x - 4, ground - 13, x + 4, ground - 3], fill=body)
-    d.ellipse([x - 6, ground - 16, x + 6, ground - 10], fill=body)  # wide head
-    disc(img, x, ground - 13, 2, eye)
-    put(img, x, ground - 13, dark)
+    for side in (-1, 1):
+        shade = light if side < 0 else dark
+        d.line([x + side * 2, ground - 6, x + side * 2, ground], fill=shade)  # legs
+        d.line([x + side * 6, ground - 12, x + side * 6, ground - 6], fill=shade)  # arms
+    d.polygon([(x - 7, ground - 14), (x, ground - 10), (x, ground - 5)], fill=light)
+    d.polygon([(x + 7, ground - 15), (x, ground - 10), (x, ground - 5)], fill=mid)
+    d.polygon([(x, ground - 20), (x - 3, ground - 16), (x, ground - 11)], fill=light)
+    d.polygon([(x, ground - 20), (x + 3, ground - 16), (x, ground - 11)], fill=dark)
+    put(img, x, ground - 16, core)
 
 
 def ship(img, cx, cy, hull, hull_dark, dome, light, beam):
@@ -369,7 +374,7 @@ def picture_invasion():
         g = ridge(x, 98, 4, NEAR) + 8
         crystal(img, x, g, h, rgb("#d0ffff"), rgb("#46c8f0"), rgb("#2a7ab0"))
     for x, ground in [(140, 118), (156, 122), (210, 116)]:
-        alien(img, x, ground, rgb("#5ab88a"), rgb("#2a5a46"), rgb("#ffffff"))
+        alien(img, x, ground, rgb("#ffd0f0"), rgb("#ff6ac8"), rgb("#b03a8a"), rgb("#96ffec"))
     return img
 
 

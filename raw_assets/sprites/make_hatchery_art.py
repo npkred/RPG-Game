@@ -11,7 +11,8 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
   assets/ui/icons/icon_wind_boots.png         10 x 10, the wind boots
 
 The feet (or the foot of the egg) are at the bottom middle of each frame.
-The colours follow the alien walker: teal skin, a black outline, one eye.
+The colours follow the first alien walker (green and one-eyed, since replaced
+by the crystal walker): teal skin, a black outline, one eye.
 """
 
 import math

@@ -4,11 +4,15 @@ lair's boss). Each keeps the owner's design (colours, shapes, the one big eye,
 the pointed hat, the red horns) drawn again at full detail, with shading and
 animation frames.
 
+The green one-eyed walker has since been replaced by the owner's crystal
+walker (raw_assets/sprites/make_crystal_walker_art.py), so this script no
+longer writes alien_walker.png; its drawing stays here (make_walker) and is
+written to old_alien_walker.png in the folder given as the second argument,
+if one is given.
+
 Run from the project folder:  python3 raw_assets/sprites/make_original_enemies_art.py
 Needs Pillow. Writes into assets/ (overwriting the old pictures):
 
-  assets/sprites/enemies/alien_walker.png  4 frames of 48 x 64: a walk cycle
-                                           (frame 0 is standing). Faces left.
   assets/sprites/enemies/wisp.png          4 frames of 28 x 40: the flame
                                            flickering.
   assets/sprites/enemies/ghost_mage.png    5 frames of 48 x 64: 4 of the robe
@@ -922,7 +926,6 @@ def make_brute():
 
 def main():
     out = {
-        "assets/sprites/enemies/alien_walker.png": make_walker(),
         "assets/sprites/enemies/wisp.png": make_wisp(),
         "assets/sprites/enemies/ghost_mage.png": make_mage(),
         "assets/sprites/enemies/blood_bat.png": make_bat(),
@@ -931,6 +934,9 @@ def main():
     for path, img in out.items():
         img.save(ROOT + path)
         print("Wrote " + path)
+    if len(sys.argv) > 2:
+        make_walker().save(sys.argv[2].rstrip("/") + "/old_alien_walker.png")
+        print("Wrote the old green walker to " + sys.argv[2])
 
 
 if __name__ == "__main__":

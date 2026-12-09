@@ -16,7 +16,7 @@ pixel, "." is see-through).
     icon_menu_resume.png    a green play arrow
     icon_menu_map.png       a folded map with a red path and an X
     icon_menu_quests.png    a scroll with writing
-    icon_menu_creatures.png an alien head with big dark eyes
+    icon_menu_creatures.png the crystal walker's diamond head, its core glowing
     icon_menu_feats.png     a golden cup
     icon_menu_options.png   a grey cog
     icon_menu_controls.png  a gamepad
@@ -90,10 +90,10 @@ COLORS = {
     # door wood
     "D": (150, 96, 56, 255),
     "d": (104, 64, 38, 255),
-    # alien green and eye
-    "A": (150, 232, 120, 255),
-    "a": (84, 168, 80, 255),
-    "E": (40, 22, 58, 255),
+    # crystal pink (the crystal walker)
+    "Q": (255, 196, 232, 255),
+    "q": (200, 80, 154, 255),
+    "u": (112, 36, 102, 255),
     # bone
     "K": (234, 228, 208, 255),
     "k": (170, 160, 140, 255),
@@ -185,15 +185,15 @@ ICONS = {
         ".OOOOOOOO.",
     ],
     "icon_menu_creatures": [
-        "..OOOOOO..",
-        ".OAAAAAAO.",
-        "OAAAAAAAaO",
-        "OAEEAAEEaO",
-        "OAWEAAWEaO",
-        "OAEEAAEEaO",
-        ".OAAAAAaO.",
-        "..OAaaaO..",
-        "...OaaO...",
+        "....OO....",
+        "...OQqO...",
+        "..OQQqqO..",
+        ".OQQQqqqO.",
+        "OQQQeqqquO",
+        "OQQQQquuuO",
+        ".OQQQuuuO.",
+        "..OQQuuO..",
+        "...OQuO...",
         "....OO....",
     ],
     "icon_menu_feats": [

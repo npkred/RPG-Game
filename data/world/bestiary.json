@@ -1,7 +1,7 @@
 {
 	"_help": "The CREATURES page of the pause menu. One entry per kind of enemy, in the order shown. id is the file name of the enemy's scene without .tscn (the game counts each kind beaten by that name), scene is that scene, frame is which picture of its Sprite node to show, and text is shown once the hero has beaten one (two lines of at most 46 letters). The game tests check that every enemy scene is listed.",
 	"creatures": [
-		{"id": "alien_walker", "name": "ALIEN WALKER", "scene": "res://src/entities/enemies/alien_walker.tscn", "frame": 0, "text": "A CLAWED ALIEN ON FOOT. IT WANDERS, AND CHASES ANYONE WHO COMES CLOSE."},
+		{"id": "alien_walker", "name": "CRYSTAL WALKER", "scene": "res://src/entities/enemies/alien_walker.tscn", "frame": 0, "text": "A LIVING ALIEN CRYSTAL. IT WANDERS, AND CHASES ANYONE WHO COMES CLOSE."},
 		{"id": "wisp", "name": "WISP", "scene": "res://src/entities/enemies/wisp.tscn", "frame": 0, "text": "A FLOATING ALIEN SPARK. IT DRIFTS AFTER YOU AND GLOWS IN THE DARK."},
 		{"id": "ghost_mage", "name": "GHOST MAGE", "scene": "res://src/entities/enemies/ghost_mage.tscn", "frame": 0, "text": "A HOODED ALIEN CASTER. IT HOVERS IN PLACE AND HURLS GLOWING ORBS."},
 		{"id": "blood_bat", "name": "BLOOD BAT", "scene": "res://src/entities/enemies/blood_bat.tscn", "frame": 0, "text": "A CAVE BAT. IT HANGS STILL, SWOOPS AT YOU, THEN FLUTTERS BACK UP."},

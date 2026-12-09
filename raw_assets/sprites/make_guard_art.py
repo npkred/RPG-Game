@@ -2,10 +2,16 @@
 chest plate) with purple skin and an amber eye. Its energy shield is drawn by
 its script, so it can turn.
 
-Run from the project folder:  python3 raw_assets/sprites/make_guard_art.py
-Needs Pillow and numpy. Builds on assets/sprites/enemies/alien_walker.png and
-writes assets/sprites/enemies/alien_guard.png: 2 frames of 54 x 64 side by
-side (standing, and a step with the body one pixel lower).
+It builds on the first, simple alien walker picture (2 frames of 54 x 64),
+which is no longer in the project: the walker has been redrawn twice since
+(now it is the crystal walker). Get that first picture back from the history,
+then pass it in. From the project folder:
+
+  git show 5bad859:assets/sprites/enemies/alien_walker.png > /tmp/old_walker.png
+  python3 raw_assets/sprites/make_guard_art.py . /tmp/old_walker.png
+
+Needs Pillow and numpy. Writes assets/sprites/enemies/alien_guard.png: 2 frames
+of 54 x 64 side by side (standing, and a step with the body one pixel lower).
 """
 
 import sys
@@ -59,8 +65,10 @@ def frame(walker, step):
 
 
 def main():
-    walker = np.array(Image.open(ROOT + "assets/sprites/enemies/alien_walker.png")
-                      .convert("RGBA"))
+    if len(sys.argv) < 3:
+        sys.exit("Give the project folder and the first walker picture: see the top of "
+                 "this file.")
+    walker = np.array(Image.open(sys.argv[2]).convert("RGBA"))
     sheet = np.concatenate([frame(walker, False), frame(walker, True)], axis=1)
     Image.fromarray(sheet, "RGBA").save(ROOT + "assets/sprites/enemies/alien_guard.png")
     print("Alien guard written.")

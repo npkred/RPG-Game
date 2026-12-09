@@ -1,7 +1,7 @@
 {
 	"_help": "The bounties of the board in Meadow Village (src/core/bounties.gd), one at a time, in this order. creature: the kind of creature (its id in bestiary.json); what: how the board names them; count: how many to beat after the bounty goes up; coins and xp: the reward. Keep what short, so that the board's lines fit.",
 	"bounties": [
-		{"id": "walkers", "creature": "alien_walker", "what": "ALIEN WALKERS", "count": 10, "coins": 20, "xp": 40},
+		{"id": "walkers", "creature": "alien_walker", "what": "CRYSTAL WALKERS", "count": 10, "coins": 20, "xp": 40},
 		{"id": "bats", "creature": "blood_bat", "what": "BLOOD BATS", "count": 6, "coins": 20, "xp": 40},
 		{"id": "wisps", "creature": "wisp", "what": "WISPS", "count": 8, "coins": 25, "xp": 50},
 		{"id": "spiders", "creature": "cave_spider", "what": "CAVE SPIDERS", "count": 5, "coins": 25, "xp": 50},

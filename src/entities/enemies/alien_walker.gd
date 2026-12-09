@@ -1,6 +1,7 @@
 class_name AlienWalker
 extends Enemy
-## A clawed alien on foot.
+## The crystal walker: a living alien crystal on foot (the scene keeps the
+## old name, alien_walker, so saves and bounties still count it).
 ## Top-down rooms: wanders, and chases the hero who comes close.
 ## Side-view rooms: walks back and forth and turns at walls and ledges.
 ## Its picture has 4 frames: a walk cycle, frame 0 standing.
