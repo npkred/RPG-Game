@@ -1,7 +1,7 @@
 extends Node
 ## Player settings that last between games: the buttons (see
-## src/core/controls.gd), full screen, screen shake, blood, damage numbers and
-## how fast words appear.
+## src/core/controls.gd), full screen, screen shake, blood, damage numbers,
+## flashing and how fast words appear.
 ## Settings (Project > Project Settings > Globals lists it) loads them when the
 ## game starts.
 ##
@@ -34,6 +34,9 @@ var blood: bool = true
 ## False: no numbers rise over a creature that is hit, or over the hero (see
 ## src/effects/float_text.gd). The pause menu switches it.
 var damage_numbers: bool = true
+## False: no bright flashes or quick flicker (lightning lighting up the
+## screen, a beaten boss flashing white). The OPTIONS page switches it.
+var flashing: bool = true
 ## Which of TEXT_SPEED_NAMES is chosen. The OPTIONS page changes it.
 var text_speed: int = NORMAL_TEXT_SPEED
 
@@ -52,6 +55,7 @@ func _ready() -> void:
 		screen_shake = file.get_value("display", "screen_shake", true) == true
 		blood = file.get_value("display", "blood", true) == true
 		damage_numbers = file.get_value("display", "damage_numbers", true) == true
+		flashing = file.get_value("display", "flashing", true) == true
 		var speed: Variant = file.get_value("display", "text_speed", NORMAL_TEXT_SPEED)
 		if speed is int:
 			text_speed = clampi(speed, 0, TEXT_SPEED_NAMES.size() - 1)
@@ -100,6 +104,12 @@ func set_blood(on: bool) -> void:
 func set_damage_numbers(on: bool) -> void:
 	damage_numbers = on
 	_save_value("damage_numbers", damage_numbers)
+
+
+## Switches flashing on or off, and saves the choice.
+func set_flashing(on: bool) -> void:
+	flashing = on
+	_save_value("flashing", flashing)
 
 
 ## Chooses how fast words appear (an index into TEXT_SPEED_NAMES; past the

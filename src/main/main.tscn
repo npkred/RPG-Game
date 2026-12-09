@@ -78,6 +78,7 @@ position = Vector2(320, 134)
 scale = Vector2(2, 2)
 script = ExtResource("9_list")
 bar_width = 90.0
+line_height = 11.0
 
 [node name="Status" type="Node2D" parent="."]
 position = Vector2(320, 250)

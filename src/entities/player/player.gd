@@ -944,14 +944,16 @@ func _update_looks(_delta: float) -> void:
 	_sprite.speed_scale = 2.0 if _dash_timer > 0.0 else 1.0
 	if _attack_timer <= 0.0:
 		_play(_movement_animation())
-	if _invincible_timer > 0.0:
-		_sprite.visible = fmod(_invincible_timer, 0.12) > 0.06
-	else:
-		_sprite.visible = true
-	# Charging a spin: the hero glows brighter, then flashes when it is ready.
+	# Blinks while it cannot be hurt; with FLASHING off in OPTIONS it is see-
+	# through instead.
+	var blinking := _invincible_timer > 0.0
+	_sprite.visible = not blinking or not Settings.flashing or fmod(_invincible_timer, 0.12) > 0.06
+	_sprite.modulate.a = 0.45 if blinking and not Settings.flashing else 1.0
+	# Charging a spin: the hero glows brighter, then flashes when it is ready
+	# (glows steadily with FLASHING off).
 	if is_spin_ready():
-		var flash := fmod(_charge_timer, 0.16) < 0.08
-		_sprite.self_modulate = Color(1.7, 1.7, 1.3) if flash else Color(1.2, 1.2, 1.4)
+		var flash := Settings.flashing and fmod(_charge_timer, 0.16) < 0.08
+		_sprite.self_modulate = Color(1.7, 1.7, 1.3) if flash else Color(1.35, 1.35, 1.4)
 	elif is_charging():
 		var glow := _charge_timer / spin_charge_time
 		_sprite.self_modulate = Color.WHITE.lerp(Color(1.25, 1.25, 1.5), glow)

@@ -3,6 +3,8 @@ extends Node2D
 ## The last moments of a beaten boss. Its picture stays where it fell for a
 ## moment, shaking and flashing white while blood spurts out of it (puffs of
 ## smoke for a boss without blood), and the screen trembles; then it bursts.
+## With FLASHING off in OPTIONS it glows brighter and brighter instead of
+## flashing.
 ##
 ## Only the picture: the boss itself is gone at once, so its heart, its
 ## message and whatever it opens come straight away. Enemy.die() makes one
@@ -66,6 +68,8 @@ func _process(delta: float) -> void:
 	# Flashes white more and more often.
 	var gap := FLASH_GAP * (1.0 - 0.6 * _time / TIME)
 	_picture.modulate = WHITE if fmod(_time, gap) < gap * 0.45 else Color.WHITE
+	if not Settings.flashing:
+		_picture.modulate = Color.WHITE.lerp(WHITE, 0.35 * _time / TIME)
 	_next_spurt -= delta
 	if _next_spurt <= 0.0:
 		_next_spurt = SPURT_GAP

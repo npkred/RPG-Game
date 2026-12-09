@@ -21,6 +21,16 @@ pixel, "." is see-through).
     icon_menu_options.png   a grey cog
     icon_menu_controls.png  a gamepad
     icon_menu_quit.png      a door with an arrow going out
+    icon_menu_back.png      a green arrow pointing back (BACK lines)
+  The lines of the OPTIONS page (src/ui/menus/options_menu.gd):
+    icon_opt_music.png      two notes
+    icon_opt_sounds.png     a loudspeaker
+    icon_opt_screen.png     a screen with its corners marked (FULL SCREEN)
+    icon_opt_shake.png      a shaking box (SCREEN SHAKE)
+    icon_opt_blood.png      a drop of blood
+    icon_opt_numbers.png    a 12 (DAMAGE NUMBERS)
+    icon_opt_text.png       a speech bubble (TEXT SPEED)
+    icon_opt_flash.png      a bolt of lightning (FLASHING)
   Small pictures on the HERO screen:
     icon_clock.png         the time played
     icon_skull.png         the foes defeated
@@ -61,6 +71,7 @@ COLORS = {
     "P": (238, 218, 168, 255),
     "p": (190, 160, 110, 255),
     "R": (214, 58, 52, 255),
+    "r": (140, 28, 36, 255),
     # grey metal
     "M": (170, 176, 196, 255),
     "m": (104, 110, 134, 255),
@@ -220,6 +231,114 @@ ICONS = {
         "ODDDDO....",
         "ODDDDO....",
         "OOOOOO....",
+    ],
+    "icon_menu_back": [
+        "..........",
+        "...OO.....",
+        "..OLO.....",
+        ".OLGOOOOO.",
+        "OLGGGGGGGO",
+        "OgGGGGGGgO",
+        ".OgGOOOOO.",
+        "..OgO.....",
+        "...OO.....",
+        "..........",
+    ],
+    "icon_opt_music": [
+        "..OOOOOOO.",
+        "..OYYYYYYO",
+        "..OYOOOOYO",
+        "..OYO..OYO",
+        "..OYO..OYO",
+        "OOOYOOOOYO",
+        "OYYYOYYYYO",
+        "OYYyOYYYyO",
+        ".OOO.OOOO.",
+        "..........",
+    ],
+    "icon_opt_sounds": [
+        "..........",
+        "....OO.e..",
+        "...OMO..e.",
+        "OOOMMOe..e",
+        "OMMMMO.e.e",
+        "OmmmmO.e.e",
+        "OOOmmOe..e",
+        "...OmO..e.",
+        "....OO.e..",
+        "..........",
+    ],
+    "icon_opt_screen": [
+        "..........",
+        "OOOOOOOOOO",
+        "OWWffffWWO",
+        "OWffffffWO",
+        "OffffffffO",
+        "OWffffffWO",
+        "OWWffffWWO",
+        "OOOOOOOOOO",
+        "...OMMO...",
+        "..OOOOOO..",
+    ],
+    "icon_opt_shake": [
+        "..OOOOOO..",
+        "W.OMMMMO.W",
+        "W.OMmmMO.W",
+        "..OMmmMO..",
+        "W.OMMMMO.W",
+        "W.OMmmMO.W",
+        "..OMmmMO..",
+        "W.OMMMMO.W",
+        "W.OmmmmO.W",
+        "..OOOOOO..",
+    ],
+    "icon_opt_blood": [
+        "....OO....",
+        "...ORRO...",
+        "...ORRO...",
+        "..ORRRRO..",
+        ".ORWRRRRO.",
+        ".ORWRRRRO.",
+        ".ORRRRRrO.",
+        ".ORRRRrrO.",
+        "..ORrrrO..",
+        "...OOOO...",
+    ],
+    "icon_opt_numbers": [
+        "..........",
+        "OOOOOOOOO.",
+        "OYYOOYYYO.",
+        "OOYOOOOYO.",
+        ".OYOOYYYO.",
+        "OOYOOYOOO.",
+        "OYYYOYYYO.",
+        "OOOOOOOOO.",
+        "..........",
+        "..........",
+    ],
+    "icon_opt_text": [
+        ".OOOOOOOO.",
+        "OWWWWWWWWO",
+        "OWmmmmmWWO",
+        "OWWWWWWWWO",
+        "OWmmmmWWWO",
+        "OWWWWWWWWO",
+        ".OOWOOOOO.",
+        "..OWO.....",
+        "..OO......",
+        "..........",
+    ],
+    "icon_opt_flash": [
+        ".....OOOO.",
+        "....OYYYO.",
+        "...OYYYO..",
+        "..OYYYOOO.",
+        ".OYYYYYYO.",
+        ".OOOOYYO..",
+        "...OYYO...",
+        "...OYO....",
+        "..OYO.....",
+        "..OO......",
     ],
     "icon_clock": [
         "...OOOO...",

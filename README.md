@@ -209,16 +209,22 @@ jump that clips the edge of a ceiling or just misses a ledge is nudged past
 it.
 
 **Menus:** the title screen offers CONTINUE (once there is a saved game),
-NEW GAME, OPTIONS, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
+NEW GAME, OPTIONS, CONTROLS and QUIT, each with a picture and a line under
+the menu that tells what it does. CONTINUE and NEW GAME then show the save slots
 (see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, ITEMS, MAP, QUESTS,
 CREATURES, FEATS, OPTIONS, CONTROLS and SAVE AND QUIT, each with a picture;
 the line at the bottom tells what the chosen one does. CHARACTER, ITEMS,
 CREATURES and FEATS open the HERO screen (see below) on that page. OPTIONS (on the title screen
 and in the pause menu) holds the MUSIC and SOUNDS volumes, FULL SCREEN,
 SCREEN SHAKE (switch it off if the shaking of bomb blasts and boss landings
-bothers you), BLOOD (switch it off for no blood or gore), DAMAGE NUMBERS and
-TEXT SPEED (how fast the words of a conversation or of the opening story
-appear: SLOW, NORMAL, FAST or INSTANT); left, right or Enter change a line. The map shows every
+bothers you), BLOOD (switch it off for no blood or gore), DAMAGE NUMBERS,
+FLASHING (switch it off for no bright flashes or quick blinking: lightning
+only glows softly, a beaten boss glows instead of flashing white, the hero
+turns see-through instead of blinking after a hit, and a charged spin glows
+steadily) and TEXT SPEED (how fast the words of a conversation or of the
+opening story appear: SLOW, NORMAL, FAST or INSTANT). Every line has a
+picture and the line at the bottom tells what it does; left, right or Enter
+change a line. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
 yet, a blinking frame round the place you are in, and the time played. A
 gold diamond marks the place where the main quest goes on, and a small dot
@@ -293,7 +299,7 @@ press the new key or mouse button. Each action can have three. Delete clears a
 box, R puts every button back as it was at the start, Esc goes back. Your
 choices are saved on your computer (in Godot's `user://` folder, file
 `controls.cfg`) and kept for the next game, and so are the volumes, full
-screen, screen shake, blood, damage numbers and text speed (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
+screen, screen shake, blood, damage numbers, flashing and text speed (`settings.cfg`). The starting buttons are the Input Map in Project Settings.
 Signs and item messages always name your own buttons: in a sign's message,
 write `{jump}`, `{attack}`, `{shoot}`, `{dash}` or `{move}` and the game puts
 in the buttons. A sign can change its words as the story goes on: select it

@@ -3,8 +3,9 @@ extends Node2D
 ##
 ## A menu: CONTINUE (only when there is a saved adventure), NEW GAME, OPTIONS
 ## (the volumes and other settings, src/ui/menus/options_menu.tscn), CONTROLS
-## and QUIT. Arrow keys, W/S or the mouse choose; Enter, Space, a click or the
-## gamepad's A button pick. C opens the Controls menu too.
+## and QUIT, each with a picture; the line under the menu tells what the
+## chosen one does. Arrow keys, W/S or the mouse choose; Enter, Space, a click
+## or the gamepad's A button pick. C opens the Controls menu too.
 ##
 ## There are three save slots (src/core/save_slots.gd). CONTINUE lists the
 ## slots that hold an adventure, with the newest one chosen; NEW GAME lists all
@@ -26,6 +27,16 @@ const SLOT_BAR_WIDTH := 204.0
 const CONTINUE_PROMPT := "WHICH ADVENTURE GOES ON?"
 const NEW_GAME_PROMPT := "PICK A SLOT FOR THE NEW ADVENTURE."
 const MODE_PROMPT := "HERO MODE: FOES ARE TOUGHER AND HIT TWICE AS HARD."
+## The lines of the main menu: id, words, picture (in ICON_FOLDER) and what
+## the line does, shown under the menu while it is chosen.
+const MAIN_LINES: Array[Array] = [
+	[&"continue", "CONTINUE", "icon_menu_resume", "GO ON WITH A SAVED ADVENTURE."],
+	[&"new_game", "NEW GAME", "icon_star", "START A NEW ADVENTURE."],
+	[&"options", "OPTIONS", "icon_menu_options", "SOUND, SCREEN, FLASHING AND MORE."],
+	[&"controls", "CONTROLS", "icon_menu_controls", "SEE AND CHANGE YOUR KEYS (OR PRESS C)."],
+	[&"quit", "QUIT", "icon_menu_quit", "CLOSE THE GAME."],
+]
+const ICON_FOLDER := "res://assets/ui/icons/"
 
 ## The music of the title screen.
 @export var music: AudioStream = null
@@ -58,6 +69,7 @@ func _ready() -> void:
 	_title.text = str(ProjectSettings.get_setting("application/config/name", "Starfall Kingdom"))
 	_main_bar_width = _choices.bar_width
 	_choices.chosen.connect(choose)
+	_choices.highlighted.connect(_on_highlighted)
 	_show_main()
 	show_controls()
 	Sound.play_music(music)
@@ -181,16 +193,28 @@ func _show_main(select_id: StringName = &"") -> void:
 	_slot_panel.visible = false
 	_choices.clear()
 	_choices.bar_width = _main_bar_width
-	if SaveSlots.any_used():
-		_choices.add_item(&"continue", "CONTINUE")
-	_choices.add_item(&"new_game", "NEW GAME")
-	_choices.add_item(&"options", "OPTIONS")
-	_choices.add_item(&"controls", "CONTROLS")
-	# A game in a web page cannot close its own tab.
-	if not OS.has_feature("web"):
-		_choices.add_item(&"quit", "QUIT")
+	for line: Array in MAIN_LINES:
+		var id: StringName = line[0]
+		# CONTINUE needs a saved adventure; a game in a web page cannot close
+		# its own tab.
+		if id == &"continue" and not SaveSlots.any_used():
+			continue
+		if id == &"quit" and OS.has_feature("web"):
+			continue
+		_choices.add_item(id, str(line[1]))
+		_choices.set_icon(id, load(ICON_FOLDER + str(line[2]) + ".png") as Texture2D)
 	_choices.select(select_id)
+	_on_highlighted(_choices.selected_id())
+
+
+# On the main menu, the line under it tells what the chosen line does.
+func _on_highlighted(id: StringName) -> void:
+	if _slots_for != &"":
+		return
 	_status.text = ""
+	for line: Array in MAIN_LINES:
+		if line[0] == id:
+			_status.text = str(line[3])
 
 
 # The slots: for &"continue" the ones that hold an adventure, the newest

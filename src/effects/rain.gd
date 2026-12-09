@@ -28,6 +28,8 @@ const THUNDER_DELAY := Vector2(0.5, 1.4)
 ## How fast a flash dies away (1 = in a second).
 const FLASH_FADE := 2.2
 const FLASH_COLOR := Color(0.92, 0.95, 1.0, 0.6)
+## How bright the lightning is with FLASHING off, next to a full flash.
+const SOFT_FLASH := 0.2
 ## Seconds between two starts of the rain sound. rain.wav is 4 seconds long
 ## and fades in and out, so each start overlaps the one before it and they
 ## sound like one long shower.
@@ -202,7 +204,10 @@ func _draw() -> void:
 			draw_rect(Rect2(spot + Vector2(-1, -rise), Vector2(1, 1)), tint)
 			draw_rect(Rect2(spot + Vector2(1, -rise), Vector2(1, 1)), tint)
 	if _flash > 0.0:
-		# A bright flash that flickers once as it dies away.
+		# A bright flash that flickers once as it dies away; with FLASHING off
+		# in OPTIONS only a soft glow that fades.
 		var flicker := 0.35 if _flash > 0.7 and _flash < 0.82 else 1.0
 		var bright := _flash * _flash * flicker
+		if not Settings.flashing:
+			bright = _flash * _flash * SOFT_FLASH
 		draw_rect(Rect2(Vector2.ZERO, view), Color(FLASH_COLOR, FLASH_COLOR.a * bright))

@@ -312,6 +312,8 @@ func _check_title_slots(title_path: String) -> void:
 	_check(choices.item_text(&"slot_2") == described, "a slot line describes its adventure")
 	_press_key(KEY_ESCAPE)
 	_check(choices.selected_id() == &"continue", "Esc goes back from the slots")
+	var about := (title.get_node(^"Status") as PixelText).text
+	_check(about.contains("SAVED ADVENTURE"), "the line under the title menu tells what it does")
 	title.call(&"choose", &"new_game")
 	lines = choices.ids()
 	_check(lines.size() == SaveSlots.COUNT + 1, "NEW GAME lists every slot %s" % [lines])
@@ -385,9 +387,9 @@ func _check_continue_by_keys(title_path: String) -> void:
 
 
 # The OPTIONS page: right turns the music up and switches SCREEN SHAKE and
-# BLOOD, Enter switches DAMAGE NUMBERS, right and Enter change the TEXT SPEED,
-# Esc closes it. The player's own
-# settings are put back afterwards.
+# BLOOD, Enter switches DAMAGE NUMBERS and FLASHING, right and Enter change
+# the TEXT SPEED, Esc closes it. The line at the bottom tells what the chosen
+# line does. The player's own settings are put back afterwards.
 func _check_options_page(options: OptionsMenu) -> void:
 	var choices := options.get_choices()
 	_check(choices.item_text(&"music").contains("%"), "OPTIONS shows the music volume")
@@ -399,6 +401,8 @@ func _check_options_page(options: OptionsMenu) -> void:
 	var shaking := Settings.screen_shake
 	Sound.set_music_volume(0.5)
 	_check(choices.selected_id() == &"music", "MUSIC is the first line")
+	var about := options.get_node(^"About") as PixelText
+	_check(about.text.contains("MUSIC"), "the line at the bottom tells what MUSIC is")
 	_press_key(KEY_RIGHT)
 	_check(is_equal_approx(Sound.music_volume, 0.6), "right turns the music up")
 	_check(choices.item_text(&"music").contains("60%"), "the page shows the new volume")
@@ -420,6 +424,12 @@ func _check_options_page(options: OptionsMenu) -> void:
 	var off := not Settings.damage_numbers and choices.item_text(&"numbers").contains("OFF")
 	_check(off, "Enter switches DAMAGE NUMBERS off")
 	Settings.set_damage_numbers(true)
+	_press_key(KEY_DOWN)
+	_check(about.text.contains("FLASHES"), "and what FLASHING does")
+	_press_key(KEY_ENTER)
+	var calm := not Settings.flashing and choices.item_text(&"flashing").contains("OFF")
+	_check(calm, "Enter switches FLASHING off")
+	Settings.set_flashing(true)
 	var speed := Settings.text_speed
 	Settings.set_text_speed(Settings.NORMAL_TEXT_SPEED)
 	_press_key(KEY_DOWN)

@@ -836,6 +836,18 @@ func test_pause_stops_the_world() -> void:
 	var camera := game.player.get_node(^"Camera2D") as Camera2D
 	_check(camera.offset == Vector2.ZERO, "with screen shake off the screen keeps still")
 	Settings.screen_shake = shaking
+	# With FLASHING off, the hero is see-through instead of blinking after a
+	# hit.
+	var flashing := Settings.flashing
+	Settings.flashing = false
+	game.player.protect(1.0)
+	var sprite := game.player.get_node(^"Sprite") as AnimatedSprite2D
+	var steady := true
+	for _i: int in 8:
+		await _frames(1)
+		steady = steady and sprite.visible and sprite.modulate.a < 1.0
+	_check(steady, "with flashing off the hero is see-through, not blinking, after a hit")
+	Settings.flashing = flashing
 	# SAVE AND QUIT saves (the tests stay in this scene instead of the title).
 	GameState.delete_save()
 	game.toggle_pause()
