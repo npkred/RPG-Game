@@ -1,10 +1,11 @@
 class_name PauseMenu
 extends CanvasLayer
-## The pause menu: RESUME, CHARACTER, ITEMS (both open the HERO screen,
-## src/ui/menus/hero_screen.gd, on that page), MAP, QUESTS, CREATURES, FEATS, OPTIONS (the
-## volumes, full screen, screen shake, blood and damage numbers: see
-## src/ui/menus/options_menu.gd), CONTROLS and SAVE AND QUIT. The Game opens
-## it when the pause button is pressed.
+## The pause menu: RESUME, CHARACTER, ITEMS, MAP, QUESTS, CREATURES, FEATS,
+## OPTIONS (the volumes, full screen, screen shake, blood and damage numbers:
+## see src/ui/menus/options_menu.gd), CONTROLS and SAVE AND QUIT. CHARACTER,
+## ITEMS, CREATURES and FEATS open the HERO screen
+## (src/ui/menus/hero_screen.gd) on that page. The Game opens the menu when
+## the pause button is pressed.
 ##
 ## Each line has a picture, and the line at the bottom tells what the chosen
 ## line does. Up/down or the mouse choose, Enter or a click picks, the pause
@@ -19,10 +20,8 @@ signal quit_requested
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 const WORLD_MAP: PackedScene = preload("res://src/ui/menus/world_map.tscn")
 const JOURNAL: PackedScene = preload("res://src/ui/menus/journal_menu.tscn")
-const BESTIARY: PackedScene = preload("res://src/ui/menus/bestiary_menu.tscn")
 const HERO_SCREEN: PackedScene = preload("res://src/ui/menus/hero_screen.tscn")
 const OPTIONS: PackedScene = preload("res://src/ui/menus/options_menu.tscn")
-const FEATS: PackedScene = preload("res://src/ui/menus/feats_menu.tscn")
 
 ## The lines of the menu: id, words, picture (in ICON_FOLDER) and what the
 ## line does, shown at the bottom while it is chosen ({bag} names the bag
@@ -33,7 +32,7 @@ const LINES: Array[Array] = [
 	[&"items", "ITEMS", "icon_tab_items", "YOUR ITEMS, UPGRADES AND FISH. {bag} OPENS IT TOO."],
 	[&"map", "MAP", "icon_menu_map", "THE KINGDOM, AND TRAVEL BY WAYSTONE."],
 	[&"quests", "QUESTS", "icon_menu_quests", "WHAT EACH QUEST ASKS OF YOU NEXT."],
-	[&"creatures", "CREATURES", "icon_menu_creatures", "THE CREATURES YOU HAVE MET."],
+	[&"creatures", "CREATURES", "icon_menu_creatures", "EVERY CREATURE YOU HAVE BEATEN."],
 	[&"feats", "FEATS", "icon_menu_feats", "GOALS TO EARN ON YOUR ADVENTURE."],
 	[&"options", "OPTIONS", "icon_menu_options", "SOUND, SCREEN, TEXT SPEED AND MORE."],
 	[&"controls", "CONTROLS", "icon_menu_controls", "SEE AND CHANGE YOUR KEYS (OR PRESS C)."],
@@ -44,10 +43,8 @@ const ICON_FOLDER := "res://assets/ui/icons/"
 var _controls_menu: ControlsMenu = null
 var _map: WorldMap = null
 var _journal: JournalMenu = null
-var _bestiary: BestiaryMenu = null
 var _hero_screen: HeroScreen = null
 var _options: OptionsMenu = null
-var _feats: FeatsMenu = null
 
 @onready var _choices: MenuList = $Menu
 @onready var _about: PixelText = $About
@@ -65,9 +62,9 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _controls_menu != null or _map != null or _journal != null or _bestiary != null:
+	if _controls_menu != null or _map != null or _journal != null:
 		return
-	if _hero_screen != null or _options != null or _feats != null:
+	if _hero_screen != null or _options != null:
 		return
 	# F11 / Alt+Enter still switch full screen (the Settings autoload).
 	if event.is_action_pressed(&"toggle_fullscreen"):
@@ -115,22 +112,16 @@ func open_journal() -> JournalMenu:
 	return _journal
 
 
-## Opens the CREATURES page (the creature book) over the menu.
-func open_bestiary() -> BestiaryMenu:
-	if _bestiary == null:
-		_bestiary = BESTIARY.instantiate() as BestiaryMenu
-		_bestiary.closed.connect(_on_bestiary_closed)
-		add_child(_bestiary)
-	return _bestiary
+## Opens the HERO screen on its CREATURES page (the creature book) over the
+## menu.
+func open_bestiary() -> HeroScreen:
+	return open_hero_screen(HeroScreen.Tab.CREATURES)
 
 
-## Opens the FEATS page (goals to earn, src/core/feats.gd) over the menu.
-func open_feats() -> FeatsMenu:
-	if _feats == null:
-		_feats = FEATS.instantiate() as FeatsMenu
-		_feats.closed.connect(_on_feats_closed)
-		add_child(_feats)
-	return _feats
+## Opens the HERO screen on its FEATS page (goals to earn,
+## src/core/feats.gd) over the menu.
+func open_feats() -> HeroScreen:
+	return open_hero_screen(HeroScreen.Tab.FEATS)
 
 
 ## Opens the HERO screen on its HERO page (level, XP and stats) over the
@@ -221,17 +212,9 @@ func _on_journal_closed() -> void:
 	_journal = null
 
 
-func _on_bestiary_closed() -> void:
-	_bestiary = null
-
-
 func _on_hero_screen_closed() -> void:
 	_hero_screen = null
 
 
 func _on_options_closed() -> void:
 	_options = null
-
-
-func _on_feats_closed() -> void:
-	_feats = null

@@ -777,22 +777,26 @@ func _check_bestiary(pause_menu: PauseMenu) -> void:
 	GameState.defeated.clear()
 	GameState.load_game()
 	_check(Bestiary.defeated(&"alien_guard") == 1, "the kinds beaten are saved")
-	var book := pause_menu.open_bestiary()
+	var screen := pause_menu.open_bestiary()
 	await _frames(1)
-	var ids: Array[String] = []
-	for creature: Dictionary in Bestiary.creatures():
-		ids.append(str(creature["id"]))
-	var rows := ceili(float(ids.size()) / BestiaryMenu.COLUMNS)
-	var bottom := BestiaryMenu.ORIGIN.y + rows * BestiaryMenu.CELL.y
-	var name_top := (book.get_node(^"Name") as PixelText).position.y - PixelText.LINE_HEIGHT / 2.0
-	_check(bottom <= name_top, "every creature box fits above the name and the words")
-	book.pick(ids.find("alien_guard"))
-	_check(book.shown_text().contains("ALIEN GUARD   BEATEN 1"), "the page shows a beaten kind")
-	book.pick(ids.find("overmind"))
-	_check(book.shown_text().begins_with("???"), "an unbeaten kind shows only as ???")
+	_check(screen.get_tab() == HeroScreen.Tab.CREATURES, "CREATURES opens the creature book")
+	var book := screen.get_page()
+	var bottom := 0.0
+	for i: int in book.spot_count():
+		bottom = maxf(bottom, book.spot_rect(i).end.y)
+	var words_top := (book.get_child(0) as PixelText).position.y - PixelText.LINE_HEIGHT / 2.0
+	_check(
+		bottom <= words_top and book.spot_count() == Bestiary.creatures().size(),
+		"every creature has a box, above the count of kinds beaten"
+	)
+	_check(screen.focus_id(&"alien_guard"), "the alien guard has a box")
+	_check(screen.tip_text().contains("ALIEN GUARD   BEATEN 1"), "its tip shows a beaten kind")
+	screen.focus_id(&"overmind")
+	_check(screen.tip_text().begins_with("???"), "an unbeaten kind shows only as ???")
+	_check(book.shown_text().contains("KINDS BEATEN: 1 OF"), "the page counts the kinds beaten")
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
-	_check(not is_instance_valid(book), "Esc closes the CREATURES page")
+	_check(not is_instance_valid(screen), "Esc closes the CREATURES page")
 	GameState.defeated = before
 
 

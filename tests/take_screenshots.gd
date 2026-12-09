@@ -565,7 +565,7 @@ func _take_all() -> void:
 	GameState.defeated[&"horned_brute"] = 1
 	_game.toggle_pause()
 	await _frames(3)
-	_game.get_pause_menu().open_bestiary().pick(6)
+	_game.get_pause_menu().open_bestiary().focus_spot(6)
 	await _frames(5)
 	await _save("49_creatures")
 	_game.toggle_pause()
@@ -577,7 +577,7 @@ func _take_all() -> void:
 		GameState.set_flag(StringName(Feats.FLAG_PREFIX + id))
 	_game.toggle_pause()
 	await _frames(3)
-	_game.get_pause_menu().open_feats().pick(1)
+	_game.get_pause_menu().open_feats().focus_spot(1)
 	await _frames(5)
 	await _save("49b_feats")
 	_game.toggle_pause()

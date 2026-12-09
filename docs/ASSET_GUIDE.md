@@ -64,7 +64,7 @@ Contents:
 | The quests in the pause menu, the secrets and pieces of heart counted | `data/world/journal.json` | `.json` |
 | The names, words and where-to-look hints of the ITEMS and UPGRADES pages of the HERO screen (Tab) | `data/world/items.json` | `.json` |
 | The jobs of the bounty board in the village | `data/world/bounties.json` | `.json` |
-| The goals of the FEATS page in the pause menu | `data/world/feats.json` | `.json` |
+| The goals of the FEATS page of the HERO screen (Tab) | `data/world/feats.json` | `.json` |
 | A translation table | `data/localization/` (the only place for `.csv`) | `.csv` or `.po` |
 | A room or level | `src/world/` + `overworld/`, `dungeons/`, `interiors/` or `caves/` | `.tscn` |
 | Any other scene or script | `src/` (see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)) | `.tscn`, `.gd` |
@@ -328,7 +328,7 @@ Game data (item stats, enemy stats, dialogue) lives in `data/`.
 - **What lives there now:** `data/world/journal.json` (the quest journal),
   `data/world/bestiary.json` (the creature book), `data/world/items.json` (the
   ITEMS and UPGRADES pages of the HERO screen), `data/world/bounties.json` (the bounty board),
-  `data/world/feats.json` (the FEATS page),
+  `data/world/feats.json` (the FEATS page of the HERO screen),
   `data/world/world_map.json`
   (the map), `data/dialogue/story_intro.json` (the opening story),
   `data/dialogue/elder_wren.json`, `mira.json`, `pip.json`,
@@ -441,7 +441,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
 | `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
 | `ui/menus/fishing_fish.png` (20 frames of 32 x 16: minnow, perch, silver eel, alien guppy, old boot, golden carp, brook trout, mud catfish, flounder, red crab, goo leech, star squid, sea bass, lanternfish, giant tuna, starfin, coral snapper, pufferfish, parrotfish, moonray) | the same script | the catch shown in the fishing game and the boxes of the FISH page of the HERO screen, in the order of `data/items/fish.json` (a new fish needs a new frame at the end) |
-| `ui/menus/feat_medal.png` (2 frames of 16 x 20: a gold medal, a dark one) | drawn for the game by `raw_assets/ui/make_feat_art.py` | the medals of the FEATS page (earned, not yet) and of the banner shown when a feat is earned |
+| `ui/menus/feat_medal.png` (2 frames of 16 x 20: a gold medal, a dark one) | drawn for the game by `raw_assets/ui/make_feat_art.py` | the medals of the FEATS page of the HERO screen (earned, not yet) and of the banner shown when a feat is earned |
 | `ui/menus/fishing_float.png` (2 frames of 8 x 12: bobbing, pulled under) | the same script | the float in the fishing game's water window (the water, waves and line are drawn by `fishing_game.gd`) |
 | `ui/icons/icon_fishing_rod.png` (10 x 10) | the same script | Maren's spare fishing rod, in the HUD once she has given it |
 | `ui/icons/icon_sturdy_line.png`, `icon_shiny_lure.png`, `icon_golden_hook.png` (10 x 10) | the same script | Captain Corwin's sturdy line, Tobin's shiny lure and Keeper Tamsin's golden hook, on the ITEMS page of the HERO screen |
@@ -1317,9 +1317,10 @@ place on the map, and that waking one and travelling by the map works.
 
 ## 20. The creature book
 
-The **CREATURES** page of the pause menu has a box for every kind of enemy,
-listed in `data/world/bestiary.json` in the order shown (five boxes to a
-row). Each entry has:
+The **CREATURES** page of the HERO screen (Tab, or CREATURES in the pause
+menu) has a box for every kind of enemy, listed in `data/world/bestiary.json`
+in the order shown (seven boxes to a row). Its tip shows the picture, the
+name, how many were beaten and the `text`. Each entry has:
 
 - `id`: the file name of the enemy's scene without `.tscn`
   (`alien_walker`). The game counts every enemy beaten by this name, and
@@ -1366,15 +1367,17 @@ are drawn by `raw_assets/ui/make_story_art.py`, like the opening ones.
 
 ## 22. The HERO screen: items and upgrades
 
-**Tab** (or the left shoulder button) opens the **HERO screen**, and the
-CHARACTER and ITEMS lines of the pause menu open it too. It has four pages,
-picked with its tabs (Q and E, the shoulder buttons, 1 to 4, or a click):
-HERO (the level, the stats and the points to spend), ITEMS, UPGRADES and FISH.
-Every box on every page has an icon; resting the mouse on it, or moving to it
-with the arrows, shows a tip with its name and what it does. The screen is
-built in `src/ui/menus/hero_screen.tscn`, one script for each page next to it
-(`hero_page.gd`, `items_page.gd`, `upgrades_page.gd`, `fish_page.gd`), and the
-tips are drawn by `info_tip.gd`.
+**Tab** (or Back / Select on a gamepad) opens the **HERO screen**, and the
+CHARACTER, ITEMS, CREATURES and FEATS lines of the pause menu open it too. It
+has six pages, picked with its tabs (Q and E, the shoulder buttons, 1 to 6,
+or a click): HERO (the level, the stats and the points to spend), ITEMS,
+UPGRADES, FISH, CREATURES (the creature book, section 20) and FEATS
+(section 23). Every box on every page has an icon; resting the mouse on it,
+or moving to it with the arrows, shows a tip with its name and what it does.
+The screen is built in `src/ui/menus/hero_screen.tscn`, one script for each
+page next to it (`hero_page.gd`, `items_page.gd`, `upgrades_page.gd`,
+`fish_page.gd`, `creatures_page.gd`, `feats_page.gd`), and the tips are drawn
+by `info_tip.gd`.
 
 The **ITEMS** page has a box for every item the hero can keep, with its icon
 from `assets/ui/icons/` shown twice as big as in the HUD. The boxes are listed
@@ -1414,7 +1417,8 @@ fits, and that every step of a card is a real item.
 
 ## 23. The feats page
 
-The **FEATS** page of the pause menu has a medal for every feat, a goal to
+The **FEATS** page of the HERO screen (Tab, or FEATS in the pause menu) has a
+medal for every feat, a goal to
 earn over an adventure. The feats are listed in `data/world/feats.json`, in
 the order shown (eight to a row). Each has:
 

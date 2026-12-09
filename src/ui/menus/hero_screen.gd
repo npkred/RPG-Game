@@ -1,20 +1,23 @@
 class_name HeroScreen
 extends CanvasLayer
 ## The HERO screen, opened with the bag button (Tab) while playing, or with
-## CHARACTER or ITEMS in the pause menu: everything about Hydra on four
-## pages, each behind a tab with a picture:
+## CHARACTER, ITEMS, CREATURES or FEATS in the pause menu: everything about
+## Hydra on six pages, each behind a tab with a picture (the tab in front
+## also shows its name):
 ## - HERO (src/ui/menus/hero_page.gd): the level, the experience, the points
 ##   to spend and the four stats; Enter or a click on a stat spends a point.
 ## - ITEMS (items_page.gd): every item the hero can keep.
 ## - UPGRADES (upgrades_page.gd): each piece of gear step by step, and where
 ##   to look for the next step.
 ## - FISH (fish_page.gd): the bag of fish and the fish log.
+## - CREATURES (creatures_page.gd): the creature book.
+## - FEATS (feats_page.gd): goals to earn and how far along they are.
 ##
 ## Made to be easy for everyone: pointing at anything with the mouse, or
 ## moving to it with the arrow keys, WASD, the D-pad or the stick, frames
 ## it in gold and shows a tip that tells what it is and what it does (see
 ## src/ui/menus/info_tip.gd). Q and E, the shoulder buttons, the mouse
-## wheel, the keys 1 to 4 or a click on a tab change the page. The bar at
+## wheel, the keys 1 to 6 or a click on a tab change the page. The bar at
 ## the bottom names the player's own keys. Tab, Esc, the pause button or
 ## the X in the corner close the screen; nothing else does, so a stray
 ## click never throws the player out. Laid out on a 320 x 180 grid and drawn
@@ -23,26 +26,31 @@ extends CanvasLayer
 ## The screen was closed.
 signal closed
 
-enum Tab { HERO, ITEMS, UPGRADES, FISH }
+enum Tab { HERO, ITEMS, UPGRADES, FISH, CREATURES, FEATS }
 
-const TAB_NAMES: Array[String] = ["HERO", "ITEMS", "UPGRADES", "FISH"]
+const TAB_NAMES: Array[String] = ["HERO", "ITEMS", "UPGRADES", "FISH", "CREATURES", "FEATS"]
 const TAB_ICONS: Array[Texture2D] = [
 	preload("res://assets/ui/icons/icon_tab_hero.png"),
 	preload("res://assets/ui/icons/icon_tab_items.png"),
 	preload("res://assets/ui/icons/icon_tab_upgrades.png"),
 	preload("res://assets/ui/icons/icon_tab_fish.png"),
+	preload("res://assets/ui/icons/icon_menu_creatures.png"),
+	preload("res://assets/ui/icons/icon_menu_feats.png"),
 ]
 const TAB_HELP: Array[String] = [
 	"YOUR LEVEL, EXPERIENCE AND STATS. SPEND YOUR POINTS HERE.",
 	"EVERY ITEM YOU CAN KEEP, AND WHAT IT DOES.",
 	"YOUR GEAR STEP BY STEP, AND WHERE TO LOOK FOR THE NEXT STEP.",
 	"THE FISH IN YOUR BAG, WHAT THEY ARE WORTH, AND YOUR FISH LOG.",
+	"EVERY KIND OF CREATURE, AND HOW MANY OF EACH YOU HAVE BEATEN.",
+	"GOALS TO EARN ON YOUR ADVENTURE, AND HOW FAR ALONG YOU ARE.",
 ]
 ## The tabs: their top, height, the space round a tab's picture and name,
-## and the gap between two tabs.
+## the width of a tab without its name, and the gap between two tabs.
 const TAB_TOP := 4.0
 const TAB_HEIGHT := 18.0
 const TAB_PAD := 5.0
+const SMALL_TAB := 22.0
 const TAB_GAP := 3.0
 ## The panel the pages sit on, the X that closes the screen, and the top of
 ## the bar of keys.
@@ -73,7 +81,7 @@ var _age: float = 0.0
 var _tab_boxes: Array[Rect2] = []
 var _tab_labels: Array[PixelText] = []
 ## Where the focus was on each page, or -1 for a page not shown yet.
-var _focus_of: Array[int] = [-1, -1, -1, -1]
+var _focus_of: Array[int] = []
 ## A tab number, CLOSE or NOTHING: what the mouse points at besides spots.
 var _hovered: int = NOTHING
 var _key_labels: Array[PixelText] = []
@@ -87,6 +95,8 @@ var _keycaps: Array[Rect2] = []
 	$Pages/ItemsPage as ScreenPage,
 	$Pages/UpgradesPage as ScreenPage,
 	$Pages/FishPage as ScreenPage,
+	$Pages/CreaturesPage as ScreenPage,
+	$Pages/FeatsPage as ScreenPage,
 ]
 
 
@@ -94,7 +104,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_back.draw.connect(_draw_back)
 	_front.draw.connect(_draw_front)
-	_make_tabs()
+	_focus_of.resize(_pages.size())
+	_focus_of.fill(-1)
+	for i: int in TAB_NAMES.size():
+		var label := PixelText.new()
+		label.text = TAB_NAMES[i]
+		_back.add_child(label)
+		_tab_labels.append(label)
 	show_tab(last_tab)
 
 
@@ -148,7 +164,7 @@ func close() -> void:
 	queue_free()
 
 
-## Shows a page (a Tab: HERO, ITEMS, UPGRADES or FISH).
+## Shows a page (a Tab: HERO, ITEMS, UPGRADES, FISH, CREATURES or FEATS).
 func show_tab(tab: int) -> void:
 	_tab = clampi(tab, 0, _pages.size() - 1)
 	last_tab = _tab
@@ -162,6 +178,7 @@ func show_tab(tab: int) -> void:
 		_focus_of[_tab] = page.start_spot()
 	page.set_focus(_focus_of[_tab])
 	_hovered = NOTHING
+	_lay_out_tabs()
 	_make_key_bar()
 	_show_tip()
 
@@ -238,17 +255,19 @@ func click(point: Vector2) -> void:
 		_use(spot)
 
 
-func _make_tabs() -> void:
+# The tab in front shows its picture and its name, the others only their
+# picture (their tips tell their names), so that all six fit.
+func _lay_out_tabs() -> void:
 	var widths: Array[float] = []
 	var total := 0.0
 	for i: int in TAB_NAMES.size():
-		var label := PixelText.new()
-		label.text = TAB_NAMES[i]
-		_back.add_child(label)
-		_tab_labels.append(label)
-		var width := TAB_PAD * 2.0 + 10.0 + 4.0 + label.get_text_size().x
-		widths.append(roundf(width))
-		total += roundf(width) + (TAB_GAP if i > 0 else 0.0)
+		var width := SMALL_TAB
+		if i == _tab:
+			width = roundf(TAB_PAD * 2.0 + 10.0 + 4.0 + _tab_labels[i].get_text_size().x)
+		widths.append(width)
+		total += width + (TAB_GAP if i > 0 else 0.0)
+		_tab_labels[i].visible = i == _tab
+	_tab_boxes.clear()
 	var x := roundf((CLOSE_BOX.position.x - total) / 2.0)
 	for i: int in widths.size():
 		var box := Rect2(x, TAB_TOP, widths[i], TAB_HEIGHT)
@@ -409,7 +428,7 @@ func _is_button(event: InputEvent, button: JoyButton) -> bool:
 	return pad != null and pad.pressed and pad.button_index == button
 
 
-# 0 to 3 for the keys 1 to 4, else -1.
+# 0 to 5 for the keys 1 to 6, else -1.
 func _number_key(event: InputEvent) -> int:
 	for i: int in _pages.size():
 		if _is_key(event, KEY_1 + i):
@@ -450,7 +469,8 @@ func _draw_tab(index: int) -> void:
 	_back.draw_rect(Rect2(box.position, Vector2(1, box.size.y)), edge.darkened(0.2))
 	_back.draw_rect(Rect2(box.end.x - 1, box.position.y, 1, box.size.y), edge.darkened(0.2))
 	var tint := Color.WHITE if shown or hovered else Color(1, 1, 1, 0.55)
-	_back.draw_texture(TAB_ICONS[index], box.position + Vector2(TAB_PAD, 4), tint)
+	var icon_x := TAB_PAD if shown else (box.size.x - 10.0) / 2.0
+	_back.draw_texture(TAB_ICONS[index], box.position + Vector2(icon_x, 4), tint)
 	_tab_labels[index].color = GOLD_LIGHT if shown else (Color.WHITE if hovered else MUTED)
 	if index == Tab.HERO and HeroStats.points > 0:
 		# A gem that pulses on the HERO tab while there is a point to spend.

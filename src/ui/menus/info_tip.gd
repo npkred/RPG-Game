@@ -28,6 +28,8 @@ var _anchor := Rect2()
 ## it, 3 left of it.
 var _side: int = 0
 var _icon: Texture2D = null
+var _icon_zoom: float = ICON_ZOOM
+var _icon_tint := Color.WHITE
 ## The words of the tip before they were cut into lines.
 var _words: String = ""
 var _title := PixelText.new()
@@ -50,6 +52,8 @@ func show_tip(anchor: Rect2, tip: Dictionary) -> void:
 		return
 	_anchor = anchor
 	_icon = tip.get("icon", null) as Texture2D
+	_icon_zoom = float(tip.get("icon_zoom", ICON_ZOOM))
+	_icon_tint = tip.get("icon_tint", Color.WHITE)
 	_title.text = str(tip.get("title", ""))
 	_title.color = tip.get("color", EDGE)
 	_words = str(tip.get("text", ""))
@@ -84,7 +88,7 @@ func get_box() -> Rect2:
 func _lay_out() -> void:
 	var icon_size := Vector2.ZERO
 	if _icon != null:
-		icon_size = _icon.get_size() * ICON_ZOOM
+		icon_size = (_icon.get_size() * _icon_zoom).round()
 	var head_height := maxf(icon_size.y, 9.0)
 	var title_size := _title.get_text_size()
 	var head_width := icon_size.x + (4.0 if _icon != null else 0.0) + title_size.x
@@ -133,7 +137,8 @@ func _draw() -> void:
 	_draw_pointer()
 	if _icon != null:
 		var spot := _box.position + Vector2(PAD, PAD)
-		draw_texture_rect(_icon, Rect2(spot, _icon.get_size() * ICON_ZOOM), false)
+		var size := (_icon.get_size() * _icon_zoom).round()
+		draw_texture_rect(_icon, Rect2(spot, size), false, _icon_tint)
 
 
 # The little arrow from the box of the tip to the box it tells about.

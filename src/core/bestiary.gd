@@ -2,7 +2,8 @@ class_name Bestiary
 extends RefCounted
 ## The creature book: every kind of enemy, listed in data/world/bestiary.json,
 ## and how many of each kind the hero has beaten (GameState.defeated, saved
-## with the game). Used by the CREATURES page of the pause menu.
+## with the game). Used by the CREATURES page of the HERO screen
+## (src/ui/menus/creatures_page.gd).
 
 const DATA := "res://data/world/bestiary.json"
 

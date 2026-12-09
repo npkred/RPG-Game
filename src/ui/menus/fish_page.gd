@@ -95,6 +95,7 @@ func tip(index: int) -> Dictionary:
 	if not FishingGame.has_caught(str(id)):
 		return {
 			"icon": _pictures[index],
+			"icon_tint": UNKNOWN_TINT,
 			"title": UNKNOWN_TITLE,
 			"text": "NOT CAUGHT YET. " + waters,
 			"color": MUTED,

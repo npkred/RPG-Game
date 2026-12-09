@@ -8,7 +8,9 @@ extends Node2D
 ##
 ## A page fills in the functions marked "A page fills this in". A tip is a
 ## Dictionary: "icon" (Texture2D, may be missing), "title", "text", "hint"
-## (what Enter or a click does, may be empty) and "color" (the title's).
+## (what Enter or a click does, may be empty) and "color" (the title's);
+## "icon_zoom" (how big the icon is drawn, 2 if missing) and "icon_tint"
+## (UNKNOWN_TINT for a thing not found yet) may be added.
 ## The drawing helpers at the bottom keep all pages looking alike.
 
 const BOX_COLOR := Color(0.13, 0.1, 0.22)
@@ -25,6 +27,8 @@ const GOOD_COLOR := Color(0.55, 1.0, 0.6)
 ## A thing not found yet is drawn as a dark shape with a "?" on it.
 const SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.85)
 const UNKNOWN_MARK := Color(0.7, 0.66, 0.9)
+## The icon of a thing not found yet in its tip: only its shape.
+const UNKNOWN_TINT := Color(0.3, 0.27, 0.42)
 ## Words of a tip about something not found yet.
 const UNKNOWN_TITLE := "???"
 const UNKNOWN_TEXT := "NOT FOUND YET."

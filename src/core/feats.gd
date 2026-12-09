@@ -4,7 +4,7 @@ extends RefCounted
 ## or catching every kind of fish (data/world/feats.json). The Game checks
 ## them twice a second (check()); a feat earned is saved as the flag "feat_"
 ## and its id, the HUD shows a banner for it (src/ui/hud/feat_banner.gd), and
-## the FEATS page of the pause menu (src/ui/menus/feats_menu.gd) lists them.
+## the FEATS page of the HERO screen (src/ui/menus/feats_page.gd) lists them.
 
 const DATA := "res://data/world/feats.json"
 const FLAG_PREFIX := "feat_"

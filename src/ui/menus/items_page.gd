@@ -94,7 +94,13 @@ static func item_tip(entry: Dictionary, known: bool, picture: Texture2D) -> Dict
 	if not known:
 		var where := str(entry.get("where", ""))
 		var words := UNKNOWN_TEXT + (" WHERE TO LOOK: " + where if where != "" else "")
-		return {"icon": picture, "title": UNKNOWN_TITLE, "text": words, "color": MUTED}
+		return {
+			"icon": picture,
+			"icon_tint": UNKNOWN_TINT,
+			"title": UNKNOWN_TITLE,
+			"text": words,
+			"color": MUTED,
+		}
 	return {
 		"icon": picture,
 		"title": str(entry.get(prefix + "name", "")),

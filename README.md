@@ -212,8 +212,8 @@ it.
 NEW GAME, OPTIONS, CONTROLS and QUIT. CONTINUE and NEW GAME then show the save slots
 (see Saving below); BACK, Esc or the pause button go back. The pause menu offers RESUME, CHARACTER, ITEMS, MAP, QUESTS,
 CREATURES, FEATS, OPTIONS, CONTROLS and SAVE AND QUIT, each with a picture;
-the line at the bottom tells what the chosen one does. CHARACTER and ITEMS
-open the HERO screen on that page. OPTIONS (on the title screen
+the line at the bottom tells what the chosen one does. CHARACTER, ITEMS,
+CREATURES and FEATS open the HERO screen (see below) on that page. OPTIONS (on the title screen
 and in the pause menu) holds the MUSIC and SOUNDS volumes, FULL SCREEN,
 SCREEN SHAKE (switch it off if the shaking of bomb blasts and boss landings
 bothers you), BLOOD (switch it off for no blood or gore), DAMAGE NUMBERS and
@@ -233,22 +233,14 @@ when the boss falls.
 QUESTS lists what to do next in the adventure and in every side quest you
 have heard of (finished ones last, ticked off), the bounty up on the
 village's bounty board and how far along it is, and counts the pieces of
-heart and secrets you have found. CREATURES is the creature book: a box for
-every kind of enemy. A kind you have not beaten yet is only a dark shape;
-once you beat one, the book shows its picture, its name, how many you have
-beaten and a tip about it. Pick a box with the arrow keys or a click.
-FEATS shows sixteen goals to earn over an adventure, as medals: beat 100
-creatures, beat an elite, reach level 12, catch every kind of fish, find
-every secret, win in Hero Mode and more. An earned feat has a gold medal; one
-not earned yet is dark, with a little bar for how far along you are when it
-counts something. Pick a medal to read how to earn it. The moment you earn a
-feat, a banner with its medal slides down at the top of the screen.
+heart and secrets you have found. The moment you earn a feat (see the FEATS
+page below), a banner with its medal slides down at the top of the screen.
 Choose with the arrow keys, W/S, the gamepad or the mouse; Enter or a click
 picks a line; left and right (or a click on the left or right half) change a
 volume.
 
-**The HERO screen (Tab):** everything about the hero on four pages, each
-behind a tab with a picture: **HERO** (level, experience, points and the
+**The HERO screen (Tab):** everything about the hero on six pages, each
+behind a tab with a picture (the open tab also shows its name): **HERO** (level, experience, points and the
 four stats, and along the bottom the hearts, the steel plates of your mail,
 the stamina, the coins, the foes defeated and the time played), **ITEMS**
 (a box with its picture for every item you can keep, with how many coins,
@@ -256,13 +248,21 @@ keys, potions, bombs and pieces of heart you carry), **UPGRADES** (a card for
 each piece of gear, SWORD, BOW, ARMOR, BOMBS, FISHING and EXPLORING, showing
 its steps left to right with arrows between them and how many you have
 found) and **FISH** (a box for every kind of fish, the coins, what your catch
-is worth, the fish log and the catch of the day). It is made to be easy for
+is worth, the fish log and the catch of the day), **CREATURES** (the
+creature book: a box for every kind of enemy; a kind you have not beaten yet
+is only a dark shape, and once you beat one its tip tells its name, how many
+you have beaten and a tip about it) and **FEATS** (sixteen goals to earn over
+an adventure, as medals: beat 100 creatures, beat an elite, reach level 12,
+catch every kind of fish, find every secret, win in Hero Mode and more; an
+earned feat has a gold medal, one not earned yet is dark with a little bar
+for how far along you are, and a long bar shows how many you have earned).
+It is made to be easy for
 everyone: point at anything with the mouse, or move to it with the arrow
 keys, WASD, the D-pad or the stick, and a gold frame goes round it and a
 **tip** pops up next to it with its picture, its name and what it does.
 Something not found yet is a dark shape with a ?, and its tip tells
 **where to look for it**. Q and E, the shoulder buttons, the mouse wheel,
-the keys 1 to 4 or a click on a tab change the page; Enter or a click on a
+the keys 1 to 6 or a click on a tab change the page; Enter or a click on a
 stat spends a point. The bar along the bottom shows the keys as keycaps
 (your own bag key included). Tab, Esc, the pause button or the X in the
 top corner close the screen; nothing else does, so a stray click never
@@ -717,8 +717,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |
 | Lost things for side quests (Old Nell's shell) | `src/entities/pickups/quest_item.tscn`: Item Flag, Picture, Message. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The letters of all text (the font, its outline and shading, the big title letters) | `assets/fonts/pixel_font_5x7.png`, drawn by `raw_assets/ui/make_font.py`; how it is drawn: `src/ui/pixel_text.gd`. See "The font" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md). Big letters on a text node: tick **Big** in the Inspector |
-| Title screen, HUD, pause menu, Controls menu, map, QUESTS, CREATURES and FEATS pages, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
-| The HERO screen (Tab): its tabs, the tip, the bar of keys, and its four pages | `src/ui/menus/hero_screen.tscn` and `hero_screen.gd` (tabs, keys, moving the focus), `info_tip.gd` (the tip), `screen_page.gd` (what every page shares), `hero_page.gd`, `items_page.gd`, `upgrades_page.gd`, `fish_page.gd`. The names, words and where-to-look hints of the items, and the UPGRADES cards: `data/world/items.json`. The pictures of the tabs and the pause menu: `raw_assets/ui/make_ui_icons.py` |
+| Title screen, HUD, pause menu, Controls menu, map, QUESTS page, victory screen | `src/main/main.tscn`, `src/ui/hud/`, `src/ui/menus/` |
+| The HERO screen (Tab): its tabs, the tip, the bar of keys, and its six pages | `src/ui/menus/hero_screen.tscn` and `hero_screen.gd` (tabs, keys, moving the focus), `info_tip.gd` (the tip), `screen_page.gd` (what every page shares), `hero_page.gd`, `items_page.gd`, `upgrades_page.gd`, `fish_page.gd`, `creatures_page.gd`, `feats_page.gd`. The names, words and where-to-look hints of the items, and the UPGRADES cards: `data/world/items.json`. The pictures of the tabs and the pause menu: `raw_assets/ui/make_ui_icons.py` |
 | The opening story (its pictures and text) | `data/dialogue/story_intro.json`; see "The opening story" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#21-the-opening-story) |
 | The ending pages after the final boss (their pictures and text) | `data/dialogue/story_ending.json`, shown by `src/ui/menus/story_ending.tscn`; see the same section |
 

@@ -957,12 +957,14 @@ func test_feats() -> void:
 	await _frames(2)
 	var page := game.get_pause_menu().open_feats()
 	await _frames(2)
-	_check(page.shown_text().begins_with("FIRST FOE   DONE!"), "the FEATS page shows a feat done")
-	page.pick(1)
+	_check(page.get_tab() == HeroScreen.Tab.FEATS, "FEATS opens the FEATS page")
+	_check(page.tip_text().begins_with("FIRST FOE   DONE!"), "the FEATS page shows a feat done")
+	page.focus_spot(1)
 	_check(
-		page.shown_text().begins_with("HUNTER   %d OF 100" % GameState.foes_defeated),
+		page.tip_text().begins_with("HUNTER   %d OF 100" % GameState.foes_defeated),
 		"and how far along one is"
 	)
+	_check(page.get_page().shown_text().begins_with("FEATS EARNED: "), "and how many are earned")
 	page.close()
 	await _frames(1)
 	game.toggle_pause()

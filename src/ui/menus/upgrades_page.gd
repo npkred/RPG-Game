@@ -105,6 +105,8 @@ func tip(index: int) -> Dictionary:
 			shown["title"] = str(entry.get("name", ""))
 			shown["text"] = Controls.fill_in(str(entry.get("text", "")))
 	shown["icon"] = step["picture"]
+	if not found:
+		shown["icon_tint"] = UNKNOWN_TINT
 	var card := _cards[int(step["card"])]
 	shown["title"] = "%s: %s" % [card["name"], shown["title"]]
 	return shown
