@@ -805,6 +805,7 @@ func test_pause_stops_the_world() -> void:
 	_check(world_map.is_shown("village"), "the map shows the village as visited")
 	_check(world_map.is_unknown("fields"), "the map shows a ? for the fields")
 	_check(not world_map.is_unknown("grotto"), "the map keeps the secret grotto hidden")
+	_check_map_tips(world_map)
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
 	_check(not is_instance_valid(world_map), "Esc closes the map")

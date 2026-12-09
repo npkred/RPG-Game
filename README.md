@@ -228,7 +228,10 @@ change a line. The map shows every
 place you have been, the ways between them, a ? for a way you have not taken
 yet, a blinking frame round the place you are in, and the time played. A
 gold diamond marks the place where the main quest goes on, and a small dot
-each place where another quest you know of goes on.
+each place where another quest you know of goes on. Point at a place with
+the mouse (or pick it with the arrow keys) and a box tells what is there: the
+quests that go on there, whether its waystone is awake, and how many hidden
+things you still have to find there.
 **Waystones**, old standing stones with a carved rune, stand in the village,
 the fields, on the shore, in the woods and in the Hollow: walk up to one to
 wake it. The map then marks every waystone you have woken; pick one with the

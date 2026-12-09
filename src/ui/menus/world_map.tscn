@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/menus/world_map.gd" id="1_map"]
 [ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+[ext_resource type="Script" path="res://src/ui/menus/info_tip.gd" id="3_tip"]
 
 [node name="WorldMap" type="CanvasLayer"]
 process_mode = 3
@@ -35,6 +36,9 @@ color = Color(0.65, 0.99, 0.86, 1)
 [node name="Help" type="Node2D" parent="."]
 position = Vector2(160, 168)
 script = ExtResource("2_text")
-text = "ESC OR ENTER: BACK"
+text = "MOUSE: ABOUT A PLACE   ESC OR ENTER: BACK"
 centered = true
 color = Color(0.85, 0.85, 0.95, 1)
+
+[node name="Tip" type="Node2D" parent="."]
+script = ExtResource("3_tip")

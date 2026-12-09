@@ -558,6 +558,15 @@ func _take_all() -> void:
 	await get_tree().create_timer(0.4).timeout
 	await _save("32_overmind_eye")
 	await _show_map("34_world_map")
+	# The tip of the place the hero is in, as when the mouse points at it.
+	_game.toggle_pause()
+	await _frames(3)
+	var world_map := _game.get_pause_menu().open_map()
+	world_map.point(world_map.place_rect(world_map.current_place()).get_center())
+	await _frames(3)
+	await _save("34b_map_tip")
+	_game.toggle_pause()
+	await _frames(3)
 	await _show_map("40b_journal_late", true)
 	# The CREATURES page with a few kinds beaten, the alien guard picked.
 	for kind: StringName in [&"alien_walker", &"wisp", &"ghost_mage", &"alien_guard"]:

@@ -14,11 +14,16 @@ extends CanvasLayer
 ## (found in the wreck after the end), a pink sparkle marks each place where a
 ## piece of heart or a secret is still hidden (the "where" of each hint).
 ##
+## Pointing at a place with the mouse, or picking a waystone with the arrow
+## keys, shows a tip (src/ui/menus/info_tip.gd) that tells what the marks on
+## it mean: the quests that go on there, an awake or sleeping waystone, and
+## how much is still hidden there.
+##
 ## The places, where they sit and the ways between them are in
 ## data/world/world_map.json. Put every new room there too: the game tests
-## check that each room is on the map. Esc, the pause button or a click
-## elsewhere goes back (Enter too, with no waystone to travel to). Laid out on
-## a 320 x 180 grid and drawn twice as big, like the HUD.
+## check that each room is on the map. Esc, the pause button or a click away
+## from the places goes back (Enter too, with no waystone to travel to). Laid
+## out on a 320 x 180 grid and drawn twice as big, like the HUD.
 
 ## The map was closed.
 signal closed
@@ -43,6 +48,8 @@ const STONE_COLOR := Waystone.GLOW_COLOR
 const GOAL_COLOR := Color(1.0, 0.8, 0.2)
 const SIDE_GOAL_COLOR := Color(0.85, 0.85, 1.0)
 const HIDDEN_COLOR := Color(1.0, 0.55, 0.9)
+const TIP_GOLD := Color(1.0, 0.82, 0.3)
+const TIP_MUTED := Color(0.62, 0.58, 0.78)
 const TRAVEL_HELP := "ARROWS: PICK A WAYSTONE  ENTER: GO  ESC: BACK"
 const BOSS_HELP := "NO TRAVEL WHILE A BOSS FIGHTS  ESC: BACK"
 const ESCAPE_HELP := "NO TRAVEL NOW: RUN FOR THE PORTAL!  ESC: BACK"
@@ -62,10 +69,13 @@ var _selected: String = ""
 var _goal_marks: Dictionary[String, String] = {}
 ## Place id -> how many things are still hidden there (only with the scout eye).
 var _hidden: Dictionary[String, int] = {}
+## The place the mouse points at ("" for none).
+var _pointed: String = ""
 
 @onready var _canvas: Node2D = $Canvas
 @onready var _summary: PixelText = $Summary
 @onready var _help: PixelText = $Help
+@onready var _tip: InfoTip = $Tip
 
 
 func _ready() -> void:
@@ -105,15 +115,12 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
-	var click := event as InputEventMouseButton
-	if click != null:
-		if click.pressed:
-			var place := _place_under(_canvas.get_local_mouse_position())
-			if _selected != "" and _targets.has(place):
-				select(place)
-				travel()
-			else:
-				close()
+	if event is InputEventMouse:
+		var spot := (_canvas.make_input_local(event) as InputEventMouse).position
+		point(spot)
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			_click(spot)
 	elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
 		close()
 	elif event.is_action_pressed(&"ui_accept"):
@@ -156,11 +163,65 @@ func selected_place() -> String:
 	return _selected
 
 
-## Picks a place to travel to, if its waystone is awake.
+## Picks a place to travel to, if its waystone is awake, and shows its tip.
 func select(place_id: String) -> void:
 	if _selected != "" and _targets.has(place_id) and place_id != _selected:
 		_selected = place_id
+		_pointed = ""
 		Sound.play(&"menu_move", 0.0)
+		_show_tip()
+
+
+## The mouse points at this spot of the 320 x 180 grid: the place there, if
+## any, shows its tip.
+func point(spot: Vector2) -> void:
+	var place := _place_under(spot)
+	if place != _pointed:
+		_pointed = place
+		_show_tip()
+
+
+## Where the box of a place is on the 320 x 180 grid.
+func place_rect(place_id: String) -> Rect2:
+	return Rect2(_centre_of(place_id) - BOX / 2.0, BOX)
+
+
+## The words of the tip shown now ("" for none; the tests read them).
+func tip_text() -> String:
+	return _tip.shown_text()
+
+
+## What the tip of a place says: its name, whether the hero is there, the
+## quests that go on there, its waystone and how much is still hidden there.
+func place_tip(place_id: String) -> Dictionary:
+	if not _shown.has(place_id):
+		return {}
+	if is_unknown(place_id):
+		return {"title": "???", "text": "A WAY YOU HAVE NOT TAKEN YET.", "color": TIP_MUTED}
+	var parts := PackedStringArray()
+	if place_id == _here:
+		parts.append("YOU ARE HERE.")
+	var quests := PackedStringArray()
+	for entry: Dictionary in Journal.entries():
+		if not entry.get("done", true) and str(entry.get("where", "")) == place_id:
+			quests.append(str(entry.get("title", "")))
+	if not quests.is_empty():
+		parts.append("QUESTS GO ON HERE: %s." % ", ".join(quests))
+	if _targets.has(place_id):
+		parts.append("A WAYSTONE IS AWAKE HERE.")
+	elif str(_places[place_id].get("waystone", "")) != "":
+		parts.append("A WAYSTONE SLEEPS HERE: WALK UP TO IT TO WAKE IT.")
+	if _hidden.has(place_id):
+		parts.append("STILL HIDDEN HERE: %d." % _hidden[place_id])
+	if parts.is_empty():
+		parts.append("YOU HAVE BEEN HERE.")
+	var travel_here := _selected != "" and _targets.has(place_id) and place_id != _here
+	return {
+		"title": str(_places[place_id].get("name", place_id)),
+		"text": " ".join(parts),
+		"hint": "CLICK OR ENTER: TRAVEL HERE" if travel_here else "",
+		"color": TIP_GOLD,
+	}
 
 
 ## Travels to the waystone of the picked place: asks for the room change and
@@ -290,6 +351,25 @@ func _find_goal_marks() -> void:
 			continue
 		if quest == "main" or not _goal_marks.has(id):
 			_goal_marks[id] = "main" if quest == "main" else "side"
+
+
+# A click on a place with an awake waystone travels there; a click away from
+# every place closes the map.
+func _click(spot: Vector2) -> void:
+	var place := _place_under(spot)
+	if _selected != "" and _targets.has(place):
+		select(place)
+		travel()
+	elif place == "":
+		close()
+
+
+func _show_tip() -> void:
+	var place := _pointed if _pointed != "" else _selected
+	if place == "" or not _shown.has(place):
+		_tip.hide_tip()
+		return
+	_tip.show_tip(place_rect(place), place_tip(place))
 
 
 func _move_selection(direction: Vector2) -> void:

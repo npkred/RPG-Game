@@ -3,7 +3,8 @@ extends SmithyTests
 ## Game checks of the trophy cabinet in the hero's cottage
 ## (src/entities/objects/trophy_shelf.gd): empty in a new game, a trophy for
 ## each boss beaten and one for the Champion's Crest, each new one named
-## once, and all of it kept in a saved game.
+## once, and all of it kept in a saved game. Also holds the check of the
+## map's tips, which tests/run_tests.gd calls.
 ## tests/dog_tests.gd extends this script; this one extends
 ## tests/smithy_tests.gd.
 
@@ -56,3 +57,17 @@ func _look_at_cabinet() -> String:
 	game.player.global_position = BY_CABINET
 	await _frames(3)
 	return game.get_hud().current_message()
+
+
+# Pointing at a place on the map shows its tip: the village, where the hero
+# is and the main quest goes on, and the fields, a way not taken yet.
+func _check_map_tips(world_map: WorldMap) -> void:
+	world_map.point(world_map.place_rect("village").get_center())
+	var about := world_map.tip_text()
+	_check(
+		about.begins_with("VILLAGE") and about.contains("YOU ARE HERE"),
+		"pointing at the village tells that the hero is there"
+	)
+	_check(about.contains("QUESTS GO ON HERE"), "and that a quest goes on there")
+	world_map.point(world_map.place_rect("fields").get_center())
+	_check(world_map.tip_text().begins_with("???"), "a way not taken yet tells only ???")
