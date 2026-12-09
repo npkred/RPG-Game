@@ -192,7 +192,7 @@ func test_menus_and_screens_load() -> void:
 	add_child(victory)
 	await _frames(2)
 	_check(victory.get_node_or_null(^"Text") != null, "the victory screen has its text")
-	var stats := (victory.get_node(^"Stats") as PixelText).text
+	var stats := (victory as VictoryScreen).stats_text()
 	_check_completion(victory, stats)
 	_check(PlayStats.time_text(65.5) == "1:05", "the time reads 1:05 for 65 seconds")
 	_check(PlayStats.time_text(3725.0) == "1:02:05", "the time shows hours from an hour on")

@@ -597,14 +597,13 @@ there so far:
    ending is told in five pictures (the ship falls into the sea, the
    knights come home, a feast, Elder Wren knights the hero, and far away a
    second green star). Then comes
-   the victory screen, which counts your hearts, coins, the quests you
-   finished, the secrets you found (the four cracked walls that hide
-   places, the shrine's seal, the big bomb bag in the Old Well and Doran's
-   savings in the Old Mine) and the
-   pieces of heart, says how much of
-   the adventure you completed (every quest, secret and piece of heart
-   counts the same), and shows how long you played and how many foes you
-   defeated.
+   the victory screen. It says how much of the adventure you completed
+   (every quest, secret and piece of heart counts the same) and shows
+   eight boxes with a picture each: your hearts, coins and level, the time
+   played, the quests you finished, the secrets you found (the four
+   cracked walls that hide places, the shrine's seal, the big bomb bag in
+   the Old Well and Doran's savings in the Old Mine), the pieces of heart
+   and the foes you defeated.
 
 **After the end:** CONTINUE on the title screen takes you home to Meadow
 Village to finish what is left (quests, secrets, pieces of heart). The five
