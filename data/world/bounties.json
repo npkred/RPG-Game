@@ -9,7 +9,7 @@
 		{"id": "burrowers", "creature": "alien_burrower", "what": "ALIEN BURROWERS", "count": 6, "coins": 30, "xp": 60},
 		{"id": "mages", "creature": "ghost_mage", "what": "GHOST MAGES", "count": 4, "coins": 35, "xp": 70},
 		{"id": "hoppers", "creature": "alien_hopper", "what": "ALIEN HOPPERS", "count": 6, "coins": 35, "xp": 70},
-		{"id": "guards", "creature": "alien_guard", "what": "ALIEN GUARDS", "count": 4, "coins": 40, "xp": 80},
+		{"id": "guards", "creature": "alien_guard", "what": "CRYSTAL GUARDS", "count": 4, "coins": 40, "xp": 80},
 		{"id": "skimmers", "creature": "alien_skimmer", "what": "ALIEN SKIMMERS", "count": 4, "coins": 40, "xp": 80},
 		{"id": "hatchlings", "creature": "alien_hatchling", "what": "HATCHLINGS", "count": 10, "coins": 50, "xp": 100},
 		{"id": "prowlers", "creature": "alien_prowler", "what": "ALIEN PROWLERS", "count": 4, "coins": 50, "xp": 100}

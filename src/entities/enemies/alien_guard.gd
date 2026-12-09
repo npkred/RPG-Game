@@ -1,6 +1,7 @@
 class_name AlienGuard
 extends Enemy
-## An armoured alien with an energy shield. The shield stops sword hits and
+## The crystal guard: a violet crystal walker with a crystal blade and an
+## energy shield (the scene keeps the old name, alien_guard). The shield stops sword hits and
 ## arrows from the front, and the guard keeps turning to face the hero, but
 ## slowly: dash around it and strike from the side or from behind. Bomb
 ## blasts go round the shield. Close up, it bashes forward with the shield.

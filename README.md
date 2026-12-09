@@ -385,7 +385,7 @@ there so far:
    it swallowed long ago appears in the den. The road east leads out of the village, and a path south leads to
    the **Sunny Shore** (top-down): a meadow on a cliff, stairs down to a
    sandy beach and a shallow sea you can wade in, the place where something
-   alien crashed (an alien guard keeps watch over the wreck), two chests (coins and a potion) and Old Nell, who saw it
+   alien crashed (a crystal guard keeps watch over the wreck), two chests (coins and a potion) and Old Nell, who saw it
    land. A cracked part of the cliff, east of the stairs, can be blown open
    with a bomb: behind it is the **Sea Grotto** (side view), a secret cave
    with a chest of coins on a high ledge and a heart container sealed behind
@@ -583,8 +583,8 @@ there so far:
    potion, bombs, coins, or a heart container from old Sir Osric) and goes
    to guard the portal, where you can talk to them. Alien sentries guard the hall: they never move,
    and their lens glows red just before they fire a burst of orbs. Three
-   hits break one; a wall keeps you out of their sight. Two alien guards
-   stand in front of the gate. Their energy shield stops sword hits and
+   hits break one; a wall keeps you out of their sight. Two crystal guards
+   (violet crystal walkers with a crystal blade) stand in front of the gate. Their energy shield stops sword hits and
    arrows from the front, and they keep turning to face you, but slowly:
    dash around one and strike it from the side or from behind, or use a
    bomb (a blast goes round the shield). Close up, a guard bashes forward

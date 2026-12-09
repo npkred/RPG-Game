@@ -794,7 +794,7 @@ func _check_bestiary(pause_menu: PauseMenu) -> void:
 		"every creature has a box, above the count of kinds beaten"
 	)
 	_check(screen.focus_id(&"alien_guard"), "the alien guard has a box")
-	_check(screen.tip_text().contains("ALIEN GUARD   BEATEN 1"), "its tip shows a beaten kind")
+	_check(screen.tip_text().contains("CRYSTAL GUARD   BEATEN 1"), "its tip shows a beaten kind")
 	screen.focus_id(&"overmind")
 	_check(screen.tip_text().begins_with("???"), "an unbeaten kind shows only as ???")
 	_check(book.shown_text().contains("KINDS BEATEN: 1 OF"), "the page counts the kinds beaten")
