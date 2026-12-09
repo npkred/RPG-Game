@@ -302,7 +302,10 @@ loads: anything it lacks starts from zero, and if the room's entrance was
 renamed (or the save names none) the hero starts at the room's first entrance.
 
 **Changing the buttons:** choose CONTROLS (or press C) on the title screen or
-in the pause menu.
+in the pause menu. Each row has a picture, the action's name, its three keys
+or mouse buttons and a drawing of its gamepad button (gamepad buttons stay
+as they are); the gold line under the rows tells what the chosen action does,
+and the line under it which gamepad button does it.
 Choose a box with the arrow keys or the mouse, press Enter (or click), then
 press the new key or mouse button. Each action can have three. Delete clears a
 box, R puts every button back as it was at the start, Esc goes back. Your

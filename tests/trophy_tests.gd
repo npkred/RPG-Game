@@ -59,6 +59,42 @@ func _look_at_cabinet() -> String:
 	return game.get_hud().current_message()
 
 
+# Changes buttons in the Controls menu, the way a player would, then puts
+# everything back. The lines under the rows tell what the chosen action does
+# and which gamepad button does it.
+func _check_controls_menu(menu: ControlsMenu) -> void:
+	var saved := ConfigFile.new()
+	var had_saved_file := saved.load(Controls.SAVE_PATH) == OK
+	await _frames(1)
+	_check(menu.row_text(&"attack").contains("LEFT CLICK"), "the menu lists the sword buttons")
+	for action: StringName in Controls.ACTIONS:
+		var words := ControlsMenu.describe_action(action)
+		var fits := words[0].length() <= 52 and words[1].length() <= 52
+		_check(words[0] != "" and fits, "the Controls menu tells what %s does" % action)
+	_check(menu.about_text() == "WALK UP.\nGAMEPAD: D-PAD OR LEFT STICK", "it tells about MOVE UP")
+	# Down to the SWORD row, Enter, then the new key.
+	for _i: int in Controls.ACTIONS.find(&"attack"):
+		_press_key(KEY_DOWN)
+	_check(menu.about_text().contains("GAMEPAD: X"), "the line under the rows follows the choice")
+	_press_key(KEY_ENTER)
+	_check(menu.about_text().contains("ESC: KEEP IT"), "while waiting it says how to keep it")
+	_press_key(KEY_Q)
+	_check(menu.row_text(&"attack").contains("Q"), "Enter, then Q, makes Q a sword button")
+	_check(Controls.describe(&"attack", 3).contains("Q"), "the new button works for the sword")
+	var taken := Controls.rebind(&"jump", 1, _key(KEY_Q))
+	_check(taken == &"attack", "a button given to another action is taken away")
+	_check(not Controls.describe(&"attack", 3).contains("Q"), "the sword lost that button")
+	_check(FileAccess.file_exists(Controls.SAVE_PATH), "changed buttons are saved")
+	_press_key(KEY_R)
+	_check(Controls.describe(&"jump") == "SPACE OR Z", "R puts every button back")
+	_check(not FileAccess.file_exists(Controls.SAVE_PATH), "R removes the saved buttons")
+	_press_key(KEY_ESCAPE)
+	await _frames(1)
+	_check(not is_instance_valid(menu), "Esc closes the Controls menu")
+	if had_saved_file:
+		saved.save(Controls.SAVE_PATH)
+
+
 # With more quests than fit on the QUESTS page, moving the focus past the
 # last row shown scrolls the list, a click on the little arrow scrolls it
 # back, and down from the last row goes to the counts below.

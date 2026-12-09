@@ -36,6 +36,13 @@ pixel, "." is see-through).
     icon_quest_side.png    a note with a red "!" (a side quest)
     icon_quest_done.png    a green tick (a finished quest)
     icon_secret.png        a little treasure chest (the secrets found)
+  The rows of the Controls menu (src/ui/menus/controls_menu.gd), besides
+  the sword, bow, bombs and backpack:
+    icon_ctl_up.png        a blue arrow up (icon_ctl_down, icon_ctl_left
+                           and icon_ctl_right are the same arrow turned)
+    icon_ctl_jump.png      a green arrow going up off the ground
+    icon_ctl_dash.png      two yellow arrowheads, as for "fast"
+    icon_ctl_pause.png     two grey bars
   Small pictures on the HERO screen:
     icon_clock.png         the time played
     icon_skull.png         the foes defeated
@@ -393,6 +400,54 @@ ICONS = {
         "OOOOOOOOOO",
         "..........",
     ],
+    "icon_ctl_up": [
+        "....OO....",
+        "...OeFO...",
+        "..OeFFfO..",
+        ".OeFFFFfO.",
+        "OOOOFfOOOO",
+        "...OFfO...",
+        "...OFfO...",
+        "...OFfO...",
+        "...OOOO...",
+        "..........",
+    ],
+    "icon_ctl_jump": [
+        "....OO....",
+        "...OLGO...",
+        "..OLGGgO..",
+        ".OLGGGGgO.",
+        "OOOOGgOOOO",
+        "...OGgO...",
+        "...OOOO...",
+        "OOOOOOOOOO",
+        "ODDDDDDDdO",
+        "OOOOOOOOOO",
+    ],
+    "icon_ctl_dash": [
+        "..........",
+        "OO...OO...",
+        "OYO..OYO..",
+        "OYYO.OYYO.",
+        ".OYYO.OYYO",
+        ".OYyO.OYyO",
+        "OYyO.OYyO.",
+        "OyO..OyO..",
+        "OO...OO...",
+        "..........",
+    ],
+    "icon_ctl_pause": [
+        "..........",
+        "OOOO..OOOO",
+        "OWMO..OWMO",
+        "OMMO..OMMO",
+        "OMMO..OMMO",
+        "OMMO..OMMO",
+        "OMMO..OMMO",
+        "OmmO..OmmO",
+        "OOOO..OOOO",
+        "..........",
+    ],
     "icon_clock": [
         "...OOOO...",
         ".OOWWWWOO.",
@@ -442,6 +497,14 @@ ICONS = {
         "....OO....",
     ],
 }
+
+
+# The other three move arrows are the arrow up turned.
+_UP = ICONS["icon_ctl_up"]
+_LEFT = ["".join(row[x] for row in _UP) for x in range(10)]
+ICONS["icon_ctl_down"] = _UP[::-1]
+ICONS["icon_ctl_left"] = _LEFT
+ICONS["icon_ctl_right"] = [row[::-1] for row in _LEFT]
 
 
 def draw(rows: list[str]) -> Image.Image:
