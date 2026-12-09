@@ -14,6 +14,9 @@ extends Node2D
 ## src/core/hero_mode.gd). BACK, Esc or the pause button go back. A new game
 ## opens with the story (src/ui/menus/story_intro.tscn).
 
+## Sent with the new Game the moment it takes the title's place (the tests).
+signal game_launched(game: Game)
+
 const GAME_SCENE := "res://src/main/game.tscn"
 const CONTROLS_MENU: PackedScene = preload("res://src/ui/menus/controls_menu.tscn")
 const OPTIONS_MENU: PackedScene = preload("res://src/ui/menus/options_menu.tscn")
@@ -26,6 +29,9 @@ const MODE_PROMPT := "HERO MODE: FOES ARE TOUGHER AND HIT TWICE AS HARD."
 
 ## The music of the title screen.
 @export var music: AudioStream = null
+## Off (the tests): the title still leaves the tree when the game starts, as a
+## scene change takes it out, but the Game is only handed to game_launched.
+@export var change_scenes: bool = true
 
 var _starting: bool = false
 var _menu: ControlsMenu = null
@@ -61,14 +67,17 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _menu != null or _options != null or _starting:
 		return
+	# Asked for first: a slot picked to continue swaps the title for the game
+	# at once, and a title out of the tree has no viewport any more.
+	var viewport := get_viewport()
 	var back := event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel")
 	if _slots_for != &"" and back:
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		_go_back()
 	elif Controls.opens_menu(event):
 		open_controls_menu()
 	elif _choices.handle_input(event):
-		get_viewport().set_input_as_handled()
+		viewport.set_input_as_handled()
 		if _erase_asked > 0 and _choices.selected_id() != _slot_id(_erase_asked):
 			_erase_asked = 0
 			_status.text = NEW_GAME_PROMPT
@@ -268,7 +277,11 @@ func _launch(continue_saved: bool) -> void:
 	_intro = null
 	var game := (load(GAME_SCENE) as PackedScene).instantiate() as Game
 	game.start_new_game = not continue_saved
-	get_tree().change_scene_to_node(game)
+	if change_scenes:
+		get_tree().change_scene_to_node(game)
+	else:
+		get_parent().remove_child(self)
+	game_launched.emit(game)
 
 
 func _on_controls_menu_closed() -> void:

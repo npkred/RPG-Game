@@ -318,10 +318,46 @@ func _check_title_slots(title_path: String) -> void:
 	title.call(&"choose", &"slot_2")
 	_check(GameState.save_path == SaveSlots.path_of(2), "continuing slot 2 saves into slot 2")
 	title.queue_free()
+	await _frames(1)
+	await _check_continue_by_keys(title_path)
 	for slot: int in range(SaveSlots.COUNT, 0, -1):
 		SaveSlots.use(slot)
 		GameState.delete_save()
 	_check(not SaveSlots.any_used(), "every test slot is deleted")
+
+
+# CONTINUE with the keys a player presses: Enter on CONTINUE, then Enter on a
+# slot. The game takes the title's place at once, without an error (the title
+# once asked for its viewport after it had left the tree, which stopped the
+# game in the editor), and goes on in the room saved last.
+func _check_continue_by_keys(title_path: String) -> void:
+	SaveSlots.use(1)
+	var file := ConfigFile.new()
+	file.set_value("game", "room", HARBOR)
+	file.set_value("game", "entry", "Docks")
+	file.save(SaveSlots.path_of(1))
+	var title := (load(title_path) as PackedScene).instantiate()
+	title.set(&"change_scenes", false)
+	var launched: Array[Game] = []
+	title.connect(&"game_launched", func(started: Game) -> void: launched.append(started))
+	add_child(title)
+	await _frames(2)
+	_press_key(KEY_ENTER)
+	var choices := title.call(&"get_choices") as MenuList
+	_check(choices.ids().has(&"slot_1"), "Enter on CONTINUE lists the slots")
+	choices.select(&"slot_1")
+	_press_key(KEY_ENTER)
+	var swapped := launched.size() == 1 and not title.is_inside_tree()
+	_check(swapped, "Enter on a slot puts the saved game in the title's place")
+	title.queue_free()
+	if launched.is_empty():
+		return
+	game = launched[0]
+	game.change_scenes = false
+	add_child(game)
+	await _frames(2)
+	_check(game.room.scene_file_path == HARBOR, "the game goes on in the room saved last")
+	await _stop_game()
 
 
 # The OPTIONS page: right turns the music up and switches SCREEN SHAKE and
