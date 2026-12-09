@@ -1,6 +1,6 @@
 class_name AlienHatchling
 extends Enemy
-## A small one-eyed alien fresh out of an egg in the hatchery. It scuttles at
+## A small crystal creature fresh out of an egg in the hatchery. It scuttles at
 ## the hero in quick bursts with short stops between them, and one hit is
 ## enough to beat it.
 

@@ -9,7 +9,7 @@
 		{"id": "alien_sentry", "name": "ALIEN SENTRY", "scene": "res://src/entities/enemies/alien_sentry.tscn", "frame": 0, "text": "A GUN TURRET. WHEN ITS LENS GLOWS RED, A BURST OF ORBS IS COMING."},
 		{"id": "alien_guard", "name": "CRYSTAL GUARD", "scene": "res://src/entities/enemies/alien_guard.tscn", "frame": 0, "text": "ITS SHIELD STOPS HITS FROM THE FRONT. STRIKE FROM BEHIND, OR BOMB IT."},
 		{"id": "alien_burrower", "name": "ALIEN BURROWER", "scene": "res://src/entities/enemies/alien_burrower.tscn", "frame": 2, "text": "IT TUNNELS UNDER THE GROUND AND BURSTS OUT TO SPIT. HIT IT WHILE IT IS UP."},
-		{"id": "alien_egg", "name": "ALIEN EGG", "scene": "res://src/entities/enemies/alien_egg.tscn", "frame": 0, "text": "IT NEVER MOVES, BUT LETS OUT HATCHLINGS WHILE YOU ARE NEAR."},
+		{"id": "alien_egg", "name": "CRYSTAL EGG", "scene": "res://src/entities/enemies/alien_egg.tscn", "frame": 0, "text": "IT NEVER MOVES, BUT LETS OUT HATCHLINGS WHILE YOU ARE NEAR."},
 		{"id": "alien_drone", "name": "ALIEN DRONE", "scene": "res://src/entities/enemies/alien_drone.tscn", "frame": 0, "text": "IT CIRCLES YOU, TURNS RED, THEN DIVES. STEP ASIDE AND STRIKE AFTER."},
 		{"id": "alien_hopper", "name": "ALIEN HOPPER", "scene": "res://src/entities/enemies/alien_hopper.tscn", "frame": 0, "text": "IT CROUCHES LOW, THEN LEAPS AT YOU. STRIKE IT WHILE IT SITS AFTER LANDING."},
 		{"id": "alien_hatchling", "name": "HATCHLING", "scene": "res://src/entities/enemies/alien_hatchling.tscn", "frame": 0, "text": "FRESH OUT OF ITS EGG. IT SCUTTLES AT YOU IN QUICK BURSTS."},

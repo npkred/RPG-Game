@@ -556,9 +556,9 @@ there so far:
    then. Beat it, and a portal tears open in the middle of the lair (but it
    burns red with alien light and throws you back: see below), and
    the alien door on the lair's east side shuts down. Behind it is the
-   **Alien Hatchery** (top-down, optional): leathery eggs line the floor.
+   **Alien Hatchery** (top-down, optional): crystal eggs line the floor.
    They never move and touching one does not hurt, but while you are near,
-   an egg swells, cracks and lets out a small hatchling that scuttles at you
+   an egg swells, cracks and lets out a small crystal hatchling that scuttles at you
    in quick bursts. A few hits smash an egg; one hit beats a hatchling.
    Smash every egg and beat every hatchling, and the door to the back
    chamber opens on a chest with the **wind boots**: you run faster and

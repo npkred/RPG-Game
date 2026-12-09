@@ -1,8 +1,9 @@
 class_name AlienEgg
 extends Enemy
-## A leathery alien egg in the hatchery. It never moves and touching it does
-## not hurt, but while the hero is near it swells, cracks and lets out a
-## hatchling every few seconds, with only a few of its brood out at once.
+## A crystal egg (a cocoon of pink crystal) in the hatchery. It never moves
+## and touching it does not hurt, but while the hero is near it swells, cracks
+## and lets out a hatchling every few seconds, with only a few of its brood
+## out at once.
 ## A few hits burst it for good.
 
 const HATCHLING_SCENE: PackedScene = preload("res://src/entities/enemies/alien_hatchling.tscn")
