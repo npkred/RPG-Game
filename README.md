@@ -48,7 +48,8 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Move | WASD or the arrow keys | D-pad or left stick |
 | Jump (side-view rooms; in top-down rooms it dashes) | Space or Z | A |
 | Dash (a quick dodge that uses stamina; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
-| Swing the sword | Left click, J or X | X |
+| Swing the sword (three quick swings are a combo; the third is a heavy finisher) | Left click, J or X | X |
+| Dash strike: the sword button during a dash, or right after it | Shift, then Left click | R1/RB, then X |
 | Spin attack (uses stamina): after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
@@ -75,6 +76,29 @@ much as two blows of a plain sword. Sentries, ghost mages, burrowers and
 the bosses that fire orbs can all be paid back this way; only the Great
 Hopper's shockwaves along the ground cannot be batted. Guard Oswin in the
 village knows the trick.
+
+**Combos:** swing again right after a swing and the combo goes on. The
+second swing sweeps the other way, and the third is a **finisher**: a wider,
+heavier swing that hits twice as hard, reaches further and throws creatures
+back. A creature thrown into a wall loses one more heart (SLAM!). Press the
+sword button during a dash, or right after it, for a **dash strike**: a
+lunging blow as heavy as a finisher.
+
+**Perfect dodge:** dash straight through a creature or a shot that would
+have hurt you. The world slows for a moment, the dash costs no stamina and
+your next blow is a **counter** that hits twice as hard.
+
+**The streak:** every blow that lands without you being hurt in between
+counts, and the number shows under the item slots with a bar for the time
+left to land the next one (three seconds). Each hit of a streak gives a
+little stamina back and rings a little higher. From 8 hits on the sword
+burns: **FURY**, one more damage with every blow until the streak ends. A
+long streak gets a word of praise when it ends. When the last creature of a
+fight falls in a streak, it falls in slow motion.
+
+**Loot:** coins and hearts hop out of a beaten creature or a broken pot and
+fly to you when you come near, faster and faster. Coins picked up one after
+another ring higher and higher, and the coin counter jumps.
 
 **Blood and gore:** every hit makes blood spurt out of a creature, the way
 the blow pushes it, and the hero bleeds when hurt. A beaten creature bursts
@@ -677,6 +701,8 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | To change | Look in |
 |---|---|
 | The hero (speed, jump height, sword, spin attack, bow) | `src/entities/player/player.tscn`: select the Player node, the values are in the Inspector |
+| Combos, the finisher, the dash strike, the perfect dodge, the streak and FURY (how many swings, how hard, how far a creature is thrown, how long the streak waits, how slow the world gets) | the constants at the top of `src/entities/player/hero_combo.gd`. The wall slam: `SLAM_DAMAGE` in `src/entities/enemies/enemy.gd`. The streak in the HUD and its words of praise: `src/ui/hud/combo_meter.gd`. The sparks of a hit and the ring of light: `src/effects/hit_sparks.gd` and `shock_ring.gd`. The sounds (`heavy_swing`, `heavy_hit`, `perfect_dodge`, `fury`) are made by `raw_assets/audio/synth/make_sfx.py` |
+| Loot that flies to the hero (from how far, how fast, the hop, the rising chime of coins) | `src/entities/pickups/coin_pickup.gd` (the constants at the top; **Pull Distance** and **Pull Speed** in the Inspector of `coin_pickup.tscn`) and `heart_pickup.gd` |
 | The hero's animations | `assets/sprites/player/hero_frames.tres` (double-click it in Godot) and the `hero_*.png` strips next to it |
 | Enemies and the bosses | `src/entities/enemies/`, `src/entities/bosses/` |
 | The feats (their names, what each asks for) | `data/world/feats.json`; see "The feats page" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#23-the-feats-page). The banner: `src/ui/hud/feat_banner.gd`; the page: `src/ui/menus/feats_menu.gd`; the medals: `assets/ui/menus/feat_medal.png`, drawn by `raw_assets/ui/make_feat_art.py` |

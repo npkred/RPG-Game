@@ -178,6 +178,7 @@ var _aim_with_mouse: bool = false
 @onready var _camera: Camera2D = $Camera2D
 @onready var _bow: HeroBow = $Bow
 @onready var _walk: HeroWalk = $Walk
+@onready var _combo: HeroCombo = $Combo
 
 
 func _ready() -> void:
@@ -347,12 +348,14 @@ func start_attack() -> void:
 	_sword_pivot.rotation = facing.angle() + PI / 2.0
 	_sword_hitbox.set_deferred(&"monitoring", true)
 	_shoot_pose_timer = 0.0
-	if not side_view:
-		_lunge = facing * attack_lunge_speed
 	var slash := SwordSlash.new()
 	slash.position = Vector2(0, -44) if side_view else Vector2(0, -26)
 	slash.rotation = facing.angle()
 	_gild(slash)
+	# The combo (hero_combo.gd) shapes the slash and says how far to lunge.
+	var push := _combo.begin_swing(slash)
+	if not side_view:
+		_lunge = facing * attack_lunge_speed * push
 	add_child(slash)
 	# stop() first, so a swing right after another one starts at frame 0.
 	_sprite.stop()
@@ -776,9 +779,8 @@ func _hit_with_sword() -> void:
 		if body in _hit_this_swing or not body.has_method(&"take_hit"):
 			continue
 		_hit_this_swing.append(body)
-		var damage := HeroStats.strike(
-			sword_damage * _damage_factor() + DayNight.moon_bonus(self), body
-		)
+		var base := _combo.damage(sword_damage * _damage_factor())
+		var damage := HeroStats.strike(base + DayNight.moon_bonus(self), body)
 		body.call(&"take_hit", damage, global_position, &"sword")
 		_on_sword_hit(body)
 
@@ -788,20 +790,22 @@ func _on_sword_hit(body: Node2D) -> void:
 	spark.end_scale = 1.6
 	var chest := global_position + Vector2(0, -30)
 	_spawn_effect(spark, chest.lerp(body.global_position + Vector2(0, -20), 0.6))
-	shake_camera(2.0, 0.12)
-	Sound.play(&"sword_hit")
-	_hit_stop()
+	var weight := _combo.on_hit(body)
+	shake_camera(2.0 * weight, 0.12 * weight)
+	Sound.play(&"sword_hit", 0.05, 0.0, _combo.pitch())
+	_hit_stop(weight)
 
 
-# Freezes the whole game for a moment (it still counts real time).
-func _hit_stop() -> void:
+# Freezes the whole game for a moment (it still counts real time). weight:
+# how many times as long as Hit Stop Time.
+func _hit_stop(weight: float = 1.0) -> void:
 	if hit_stop_time <= 0.0:
 		return
 	Engine.time_scale = 0.05
 	# A method, not await: if the hero is gone before the timer ends (a room
 	# change), the connection simply disappears and _exit_tree has already
 	# reset the time.
-	var timer := get_tree().create_timer(hit_stop_time, true, false, true)
+	var timer := get_tree().create_timer(hit_stop_time * weight, true, false, true)
 	timer.timeout.connect(_end_hit_stop)
 
 

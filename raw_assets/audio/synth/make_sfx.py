@@ -991,6 +991,61 @@ def orb_deflect():
     return out
 
 
+def heavy_swing():
+    # The finisher's swing: a longer, lower whoosh with a growl under it.
+    n = n_of(0.3)
+    t = times(n, SR)
+    low = filtered_noise(n, SR, RNG, 250, 1100)
+    high = filtered_noise(n, SR, RNG, 1100, 4500)
+    sweep = np.clip(t / 0.16, 0.0, 1.0)
+    shape = np.sin(np.pi * np.clip(t / 0.3, 0.0, 1.0)) ** 1.3
+    whoosh = (low * (1.0 - sweep) + high * sweep) * shape
+    growl = tone("saw", 150, 70, 0.26, brightness=1200) * exp_decay(n_of(0.26), SR, 0.09)
+    ring_n = n_of(0.4)
+    ring = tone("sine", 1976, 1760, 0.4) + 0.4 * tone("sine", 2960, 2637, 0.4)
+    ring *= exp_decay(ring_n, SR, 0.1) * attack_ramp(ring_n, SR, 0.02)
+    return mix(0.45, (whoosh, 0.0, 0.6), (growl, 0.0, 0.25), (ring, 0.05, 0.2))
+
+
+def heavy_hit():
+    # The finisher lands: a deep thump, a hard crack and a low ring.
+    n = n_of(0.3)
+    thump = tone("sine", 190, 45, 0.3) * exp_decay(n, SR, 0.08)
+    body = tone("square", 150, 55, 0.2, duty=0.5, brightness=1800)
+    body *= exp_decay(n_of(0.2), SR, 0.05)
+    crack = noise(0.08, 200, 6500) * exp_decay(n_of(0.08), SR, 0.016)
+    ping_n = n_of(0.28)
+    ping = tone("sine", 1175, 1108, 0.28) + 0.5 * tone("sine", 1760, 1661, 0.28)
+    ping *= exp_decay(ping_n, SR, 0.07)
+    return mix(0.34, (thump, 0.0, 0.8), (body, 0.0, 0.4), (crack, 0.0, 0.6), (ping, 0.01, 0.16))
+
+
+def perfect_dodge():
+    # Time slows: an airy sweep down and a soft glassy chime.
+    n = n_of(0.34)
+    t = times(n, SR)
+    air = filtered_noise(n, SR, RNG, 1200, 7000) * np.sin(np.pi * np.clip(t / 0.34, 0.0, 1.0))
+    fall = tone("sine", 1800, 520, 0.3) * exp_decay(n_of(0.3), SR, 0.12)
+    out = mix(0.6, (air, 0.0, 0.3), (fall, 0.0, 0.3))
+    for start, name in ((0.04, "A6"), (0.1, "E7")):
+        m = n_of(0.4)
+        note = wave("sine", np.full(m, freq(midi(name))), SR) * exp_decay(m, SR, 0.11)
+        place(out, note * 0.28, n_of(start))
+    return out
+
+
+def fury():
+    # The sword catches fire: a rising roar and three quick rising notes.
+    n = n_of(0.45)
+    t = times(n, SR)
+    roar = filtered_noise(n, SR, RNG, 300, 3500) * np.clip(t / 0.3, 0.0, 1.0) ** 1.5
+    roar *= np.clip((0.45 - t) / 0.12, 0.0, 1.0)
+    rise = tone("saw", 110, 330, 0.4, brightness=2200) * attack_ramp(n_of(0.4), SR, 0.1)
+    rise *= np.clip((0.4 - times(n_of(0.4), SR)) / 0.1, 0.0, 1.0)
+    chime = notes([("E5", 0.07), ("A5", 0.07), ("E6", 0.2)], "square", duty=0.25, decay=0.1)
+    return mix(0.75, (roar, 0.0, 0.35), (rise, 0.0, 0.22), (chime, 0.18, 0.4))
+
+
 SOUNDS = {
     "weapons/sword_swing": sword_swing,
     "weapons/sword_hit": sword_hit,
@@ -1070,6 +1125,10 @@ SOUNDS = {
     "objects/scrap_pickup": scrap_pickup,
     "player/plate_mend": plate_mend,
     "weapons/orb_deflect": orb_deflect,
+    "weapons/heavy_swing": heavy_swing,
+    "weapons/heavy_hit": heavy_hit,
+    "player/perfect_dodge": perfect_dodge,
+    "player/fury": fury,
 }
 
 # Every sound is scaled so its loudest moment reaches this level.
@@ -1127,6 +1186,10 @@ LEVEL = {
     "objects/scrap_pickup": 0.5,
     "player/plate_mend": 0.4,
     "weapons/orb_deflect": 0.65,
+    "weapons/heavy_swing": 0.7,
+    "weapons/heavy_hit": 0.95,
+    "player/perfect_dodge": 0.6,
+    "player/fury": 0.7,
 }
 
 

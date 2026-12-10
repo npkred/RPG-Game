@@ -28,6 +28,10 @@ const COUNTERS_Y := 14.0
 const STATS_BELOW_COUNTERS := 11.0
 ## Where the sun or moon of the time of day sits, from the counters.
 const DAY_CLOCK_SPOT := Vector2(102, -4)
+## How far the number of coins jumps when coins are added, in HUD pixels, and
+## the colour it flashes.
+const COIN_JUMP := 3.0
+const COIN_FLASH := Color(1.0, 0.9, 0.4)
 
 var _message_timer: float = 0.0
 var _room_name_timer: float = 0.0
@@ -73,6 +77,11 @@ func _ready() -> void:
 	clock.name = "DayClock"
 	clock.position = DAY_CLOCK_SPOT
 	_counters.add_child(clock)
+	# The hero's hit streak, under the item slots (src/ui/hud/combo_meter.gd).
+	var meter := ComboMeter.new()
+	meter.name = "ComboMeter"
+	add_child(meter)
+	move_child(meter, _boss_bar.get_index())
 	_on_counters_changed()
 	_message_box.visible = false
 	_room_name.text = ""
@@ -207,6 +216,13 @@ func _on_item_obtained(_item_id: StringName) -> void:
 
 
 func _on_counters_changed() -> void:
+	if GameState.coins > int(_coin_count.text) and _coin_count.text != "":
+		# More coins: the number jumps and flashes gold.
+		_coin_count.position.y = -COIN_JUMP
+		_coin_count.color = COIN_FLASH
+		var tween := create_tween().set_parallel(true)
+		tween.tween_property(_coin_count, ^"position:y", 0.0, 0.18)
+		tween.tween_property(_coin_count, ^"color", Color.WHITE, 0.3)
 	_coin_count.text = str(GameState.coins)
 	_key_count.text = str(GameState.keys)
 	_potion_count.text = str(GameState.potions)

@@ -1,10 +1,10 @@
 class_name HomeTests
-extends NightTests
+extends CombatTests
 ## Game checks of the hero's home, the Cozy Cottage: the bed (its check is in
 ## tests/night_tests.gd) and the storage chest
 ## (src/entities/objects/storage_chest.gd, src/core/home.gd,
 ## src/ui/home/storage_screen.gd). tests/level_tests.gd extends this script;
-## this one extends tests/night_tests.gd.
+## this one extends tests/combat_tests.gd.
 
 
 ## The hero's home: sleeping in the bed, then the storage chest.

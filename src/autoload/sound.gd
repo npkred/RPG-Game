@@ -44,6 +44,10 @@ const SOUNDS: Dictionary[StringName, String] = {
 	&"glide": "res://assets/audio/sfx/player/glide.wav",
 	&"shield_block": "res://assets/audio/sfx/weapons/shield_block.wav",
 	&"orb_deflect": "res://assets/audio/sfx/weapons/orb_deflect.wav",
+	&"heavy_swing": "res://assets/audio/sfx/weapons/heavy_swing.wav",
+	&"heavy_hit": "res://assets/audio/sfx/weapons/heavy_hit.wav",
+	&"perfect_dodge": "res://assets/audio/sfx/player/perfect_dodge.wav",
+	&"fury": "res://assets/audio/sfx/player/fury.wav",
 	&"player_hurt": "res://assets/audio/sfx/player/player_hurt.wav",
 	&"jump": "res://assets/audio/sfx/player/jump.wav",
 	&"land": "res://assets/audio/sfx/player/land.wav",
@@ -147,7 +151,10 @@ func _ready() -> void:
 
 ## Plays a sound effect from SOUNDS. pitch_variation: how much higher or lower
 ## than normal it may play (0.05 = up to 5 %), so repeats sound less alike.
-func play(sound: StringName, pitch_variation: float = 0.05, volume_db: float = 0.0) -> void:
+## pitch: how many times as high as normal it plays (1.2 = a fifth higher).
+func play(
+	sound: StringName, pitch_variation: float = 0.05, volume_db: float = 0.0, pitch: float = 1.0
+) -> void:
 	var stream := get_sound(sound)
 	if stream == null:
 		return
@@ -158,7 +165,7 @@ func play(sound: StringName, pitch_variation: float = 0.05, volume_db: float = 0
 	_last_played[sound] = now
 	var voice := _free_voice()
 	voice.stream = stream
-	voice.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+	voice.pitch_scale = pitch * (1.0 + randf_range(-pitch_variation, pitch_variation))
 	voice.volume_db = volume_db
 	voice.play()
 

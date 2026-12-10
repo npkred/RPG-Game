@@ -23,6 +23,8 @@ const STEPS := 14
 @export var glow_color: Color = Color(0.36, 0.86, 1.0, 0.5)
 @export var core_color: Color = Color(0.72, 1.0, 1.0, 0.9)
 @export var edge_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+## On: it sweeps the other way round (the second swing of a combo).
+@export var mirrored: bool = false
 
 var _age: float = 0.0
 
@@ -43,6 +45,8 @@ func _draw() -> void:
 	var end := start + 2.0 * half_angle * swept
 	if end - start < 0.08:
 		return
+	if mirrored:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, -1.0))
 	_draw_crescent(start, end, radius + 2.0, thickness + 4.0, _faded(glow_color, fade))
 	_draw_crescent(start, end, radius, thickness, _faded(core_color, fade))
 	_draw_crescent(start, end, radius, thickness * 0.3, _faded(edge_color, fade))

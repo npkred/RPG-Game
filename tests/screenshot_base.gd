@@ -282,6 +282,41 @@ func _show_batted_orb() -> void:
 	sentry.queue_free()
 
 
+# The sword's combo (src/entities/player/hero_combo.gd): the third swing, the
+# finisher, with the streak in the HUD; then a long streak, FURY.
+func _show_combo() -> void:
+	var hero := _game.player
+	var combo := hero.get_node(^"Combo") as HeroCombo
+	var walker_scene := load("res://src/entities/enemies/alien_walker.tscn") as PackedScene
+	var foe := walker_scene.instantiate() as Enemy
+	foe.max_health = 40
+	# On the walls' layer: the sword hits it, it does not hurt the hero.
+	foe.collision_layer = 1
+	foe.position = hero.position + Vector2(38, 0)
+	_game.room.add_actor(foe)
+	foe.set(&"wander_speed", 0.0)
+	foe.set(&"chase_speed", 0.0)
+	await _frames(20)
+	for i: int in HeroCombo.STEPS:
+		foe.position = hero.position + Vector2(38, 0)
+		hero.facing = Vector2.RIGHT
+		hero.start_attack()
+		if i == HeroCombo.STEPS - 1:
+			await _frames(6)
+			await _save("04j_finisher")
+		await _frames(int(hero.attack_time * 60.0) + 2)
+	combo.streak = HeroCombo.FURY_HITS + 3
+	await _frames(40)
+	foe.position = hero.position + Vector2(38, 0)
+	hero.facing = Vector2.RIGHT
+	hero.start_attack()
+	await _frames(6)
+	await _save("04k_fury")
+	foe.queue_free()
+	combo.streak = 0
+	await _frames(20)
+
+
 # An elite alien walker in the fields, glowing gold, just after its ELITE!
 func _show_elite() -> void:
 	var walker := _game.room.get_node_or_null(^"Actors/AlienWalker") as Enemy

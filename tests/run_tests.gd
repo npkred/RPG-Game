@@ -62,6 +62,7 @@ func _run_all() -> void:
 		test_hero_walks_in_top_down_rooms,
 		test_chests_give_items,
 		test_sword_and_mouse_aiming,
+		test_sword_combos,
 		test_creatures_animate,
 		test_levels_and_character_screen,
 		test_continue_a_saved_game,
@@ -840,8 +841,7 @@ func test_pause_stops_the_world() -> void:
 	var camera := game.player.get_node(^"Camera2D") as Camera2D
 	_check(camera.offset == Vector2.ZERO, "with screen shake off the screen keeps still")
 	Settings.screen_shake = shaking
-	# With FLASHING off, the hero is see-through instead of blinking after a
-	# hit.
+	# With FLASHING off, the hero is see-through instead of blinking after a hit.
 	var flashing := Settings.flashing
 	Settings.flashing = false
 	game.player.protect(1.0)

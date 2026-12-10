@@ -36,6 +36,9 @@ const ELITE_COINS := 4
 ## The pieces of alien scrap a beaten elite leaves, if its kind leaves scrap.
 const ELITE_SCRAP := 3
 const ELITE_COLOR := Color(1.0, 0.82, 0.25)
+## Hearts a creature loses when the hero's finisher slams it into a wall.
+const SLAM_DAMAGE := 1
+const SLAM_COLOR := Color(1.0, 0.75, 0.3)
 const ELITE_SHADER: Shader = preload("res://assets/shaders/elite_outline.gdshader")
 
 ## Off: no elites appear by themselves (the tests and the screenshots switch
@@ -89,6 +92,7 @@ var _knockback_timer: float = 0.0
 var _flash_timer: float = 0.0
 var _dead: bool = false
 var _elite_xp: int = 0
+var _launched: bool = false
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -125,6 +129,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.y = _knockback.y
 		move_and_slide()
+		if _launched and (_knockback_timer <= 0.0 or _hit_something()):
+			_launched = false
 		return
 	_move(delta)
 
@@ -152,6 +158,20 @@ func take_hit(damage: int, from_position: Vector2, kind: StringName) -> void:
 		die()
 	else:
 		Sound.play(&"enemy_hurt")
+
+
+## Thrown back from from_position, factor times as hard as by a plain hit,
+## for seconds (the hero's finisher). A boss, and a creature that no hit
+## moves, stays where it is.
+func launch(from_position: Vector2, factor: float, seconds: float) -> void:
+	if _dead or boss_name != "" or knockback_speed <= 0.0:
+		return
+	var away := from_position.direction_to(global_position)
+	if away == Vector2.ZERO:
+		away = Vector2.UP
+	_knockback = away * knockback_speed * factor
+	_knockback_timer = seconds
+	_launched = true
 
 
 ## False once the enemy is dying, so it cannot hurt the hero any more.
@@ -262,6 +282,25 @@ func body_size() -> float:
 ## The hero, or null when there is none.
 func find_player() -> Player:
 	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+# Thrown by the hero's finisher (launch()): did it slam into a wall? Then
+# the slam takes one more heart.
+func _hit_something() -> bool:
+	if not is_on_wall() or get_wall_normal().dot(_knockback.normalized()) > -0.5:
+		return false
+	_knockback_timer = 0.0
+	health -= SLAM_DAMAGE
+	_flash_timer = 0.15
+	FloatText.spawn(self, body_centre() + Vector2(0, -34), "SLAM!", SLAM_COLOR)
+	FloatText.spawn_damage(self, body_centre() + Vector2(0, -22), SLAM_DAMAGE)
+	Sound.play(&"heavy_hit", 0.08, -4.0)
+	var hero := find_player()
+	if hero != null:
+		hero.shake_camera(3.0, 0.15)
+	if health <= 0:
+		die()
+	return true
 
 
 # Bursts in blood and gore, torn into pieces of its picture.
