@@ -474,6 +474,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/push_block.png` (32 x 40), `block_socket.png` (2 frames of 32 x 32: empty, filled) | drawn for the game by `raw_assets/sprites/make_shrine_art.py` | the stones and sockets of the push-block puzzle in the Forgotten Shrine |
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `sprites/effects/birds.png` (frames of 8 x 8, five across: standing, hopping, pecking, flying with the wings up and down; one row each for a sparrow, a robin and a bluebird) | drawn for the game by `raw_assets/sprites/make_bird_art.py` | the birds that peck about in the outdoor areas (`src/effects/birds.gd`, set by a room's **Birds**) |
+| `sprites/effects/cloud_shadows.png` (320 x 240, white blobs on nothing; repeats without a seam) | drawn for the game by `raw_assets/sprites/make_cloud_shadow_art.py` | the shadows of clouds drifting over outdoor rooms by day (`src/effects/cloud_shadows.gd` draws it dark, faint and twice as large) |
 | `sprites/objects/general_store.png` (160 x 120), `tavern.png` (176 x 128), `inn.png` (176 x 152) | drawn for the game by `raw_assets/sprites/make_harbor_art.py` | the three buildings of Meadow Harbor: Tobin's Goods (blue slate roof, an awning and a window of goods, a sack sign), the Salty Gull tavern (red tiles, lit windows, a double door, a mug sign) and the Rose and Anchor inn (green slate roof with dormers, flower boxes, an INN sign). Each stands on the bottom of its picture |
 | `ui/icons/icon_meal.png` (10 x 10) | the same script | Greta's bowl of fish stew, on the tavern floor |
 | `ui/icons/icon_tab_hero.png`, `icon_tab_items.png`, `icon_tab_upgrades.png`, `icon_tab_fish.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_ui_icons.py` (each icon is a little picture of letters in that file; run it again after changing one) | the four tabs of the HERO screen (Tab): HERO, ITEMS, UPGRADES and FISH |
@@ -635,6 +636,31 @@ Rules that keep rooms working:
   tests count them), and add each Pickup Id to `heart_pieces` in
   `data/world/journal.json` (section 18).
 - In side-view rooms, put enemies and chests on top of a floor tile.
+
+**Shadows and depth** (top-down rooms; nothing to set up). The room adds
+three helpers by itself:
+
+- **Shadows on the ground** (`src/effects/sun_shadows.gd`). Every body or
+  area in `Actors` (the hero, creatures, villagers, trees, houses, pots,
+  pickups, arrows) casts a shadow: its own picture laid flat, dark and
+  slanted away from the light. In a room with **Outdoors** on the light is
+  the sun, so the shadows follow the time of day; indoors they stay the
+  same. For this to look right a thing's top node must sit **at its feet**
+  (where it touches the ground), with the picture moved up by its Offset,
+  as in every scene in `src/entities/`. To change one thing's shadow, select
+  its top node and use the Inspector:
+  - **Node > Groups**, add `no_shadow`: it casts none (a flat thing like a
+    rug, or something that draws its own shadow).
+  - **Metadata > Add Metadata**, a number named `shadow_height`: how tall it
+    counts (1 is the height of its picture). The houses use 0.6, because
+    their pictures also show the roof from above.
+  - **Metadata**, a number named `shadow_lift`: how many pixels it floats
+    over the ground (arrows use 28), so its shadow lies under it.
+- **See-through tall things** (`src/effects/see_through.gd`). A
+  StaticBody2D in `Actors` whose `Sprite` is at least 90 pixels tall (trees,
+  houses, the lighthouse) fades while the hero stands behind it.
+- **Cloud shadows** (`src/effects/cloud_shadows.gd`), only with **Outdoors**
+  on: soft dark patches that drift over the room by day.
 
 **Lifts and rotten planks** (side-view rooms, under `Actors`). A **lift**
 (`src/entities/objects/moving_platform.tscn`) rides between where it is

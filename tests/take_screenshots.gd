@@ -378,9 +378,16 @@ func _take_all() -> void:
 	await _frames(5)
 	await _save("35d_rain")
 	Weather.stop_rain()
-	# The village at dusk and at night (src/effects/night.gd).
+	# The long shadows of the late afternoon (src/effects/sun_shadows.gd) and
+	# a willow turned see-through with the hero behind it; then the village
+	# at dusk and at night (src/effects/night.gd).
 	DayNight.enabled = true
-	for shot: Array in [[19.3, "35e_dusk"], [23.0, "35f_night"]]:
+	DayNight.wait_until_hour(17.5)
+	await _show_room(VILLAGE, &"Start", Vector2(380, 272), "")
+	_game.get_hud().hide_message()
+	await _frames(40)
+	await _save("35d3_behind_tree")
+	for shot: Array in [[17.5, "35d2_long_shadows"], [19.3, "35e_dusk"], [23.0, "35f_night"]]:
 		DayNight.wait_until_hour(float(shot[0]))
 		await _show_room(VILLAGE, &"Start", Vector2(700, 420), "")
 		_game.get_hud().hide_message()

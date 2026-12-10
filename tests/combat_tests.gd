@@ -4,7 +4,7 @@ extends NightTests
 ## (src/entities/player/hero_combo.gd): the combo and its finisher, the wall
 ## slam, the dash strike, the perfect dodge and its counter, the hit streak
 ## with FURY and its meter in the HUD (src/ui/hud/combo_meter.gd), and the
-## loot that hops out and flies to the hero. tests/home_tests.gd extends this
+## loot that hops out and flies to the hero. tests/depth_tests.gd extends this
 ## script; this one extends tests/night_tests.gd.
 
 const COMBO_FOE_SCENE: PackedScene = preload("res://src/entities/enemies/alien_walker.tscn")

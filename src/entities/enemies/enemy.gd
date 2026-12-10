@@ -38,6 +38,8 @@ const ELITE_SCRAP := 3
 const ELITE_COLOR := Color(1.0, 0.82, 0.25)
 ## Hearts a creature loses when the hero's finisher slams it into a wall.
 const SLAM_DAMAGE := 1
+## How high (pixels) a thrown creature flies at the top of its arc.
+const THROW_HEIGHT := 12.0
 const SLAM_COLOR := Color(1.0, 0.75, 0.3)
 const ELITE_SHADER: Shader = preload("res://assets/shaders/elite_outline.gdshader")
 
@@ -93,6 +95,7 @@ var _flash_timer: float = 0.0
 var _dead: bool = false
 var _elite_xp: int = 0
 var _launched: bool = false
+var _launch_time: float = 0.0
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -129,8 +132,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.y = _knockback.y
 		move_and_slide()
-		if _launched and (_knockback_timer <= 0.0 or _hit_something()):
-			_launched = false
+		if _launched:
+			_fly(_knockback_timer <= 0.0 or _hit_something())
 		return
 	_move(delta)
 
@@ -171,6 +174,7 @@ func launch(from_position: Vector2, factor: float, seconds: float) -> void:
 		away = Vector2.UP
 	_knockback = away * knockback_speed * factor
 	_knockback_timer = seconds
+	_launch_time = seconds
 	_launched = true
 
 
@@ -282,6 +286,18 @@ func body_size() -> float:
 ## The hero, or null when there is none.
 func find_player() -> Player:
 	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+# Thrown by the hero's finisher (launch()): its picture rises and comes down
+# in an arc while it flies (its shadow stays on the ground), and lands when
+# the throw is over.
+func _fly(landed: bool) -> void:
+	if landed or _launch_time <= 0.0:
+		_launched = false
+		_sprite.position.y = 0.0
+		return
+	var flown := 1.0 - _knockback_timer / _launch_time
+	_sprite.position.y = -roundf(THROW_HEIGHT * sin(PI * clampf(flown, 0.0, 1.0)))
 
 
 # Thrown by the hero's finisher (launch()): did it slam into a wall? Then

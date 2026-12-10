@@ -14,6 +14,10 @@ extends Node2D
 ## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
 ## with the sword: see cut_plants(). Tiles with a "terrain" in the tile set get
 ## wavy borders, wall faces and shadows drawn over them (tile_shading.gd).
+## In a top-down room everything among the Actors casts a shadow on the ground
+## (src/effects/sun_shadows.gd), tall things turn see-through while the hero
+## is behind them (see_through.gd) and, outdoors, cloud shadows drift past
+## (cloud_shadows.gd).
 ## A room with a living boss (an enemy in the group "bosses" with a Boss Id)
 ## seals every exit with an energy gate until the boss falls, so the hero
 ## cannot walk out of the fight. An exit that already has a gate waiting for
@@ -82,6 +86,34 @@ func _ready() -> void:
 		add_child(shading)
 		move_child(shading, tiles.get_index() + 1)
 		shading.shade(tiles)
+	var rain: Rain = null
+	if outdoors:
+		rain = Rain.new()
+		rain.name = "Rain"
+		rain.side_view = side_view
+	# What stands in a top-down room casts a shadow on the ground
+	# (src/effects/sun_shadows.gd).
+	var actors := get_node_or_null(^"Actors")
+	if actors != null and not side_view:
+		var shadows := SunShadows.new()
+		shadows.name = "SunShadows"
+		shadows.actors = actors
+		shadows.outdoors = outdoors
+		shadows.rain = rain
+		add_child(shadows)
+		move_child(shadows, actors.get_index())
+		# Tall things turn see-through while the hero is behind them
+		# (src/effects/see_through.gd).
+		var veil := SeeThrough.new()
+		veil.name = "SeeThrough"
+		veil.actors = actors
+		add_child(veil)
+		# Cloud shadows drift over the open ground (src/effects/cloud_shadows.gd).
+		if outdoors:
+			var clouds := CloudShadows.new()
+			clouds.name = "CloudShadows"
+			clouds.rain = rain
+			add_child(clouds)
 	if ambience != Ambience.Kind.NONE:
 		var specks := Ambience.new()
 		specks.name = "Ambience"
@@ -97,10 +129,7 @@ func _ready() -> void:
 		flock.name = "Birds"
 		flock.count = birds
 		add_child(flock)
-	if outdoors:
-		var rain := Rain.new()
-		rain.name = "Rain"
-		rain.side_view = side_view
+	if rain != null:
 		add_child(rain)
 		# Dusk, night and dawn (src/core/day_night.gd).
 		var night := Night.new()

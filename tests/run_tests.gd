@@ -41,8 +41,7 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	print("Game tests (tests/run_tests.tscn)")
-	# The starting buttons, even if the player changed theirs (their saved
-	# choices in user://controls.cfg stay as they are).
+	# The starting buttons (the player's own, in user://controls.cfg, stay).
 	InputMap.load_from_project_settings()
 	SaveSlots.base = TEST_SAVE_BASE
 	SaveSlots.use(1)
@@ -63,6 +62,7 @@ func _run_all() -> void:
 		test_chests_give_items,
 		test_sword_and_mouse_aiming,
 		test_sword_combos,
+		test_depth,
 		test_creatures_animate,
 		test_levels_and_character_screen,
 		test_continue_a_saved_game,

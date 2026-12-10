@@ -100,6 +100,15 @@ fight falls in a streak, it falls in slow motion.
 fly to you when you come near, faster and faster. Coins picked up one after
 another ring higher and higher, and the coin counter jumps.
 
+**Light and shadow:** in the top-down areas everything that stands on the
+ground casts a shadow away from the light: you, the creatures, the
+villagers, trees, houses, pots, even a coin in the air. Outdoors the light is
+the sun: shadows are long in the morning, short at noon and long again
+towards the evening, the moon casts faint ones, and the shadows of clouds
+drift over the land by day. A tree or a house you walk behind turns
+see-through so you never lose sight of yourself, and a creature thrown by
+the finisher flies in an arc over its own shadow.
+
 **Blood and gore:** every hit makes blood spurt out of a creature, the way
 the blow pushes it, and the hero bleeds when hurt. A beaten creature bursts
 in a mist and a spray of blood with a wet splat, is torn into pieces of
@@ -726,6 +735,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Rain showers (how often, how long, how heavy, the lightning) | How often and how long: `CHECK_TIME`, `RAIN_CHANCE` and `RAIN_TIME` in `src/core/weather.gd`. The rain itself (how many streaks, how dark the sky gets, how often lightning strikes, how loud it is): the values at the top of `src/effects/rain.gd`. Where it rains: tick **Outdoors** on a room's top node |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | How the outdoor ground is shaded (the wavy borders between grounds, the wall faces, the shadows, the little details over plain ground) | What each tile is: **terrain** and **raised** in the Custom Data of `assets/tilesets/overworld/overworld_top.tres`; which ground runs onto which (`HEIGHTS`) and how often a detail shows (`DETAIL_CHANCE`): `src/world/tile_shading.gd`; the pictures: `raw_assets/sprites/make_terrain_edges_art.py`. See the tile sheets in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) |
+| The shadows things cast on the ground, the cloud shadows, see-through trees and houses | They come by themselves in every top-down room. How dark, how long and where they point through the day: the constants at the top of `src/effects/sun_shadows.gd` (`DAY_STRENGTH`, `LONG`, `SHORT`, `MORNING_ANGLE`, `EVENING_ANGLE` ...). One thing's own shadow: select its top node and use the group `no_shadow` or the Metadata `shadow_height` / `shadow_lift` (see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built)). Clouds (how dark, how fast): `src/effects/cloud_shadows.gd`; their picture: `raw_assets/sprites/make_cloud_shadow_art.py`. How tall a thing must be to turn see-through and how see-through it gets: `MIN_HEIGHT` and `FADED` in `src/effects/see_through.gd`. How high a thrown creature flies: `THROW_HEIGHT` in `src/entities/enemies/enemy.gd` |
 | House interiors | `src/world/interiors/`. A house's door: select the House in the village and set Interior Room, Locked and Door Id in the Inspector |
 | What a chest holds | Select the chest in its room: Item Id (`sword`, `bow`, `coins`, `key`, `potion`, `bombs`, `heart_container`, `heart_piece`, `sword_upgrade`, `bow_upgrade`, `shield`, `lucky_charm`, `wind_boots`, `lantern`, `quiver`, `bomb_bag`, `fishing_rod`, `feather_cloak`, `mail`) and Amount |
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |

@@ -39,6 +39,8 @@ var _age: float = 0.0
 
 func _enemy_ready() -> void:
 	_age = randf() * 10.0
+	# It draws its own shadow (see _draw), so the room adds none.
+	add_to_group(SunShadows.SKIP_GROUP)
 
 
 func _draw() -> void:

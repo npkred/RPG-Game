@@ -10,6 +10,7 @@ size = Vector2(22, 8)
 [node name="Storehouse" type="StaticBody2D"]
 collision_mask = 0
 script = ExtResource("1_script")
+metadata/shadow_height = 0.6
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
