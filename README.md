@@ -279,6 +279,8 @@ It is made to be easy for
 everyone: point at anything with the mouse, or move to it with the arrow
 keys, WASD, the D-pad or the stick, and a gold frame goes round it and a
 **tip** pops up next to it with its picture, its name and what it does.
+A tip shows only while you point at something: a page opens with none, and
+it goes away again when the mouse moves off the boxes.
 Something not found yet is a dark shape with a ?, and its tip tells
 **where to look for it**. Q and E, the shoulder buttons, the mouse wheel
 (over a page with nothing to scroll), the keys 1 to 7 or a click on a tab

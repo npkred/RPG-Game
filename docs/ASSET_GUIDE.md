@@ -1402,7 +1402,9 @@ too. It has seven pages, picked with its tabs (Q and E, the shoulder buttons,
 1 to 7, or a click): HERO (the level, the stats and the points to spend),
 ITEMS, UPGRADES, QUESTS (section 18), FISH, CREATURES (the creature book,
 section 20) and FEATS (section 23). Every box on every page has an icon; resting the mouse on it,
-or moving to it with the arrows, shows a tip with its name and what it does.
+or moving to it with the arrows, shows a tip with its name and what it does
+(a page opens without a tip, and the tip goes away when the mouse leaves the
+boxes: `_pointing` in `hero_screen.gd`).
 The screen is built in `src/ui/menus/hero_screen.tscn`, one script for each
 page next to it (`hero_page.gd`, `items_page.gd`, `upgrades_page.gd`,
 `quests_page.gd`, `fish_page.gd`, `creatures_page.gd`, `feats_page.gd`), and

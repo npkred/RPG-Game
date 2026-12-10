@@ -746,6 +746,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	_check(page.shown_titles().size() == 3, "the QUESTS page shows the three quests")
 	_check(page.shown_text().contains("SECRETS 1 OF 7"), "the QUESTS page counts the secrets")
 	_check(not page.scroll(1), "nothing to scroll on a short list")
+	screen.focus_spot(0)
 	_check(screen.tip_text().begins_with("SAVE THE KINGDOM"), "the main quest has a tip")
 	_check(screen.tip_text().contains("WHERE: FIELDS."), "the tip names the place")
 	screen.focus_id(&"goat")

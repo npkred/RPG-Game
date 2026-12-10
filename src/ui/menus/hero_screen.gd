@@ -18,7 +18,9 @@ extends CanvasLayer
 ## Made to be easy for everyone: pointing at anything with the mouse, or
 ## moving to it with the arrow keys, WASD, the D-pad or the stick, frames
 ## it in gold and shows a tip that tells what it is and what it does (see
-## src/ui/menus/info_tip.gd). Q and E, the shoulder buttons, the mouse
+## src/ui/menus/info_tip.gd). A tip shows only while something is pointed
+## at: the screen opens without one, and it goes away when the mouse leaves
+## the thing it was on. Q and E, the shoulder buttons, the mouse
 ## wheel (over the tabs, or over a page with nothing to scroll), the keys 1
 ## to 7 or a click on a tab change the page. The bar at
 ## the bottom names the player's own keys. Tab, Esc, the pause button or
@@ -91,6 +93,9 @@ var _tab_labels: Array[PixelText] = []
 var _focus_of: Array[int] = []
 ## A tab number, CLOSE or NOTHING: what the mouse points at besides spots.
 var _hovered: int = NOTHING
+## True while the spot in focus shows its tip: the mouse is on it, or the
+## focus was moved there with the keys. A page opens without a tip.
+var _pointing: bool = false
 var _key_labels: Array[PixelText] = []
 var _keycaps: Array[Rect2] = []
 
@@ -187,6 +192,7 @@ func show_tab(tab: int) -> void:
 		_focus_of[_tab] = page.start_spot()
 	page.set_focus(_focus_of[_tab])
 	_hovered = NOTHING
+	_pointing = false
 	_lay_out_tabs()
 	_make_key_bar()
 	_show_tip()
@@ -201,11 +207,12 @@ func get_page() -> ScreenPage:
 	return _pages[_tab]
 
 
-## Puts the focus on spot number index of the page shown.
+## Puts the focus on spot number index of the page shown, and shows its tip.
 func focus_spot(index: int) -> void:
 	var page := get_page()
 	page.set_focus(index)
 	_focus_of[_tab] = page.focused
+	_pointing = true
 	_show_tip()
 
 
@@ -238,16 +245,20 @@ func tab_rect(tab: int) -> Rect2:
 
 
 ## The mouse points at this spot of the 320 x 180 grid: a spot of the page
-## gets the focus; a tab or the X shows its own tip.
+## gets the focus and shows its tip; a tab or the X shows its own tip; with
+## the mouse on none of them no tip is shown.
 func hover(point: Vector2) -> void:
 	var page := get_page()
 	var spot := page.spot_at(point)
 	var before := _hovered
 	_hovered = _thing_at(point)
-	if spot >= 0 and _hovered == NOTHING and spot != page.focused:
-		Sound.play(&"menu_move", 0.0)
-		focus_spot(spot)
-	elif _hovered != before:
+	if spot >= 0 and _hovered == NOTHING:
+		if spot != page.focused:
+			Sound.play(&"menu_move", 0.0)
+		if spot != page.focused or not _pointing:
+			focus_spot(spot)
+	elif _hovered != before or _pointing:
+		_pointing = false
 		_show_tip()
 
 
@@ -410,11 +421,12 @@ func _nearest(page: ScreenPage, direction: Vector2) -> int:
 
 func _use(index: int) -> void:
 	if get_page().use(index):
+		_pointing = true
 		_show_tip()
 
 
 # The tip of what the mouse points at (a tab or the X), else of the spot in
-# focus.
+# focus while it is pointed at, else none.
 func _show_tip() -> void:
 	if _hovered >= 0:
 		var words := TAB_HELP[_hovered]
@@ -437,9 +449,11 @@ func _show_tip() -> void:
 			"color": GOLD,
 		}
 		_tip.show_tip(CLOSE_BOX, close_tip)
-	else:
+	elif _pointing:
 		var page := get_page()
 		_tip.show_tip(page.spot_rect(page.focused), page.tip(page.focused))
+	else:
+		_tip.hide_tip()
 
 
 func _pressed(event: InputEvent, ui_action: StringName, move_action: StringName) -> bool:
@@ -540,6 +554,10 @@ func _draw_front() -> void:
 	if page.spot_count() == 0:
 		return
 	var box := page.spot_rect(page.focused).grow(2.0)
+	if not _pointing:
+		# Nothing is pointed at: a faint frame marks where the keys start.
+		_front.draw_rect(box.grow(-0.5), Color(GOLD, 0.3), false, 1.0)
+		return
 	var pulse := 0.55 + 0.45 * sin(_age * 6.0)
 	_front.draw_rect(box.grow(1.0), DARK_EDGE, false, 1.0)
 	var line := GOLD

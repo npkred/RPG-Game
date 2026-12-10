@@ -122,7 +122,11 @@ func _check_character_page() -> void:
 	_check(hero.is_playing() and hero.animation == &"idle_down", "the page shows the hero")
 	var start := page.spot_id(page.focused)
 	_check(start == HeroStats.HEALTH, "the focus starts where a point can go: %s" % start)
-	_check(screen.tip_text().contains("SPEND A POINT"), "the tip says Enter spends a point")
+	_check(screen.tip_text() == "", "the screen opens without a tip")
+	screen.hover(page.spot_rect(page.focused).get_center())
+	_check(screen.tip_text().contains("SPEND A POINT"), "pointing at a stat shows its tip")
+	screen.hover(Vector2(114, 100))
+	_check(screen.tip_text() == "", "the tip goes away when the mouse leaves the stat")
 	var hearts := GameState.max_health
 	_press_key(KEY_ENTER)
 	var raised := HeroStats.rank(HeroStats.HEALTH) == 1 and HeroStats.points == 0
@@ -968,6 +972,7 @@ func test_feats() -> void:
 	var page := game.get_pause_menu().open_feats()
 	await _frames(2)
 	_check(page.get_tab() == HeroScreen.Tab.FEATS, "FEATS opens the FEATS page")
+	page.focus_spot(0)
 	_check(page.tip_text().begins_with("FIRST FOE   DONE!"), "the FEATS page shows a feat done")
 	page.focus_spot(1)
 	_check(
