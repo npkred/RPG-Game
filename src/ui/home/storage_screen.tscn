@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/home/storage_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+
+[node name="StorageScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 8
+scale = Vector2(2, 2)
+script = ExtResource("1_screen")
+
+[node name="Box" type="Node2D" parent="."]
+
+[node name="Border" type="ColorRect" parent="Box"]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 304.0
+offset_bottom = 174.0
+mouse_filter = 2
+color = Color(0.86, 0.62, 0.3, 1)
+
+[node name="Inner" type="ColorRect" parent="Box"]
+offset_left = 17.0
+offset_top = 15.0
+offset_right = 303.0
+offset_bottom = 173.0
+mouse_filter = 2
+color = Color(0.08, 0.05, 0.14, 0.96)
+
+[node name="NameBack" type="ColorRect" parent="Box"]
+offset_left = 22.0
+offset_top = 6.0
+offset_right = 104.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(0.5, 0.3, 0.12, 1)
+
+[node name="Name" type="Node2D" parent="Box"]
+position = Vector2(26, 8)
+script = ExtResource("2_text")
+text = "STORAGE CHEST"
+color = Color(1, 0.9, 0.7, 1)
+
+[node name="ThingLabel" type="Node2D" parent="Box"]
+position = Vector2(60, 24)
+script = ExtResource("2_text")
+text = "THING"
+color = Color(0.75, 0.72, 0.85, 1)
+
+[node name="BagLabel" type="Node2D" parent="Box"]
+position = Vector2(196, 29)
+script = ExtResource("2_text")
+text = "BAG"
+centered = true
+color = Color(0.75, 0.72, 0.85, 1)
+
+[node name="ChestLabel" type="Node2D" parent="Box"]
+position = Vector2(266, 29)
+script = ExtResource("2_text")
+text = "CHEST"
+centered = true
+color = Color(0.75, 0.72, 0.85, 1)
+
+[node name="MoreUp" type="Node2D" parent="Box"]
+visible = false
+position = Vector2(160, 29)
+script = ExtResource("2_text")
+text = "^ MORE ^"
+centered = true
+color = Color(1, 0.99, 0.6, 1)
+
+[node name="MoreDown" type="Node2D" parent="Box"]
+visible = false
+position = Vector2(160, 142)
+script = ExtResource("2_text")
+text = "v MORE v"
+centered = true
+color = Color(1, 0.99, 0.6, 1)
+
+[node name="Take" type="ColorRect" parent="Box"]
+offset_right = 14.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.4, 1)
+
+[node name="Text" type="Node2D" parent="Box/Take"]
+position = Vector2(7, 6)
+script = ExtResource("2_text")
+text = "<"
+centered = true
+
+[node name="Store" type="ColorRect" parent="Box"]
+offset_right = 14.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.32, 0.2, 0.4, 1)
+
+[node name="Text" type="Node2D" parent="Box/Store"]
+position = Vector2(7, 6)
+script = ExtResource("2_text")
+text = ">"
+centered = true
+
+[node name="Hint" type="Node2D" parent="Box"]
+position = Vector2(22, 152)
+script = ExtResource("2_text")
+color = Color(0.75, 0.72, 0.85, 1)

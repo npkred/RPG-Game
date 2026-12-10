@@ -661,23 +661,26 @@ func _check_waystones(village_path: String, woods_path: String, hollow_path: Str
 	_check(game.room.scene_file_path == hollow_path, "Enter only closes the map then")
 
 
-# The shield: sold once in the cottage for 40 coins. It stops a shot flying at
-# the hero's front, but not one from behind, and not while the sword swings.
-func _check_shield(cottage_path: String) -> void:
-	await _start_game(cottage_path, &"Door")
+# The shield: Hedda sells it once at the forge in the village for 40 coins.
+# It stops a shot flying at the hero's front, but not one from behind, and
+# not while the sword swings (tried in the open floor of the cottage).
+func _check_shield(room_path: String, entry: StringName) -> void:
+	await _start_game(room_path, entry)
 	_lots_of_hearts()
 	GameState.add_coins(40)
 	var shop: ShopItem = null
 	for node: Node in game.room.get_node(^"Actors").get_children():
 		if node is ShopItem and (node as ShopItem).item_id == Items.SHIELD:
 			shop = node as ShopItem
-	_check(shop != null, "the cottage sells a shield")
+	_check(shop != null, "Hedda sells a shield")
 	if shop == null:
 		return
 	game.player.position = shop.position + Vector2(0, 4)
 	await _frames(3)
 	_check(GameState.has_item(Items.SHIELD) and GameState.coins == 0, "40 coins buy the shield")
 	_check(GameState.has_flag(&"cottage_shield"), "the shield is sold only once")
+	await _stop_game()
+	await _start_game(COTTAGE, &"Door", false)
 	# Clear of the trophy cabinet, so the shots fly freely.
 	game.player.position = Vector2(8 * 32, 4 * 32 + 8)
 	game.player.facing = Vector2.RIGHT

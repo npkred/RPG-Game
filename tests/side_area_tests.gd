@@ -295,7 +295,7 @@ func _check_side_areas() -> void:
 	await _stop_game()
 	await _check_hatchery(LAIR, HATCHERY)
 	await _stop_game()
-	await _check_crypt(SHRINE, CRYPT, COTTAGE)
+	await _check_crypt(SHRINE, CRYPT, STORE)
 	await _stop_game()
 	await _check_ring(SHRINE, RING)
 	await _stop_game()
@@ -397,11 +397,11 @@ func _check_hatchery(lair_path: String, hatchery_path: String) -> void:
 
 
 # The Sunken Crypt down the stairs of the shrine's sanctum is dark, and the
-# hero sees further with the lantern from the cottage shop. A cold brazier
+# hero sees further with the lantern from Tobin's store. A cold brazier
 # stays cold without the lantern; with it, walking up lights it for good.
 # Once all four burn the kneeling knight rises (tests/story_tests.gd), and
 # when it falls the crypt seal breaks on a heart container.
-func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String) -> void:
+func _check_crypt(shrine_path: String, crypt_path: String, store_path: String) -> void:
 	GameState.set_flag(&"shrine_seal")
 	await _start_game(shrine_path, &"Crypt")
 	_remove_enemies()
@@ -430,13 +430,13 @@ func _check_crypt(shrine_path: String, crypt_path: String, cottage_path: String)
 	_check(not braziers[0].is_lit(), "a brazier stays cold without the lantern")
 	_check(game.get_hud().current_message().contains("COLD"), "a message says it is cold")
 	await _stop_game()
-	await _start_game(cottage_path, &"Door", false)
+	await _start_game(store_path, &"Door", false)
 	GameState.add_coins(30)
 	var lantern: ShopItem = null
 	for node: Node in game.room.get_node(^"Actors").get_children():
 		if node is ShopItem and (node as ShopItem).item_id == Items.LANTERN:
 			lantern = node as ShopItem
-	_check(lantern != null, "the cottage sells a lantern")
+	_check(lantern != null, "Tobin's store sells a lantern")
 	if lantern == null:
 		return
 	game.player.position = lantern.position + Vector2(0, 4)

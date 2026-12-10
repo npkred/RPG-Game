@@ -497,6 +497,11 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 	if villager is RowBoat:
 		_check_boat(path, villager as RowBoat, tiles)
 		villager = null
+	if villager is StorageChest:
+		var what := "%s: storage chest %s" % [path, villager.name]
+		_check(not is_solid(tiles, villager.position + Vector2(0, -4)), what + " is inside a wall")
+		_check(not is_solid(tiles, villager.position + Vector2(0, 14)), what + " can be reached")
+		villager = null
 	if villager != null:
 		var who := "%s: villager %s" % [path, villager.name]
 		_check(villager.picture != null, who + " has a picture")

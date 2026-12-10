@@ -2,6 +2,8 @@ extends Node
 ## Remembers the current adventure: hearts, pieces of heart, items, coins, keys,
 ## potions, bombs, alien scrap, everything already done (opened chests and doors, broken
 ## crystals, defeated bosses), the time played and the number of foes defeated.
+## What the hero keeps at home (the storage chest) is kept by Home
+## (src/core/home.gd) and saved in the same file.
 ## The hero's level and stats are kept by HeroStats (src/autoload/
 ## hero_stats.gd) and saved in the same file.
 ##
@@ -109,6 +111,7 @@ func new_game() -> void:
 	bounty_marks.clear()
 	elites_defeated = 0
 	catches.clear()
+	Home.reset()
 	HeroStats.reset()
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
@@ -282,6 +285,7 @@ func save_game() -> void:
 	file.set_value("stats", "defeated", defeated)
 	file.set_value("stats", "bounty_marks", bounty_marks)
 	file.set_value("stats", "elites_defeated", elites_defeated)
+	Home.save_into(file)
 	HeroStats.save_into(file)
 	var error := file.save(save_path)
 	if error != OK:
@@ -335,6 +339,7 @@ func load_game() -> bool:
 			var amount := clampi(_number((caught as Dictionary)[fish], 0), 0, FishBag.MAX_PER_KIND)
 			if amount > 0:
 				catches[StringName(str(fish))] = amount
+	Home.load_from(file)
 	HeroStats.load_from(file)
 	RoomManager.current_room_path = room as String
 	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))
@@ -359,6 +364,6 @@ func _names(value: Variant) -> PackedStringArray:
 	return value as PackedStringArray if value is PackedStringArray else PackedStringArray()
 
 
-## The most bombs the hero can carry now.
+# The most bombs the hero can carry now.
 func _bomb_limit() -> int:
 	return BAG_BOMBS if has_item(Items.BOMB_BAG) else MAX_BOMBS

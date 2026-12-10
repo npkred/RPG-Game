@@ -396,7 +396,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `ui/icons/icon_coins.png`, `icon_key.png`, `icon_potion.png`, `icon_heart_container.png` (10 x 10) | drawn for the game | the item shown above an opened chest or on a shop table |
 | `ui/icons/icon_stamina.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_stat_icons.py` | the STAMINA row of the HERO page of the HERO screen (its other rows use `icon_heart_container.png`, `icon_sword.png` and `icon_shield.png`) |
 | `sprites/items/heart_piece.png` (26 x 22), `ui/icons/icon_heart_piece.png` (10 x 10) | the top-left quarter of the heart container pictures, with the rest drawn faint, by `raw_assets/sprites/make_heart_piece_art.py` (run it again after redrawing a heart container) | a piece of heart lying in a room; the icon above a chest that holds one |
-| `ui/icons/icon_sword_upgrade.png` (10 x 10) | the sword icon with its blade turned gold by `raw_assets/sprites/make_upgrade_art.py` (run it again after redrawing the sword icon) | the Golden Edge on the cottage shop table, and in the HUD's sword slot once bought |
+| `ui/icons/icon_sword_upgrade.png` (10 x 10) | the sword icon with its blade turned gold by `raw_assets/sprites/make_upgrade_art.py` (run it again after redrawing the sword icon) | the Golden Edge on the floor of Hedda's forge, and in the HUD's sword slot once bought |
 | `ui/icons/icon_star_edge.png` (10 x 10) | the sword icon with its blade turned pale violet by the same script | the Starmetal Edge on Hedda's table, then in the HUD's sword slot and on the ITEMS page of the HERO screen |
 | `ui/icons/cursor_crosshair.png` (13 x 13) | drawn for the game | the mouse pointer; the game draws it as big as its pixels on your screen, with the middle pixel as the point that aims |
 | `ui/hud/hud_coin.png`, `hud_key.png`, `hud_potion.png` (7 x 7) | drawn for the game | the coin, key and potion counters under the hearts |
@@ -423,7 +423,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/bosses/burrower_queen.png` (4 frames of 96 x 104: a big dirt mound, the head breaking out, up, mouth open) | drawn for the game by `raw_assets/sprites/make_queen_art.py` (it uses the colours of `make_woods_art.py`) | the Burrower Queen, the mini-boss of the Hollow |
 | `ui/portraits/*.png` (3 frames of 96 x 96: mouth shut, talking, blinking) | drawn for the game by `raw_assets/ui/make_portraits.py` | the villagers' portraits in the dialogue box, one for each picture in `sprites/npcs/` |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | Rowan's steel arrowheads, in the HUD's bow slot |
-| `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the cottage shop table, and in the HUD (left of the sword slot) once bought |
+| `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the floor of Hedda's forge, and in the HUD (left of the sword slot) once bought |
 | `sprites/npcs/hunter.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Rowan the hunter in the Whispering Woods |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | Old Nell's lucky shell, a quest item in the Sea Grotto |
 | `sprites/npcs/miner.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Doran the miner in the village, with his helmet lamp and lantern |
@@ -438,7 +438,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/enemies/alien_hatchling.png` (2 frames of 28 x 22: two poses of its legs) | the same script: a small crystal creature with a cyan core | the hatchling that comes out of an egg |
 | `ui/icons/icon_wind_boots.png` (10 x 10) | the same script | the wind boots, in the HUD (left of the sword slot, after the shield and the charm) once found |
 | `sprites/objects/brazier.png` (4 frames of 32 x 48: cold, then three frames of its flame) | drawn for the game by `raw_assets/sprites/make_crypt_art.py` | the old braziers of the Sunken Crypt. The pool of light round a lit one is drawn by `assets/shaders/darkness.gdshader`, not a picture |
-| `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the cottage shop table, and in the HUD once bought |
+| `ui/icons/icon_lantern.png` (10 x 10) | the same script | the lantern on the floor of Tobin's store, and in the HUD once bought |
 | `sprites/objects/archery_target.png` (2 frames of 32 x 48: waiting, hit with an arrow in it) | drawn for the game by `raw_assets/sprites/make_archery_art.py` | the targets of Rowan's archery range |
 | `ui/icons/icon_quiver.png` (10 x 10) | the same script | Rowan's quiver, in the HUD once won |
 | `sprites/objects/fishing_spot.png` (2 frames of 48 x 64: a mooring post with a fish sign and a bucket, and ripples on the water in front, in two steps) | drawn for the game by `raw_assets/sprites/make_fishing_art.py` | the fishing post on the Sunny Shore. Its foot (the node's position) is at (24, 40) in each frame; the ripples hang below it, on the water |
@@ -461,6 +461,7 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/enemies/alien_prowler.png` (4 frames of 56 x 36: two steps of walking, crouched to pounce, pouncing) | drawn for the game by `raw_assets/sprites/make_prowler_art.py` | the alien prowler, the night hunter of the outdoor areas. It faces left; the game mirrors it. The game draws its eyes once more over the dark of the night (`EYE_SPOTS` in `src/entities/enemies/alien_prowler.gd`): if you move its head in the picture, move those too |
 | `sprites/npcs/dog.png` (2 frames of 48 x 80) and `sprites/npcs/dog_companion.png` (10 frames of 48 x 40: four steps of a trot, standing, sitting, sitting and barking, two of digging, pointing) | drawn for the game by `raw_assets/sprites/make_dog_art.py` | the stray dog sitting in the Whispering Woods (a villager picture, so its portrait is `ui/portraits/dog.png`), and the hero's dog with its blue neckerchief once adopted (`src/entities/npcs/dog.gd`). The dog faces right; the game mirrors it. Its paws are 3 pixels above the bottom of each frame |
 | `sprites/objects/forge.png` (3 frames of 96 x 80: the coals glowing brighter and dimmer) | drawn for the game by `raw_assets/sprites/make_smithy_art.py` | Hedda the smith's forge in Meadow Village: the bellows, a stone hearth under a brick chimney, and an anvil on a stump. Everything stands on the bottom rows; the warm light round it at night and the sparks off the anvil are drawn by `forge.gd`, not the picture |
+| `sprites/objects/storage_chest.png` (96 x 38, two frames of 48 x 38) | drawn for the game by `raw_assets/sprites/make_home_art.py` | the big storage trunk in the Cozy Cottage (`src/entities/objects/storage_chest.tscn`): oak planks, iron bands and a brass lock; the first frame shut, the second open while its screen shows. The feet stand on the bottom rows, with a soft shadow |
 | `sprites/objects/trophy_shelf.png` (64 x 70) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the trophy cabinet in the Cozy Cottage: two shelves of three places with a brass plaque under each. The feet stand on the bottom rows; the trophies are drawn over it by `trophy_shelf.gd` |
 | `sprites/objects/trophies.png` (6 frames of 20 x 24) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the six trophies in the cabinet, each on its own little stand: the Horned Brute's horn, the Burrower Queen's fang, the Great Hopper's crest, the Crypt Warden's broken blade, the Overmind's eye in a jar and the champion's cup. Keep the order: `EARNED_BY` in `trophy_shelf.gd` follows it |
 | `sprites/items/scrap.png` (4 frames of 12 x 12), `ui/hud/hud_scrap.png` (7 x 7) | the same script | alien scrap left by beaten aliens, a glint running down its green seam; the scrap counter under the hearts |
@@ -1420,7 +1421,7 @@ row), left to right. Each box has:
   `{shoot}`, `{bomb}`, `{jump}`, `{dash}` or `{bag}` show the player's own
   buttons.
 - `where`: where to look for it, shown in the tip while the item is not found
-  yet (`SOLD IN THE COTTAGE IN MEADOW VILLAGE.`). Every item needs one.
+  yet (`SOLD IN TOBIN'S STORE IN MEADOW HARBOR.`). Every item needs one.
 - `later_if`, `later_name`, `later_text`, `later_where` (only for an item that
   gets better later, such as the Golden Edge): once `later_if` has happened
   (an item id or a flag such as `sword_tempered`), `later_name` and

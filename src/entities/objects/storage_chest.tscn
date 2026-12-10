@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/storage_chest.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="2_text"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/storage_chest.png" id="3_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(42, 16)
+
+[node name="StorageChest" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+speaker_name = ""
+prompt_word = "OPEN"
+faces_hero = false
+
+[node name="Sprite" type="Sprite2D" parent="."]
+hframes = 2
+
+[node name="Picture" type="Sprite2D" parent="."]
+texture = ExtResource("3_tex")
+offset = Vector2(0, -19)
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Prompt" type="Node2D" parent="."]
+visible = false
+z_index = 10
+position = Vector2(0, -46)
+script = ExtResource("2_text")
+centered = true
+color = Color(1, 0.99, 0.25, 1)

@@ -378,7 +378,7 @@ func place_bomb() -> Bomb:
 	_bomb_timer = bomb_cooldown
 	if not GameState.use_bomb():
 		Sound.play(&"locked", 0.0)
-		GameState.show_message("YOU HAVE NO BOMBS.\nTHE COZY COTTAGE SELLS THEM.")
+		GameState.show_message("YOU HAVE NO BOMBS.\nTOBIN'S STORE IN THE HARBOR SELLS THEM.")
 		return null
 	var bomb := BOMB_SCENE.instantiate() as Bomb
 	bomb.side_view = side_view

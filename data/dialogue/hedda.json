@@ -1,5 +1,5 @@
 {
-	"_help": "What Hedda the smith says (her forge stands in the north-east of Meadow Village, src/world/overworld/village_top.tscn; the mail she sells is two shop items beside it, see src/core/armor.gd). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. A stage's sets is a flag set when it is said. scrap_found is set when the hero picks up the first alien scrap (src/entities/pickups/scrap_pickup.gd), mail is the iron mail and mail_tempered is set when Hedda tempers it into starmetal mail (then a third shop item, ScrapTrade, buys spare scrap for coins, and once the hero also has the Golden Edge a fourth, StarmetalEdge, tempers it: sword_tempered). The game tests check every id.",
+	"_help": "What Hedda the smith says (her forge stands in the north-east of Meadow Village, src/world/overworld/village_top.tscn; the mail she sells is two shop items beside it, see src/core/armor.gd; below them she sells the shield and the Golden Edge for coins). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. A stage's sets is a flag set when it is said. scrap_found is set when the hero picks up the first alien scrap (src/entities/pickups/scrap_pickup.gd), mail is the iron mail and mail_tempered is set when Hedda tempers it into starmetal mail (then a third shop item, ScrapTrade, buys spare scrap for coins, and once the hero also has the Golden Edge a fourth, StarmetalEdge, tempers it: sword_tempered). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -7,7 +7,8 @@
 			"lines": [
 				"AH, A CUSTOMER! I AM HEDDA, THE VILLAGE SMITH. MIND THE SPARKS.",
 				"THOSE ALIENS ARE HALF MADE OF METAL, YOU KNOW. WHEN ONE FALLS, IT OFTEN LEAVES A SHARD BEHIND: ALIEN SCRAP.",
-				"BRING ME SCRAP AND A FEW COINS, AND I WILL FORGE YOU IRON MAIL. ITS STEEL PLATE TAKES A BLOW FOR YOU, AND IT MENDS BY ITSELF."
+				"BRING ME SCRAP AND A FEW COINS, AND I WILL FORGE YOU IRON MAIL. ITS STEEL PLATE TAKES A BLOW FOR YOU, AND IT MENDS BY ITSELF.",
+				"FOR COINS ALONE I SELL A SHIELD AND THE GOLDEN EDGE, A GILDED EDGE THAT MAKES YOUR SWORD HIT TWICE AS HARD."
 			]
 		},
 		{
@@ -36,7 +37,7 @@
 		{
 			"if": ["mail_tempered", "sword_upgrade"],
 			"lines": [
-				"IS THAT A GOLDEN EDGE ON YOUR SWORD? PRETTY. SOFT, THOUGH. GOLD ALWAYS IS.",
+				"THAT GOLDEN EDGE I SOLD YOU IS PRETTY. SOFT, THOUGH. GOLD ALWAYS IS.",
 				"TWENTY SCRAP AND A HUNDRED AND FIFTY COINS, AND I TEMPER IT WITH STARMETAL. IT WILL BITE THREE TIMES AS DEEP AS PLAIN STEEL.",
 				"AND I STILL PAY THIRTY COINS FOR EVERY FIVE PIECES OF SCRAP YOU CAN SPARE."
 			]

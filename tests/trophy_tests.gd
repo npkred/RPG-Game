@@ -11,14 +11,14 @@ extends SmithyTests
 ## tests/smithy_tests.gd.
 
 # Where the hero stands to look at the cabinet, just in front of it.
-const BY_CABINET := Vector2(256, 124)
+const BY_CABINET := Vector2(224, 124)
 # Somewhere away from it, to walk off.
 const AWAY_FROM_CABINET := Vector2(256, 200)
 # Where the hero stands to read a shop item's tip, from the item: just in
 # front of it, not touching it.
 const BY_SHOP_ITEM := Vector2(0, 26)
-# A spot in the cottage far from every shop item.
-const AWAY_FROM_SHOP := Vector2(176, 112)
+# A spot in Tobin's store far from every shop item.
+const AWAY_FROM_SHOP := Vector2(352, 120)
 
 
 func test_trophy_shelf() -> void:
@@ -57,10 +57,10 @@ func test_trophy_shelf() -> void:
 
 
 func test_shop_tips() -> void:
-	await _start_game(COTTAGE, &"Door")
+	await _start_game(STORE, &"Door")
 	var potion := _shop_item(Items.POTION)
 	var lantern := _shop_item(Items.LANTERN)
-	_check(potion != null and lantern != null, "the cottage sells potions and a lantern")
+	_check(potion != null and lantern != null, "Tobin's store sells potions and a lantern")
 	if potion == null or lantern == null:
 		await _stop_game()
 		return

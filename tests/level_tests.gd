@@ -1,5 +1,5 @@
 class_name LevelTests
-extends NightTests
+extends HomeTests
 ## Game checks of the hero's level and stats (src/autoload/hero_stats.gd):
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
@@ -7,7 +7,7 @@ extends NightTests
 ## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode, the title
 ## cards and last moments of boss fights, and the bounty board.
 ## tests/side_area_tests.gd extends this script; this one extends
-## tests/night_tests.gd.
+## tests/home_tests.gd.
 
 ## The width of a line in the message box, in HUD pixels.
 const MESSAGE_WIDTH := 276.0
@@ -525,7 +525,7 @@ func test_items_page() -> void:
 	screen.focus_id(Items.LANTERN)
 	shown = screen.tip_text()
 	var hint := shown.begins_with("???") and shown.contains("WHERE TO LOOK")
-	_check(hint and shown.contains("COTTAGE"), "one not found yet says where to look: " + shown)
+	_check(hint and shown.contains("TOBIN"), "one not found yet says where to look: " + shown)
 	screen.focus_id(Items.POTION)
 	_check(screen.tip_text().begins_with("POTIONS   2"), "potions show how many there are")
 	screen.focus_id(Items.SWORD)

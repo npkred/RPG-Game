@@ -6,7 +6,7 @@ extends DogTests
 ## that glow only in the dark, then makes the Moon Pendant; the cottage
 ## bed, which sleeps until night or until morning; and the alien prowler,
 ## which hunts only at night.
-## tests/level_tests.gd extends this script; this one extends
+## tests/home_tests.gd extends this script; this one extends
 ## tests/dog_tests.gd.
 
 

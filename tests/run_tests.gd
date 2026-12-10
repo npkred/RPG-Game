@@ -78,7 +78,7 @@ func _run_all() -> void:
 		test_feats,
 		test_day_and_night,
 		test_stargazer,
-		test_sleeping,
+		test_home,
 		test_alien_prowler,
 		test_stray_dog,
 		test_smithy,
@@ -303,17 +303,19 @@ func test_chests_give_items() -> void:
 	_check(opened, "walking into the chest opens it")
 	_check(GameState.has_item(Items.SWORD), "the village chest gives the sword")
 	_check(game.get_hud().current_message().contains("SWORD"), "a message names the sword")
-	# The cottage: one chest holds a key, one holds coins, and potions are sold.
+	# The cottage: one chest holds a key, one holds coins.
 	await _stop_game()
 	await _start_game(COTTAGE, &"Door")
 	for chest_node: Node in game.room.get_node(^"Actors").get_children():
 		if chest_node is Chest:
 			(chest_node as Chest).open()
 	await _frames(1)
-	_check(GameState.keys == 1, "a cottage chest gives a key (keys: %d)" % GameState.keys)
-	_check(GameState.coins == 10, "a cottage chest gives 10 coins (coins: %d)" % GameState.coins)
-	var shop := _find_actor("ShopItem") as ShopItem
-	_check(shop != null, "the cottage sells potions")
+	_check(GameState.keys == 1 and GameState.coins == 10, "the cottage chests: a key, 10 coins")
+	# Tobin's store in the harbor sells potions.
+	await _stop_game()
+	await _start_game(STORE, &"Door", false)
+	var shop := _find_actor("Potion") as ShopItem
+	_check(shop != null, "Tobin's store sells potions")
 	if shop == null:
 		return
 	game.player.position = shop.position + Vector2(0, 4)
@@ -327,16 +329,16 @@ func test_chests_give_items() -> void:
 	await _frames(3)
 	_check(GameState.potions == 1, "with 25 coins the hero buys a potion")
 	_check(GameState.coins == 5, "the potion costs 20 coins (coins: %d)" % GameState.coins)
-	# The Golden Edge is sold once, for 50 coins. (The time played and the foes
-	# defeated are set first, so the save after the purchase holds them.)
+	# Hedda sells the Golden Edge at the forge in the village, once, for 50
+	# coins. (The time played and the foes defeated are set first, so the save
+	# after the purchase holds them.)
 	GameState.play_time = 3725.0
 	GameState.foes_defeated = 7
 	GameState.heart_pieces = 2
 	GameState.add_coins(50)
-	for node: Node in game.room.get_node(^"Actors").get_children():
-		var item := node as ShopItem
-		if item != null and item.item_id == Items.SWORD_UPGRADE:
-			game.player.position = item.position + Vector2(0, 4)
+	await _stop_game()
+	await _start_game(VILLAGE, &"Start", false)
+	game.player.position = (_find_actor("GoldenEdge") as Node2D).position + Vector2(0, 4)
 	await _frames(3)
 	_check(GameState.has_item(Items.SWORD_UPGRADE), "50 coins buy the Golden Edge")
 	_check(GameState.has_flag(&"cottage_golden_edge"), "the Golden Edge is sold only once")
@@ -345,18 +347,16 @@ func test_chests_give_items() -> void:
 	GameState.new_game()
 	RoomManager.new_game()
 	_check(GameState.load_game(), "the saved game loads")
-	_check(GameState.keys == 1, "the saved game remembers the key")
+	_check(GameState.keys == 1 and GameState.heart_pieces == 2, "it remembers keys, heart pieces")
 	_check(GameState.potions == 1 and GameState.coins == 5, "it remembers coins and potions")
 	_check(GameState.has_item(Items.SWORD_UPGRADE), "it remembers the Golden Edge")
-	_check(GameState.play_time >= 3725.0, "it remembers the time played")
-	_check(GameState.foes_defeated == 7, "it remembers the foes defeated")
-	_check(GameState.heart_pieces == 2, "it remembers the pieces of heart")
+	_check(GameState.play_time >= 3725.0 and GameState.foes_defeated == 7, "it remembers the stats")
 	_check(GameState.has_flag(&"cottage_key"), "it remembers opened chests")
-	_check(RoomManager.current_room_path == COTTAGE, "it continues in the room saved last")
+	_check(RoomManager.current_room_path == VILLAGE, "it continues in the room saved last")
 	await _start_game(RoomManager.current_room_path, RoomManager.current_entry, false)
-	_check(game.room.scene_file_path == COTTAGE, "CONTINUE starts in that room")
+	_check(game.room.scene_file_path == VILLAGE, "CONTINUE starts in that room")
 	await _stop_game()
-	await _check_shield(COTTAGE)
+	await _check_shield(VILLAGE, &"Start")
 
 
 func test_sword_and_mouse_aiming() -> void:

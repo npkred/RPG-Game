@@ -347,11 +347,18 @@ there so far:
    board for the coins and XP. Beside it stands Hedda the smith's forge
    (see **Hedda the smith** above). The chest in the old
    stone ruins north of the start holds the sword. Walk into the door of the left house to enter
-   the **Cozy Cottage**: one chest holds a key, another holds coins, and
-   potions, bombs, the Golden Edge (50 coins: your sword hits twice as
-   hard, and its swing turns gold) and a shield (40 coins: enemy shots that
-   fly at your front glance off it, except while you swing the sword) are
-   for sale (walk into one to buy it). In every shop, stand near a thing
+   the **Cozy Cottage**, Hydra's home: one chest holds a key, another holds
+   coins. The big **storage chest** by the back wall keeps what you do not
+   want to carry: stand by it and press the sword button to open it, then
+   choose a row with up and down (potions, bombs, alien scrap and each kind
+   of fish) and press right to store one, left to take one back, the sword
+   button to store all of it or jump to take all of it back (never more
+   than your bag holds). What lies in it is kept in your saved game. Hedda's
+   forge in the village sells the Golden Edge (50 coins: your sword hits
+   twice as hard, and its swing turns gold) and a shield (40 coins: enemy
+   shots that fly at your front glance off it, except while you swing the
+   sword); Tobin's store in Meadow Harbor sells potions, bombs and a lantern
+   (walk into one to buy it). In every shop, stand near a thing
    for sale or point at it with the mouse and a tip shows its picture, what
    it does and its price, and in red how many more coins you need when you
    are short. Stand by the bed in the corner and
@@ -516,7 +523,7 @@ there so far:
    where it started when you leave the shrine and come back. Stairs in the
    corner of the sanctum lead down to the **Sunken Crypt** (top-down,
    optional), which is pitch dark: you see only a little way round you, and
-   glowing wisps drift out of the dark. The cottage sells a **lantern** for
+   glowing wisps drift out of the dark. Tobin's store sells a **lantern** for
    30 coins: with it you see much further, and walking up to one of the four
    cold braziers in the crypt's corners lights it for good. In the middle of
    the crypt a knight kneels asleep, wrapped in purple alien growths, and
@@ -684,6 +691,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/woods_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in the village, fields, woods, shore, Hollow and Proving Ring rooms (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Hedda the smith, alien scrap and the mail (the prices, how many plates, how fast they mend, which aliens leave scrap) | Hedda: HeddaSmith in `src/world/overworld/village_top.tscn`; what she says: `data/dialogue/hedda.json`. Her forge: Forge in the same room (`src/entities/objects/forge.tscn`; its glow, light and anvil: the values at the top of `forge.gd`). The prices: select IronMail, StarmetalMail, StarmetalEdge or ScrapTrade (the coins she gives for scrap: **Amount**) in the village, **Price** and **Scrap Price** (when one appears: **Shown If** and **Also Shown If**). How hard the Starmetal Edge hits: `_damage_factor()` in `src/entities/player/player.gd`; its violet swing: `_gild()` in the same script. How many plates and how fast they mend: `IRON_PLATES`, `STARMETAL_PLATES` and `MEND_TIME` in `src/core/armor.gd`. Which aliens leave scrap: select the enemy's top node in its scene, **Scrap Chance** in the Inspector (an elite leaves `ELITE_SCRAP`, in `src/entities/enemies/enemy.gd`). The quest: `smith` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_smithy_art.py` (Hedda: `make_villagers.py`; portrait: `raw_assets/ui/make_portraits.py`); the anvil, the clang, the scrap and the mending: `anvil.wav`, `armor_clang.wav`, `scrap_pickup.wav` and `plate_mend.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |
+| The storage chest in the cottage (what it keeps, how many) | `GOODS` and `MAX_STORED` in `src/core/home.gd` (fish are kept by their ids from `data/items/fish.json`); the screen: `src/ui/home/storage_screen.gd` (`ROWS`, where things sit); where it stands: StorageChest in `src/world/interiors/house_01_cottage_top.tscn`; its picture: `raw_assets/sprites/make_home_art.py` |
 | The trophy cabinet (what earns each trophy, what it is called, where it stands) | `EARNED_BY` (a boss's id or an item id), `NAMES` and `SPOTS` at the top of `src/entities/objects/trophy_shelf.gd`; where the cabinet stands: TrophyShelf in `src/world/interiors/house_01_cottage_top.tscn`; the pictures: `raw_assets/sprites/make_trophy_art.py` (move its `SLOTS` and the script's `SPOTS` together) |
 | Vesper and the fallen stars (the shards, the Moon Pendant) | Vesper: VesperStargazer in `src/world/overworld/village_top.tscn` (**Night Only**, and the gift settings); what Vesper says: `data/dialogue/vesper.json`; the quest on the QUESTS page: `stars` in `data/world/journal.json`. The shards: the StarShard nodes in the fields, woods and shore rooms (`src/entities/pickups/star_shard.tscn`, each with its own **Pickup Id**); their message and glow: `src/entities/pickups/star_shard.gd`. How much harder the pendant strikes: `moon_bonus` in `src/core/day_night.gd`. The sun or moon on the HUD: `src/ui/hud/day_clock.gd` |
 | Day and night (how long a day is, when dusk and dawn come, how dark the night is) | How long and when: `DAY_LENGTH`, `START_HOUR`, `DUSK` and `DAWN` in `src/core/day_night.gd`. How it looks (how dark, its colours, how far the hero sees, the fireflies): the values at the top of `src/effects/night.gd`. The lamps by the house doors: `light_radius` in `src/entities/objects/house.gd`. The night tune: `NIGHT_MUSIC` and `NIGHT_MUSIC_FADE` in `src/effects/night.gd` (the tune is `night_theme` in `raw_assets/audio/synth/make_music.py`). The crickets and the owl: how loud and how often at the top of `src/effects/night.gd`; the sounds are `crickets.wav` and `owl.wav` in `assets/audio/sfx/environment/`, made by `raw_assets/audio/synth/make_sfx.py`. Where it gets dark: tick **Outdoors** on a room's top node. Elites at night: `ELITE_NIGHT_CHANCE` in `src/entities/enemies/enemy.gd`; fish at night: `night` and `night_chance` in `data/items/fish.json` |
@@ -704,7 +712,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | Alien pods (the captured knights) | `src/entities/objects/alien_pod.tscn`. Select an AlienPod on the mothership: Pod Id, Knight (which of the five sleeps inside), Hits, Gift Item, Gift Amount and Freed Message. The knight by the portal whose Shown If is the Pod Id appears when it breaks. See "Alien pods" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |
 | Pots and alien canisters | `src/entities/objects/pot.tscn`. Select a Pot in its room to change its Picture, shard colour and the chances of a heart or a coin. Every heart and coin that enemies, plants and pots leave behind comes from `src/core/loot.gd` |
 | Cracked walls (secrets) | Select the CrackedWall in its room: Wall Id and Picture. See "Bombs and cracked walls" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#15-bombs-and-cracked-walls) |
-| Shop prices | Select the ShopItem in the cottage: Item Id, Amount and Price. Its tip takes the item's name and words from `data/world/items.json`; **Tip Name** and **Tip Text** in the Inspector replace them (the fish stew in the tavern uses them). How near the hero must stand for a tip: `NEAR` in `src/ui/hud/world_tip.gd` |
+| Shop prices | Select the ShopItem in its room (Tobin's store, Hedda's forge in the village ...): Item Id, Amount and Price. Its tip takes the item's name and words from `data/world/items.json`; **Tip Name** and **Tip Text** in the Inspector replace them (the fish stew in the tavern uses them). How near the hero must stand for a tip: `NEAR` in `src/ui/hud/world_tip.gd` |
 | The HUD's tips (what pointing the mouse at the hearts, counters, bars and slots says) | `src/ui/hud/hud_tips.gd` (the words: the constants at the top; the items' names and words come from `data/world/items.json`); the tip box itself: `src/ui/hud/world_tip.gd` and `src/ui/menus/info_tip.gd` |
 | Items and their messages | `src/core/items.gd` |
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
