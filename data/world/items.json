@@ -70,7 +70,11 @@
 				"id": "grapple",
 				"name": "CORSAIR GRAPPLE",
 				"text": "PRESS {grapple}: THE HOOK PULLS YOU OVER WATER OR LAVA TO A MOORING POST. IT DAZES CREATURES AND FETCHES LOOT.",
-				"where": "BOSUN WREN GIVES IT TO YOU IN BLACKGALE FORT."
+				"later_if": "long_chain",
+				"later_name": "LONG-CHAIN GRAPPLE",
+				"later_text": "PRESS {grapple}: WITH THE SMUGGLERS' LONG CHAIN THE HOOK FLIES HALF AS FAR AGAIN, TO POSTS FAR OUT.",
+				"where": "BOSUN WREN GIVES IT TO YOU IN BLACKGALE FORT.",
+				"later_where": "THE SMUGGLERS HID A LONGER CHAIN IN THEIR GROTTO."
 			},
 			{
 				"id": "lantern",

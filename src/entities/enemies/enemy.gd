@@ -79,6 +79,8 @@ static var scrap_drops: bool = true
 ## Off: this creature is never picked as an elite (an egg, for example).
 ## Bosses never are.
 @export var can_be_elite: bool = true
+## On: always an elite (such as the guards of the smugglers' hoard).
+@export var always_elite: bool = false
 ## Chance (0 to 1) of leaving a piece of scrap iron (corsairs and their kit; Hedda the
 ## smith forges it, src/core/armor.gd). An elite of a kind with a chance
 ## leaves ELITE_SCRAP pieces. 0: never.
@@ -122,6 +124,8 @@ func _ready() -> void:
 		add_child(FoeHealthBar.new())
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_enemy_ready()
+	if always_elite:
+		make_elite.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -271,7 +275,7 @@ static func pick_elite(foes: Array[Enemy], chance: float = ELITE_CHANCE) -> Enem
 		return null
 	var picks: Array[Enemy] = []
 	for foe: Enemy in foes:
-		if foe.can_be_elite and foe.boss_name == "" and foe.is_alive():
+		if foe.can_be_elite and not foe.elite and foe.boss_name == "" and foe.is_alive():
 			picks.append(foe)
 	if picks.is_empty():
 		return null

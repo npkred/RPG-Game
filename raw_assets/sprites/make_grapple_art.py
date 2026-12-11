@@ -15,6 +15,10 @@ Writes into <project folder> (normally "."), overwriting the old pictures:
                                            post with a rope wound round it and
                                            an iron ring near the top, standing
                                            on a little stone footing.
+  assets/sprites/items/long_chain.png      16 x 14: the long chain from the
+                                           Smugglers' Grotto, a coil of iron
+                                           links with the hook on top (it
+                                           lies in the hoard chamber).
 Needs Python 3 with Pillow. From the project folder:
     python3 raw_assets/sprites/make_grapple_art.py .
 Add a second path (a folder) to also save enlarged previews there.
@@ -162,12 +166,44 @@ def draw_post():
     return img
 
 
+def draw_chain():
+    """A coil of iron links, seen from above and a little in front, with a
+    hook resting on top."""
+    import math
+    w, h = 16, 14
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    # Three loops of the coil, the lowest the widest; the links alternate
+    # light and dark so they read as links, not as a ring.
+    for cy, rx, ry in [(9.5, 6.5, 3.2), (8.0, 5.2, 2.6), (6.6, 3.8, 2.0)]:
+        steps = 64
+        for i in range(steps):
+            a = 2 * math.pi * i / steps
+            x = int(round(7.5 + rx * math.cos(a)))
+            y = int(round(cy + ry * math.sin(a)))
+            link = (i // 4) % 2
+            front = math.sin(a) > 0
+            if front:
+                color = IRON[3] if link == 0 else IRON[1]
+            else:
+                color = IRON[2] if link == 0 else IRON[0]
+            put(img, x, y, color)
+    # The hook on top of the coil, prongs up.
+    for x, y in [(7, 5), (7, 4), (7, 3), (7, 2)]:
+        put(img, x, y, IRON[2])
+    for x, y in [(6, 2), (5, 1), (8, 2), (9, 1)]:
+        put(img, x, y, IRON[3])
+    put(img, 7, 1, IRON[3])
+    outline(img)
+    return img
+
+
 def main():
     root = (sys.argv[1] if len(sys.argv) > 1 else ".").rstrip("/") + "/"
     pictures = {
         "assets/ui/icons/icon_grapple.png": draw_icon(),
         "assets/sprites/items/grapple_hook.png": draw_hook(),
         "assets/sprites/objects/grapple_post.png": draw_post(),
+        "assets/sprites/items/long_chain.png": draw_chain(),
     }
     for path, img in pictures.items():
         img.save(root + path)

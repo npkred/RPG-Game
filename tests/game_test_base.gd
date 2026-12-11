@@ -52,6 +52,8 @@ const FORT_ARMORY := "res://src/world/dungeons/blackgale_fort_02_armory_top.tscn
 const FORT_DECK := "res://src/world/dungeons/blackgale_fort_03_deck_top.tscn"
 const EYE := "res://src/world/overworld/eye_of_the_storm_top.tscn"
 const CHAMPIONS_RING := "res://src/world/overworld/champions_ring_top.tscn"
+const GROTTO_CAVE := "res://src/world/dungeons/smugglers_grotto_01_cave_top.tscn"
+const GROTTO_HOARD := "res://src/world/dungeons/smugglers_grotto_02_hoard_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	SUNHAVEN,
@@ -82,6 +84,8 @@ const ROOMS := [
 	FORT_DECK,
 	EYE,
 	CHAMPIONS_RING,
+	GROTTO_CAVE,
+	GROTTO_HOARD,
 ]
 
 var game: Game = null

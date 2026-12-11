@@ -423,8 +423,8 @@ Eye of the Storm, Thalassor, the end of the story and the calm sea after it
 in `tests/storm_tests.gd`; the Champion's Ring and the Champion's Trial in
 `tests/trial_tests.gd`; the pieces of heart that are given, dug up, guarded
 by a cannon or sold, and Vex's chart and the corsairs' hoard, in
-`tests/piece_tests.gd`; the corsair grapple and the four islets it reaches
-in `tests/grapple_tests.gd`; wading, fishing (on the shore, by the farm pond and
+`tests/piece_tests.gd`; the corsair grapple, the four islets it reaches
+and the Smugglers' Grotto with its long chain in `tests/grapple_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -448,7 +448,7 @@ pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room in `ROOMS` uses `room.gd`, has a music track and is on the map; its entry points are clear of walls, its edge is closed but for its exits, and every exit and house door leads to a room and an entry point that exist; villagers have a picture, a portrait and something to say and can be reached; star shards, dig spots, waystones, beds, rowing boats, braziers, archery ranges, push-block puzzles, quest items and mooring posts (each on open ground, with room to land beside it and another post within the grapple's reach) are set up right; every id the quest journal and the villagers' dialogue files wait for can happen, and Orla has one hint for every secret and piece of heart; the pieces of heart (lying about, given by a villager, sold or buried) make whole hearts and are all listed in the journal; every fish of `data/items/fish.json` bites in the water of some room |
+| every room in `ROOMS` uses `room.gd`, has a music track and is on the map; its entry points are clear of walls, its edge is closed but for its exits, and every exit and house door leads to a room and an entry point that exist; villagers have a picture, a portrait and something to say and can be reached; star shards, dig spots, waystones, beds, rowing boats, braziers, archery ranges, push-block puzzles, quest items and mooring posts (each on open ground, with room to land beside it, and within the grapple's reach of the ground around another post: the long chain's reach when either post has Long Chain on) are set up right; every id the quest journal and the villagers' dialogue files wait for can happen, and Orla has one hint for every secret and piece of heart; the pieces of heart (lying about, given by a villager, sold or buried) make whole hearts and are all listed in the journal; every fish of `data/items/fish.json` bites in the water of some room |
 | the title screen shows the game's name and the mouse buttons and plays its music; OPTIONS opens over it; every sound loads and the volumes work and are saved; NEW GAME opens the opening story, whose pages type out, turn and can be skipped, with pictures of 300 x 130 and texts that fit; the ending has five pages and then the victory screen, which shows the stats in boxes (time played reads 1:05 or 1:02:05) and how much is complete (0 percent for a new adventure, 100 when everything is done); the save slots on the title (CONTINUE, NEW GAME, HERO MODE after a win) work; the Controls menu lists the buttons, changes one, saves it and puts every button back |
 | a new game starts in Sunhaven with 3 hearts and no sword, little lights drift over the town, its music plays and entering a room saves the game; a welcome sign stands by the start; Keeper Tamsin waits by the lighthouse and hands Hydra a sword; the piece of heart in Sunhaven is picked up, counted and taken for good, and four pieces give one more heart |
 | the hero walks and turns; a bush stops the hero, and walking into its corner slides round it; dash and the OK button both dash, covering ground quickly; walking up and right faces right, aims up and right and steps as far across as up every frame; letting go of the two keys keeps the diagonal aim, and the arrow flies and points that way |
@@ -536,6 +536,8 @@ pressing the same buttons a player would, and checks the result:
 | the hook clinks off a tree and comes back with the hero standing still; it dazes a crab and drags it closer, a dazed crab does not hurt to touch, and the daze wears off |
 | the hook snags a coin and a heart lying on deep water, and brings both back to the hero, who picks them up and stays put |
 | on each of the four islets (Verdant Isle's pond, Coral Isle's sandbar, Blackgale Rock's wreck, Gull Rock off Sunhaven) the rope lands the hero beside the post, the piece of heart lies a few open steps away and is picked up, and the rope takes the hero back to the shore |
+| an open way leads from the wreck islet to the sea gate of the Smugglers' Grotto; in the cave the rope pulls the hero from post to post to the north rock, whose chest holds a key, and on to the landing, where the key opens the gate to the hoard; the gate stays open, and back from the hoard the hero stands north of it |
+| two elite corsairs guard the hoard; the rope pulls the hero to the hoard island; without the long chain the hook falls short of the strongbox post; picked up, the long chain makes the grapple reach further, the hook then reaches the strongbox post, and the strongbox holds 200 coins |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

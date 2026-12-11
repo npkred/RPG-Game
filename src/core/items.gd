@@ -94,6 +94,9 @@ const STURDY_LINE := &"sturdy_line"
 const SHINY_LURE := &"shiny_lure"
 const GOLDEN_HOOK := &"golden_hook"
 const GRAPPLE := &"grapple"
+## Set once the hero has the smugglers' long chain (the hoard of the
+## Smugglers' Grotto): the grapple reaches further (HeroGrapple.reach()).
+const LONG_CHAIN_FLAG := &"long_chain"
 ## Set once the fish log holds this many kinds of fish: Captain Corwin then
 ## gives the sturdy line.
 const FISH_LOG_FOR_LINE := 8

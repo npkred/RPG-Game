@@ -663,6 +663,13 @@ short walkthrough of what is there so far:
    their hoard. Take your dog there and it digs up 150 coins and the
    **scout's spyglass** (from then on the map marks every place where a
    piece of heart or a secret still hides). The QUESTS page follows the hunt.
+   Behind the wreck islet off the north-west shore (grapple over from the
+   post on the shore) a **sea gate** leads into the **Smugglers' Grotto**,
+   an optional sea cave crossed from mooring post to mooring post. A chest
+   on the north rock holds the key to the gate of **the hoard**, where two
+   tough (elite) corsairs guard the smugglers' **long chain**: from then on
+   the grapple flies twelve tiles, not eight, far enough to reach the
+   strongbox on the far islet of the hoard (200 coins, one of the secrets).
 
 7. **The Eye of the Storm.** With Vex beaten, the corsairs flee, but the
    storm in the east still howls. Bosun Wren ties a second boat at the end
@@ -747,8 +754,9 @@ head and does not hurt to touch) and is dragged a little closer. Bosses
 shrug it off. On coins, hearts or scrap it snags the whole pile and brings
 it back to you, even from over the water. On a wall, a rock or a tree it
 clinks and comes back. Posts
-always stand in pairs, so you can get back. The grapple has a slot in the
-HUD, left of the sword, with its button under it.
+always stand in pairs, so you can get back. With the **long chain** from the
+Smugglers' Grotto the hook flies twelve tiles instead of eight. The grapple
+has a slot in the HUD, left of the sword, with its button under it.
 
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts

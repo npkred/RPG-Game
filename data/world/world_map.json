@@ -30,7 +30,9 @@
 		"res://src/world/dungeons/ember_temple_02_forge_top.tscn": "ember_temple",
 		"res://src/world/dungeons/ember_temple_03_lair_top.tscn": "ember_temple",
 		"res://src/world/dungeons/blackgale_fort_02_armory_top.tscn": "blackgale_fort",
-		"res://src/world/dungeons/blackgale_fort_03_deck_top.tscn": "blackgale_fort"
+		"res://src/world/dungeons/blackgale_fort_03_deck_top.tscn": "blackgale_fort",
+		"res://src/world/dungeons/smugglers_grotto_01_cave_top.tscn": "blackgale",
+		"res://src/world/dungeons/smugglers_grotto_02_hoard_top.tscn": "blackgale"
 	},
 	"paths": [
 		{"a": "sunhaven", "b": "shore"},

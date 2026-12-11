@@ -460,10 +460,10 @@ static func _on_grid(point: Vector2) -> bool:
 	return is_zero_approx(fposmod(point.x, 32.0)) and is_zero_approx(fposmod(point.y, 32.0))
 
 
-# A brazier has an id of its own and stands clear of walls.
 # A mooring post stands on open ground, has open ground beside it (where the
-# hero lands) and another post within the grapple's reach, so the hero can
-# get back.
+# hero lands), and the hero can hook it from open ground around another post
+# (within the grapple's reach, or the long chain's when either post has Long
+# Chain on), so the hero can get there and back.
 func _check_grapple_posts(path: String, actors: Array[Node], tiles: TileMapLayer) -> void:
 	var posts: Array[GrapplePost] = []
 	for node: Node in actors:
@@ -474,9 +474,12 @@ func _check_grapple_posts(path: String, actors: Array[Node], tiles: TileMapLayer
 		_check(not is_solid(tiles, post.position), what + " stands on open ground")
 		var partner := false
 		for other: GrapplePost in posts:
-			var gap := post.position.distance_to(other.position)
-			partner = partner or (other != post and gap <= HeroGrapple.REACH)
-		_check(partner, what + " has another post within the grapple's reach")
+			if other == post:
+				continue
+			var long := post.long_chain or other.long_chain
+			var reach := HeroGrapple.LONG_REACH if long else HeroGrapple.REACH
+			partner = partner or _ground_within(tiles, other.position, post.position, reach)
+		_check(partner, what + " can be hooked from beside another post")
 		var open := false
 		for i: int in 8:
 			var side := Vector2.RIGHT.rotated(TAU * i / 8.0) * HeroGrapple.LAND_GAP
@@ -484,6 +487,19 @@ func _check_grapple_posts(path: String, actors: Array[Node], tiles: TileMapLayer
 		_check(open, what + " has open ground beside it")
 
 
+# True when open ground within two tiles of around lies within reach of target.
+static func _ground_within(
+	tiles: TileMapLayer, around: Vector2, target: Vector2, reach: float
+) -> bool:
+	for dx: int in range(-4, 5):
+		for dy: int in range(-4, 5):
+			var spot := around + Vector2(dx, dy) * 16.0
+			if spot.distance_to(target) <= reach and not is_solid(tiles, spot + Vector2(0, -5)):
+				return true
+	return false
+
+
+# A brazier has an id of its own and stands clear of walls.
 func _check_brazier(path: String, node: Node, tiles: TileMapLayer) -> void:
 	var brazier := node as Brazier
 	if brazier == null:

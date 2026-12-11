@@ -5,7 +5,8 @@ extends Node2D
 ##
 ## The grapple button throws the hook (towards the mouse pointer when the
 ## button is a mouse button, otherwise the way the hero aims). It flies along
-## the ground, over water and lava, up to REACH pixels:
+## the ground, over water and lava, up to REACH pixels (LONG_REACH with the
+## smugglers' long chain from the Smugglers' Grotto):
 ## - on a mooring post (src/entities/objects/grapple_post.gd) it catches, and
 ##   the rope pulls the hero across to the post. Nothing can hurt the hero
 ##   on the way;
@@ -27,6 +28,8 @@ enum State { READY, OUT, BACK, PULL }
 const HOOK_TEXTURE: Texture2D = preload("res://assets/sprites/items/grapple_hook.png")
 ## How far the hook flies, in pixels (eight tiles).
 const REACH := 256.0
+## How far it flies with the smugglers' long chain (twelve tiles).
+const LONG_REACH := 384.0
 const THROW_SPEED := 600.0
 const RETURN_SPEED := 760.0
 const PULL_SPEED := 420.0
@@ -106,6 +109,12 @@ func is_pulling() -> bool:
 	return state == State.PULL
 
 
+## How far the hook flies now: REACH, or LONG_REACH once the hero has the
+## long chain.
+static func reach() -> float:
+	return LONG_REACH if GameState.has_flag(Items.LONG_CHAIN_FLAG) else REACH
+
+
 ## Throws the hook in a direction (the hero's aim when none is given).
 func throw(direction: Vector2 = Vector2.ZERO, help: float = AIM_HELP) -> void:
 	if not can_throw():
@@ -138,7 +147,7 @@ func pull(delta: float) -> void:
 	var to_go := _landing - _hero.global_position
 	var step := PULL_SPEED * delta
 	# Never pulled for ever: a hero stuck somewhere lets go after a while.
-	var too_long := _pull_time > REACH / PULL_SPEED + 0.5
+	var too_long := _pull_time > reach() / PULL_SPEED + 0.5
 	if to_go.length() <= step or too_long:
 		_hero.global_position = _landing
 		_end_pull()
@@ -205,7 +214,7 @@ func _fly_out(delta: float) -> void:
 		if _blocked_at(_tip):
 			_clink()
 			return
-		if _tip.distance_to(_start) >= REACH:
+		if _tip.distance_to(_start) >= reach():
 			state = State.BACK
 			return
 
@@ -395,7 +404,7 @@ func _aim_at_post(direction: Vector2, help: float) -> Vector2:
 			continue
 		var towards := post.global_position - _hero.global_position
 		var distance := towards.length()
-		if distance < GrapplePost.BESIDE or distance > REACH + GrapplePost.CATCH_RADIUS:
+		if distance < GrapplePost.BESIDE or distance > reach() + GrapplePost.CATCH_RADIUS:
 			continue
 		if absf(direction.angle_to(towards)) > help or distance >= best_distance:
 			continue

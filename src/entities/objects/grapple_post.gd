@@ -6,7 +6,8 @@ extends StaticBody2D
 ##
 ## Stand posts in pairs, one on each side of the water, so the hero can get
 ## back again. The ground right next to the post must be ground the hero can
-## stand on: the hero lands there.
+## stand on: the hero lands there. A post only the long chain reaches
+## (HeroGrapple.LONG_REACH) has Long Chain on.
 
 const GROUP := &"grapple_posts"
 ## Where the hook hangs once it has caught, from the post's feet.
@@ -17,6 +18,10 @@ const CATCH_RADIUS := 18.0
 ## A post this close to the hero (pixels) is the one the hero stands by: the
 ## hook flies past it.
 const BESIDE := 48.0
+
+## On: only a grapple with the long chain reaches this post from the posts
+## around it (the room checks in tests/room_checks.gd allow for it).
+@export var long_chain: bool = false
 
 @onready var _sprite: Sprite2D = $Sprite
 

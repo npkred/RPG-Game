@@ -159,7 +159,8 @@ mends Hydra's hearts while nothing hurts.
 
 Fishing in every kind of water, the farm, decorating the cottage, the cards
 and the casino, bounties, sixteen pieces of heart hidden, given away and for
-sale on the islands (four on islets only the grapple reaches), the stray
+sale on the islands (four on islets only the grapple reaches), the
+Smugglers' Grotto with its long chain, the stray
 dog to befriend, feats, and the fallen stars that glow on the beaches at
 night.
 
@@ -193,3 +194,7 @@ Done steps are marked (done).
 15. The corsair grapple from Bosun Wren: a hook that pulls Hydra over
     water to mooring posts and dazes creatures, and four islets with a
     piece of heart each (sixteen in all). (done)
+16. The Smugglers' Grotto: an optional sea cave behind the wreck islet off
+    Blackgale Rock, crossed with the grapple, with the long chain (a
+    longer reach) in its hoard and a strongbox only the long chain
+    reaches. (done)

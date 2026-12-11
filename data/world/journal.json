@@ -252,7 +252,8 @@
 		"coral_grotto",
 		"ember_hollow",
 		"blackgale_cove",
-		"fort_stash"
+		"fort_stash",
+		"grotto_strongbox"
 	],
 	"heart_pieces": [
 		"sunhaven_piece",
@@ -377,6 +378,11 @@
 			"id": "fort_stash",
 			"where": "blackgale_fort",
 			"text": "IN THE FORT'S ARMORY, A CRACKED WALL IN THE NORTH-EAST HIDES THE CORSAIRS' STASH."
+		},
+		{
+			"id": "grotto_strongbox",
+			"where": "blackgale",
+			"text": "A SEA GATE BEHIND THE WRECK ISLET LEADS TO THE SMUGGLERS' GROTTO. ITS LONG CHAIN HOOKS THE STRONGBOX."
 		}
 	]
 }

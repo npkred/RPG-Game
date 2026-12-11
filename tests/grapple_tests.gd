@@ -2,8 +2,9 @@ class_name GrappleTests
 extends PieceTests
 ## Game tests for the corsair grapple (src/entities/player/hero_grapple.gd):
 ## the hook pulls the hero over water to a mooring post, clinks on walls and
-## dazes creatures; and the four islets whose pieces of heart only the
-## grapple reaches. run_tests.gd extends this and lists the tests.
+## dazes creatures; the four islets whose pieces of heart only the grapple
+## reaches; and the Smugglers' Grotto on Blackgale Rock, with the long chain.
+## run_tests.gd extends this and lists the tests.
 
 ## Each islet: the room, the post on the shore, the post on the islet and the
 ## piece of heart there.
@@ -192,6 +193,130 @@ func _check_islet(islet: Array) -> void:
 	var home := game.player.position.distance_to(shore.position) < 40.0
 	_check(home, what + ": and the rope takes the hero back to the shore")
 	await _stop_game()
+
+
+# The sea gate behind the wreck islet leads into the Smugglers' Grotto. In the
+# cave the grapple pulls the hero from post to post: to the north rock with
+# the key, then over to the landing, where the key opens the gate to the
+# hoard. Coming back from the hoard, the hero stands north of the gate.
+func test_smugglers_grotto() -> void:
+	await _start_game(BLACKGALE, &"Boat")
+	var wreck := _find_actor("WreckPost") as GrapplePost
+	var exit_node := game.room.get_node_or_null(^"Exits/ToGrotto") as Node2D
+	var open := wreck != null and exit_node != null
+	_check(
+		open and _open_line(wreck.position + Vector2(24, 0), exit_node.position),
+		"on the wreck islet an open way leads to the sea gate"
+	)
+	await _stop_game()
+	await _start_game(GROTTO_CAVE, &"West")
+	_remove_enemies()
+	_lots_of_hearts()
+	GameState.give_item(Items.GRAPPLE, 1, false)
+	GameState.keys = 0
+	var jetty := _find_actor("JettyPost") as GrapplePost
+	var hops := ["MiddlePost", "NorthPost"]
+	game.player.position = _ground_towards(jetty.position, _find_actor("MiddlePost") as Node2D)
+	await _frames(5)
+	for hop: String in hops:
+		_check(await _hook_to(hop), "the cave: the rope pulls the hero to " + hop)
+	var chest := _find_actor("KeyChest") as Chest
+	if chest != null:
+		chest.open()
+	_check(GameState.keys == 1, "the chest on the north rock holds a key")
+	for hop: String in ["MiddlePost", "EastPost", "LandingPost"]:
+		_check(await _hook_to(hop), "the cave: the rope pulls the hero to " + hop)
+	var gate := _find_actor("HoardGate") as LockedGate
+	_check(gate != null and gate.is_shut(), "a locked gate bars the way to the hoard")
+	if gate == null:
+		await _stop_game()
+		return
+	game.player.position = gate.position + Vector2(0, 12)
+	var opened := func() -> bool: return GameState.has_flag(&"grotto_gate")
+	_check(await _wait_until(opened, 60), "the key opens the gate")
+	await _stop_game()
+	await _start_game(GROTTO_CAVE, &"North", false)
+	var north := game.player.position
+	_check(_find_actor("HoardGate") == null, "the gate stays open")
+	var past := north.y < 192.0 and not game.room.is_solid_at(north + Vector2(0, -4))
+	_check(past, "back from the hoard, the hero stands north of the gate")
+	await _stop_game()
+
+
+# In the hoard two tough corsairs guard the long chain on the hoard island.
+# Without it the hook falls short of the strongbox post; picked up, the long
+# chain makes the grapple reach half as far again, over to the strongbox.
+func test_long_chain() -> void:
+	await _start_game(GROTTO_HOARD, &"South")
+	await _frames(3)
+	var guards := get_tree().get_nodes_in_group(&"enemies").filter(
+		func(foe: Node) -> bool: return foe is Enemy and (foe as Enemy).elite
+	)
+	_check(guards.size() >= 2, "two elite corsairs guard the hoard")
+	_remove_enemies()
+	_lots_of_hearts()
+	GameState.give_item(Items.GRAPPLE, 1, false)
+	_check(HeroGrapple.reach() == HeroGrapple.REACH, "the grapple starts with its own rope")
+	var landing := _find_actor("LandingPost") as GrapplePost
+	game.player.position = _ground_towards(landing.position, _find_actor("WestPost") as Node2D)
+	await _frames(5)
+	for hop: String in ["WestPost", "HoardPost"]:
+		_check(await _hook_to(hop), "the hoard: the rope pulls the hero to " + hop)
+	var strongbox := _find_actor("StrongboxPost") as GrapplePost
+	var chain := _find_actor("LongChain") as QuestItem
+	if strongbox == null or chain == null:
+		_check(false, "the hoard has the strongbox post and the long chain")
+		await _stop_game()
+		return
+	var island := game.player.position
+	_check(not await _hook_to("StrongboxPost"), "the hook falls short of the strongbox post")
+	game.player.position = chain.position
+	await _frames(3)
+	_check(GameState.has_flag(Items.LONG_CHAIN_FLAG), "the hero picks up the long chain")
+	await _close_dialogue()
+	_check(HeroGrapple.reach() == HeroGrapple.LONG_REACH, "the grapple reaches further now")
+	game.player.position = island
+	await _frames(5)
+	var coins := GameState.coins
+	_check(await _hook_to("StrongboxPost"), "now the hook reaches the strongbox post")
+	var box := _find_actor("StrongboxChest") as Chest
+	if box != null:
+		box.open()
+	_check(GameState.coins >= coins + 200, "the strongbox holds a heap of coins")
+	await _stop_game()
+
+
+# Moves the hero to the open ground nearest to a post (within reach of its
+# islet), throws the hook straight at it and waits. True when the rope pulled
+# the hero to stand beside it.
+func _hook_to(post_name: String) -> bool:
+	var post := _find_actor(post_name) as GrapplePost
+	var grapple := game.player.get_node(^"Grapple") as HeroGrapple
+	if post == null or grapple == null:
+		return false
+	game.player.position = _ground_towards(game.player.position, post)
+	await _frames(20)
+	grapple.throw(game.player.position.direction_to(post.position), 0.0)
+	var landed := func() -> bool: return not grapple.is_busy()
+	await _wait_until(landed, 180)
+	await _frames(2)
+	return game.player.position.distance_to(post.position) < 40.0
+
+
+# The open ground nearest to target that the hero can walk to in a straight
+# line from a spot (on the same islet), within 96 pixels of the spot.
+func _ground_towards(from: Vector2, target: Node2D) -> Vector2:
+	var best := from
+	for dx: int in range(-12, 13):
+		for dy: int in range(-12, 13):
+			var spot := from + Vector2(dx, dy) * 8.0
+			if spot.distance_to(target.position) >= best.distance_to(target.position):
+				continue
+			if spot.distance_to(target.position) < GrapplePost.BESIDE + 8.0:
+				continue
+			if _open_line(from, spot) and _open_line(spot, spot + Vector2(0, -12)):
+				best = spot
+	return best
 
 
 # Open ground beside a post, as near as can be to the side away from another

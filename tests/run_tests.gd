@@ -126,6 +126,8 @@ func _run_all() -> void:
 		test_grapple_clinks_and_dazes,
 		test_grapple_fetches_loot,
 		test_grapple_islets,
+		test_smugglers_grotto,
+		test_long_chain,
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,
 		test_catch_of_the_day,
