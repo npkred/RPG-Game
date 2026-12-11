@@ -1,0 +1,1150 @@
+{
+	"_about": "The furniture of Hearth & Home, the furniture shop on Market Row, and what stands in the hero's cottage at the start. kind: floor (stands on the floor), rug (lies under everything, walked over) or wall (hangs on the wall). size: cells (32 px) it covers, wide x deep. region: x, y, width, height of its picture in assets/sprites/objects/furniture.png (drawn by raw_assets/sprites/make_furniture_art.py); a second frame, if frames is 2, lies just right of the first. solid: the hero cannot walk through it. price: coins at Hearth & Home. starter: what stands in the cottage in a new game (cell: column, row of its top-left cell).",
+	"sheet_size": [
+		256,
+		424
+	],
+	"pieces": [
+		{
+			"id": "oak_chair",
+			"name": "OAK CHAIR",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				0,
+				0,
+				32,
+				32
+			],
+			"price": 20,
+			"text": "A SIMPLE CHAIR OF OAK. GOOD FOR A TABLE, OR A CORNER.",
+			"solid": false
+		},
+		{
+			"id": "stool",
+			"name": "THREE-LEG STOOL",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				32,
+				0,
+				32,
+				32
+			],
+			"price": 15,
+			"text": "A ROUND STOOL ON THREE STURDY LEGS.",
+			"solid": false
+		},
+		{
+			"id": "red_stool",
+			"name": "TAVERN STOOL",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				64,
+				0,
+				32,
+				32
+			],
+			"price": 25,
+			"text": "A TALL STOOL WITH A RED SEAT, LIKE THE ONES AT THE SALTY GULL.",
+			"solid": false
+		},
+		{
+			"id": "round_table",
+			"name": "ROUND TABLE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				96,
+				0,
+				32,
+				32
+			],
+			"price": 40,
+			"text": "A ROUND TABLE WITH A CLOTH. SUPPER FOR ONE, OR TEA FOR TWO.",
+			"solid": true
+		},
+		{
+			"id": "candle_table",
+			"name": "CANDLE TABLE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				0,
+				32,
+				32
+			],
+			"price": 35,
+			"text": "A SMALL TABLE WITH A CANDLE AND A BOOK.",
+			"solid": true
+		},
+		{
+			"id": "nightstand",
+			"name": "NIGHTSTAND",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				160,
+				0,
+				32,
+				32
+			],
+			"price": 30,
+			"text": "A LITTLE DRAWER FOR BY THE BED, WITH A CANDLE ON TOP.",
+			"solid": true
+		},
+		{
+			"id": "writing_desk",
+			"name": "WRITING DESK",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				192,
+				0,
+				32,
+				32
+			],
+			"price": 45,
+			"text": "A DESK WITH INK, A QUILL AND A CANDLE.",
+			"solid": true
+		},
+		{
+			"id": "flower_desk",
+			"name": "FLOWER DESK",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				224,
+				0,
+				32,
+				32
+			],
+			"price": 50,
+			"text": "A DESK WITH A VASE OF FRESH FLOWERS.",
+			"solid": true
+		},
+		{
+			"id": "feast_table",
+			"name": "FEAST TABLE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				0,
+				32,
+				32,
+				32
+			],
+			"price": 60,
+			"text": "A TABLE LAID WITH BREAD, CHEESE AND A ROAST.",
+			"solid": true
+		},
+		{
+			"id": "dresser",
+			"name": "DRESSER",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				32,
+				32,
+				32,
+				32
+			],
+			"price": 55,
+			"text": "THREE DEEP DRAWERS FOR CLOTHES AND ODDS AND ENDS.",
+			"solid": true
+		},
+		{
+			"id": "bookcase",
+			"name": "BOOKCASE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				64,
+				32,
+				32,
+				32
+			],
+			"price": 70,
+			"text": "SHELVES OF BOOKS: TALES, MAPS AND A COOKBOOK.",
+			"solid": true
+		},
+		{
+			"id": "jar_shelf",
+			"name": "JAR SHELF",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				96,
+				32,
+				32,
+				32
+			],
+			"price": 40,
+			"text": "A SHELF OF JARS: HONEY, PICKLES AND SOMETHING GREEN.",
+			"solid": true
+		},
+		{
+			"id": "mug_cabinet",
+			"name": "MUG CABINET",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				32,
+				32,
+				32
+			],
+			"price": 45,
+			"text": "A CABINET WITH MUGS HANGING UNDER ITS TOP.",
+			"solid": true
+		},
+		{
+			"id": "bottle_rack",
+			"name": "BOTTLE RACK",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				160,
+				32,
+				32,
+				32
+			],
+			"price": 50,
+			"text": "A RACK OF BOTTLES IN EVERY COLOUR.",
+			"solid": true
+		},
+		{
+			"id": "barrel",
+			"name": "BARREL",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				192,
+				32,
+				32,
+				32
+			],
+			"price": 20,
+			"text": "A STOUT OAK BARREL. WHAT IS INSIDE? NOBODY KNOWS.",
+			"solid": true
+		},
+		{
+			"id": "crate",
+			"name": "CRATE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				224,
+				32,
+				32,
+				32
+			],
+			"price": 15,
+			"text": "A PLAIN WOODEN CRATE.",
+			"solid": true
+		},
+		{
+			"id": "apple_crate",
+			"name": "APPLE CRATE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				0,
+				64,
+				32,
+				32
+			],
+			"price": 25,
+			"text": "A CRATE FULL OF RED APPLES.",
+			"solid": true
+		},
+		{
+			"id": "tool_crate",
+			"name": "TOOL CRATE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				32,
+				64,
+				32,
+				32
+			],
+			"price": 30,
+			"text": "A CRATE OF HAMMERS, SAWS AND NAILS.",
+			"solid": true
+		},
+		{
+			"id": "sacks",
+			"name": "FLOUR SACKS",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				64,
+				64,
+				32,
+				32
+			],
+			"price": 15,
+			"text": "SACKS OF FLOUR FROM THE MILL.",
+			"solid": true
+		},
+		{
+			"id": "pantry_table",
+			"name": "PANTRY TABLE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				96,
+				64,
+				32,
+				32
+			],
+			"price": 40,
+			"text": "A KITCHEN TABLE OF BREAD, MEAT AND FRUIT.",
+			"solid": true
+		},
+		{
+			"id": "stove",
+			"name": "IRON STOVE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				64,
+				32,
+				32
+			],
+			"price": 90,
+			"text": "A BLACK IRON STOVE WITH A KETTLE ON TOP.",
+			"solid": true
+		},
+		{
+			"id": "cauldron",
+			"name": "CAULDRON",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				160,
+				64,
+				32,
+				32
+			],
+			"price": 60,
+			"text": "A BIG POT THAT BUBBLES GREEN. SOUP, PROBABLY.",
+			"solid": true
+		},
+		{
+			"id": "candelabra",
+			"name": "CANDELABRA",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				192,
+				64,
+				32,
+				32
+			],
+			"price": 65,
+			"text": "A TALL GOLDEN STAND OF THREE CANDLES.",
+			"solid": true
+		},
+		{
+			"id": "armor_stand",
+			"name": "SUIT OF ARMOR",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				224,
+				64,
+				32,
+				32
+			],
+			"price": 120,
+			"text": "AN OLD KNIGHT'S ARMOR ON A STAND. IT DOES NOT MOVE. PROBABLY.",
+			"solid": true
+		},
+		{
+			"id": "weapon_rack",
+			"name": "WEAPON RACK",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				0,
+				96,
+				32,
+				32
+			],
+			"price": 80,
+			"text": "A RACK OF OLD SPEARS AND SWORDS.",
+			"solid": true
+		},
+		{
+			"id": "fish_case",
+			"name": "FISH CASE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				32,
+				96,
+				32,
+				32
+			],
+			"price": 110,
+			"text": "A GLASS CASE WITH A FINE FISH INSIDE, FOR EVERY ANGLER'S HOME.",
+			"solid": true
+		},
+		{
+			"id": "fern",
+			"name": "POTTED FERN",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				64,
+				96,
+				32,
+				32
+			],
+			"price": 25,
+			"text": "A LEAFY FERN IN A CLAY POT.",
+			"solid": true
+		},
+		{
+			"id": "aloe",
+			"name": "POTTED ALOE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				96,
+				96,
+				32,
+				32
+			],
+			"price": 25,
+			"text": "A SPIKY GREEN PLANT. IT NEEDS LITTLE WATER.",
+			"solid": true
+		},
+		{
+			"id": "sunflower",
+			"name": "SUNFLOWER POT",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				96,
+				32,
+				40
+			],
+			"price": 30,
+			"text": "A TALL SUNFLOWER THAT LOOKS FOR THE SUN.",
+			"solid": true
+		},
+		{
+			"id": "bench",
+			"name": "LONG BENCH",
+			"kind": "floor",
+			"size": [
+				2,
+				1
+			],
+			"region": [
+				160,
+				96,
+				64,
+				32
+			],
+			"price": 40,
+			"text": "A LONG BENCH FOR TWO.",
+			"solid": false
+		},
+		{
+			"id": "armchair",
+			"name": "ARMCHAIR",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				224,
+				96,
+				32,
+				40
+			],
+			"price": 60,
+			"text": "A SOFT RED ARMCHAIR WITH A KNITTED BLANKET.",
+			"solid": true
+		},
+		{
+			"id": "sofa",
+			"name": "SOFA",
+			"kind": "floor",
+			"size": [
+				2,
+				1
+			],
+			"region": [
+				0,
+				136,
+				64,
+				44
+			],
+			"price": 120,
+			"text": "A DEEP GREEN SOFA WITH TWO CUSHIONS.",
+			"solid": true
+		},
+		{
+			"id": "floor_lamp",
+			"name": "FLOOR LAMP",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				64,
+				136,
+				32,
+				56
+			],
+			"price": 55,
+			"text": "A TALL LAMP WITH A WARM, GLOWING SHADE.",
+			"frames": 2,
+			"solid": true
+		},
+		{
+			"id": "star_globe",
+			"name": "STAR GLOBE",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				136,
+				32,
+				44
+			],
+			"price": 100,
+			"text": "A GLOBE OF THE NIGHT SKY. ITS STARS TWINKLE.",
+			"frames": 2,
+			"solid": true
+		},
+		{
+			"id": "grandfather_clock",
+			"name": "GRANDFATHER CLOCK",
+			"kind": "floor",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				192,
+				136,
+				32,
+				64
+			],
+			"price": 140,
+			"text": "A TALL CLOCK WITH A SWINGING PENDULUM. TICK, TOCK.",
+			"frames": 2,
+			"solid": true
+		},
+		{
+			"id": "fish_tank",
+			"name": "FISH TANK",
+			"kind": "floor",
+			"size": [
+				2,
+				1
+			],
+			"region": [
+				0,
+				200,
+				64,
+				48
+			],
+			"price": 150,
+			"text": "A GLASS TANK OF LITTLE FISH THAT SWIM ROUND AND ROUND.",
+			"frames": 2,
+			"solid": true
+		},
+		{
+			"id": "doormat",
+			"name": "DOORMAT",
+			"kind": "rug",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				200,
+				32,
+				32
+			],
+			"price": 10,
+			"text": "WIPE YOUR BOOTS!"
+		},
+		{
+			"id": "round_rug",
+			"name": "ROUND RUG",
+			"kind": "rug",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				160,
+				200,
+				32,
+				32
+			],
+			"price": 30,
+			"text": "A ROUND WOVEN RUG."
+		},
+		{
+			"id": "star_rug",
+			"name": "STAR RUG",
+			"kind": "rug",
+			"size": [
+				2,
+				2
+			],
+			"region": [
+				192,
+				200,
+				64,
+				64
+			],
+			"price": 90,
+			"text": "A PURPLE RUG WITH A GOLD STAR IN THE MIDDLE."
+		},
+		{
+			"id": "blue_rug",
+			"name": "BLUE RUG",
+			"kind": "rug",
+			"size": [
+				3,
+				2
+			],
+			"region": [
+				0,
+				264,
+				96,
+				64
+			],
+			"price": 70,
+			"text": "A LONG BLUE RUG WITH A WAVY BORDER."
+		},
+		{
+			"id": "red_rug",
+			"name": "RED RUG",
+			"kind": "rug",
+			"size": [
+				3,
+				3
+			],
+			"region": [
+				96,
+				264,
+				96,
+				96
+			],
+			"price": 80,
+			"text": "A BIG RED RUG WITH GOLD DIAMONDS."
+		},
+		{
+			"id": "hill_painting",
+			"name": "PAINTING OF HILLS",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				192,
+				264,
+				32,
+				32
+			],
+			"price": 50,
+			"text": "GREEN HILLS UNDER A BLUE SKY."
+		},
+		{
+			"id": "sea_painting",
+			"name": "PAINTING OF THE SEA",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				224,
+				264,
+				32,
+				32
+			],
+			"price": 55,
+			"text": "THE LIGHTHOUSE ON ITS ISLE, AND THE WIDE SEA."
+		},
+		{
+			"id": "star_painting",
+			"name": "PAINTING OF THE STARS",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				0,
+				360,
+				32,
+				32
+			],
+			"price": 65,
+			"text": "A NIGHT SKY WITH A FALLING STAR."
+		},
+		{
+			"id": "pot_shelf",
+			"name": "POT SHELF",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				32,
+				360,
+				32,
+				32
+			],
+			"price": 35,
+			"text": "A LITTLE SHELF WITH A PLANT AND TWO POTS."
+		},
+		{
+			"id": "wall_clock",
+			"name": "WALL CLOCK",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				64,
+				360,
+				32,
+				32
+			],
+			"price": 60,
+			"text": "A ROUND CLOCK WITH A BRASS FACE."
+		},
+		{
+			"id": "red_banner",
+			"name": "RED BANNER",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				96,
+				360,
+				32,
+				32
+			],
+			"price": 40,
+			"text": "A BANNER OF THE KINGDOM, RED AND GOLD."
+		},
+		{
+			"id": "sconce",
+			"name": "CANDLE SCONCE",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				360,
+				32,
+				32
+			],
+			"price": 25,
+			"text": "A CANDLE ON A WOODEN PLATE."
+		},
+		{
+			"id": "round_shield",
+			"name": "ROUND SHIELD",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				160,
+				360,
+				32,
+				32
+			],
+			"price": 55,
+			"text": "AN OLD ROUND SHIELD FOR THE WALL."
+		},
+		{
+			"id": "axe_rack",
+			"name": "AXE RACK",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				192,
+				360,
+				32,
+				32
+			],
+			"price": 65,
+			"text": "TWO AXES CROSSED ON THE WALL."
+		},
+		{
+			"id": "fish_plaque",
+			"name": "FISH PLAQUE",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				224,
+				360,
+				32,
+				32
+			],
+			"price": 75,
+			"text": "A BIG FISH ON A BOARD. A FINE CATCH!"
+		},
+		{
+			"id": "dartboard",
+			"name": "DARTBOARD",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				0,
+				392,
+				32,
+				32
+			],
+			"price": 30,
+			"text": "A BOARD FOR DARTS. MIND THE WINDOWS."
+		},
+		{
+			"id": "lute",
+			"name": "LUTE",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				32,
+				392,
+				32,
+				32
+			],
+			"price": 70,
+			"text": "A LUTE ON A PEG, LIKE THE ONE LYRA PLAYS."
+		},
+		{
+			"id": "chalkboard",
+			"name": "CHALKBOARD",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				64,
+				392,
+				32,
+				32
+			],
+			"price": 30,
+			"text": "A BOARD FOR SUMS AND SHOPPING LISTS."
+		},
+		{
+			"id": "notice_board",
+			"name": "NOTICE BOARD",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				96,
+				392,
+				32,
+				32
+			],
+			"price": 25,
+			"text": "A CORK BOARD WITH NOTES PINNED ON IT."
+		},
+		{
+			"id": "ship_wheel",
+			"name": "SHIP'S WHEEL",
+			"kind": "wall",
+			"size": [
+				1,
+				1
+			],
+			"region": [
+				128,
+				392,
+				32,
+				32
+			],
+			"price": 85,
+			"text": "A SHIP'S WHEEL FROM AN OLD BOAT."
+		}
+	],
+	"starter": [
+		{
+			"id": "nightstand",
+			"cell": [
+				2,
+				2
+			]
+		},
+		{
+			"id": "armor_stand",
+			"cell": [
+				12,
+				2
+			]
+		},
+		{
+			"id": "pantry_table",
+			"cell": [
+				15,
+				2
+			]
+		},
+		{
+			"id": "stove",
+			"cell": [
+				16,
+				2
+			]
+		},
+		{
+			"id": "sacks",
+			"cell": [
+				16,
+				3
+			]
+		},
+		{
+			"id": "barrel",
+			"cell": [
+				16,
+				4
+			]
+		},
+		{
+			"id": "bookcase",
+			"cell": [
+				1,
+				6
+			]
+		},
+		{
+			"id": "dresser",
+			"cell": [
+				1,
+				7
+			]
+		},
+		{
+			"id": "fern",
+			"cell": [
+				16,
+				9
+			]
+		},
+		{
+			"id": "doormat",
+			"cell": [
+				8,
+				9
+			]
+		},
+		{
+			"id": "red_rug",
+			"cell": [
+				8,
+				4
+			]
+		},
+		{
+			"id": "stool",
+			"cell": [
+				11,
+				5
+			]
+		},
+		{
+			"id": "round_table",
+			"cell": [
+				12,
+				5
+			]
+		},
+		{
+			"id": "stool",
+			"cell": [
+				13,
+				5
+			]
+		},
+		{
+			"id": "sconce",
+			"cell": [
+				2,
+				1
+			]
+		},
+		{
+			"id": "sconce",
+			"cell": [
+				8,
+				1
+			]
+		},
+		{
+			"id": "sconce",
+			"cell": [
+				10,
+				1
+			]
+		},
+		{
+			"id": "wall_clock",
+			"cell": [
+				11,
+				1
+			]
+		},
+		{
+			"id": "hill_painting",
+			"cell": [
+				12,
+				1
+			]
+		},
+		{
+			"id": "red_banner",
+			"cell": [
+				14,
+				1
+			]
+		},
+		{
+			"id": "sconce",
+			"cell": [
+				15,
+				1
+			]
+		}
+	]
+}

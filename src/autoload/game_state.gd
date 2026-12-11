@@ -3,7 +3,8 @@ extends Node
 ## potions, bombs, alien scrap, everything already done (opened chests and doors, broken
 ## crystals, defeated bosses), the time played and the number of foes defeated.
 ## What the hero keeps at home (the storage chest) is kept by Home
-## (src/core/home.gd) and saved in the same file.
+## (src/core/home.gd), its furniture by Decor (src/core/decor.gd); both are
+## saved in the same file.
 ## The hero's level and stats are kept by HeroStats (src/autoload/
 ## hero_stats.gd) and saved in the same file.
 ##
@@ -112,6 +113,7 @@ func new_game() -> void:
 	elites_defeated = 0
 	catches.clear()
 	Home.reset()
+	Decor.reset()
 	Farm.reset()
 	HeroStats.reset()
 	health_changed.emit(health, max_health)
@@ -290,6 +292,7 @@ func save_game() -> void:
 	file.set_value("stats", "bounty_marks", bounty_marks)
 	file.set_value("stats", "elites_defeated", elites_defeated)
 	Home.save_into(file)
+	Decor.save_into(file)
 	Farm.save_into(file)
 	HeroStats.save_into(file)
 	var error := file.save(save_path)
@@ -345,6 +348,7 @@ func load_game() -> bool:
 			if amount > 0:
 				catches[StringName(str(fish))] = amount
 	Home.load_from(file)
+	Decor.load_from(file)
 	Farm.load_from(file)
 	HeroStats.load_from(file)
 	RoomManager.current_room_path = room as String

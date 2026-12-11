@@ -87,6 +87,8 @@ EXTRA = {
     "host": dict(eyes=(70, 120, 90), back=(70, 30, 90), earrings=True),
     # Silas the dealer, in front of the green cloth of his table.
     "croupier": dict(eyes=(90, 70, 50), back=(30, 84, 54), stubble=True),
+    # Juniper the carpenter, in front of the warm wood of the furniture shop.
+    "carpenter": dict(eyes=(80, 110, 60), back=(150, 100, 60), freckles=True, lashes=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

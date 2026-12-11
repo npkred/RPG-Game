@@ -419,7 +419,20 @@ there so far:
    choose a row with up and down (potions, bombs, alien scrap and each kind
    of fish) and press right to store one, left to take one back, the sword
    button to store all of it or jump to take all of it back (never more
-   than your bag holds). What lies in it is kept in your saved game. Hedda's
+   than your bag holds). What lies in it is kept in your saved game. The
+   cottage comes furnished, and you can make it your own: stand by the
+   **planning desk** left of the door and press the sword button (DECORATE).
+   The furniture you own but have not set up waits in the bar at the edge of
+   the screen; choose a piece with Q and E (or the mouse wheel), move the
+   frame with the arrows or the mouse, and press the sword button (or click)
+   to set it down. A green frame fits, a red one says why not: floor pieces
+   stand on free floor, paintings, clocks and banners hang on the back wall,
+   rugs lie anywhere on the floor, and nothing may stand in the doorway or
+   shut off a corner of the room. Press the sword button on a piece to pick
+   it up and move it; the bomb button (or the right mouse button) puts it
+   back in the bag. Esc is done, and the room is saved with your game.
+   New furniture comes from **Hearth & Home** on Market Row (see below).
+   Hedda's
    forge in the village sells the Golden Edge (50 coins: your sword hits
    twice as hard, and its swing turns gold) and a shield (40 coins: enemy
    shots that fly at your front glance off it, except while you swing the
@@ -510,8 +523,8 @@ there so far:
    away.
    West of the village square runs **Market Row**, a cobbled street lined
    with the village's shops: the inn, the tavern, the **Lucky Star casino**,
-   the general store and **Hearth & Home**, the furniture shop (the
-   furniture shop is still shut). A small square with a well and a
+   the general store and **Hearth & Home**, the furniture shop. A small
+   square with a well and a
    pond lies across the street. At the end of the street the road goes on to
    **Meadow Harbor** (top-down), with the docks and the sea. **Tobin's
    Goods**, the general store, sells potions and bombs, and Tobin buys any
@@ -537,7 +550,14 @@ over his head says SELL FISH). Your purse holds up to 99,999 coins. **The Salty 
    draws until 17. A win pays twice the bet, a blackjack (an ace and a ten
    or a picture card) two and a half times, and a tie gives the bet back.
    The purple table plays High or Low for 25 coins a game, with pots five
-   times as big. At **the Rose and Anchor**, Fenwick's inn, a night costs 10 coins:
+   times as big. At **Hearth & Home**, Juniper the carpenter sells
+   handmade furniture: talk to Juniper once to hear about the shop, then
+   again to open the catalogue. Its three pages (FLOOR, RUGS and WALL)
+   hold 56 pieces, from a 10-coin stool to the fish tank and the grandfather
+   clock; choose one with the arrows or the mouse, turn the page with Q and
+   E, and press the sword button (or click) to buy it. What you buy goes
+   into your furniture bag, ready at the planning desk in the cottage.
+   At **the Rose and Anchor**, Fenwick's inn, a night costs 10 coins:
    stand by a bed and press the sword button, and you wake with every heart
    full and your journey saved. Three wooden docks run out over the shallows
    to **deep water**, too deep to wade; from a dock you can cast into it
@@ -865,6 +885,8 @@ crops and the sprinklers are kept in your saved game.
 | Fishing (the fish, what each is worth, in which waters it bites, how often, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). Which water a room has: **Water Kind** on the room's top node (fresh, sea, alien or deep). How long a bite takes, the perfect hook, the balance bar (how fast the green moves, how fast the catch bar fills and drains), the runs (how often, how many presses) and what the golden hook and sturdy line change: the constants at the top of `src/ui/fishing/fishing_game.gd` (a fish's `speed` in `fish.json` makes it swim faster, give less time to hook it and need more presses in a run; its `zone` sets the size of the green part). Casting by any water (how far the line reaches, how near a creature may be): the constants at the top of `src/entities/objects/fishing_line.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod). The bag: `src/core/fish_bag.gd` (how many of one kind it holds, what the waters are called) and the FISH page of the HERO screen, `src/ui/menus/fish_page.gd`. Who buys fish: tick **Buys Catch** on a villager |
 | The card game in the Salty Gull (what a game costs, the pots, the cards) | `STAKE`, `POTS`, `LOWEST` and `HIGHEST` at the top of `src/ui/cards/card_game.gd`; Marlow's rules: Talk on MarlowDealer in `src/world/interiors/house_04_tavern_top.tscn` (his scene is `src/entities/npcs/card_dealer.tscn`) |
 | The casino's slot machines (what a pull costs, the reels, what three of a kind pays) | `BET`, `STRIP` (the symbols on each reel, in order) and `PAYS` (one number per symbol: cherry, bell, coin, clover, star, crystal) at the top of `src/ui/cards/slot_game.gd`; the gold machines: Stakes on GoldSlot1-3 in `src/world/interiors/house_07_casino_top.tscn` |
+| The furniture (names, prices, sizes, which ones are solid, what the cottage starts with) | `data/world/furniture.json`: one entry per piece in `pieces` (`kind` is floor, rug or wall; `size` in tiles; `region` its place in `assets/sprites/objects/furniture.png`), and `starter`, where each piece of the first furniture stands (column, row); redraw the pictures with `raw_assets/sprites/make_furniture_art.py` |
+| Where furniture may go in the cottage | HomeDecor in `src/world/interiors/house_01_cottage_top.tscn`: `area` (the floor tiles, column, row, width, height), `wall_tile` (the plain wall panel paintings hang on) and `reserved` (wall tiles kept bare); the planning desk: PlanDesk in the same scene; the rules and the red messages: `src/entities/objects/home_decor.gd` |
 | The casino's blackjack (what a hand costs, when the dealer stops) | `BET` and `DEALER_STANDS` at the top of `src/ui/cards/blackjack_game.gd`; the purple High or Low table's stakes: Stakes on HighLowTable in `src/world/interiors/house_07_casino_top.tscn` |
 | Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. The silver ChampionGong there is the Champion's Trial after the end: **Appears After**, **Start Message**, **Music** and **Prize Item** (the Champion's Crest); its bosses are in ChampionWave1 to ChampionWave3, each with an empty **Boss Id**. How fast the crest mends a heart: `mend_time` in `src/autoload/hero_stats.gd`. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |

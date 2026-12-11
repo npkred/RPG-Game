@@ -826,6 +826,14 @@ VILLAGERS = {
         hat_color=(50, 130, 80), hair=(60, 44, 36), hair_style="short",
         held="cards", shoulders=22, waist=20,
     ),
+    # Juniper the carpenter, who keeps Hearth & Home, the furniture shop on
+    # Market Row: a mustard shirt, a leather apron full of tools, a hammer.
+    "carpenter": dict(
+        skin=(176, 120, 84), shirt=(214, 168, 64), sleeves=(214, 168, 64),
+        legs=(70, 84, 110), shoes=(70, 50, 36), apron=(140, 96, 58), belt=(90, 62, 40),
+        hair=(150, 64, 36), hair_style="bun", blush=True, held="hammer",
+        shoulders=21, waist=18,
+    ),
 }
 
 

@@ -32,6 +32,7 @@ const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 const FALLEN_SHIP := "res://src/world/overworld/fallen_ship_top.tscn"
 const HARBOR := "res://src/world/overworld/harbor_top.tscn"
 const CASINO := "res://src/world/interiors/house_07_casino_top.tscn"
+const FURNITURE_SHOP := "res://src/world/interiors/house_08_furniture_top.tscn"
 const STORE := "res://src/world/interiors/house_03_store_top.tscn"
 const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
@@ -652,6 +653,52 @@ func _show_casino() -> void:
 		await _save("57w_blackjack")
 		table.stop()
 		await get_tree().create_timer(0.3).timeout
+
+
+# Hearth & Home on Market Row: the shop, Juniper, the catalogue on the sofa,
+# then decorating the cottage at the planning desk and the cottage after.
+func _show_furniture() -> void:
+	await _show_room(FURNITURE_SHOP, &"Door", Vector2(288, 250), "57x_furniture_shop")
+	var juniper := _game.room.get_node(^"Actors/JuniperCarpenter") as Villager
+	_game.player.position = juniper.position + Vector2(0, 50)
+	_game.player.facing = Vector2.UP
+	await _show_talk(juniper, "57y_furniture_juniper")
+	GameState.coins = 260
+	var opened := await _open_game("JuniperCarpenter")
+	var catalog := opened as FurnitureCatalog
+	if catalog != null:
+		catalog.choose(&"sofa")
+		await _frames(10)
+		await _save("57z_furniture_catalog")
+		catalog.stop()
+		await get_tree().create_timer(0.3).timeout
+	for id: StringName in [&"sofa", &"fish_tank", &"sea_painting", &"floor_lamp", &"star_rug"]:
+		Decor.owned[id] = 1
+	await _show_room(COTTAGE, &"Door", Vector2(150, 316), "")
+	opened = await _open_game("PlanDesk")
+	var mode := opened as DecorateMode
+	if mode == null:
+		return
+	for spot: Array in [[&"star_rug", Vector2i(4, 6)], [&"sofa", Vector2i(4, 5)]]:
+		mode.selected = spot[0]
+		mode.move_cursor(spot[1])
+		mode.press()
+	mode.selected = &"sea_painting"
+	mode.move_cursor(Vector2i(16, 1))
+	mode.press()
+	mode.selected = &"fish_tank"
+	mode.move_cursor(Vector2i(6, 7))
+	await _frames(10)
+	await _save("57za_decorating")
+	mode.press()
+	mode.selected = &"floor_lamp"
+	mode.move_cursor(Vector2i(3, 5))
+	mode.press()
+	mode.stop()
+	await get_tree().create_timer(0.3).timeout
+	_game.player.position = Vector2(272, 260)
+	await _frames(30)
+	await _save("57zb_decorated_cottage")
 
 
 func _open_game(actor: String) -> TableGame:

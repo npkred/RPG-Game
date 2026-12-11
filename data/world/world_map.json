@@ -29,6 +29,7 @@
 		"res://src/world/interiors/house_04_tavern_top.tscn": "village",
 		"res://src/world/interiors/house_05_inn_top.tscn": "village",
 		"res://src/world/interiors/house_07_casino_top.tscn": "village",
+		"res://src/world/interiors/house_08_furniture_top.tscn": "village",
 		"res://src/world/overworld/isle_top.tscn": "village",
 		"res://src/world/interiors/house_06_lighthouse_side.tscn": "village"
 	},

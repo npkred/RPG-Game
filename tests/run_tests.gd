@@ -43,13 +43,10 @@ func _run_all() -> void:
 	SaveSlots.base = TEST_SAVE_BASE
 	SaveSlots.use(1)
 	GameState.delete_save()
-	# No showers by themselves, so no test meets rain it did not ask for.
+	# No rain, night, elites or alien scrap by themselves: no test meets them unasked.
 	Weather.enabled = false
-	# Always day, so no test meets the night it did not ask for.
 	DayNight.enabled = false
-	# No elites by themselves either: a test's creatures are ordinary.
 	Enemy.elites_appear = false
-	# And no alien scrap, so its first message does not pop up in other tests.
 	Enemy.scrap_drops = false
 	var tests: Array[Callable] = [
 		test_rooms_are_wired_correctly,
@@ -97,6 +94,8 @@ func _run_all() -> void:
 		test_catch_of_the_day,
 		test_card_game,
 		test_casino,
+		test_furniture_shop,
+		test_decorating,
 		test_rowing_to_the_isle,
 		test_reef_fish,
 		test_the_dark_lighthouse,

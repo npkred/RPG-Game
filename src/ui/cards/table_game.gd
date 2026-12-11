@@ -1,9 +1,11 @@
 class_name TableGame
 extends CanvasLayer
-## What every game of chance has in common: High or Low (card_game.gd), the
-## slot machines (slot_game.gd) and blackjack (blackjack_game.gd). A dealer or
-## a machine (src/entities/npcs/card_dealer.gd) opens one; the world waits
-## while it is open, and finished tells the dealer the hero left.
+## What every screen opened over the world by a dealer, a machine or a desk
+## (src/entities/npcs/card_dealer.gd) has in common: the games of chance, High
+## or Low (card_game.gd), the slot machines (slot_game.gd) and blackjack
+## (blackjack_game.gd), and the furniture catalogue and decorating of the
+## hero's home (src/ui/home/). The world waits while it is open, and finished
+## tells the dealer the hero left.
 
 ## The hero left the game: the world goes on.
 signal finished

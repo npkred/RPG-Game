@@ -1,11 +1,12 @@
 class_name CardDealer
 extends Villager
-## Someone, or something, that opens a game of chance: Marlow, who deals High
-## or Low at a table in the Salty Gull, and the slot machines and card tables
-## of the Lucky Star casino. With Sets Flag, the first talk says Talk (the
-## rules) and sets the flag; after that (and always without Sets Flag),
-## talking opens Game Scene instead, and the world waits until the hero
-## leaves it.
+## Someone, or something, that opens a screen over the world: Marlow, who
+## deals High or Low at a table in the Salty Gull, the slot machines and card
+## tables of the Lucky Star casino, Juniper's furniture catalogue at Hearth &
+## Home and the planning desk in the cottage. With Sets Flag, the first talk
+## says Talk (the rules) and sets the flag; after that (and always without
+## Sets Flag), talking opens Game Scene instead, and the world waits until the
+## hero leaves it.
 
 const GAME_SCENE: PackedScene = preload("res://src/ui/cards/card_game.tscn")
 

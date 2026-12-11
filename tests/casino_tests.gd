@@ -1,11 +1,11 @@
 class_name CasinoTests
-extends HomeTests
+extends DecorTests
 ## Game checks of the Lucky Star casino on Market Row
 ## (src/world/interiors/house_07_casino_top.tscn): its door, the slot
 ## machines (src/ui/cards/slot_game.gd), blackjack
 ## (src/ui/cards/blackjack_game.gd) and High or Low for high stakes
 ## (src/ui/cards/card_game.gd). tests/level_tests.gd extends this script;
-## this one extends tests/home_tests.gd.
+## this one extends tests/decor_tests.gd.
 
 
 ## The casino's door leads in and out; the slot machines, the blackjack
@@ -33,26 +33,6 @@ func test_casino() -> void:
 		var by_door := game.room.get_entry_position(&"Casino")
 		_check(game.player.position.distance_to(by_door) < 24.0, "the hero comes out by the casino")
 	await _stop_game()
-
-
-func _in_room(path: String) -> bool:
-	return game.room.scene_file_path == path and not game.is_busy()
-
-
-# Opens the game of a machine or table; null if it did not open.
-func _open(actor: String) -> TableGame:
-	var dealer := _find_actor(actor) as CardDealer
-	if dealer == null:
-		return null
-	dealer.start_talking()
-	await _frames(3)
-	return dealer.get_game()
-
-
-# Leaves a game; true once it is closed and the world goes on.
-func _leave(table: TableGame) -> bool:
-	table.stop()
-	return await _wait_until(func() -> bool: return not get_tree().paused, 60)
 
 
 func _check_slots() -> void:
