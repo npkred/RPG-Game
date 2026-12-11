@@ -49,6 +49,7 @@ const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
 const ISLE := "res://src/world/overworld/isle_top.tscn"
 const TOWER := "res://src/world/interiors/house_06_lighthouse_side.tscn"
+const FARM := "res://src/world/overworld/farm_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	VILLAGE,
@@ -78,6 +79,7 @@ const ROOMS := [
 	INN,
 	ISLE,
 	TOWER,
+	FARM,
 ]
 
 var game: Game = null

@@ -79,6 +79,7 @@ func _run_all() -> void:
 		test_day_and_night,
 		test_stargazer,
 		test_home,
+		test_farm,
 		test_alien_prowler,
 		test_stray_dog,
 		test_smithy,

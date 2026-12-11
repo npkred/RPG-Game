@@ -24,6 +24,7 @@
 		"res://src/world/caves/cave_05_den_side.tscn": "village",
 		"res://src/world/overworld/gull_cliffs_side.tscn": "shore", "res://src/world/overworld/fallen_ship_top.tscn": "shore",
 		"res://src/world/overworld/harbor_top.tscn": "village",
+		"res://src/world/overworld/farm_top.tscn": "village",
 		"res://src/world/interiors/house_03_store_top.tscn": "village",
 		"res://src/world/interiors/house_04_tavern_top.tscn": "village",
 		"res://src/world/interiors/house_05_inn_top.tscn": "village",

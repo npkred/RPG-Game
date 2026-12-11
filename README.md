@@ -52,6 +52,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Dash strike: the sword button during a dash, or right after it | Shift, then Left click | R1/RB, then X |
 | Sprint: keep holding the direction when a dash ends | Shift while moving, keep holding | R1/RB while moving, keep holding |
 | Plunge (side-view rooms): down and the sword button in the air | S or Down + Left click | Down + X |
+| Farm (in the field of Hydra's farm): till, plant, water or pick the patch in front of you | Left click, J or X | X |
 | Spin attack (uses stamina): after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
@@ -433,7 +434,9 @@ there so far:
    you beat (the Horned Brute's horn, the Burrower Queen's fang, the Great
    Hopper's crest, the Crypt Warden's broken blade and the Overmind's eye)
    and a golden cup for the Champion's Crest. A new trophy twinkles until
-   you walk up to the cabinet, which names it with a chime. The key opens
+   you walk up to the cabinet, which names it with a chime. Behind the
+   cottage a cobbled path leads north through a gate in the village wall to
+   **Hydra's farm** (see **Farming** below). The key opens
    the locked right house, the **Old Storehouse**, where a heart container, a
    potion and five bombs wait. Walk into the old well by the road (Pip has
    heard something in it) to climb down its rope into **the Old Well** (side
@@ -749,6 +752,41 @@ hearts. Items, coins, opened chests and doors, and broken crystals stay.
 Every area has its own music, and everything the hero does makes a sound.
 The music and sound volumes are saved on your computer (`settings.cfg`).
 
+### Farming
+
+North of the cottage, through the gate in the village wall, lies **Hydra's
+farm**: a big fenced field of grass, a seed stand, a shipping bin, a well and
+a small pond (fish bite there too). It is the calm side of the game: grow
+crops, sell them and grow more.
+
+1. **Buy seeds** at the seed stand by the gate: walk into a packet to buy
+   five seeds (turnip 10 coins, carrot 20, pumpkin 40, starmelon 60). The
+   seeds you bought last are the ones you plant first.
+2. **Work the field.** Stand next to a patch of the field and face it: a
+   frame shows the patch and a word over it says what the sword button does
+   there. On grass it **tills** the soil; on bare soil it **plants** a seed;
+   on a crop that is dry it **waters** it (the soil turns dark); on a crop
+   that is ready it **picks** it. With the mouse, click the patch next to
+   you. Tilled soil next to tilled soil makes one big field.
+3. **Let it grow.** Every midnight each watered crop grows a day and the
+   soil dries out again, so water your crops every day. A dry crop waits.
+   Sleeping in the cottage bed brings the morning sooner, and rain waters
+   the whole field for you. A turnip is ready in 2 days, a carrot in 3, a
+   starmelon in 4 and a pumpkin in 5. Ready crops twinkle. A picked
+   starmelon (an alien melon) grows back and is ready again 2 days later;
+   the others leave bare soil to plant again.
+4. **Ship your crops.** Walk up to the shipping bin by the gate: every crop
+   you carry is paid for at once (turnip 4 coins, carrot 7, starmelon 10,
+   pumpkin 16). Its tip says how many crops you have shipped in all.
+5. **Grow the farm.** The stand also sells **sprinklers**, one at a time
+   (100, 140, 180 and 220 coins). Each stands in the field and waters the
+   24 patches round it every morning, so you only need to plant and pick
+   there.
+
+While you are on the farm, the top right of the screen shows the seeds you
+will plant next and how many crops you carry. The field, your seeds, your
+crops and the sprinklers are kept in your saved game.
+
 ### Where things are in the project
 
 | To change | Look in |
@@ -777,6 +815,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/woods_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in the village, fields, woods, shore, Hollow and Proving Ring rooms (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Hedda the smith, alien scrap and the mail (the prices, how many plates, how fast they mend, which aliens leave scrap) | Hedda: HeddaSmith in `src/world/overworld/village_top.tscn`; what she says: `data/dialogue/hedda.json`. Her forge: Forge in the same room (`src/entities/objects/forge.tscn`; its glow, light and anvil: the values at the top of `forge.gd`). The prices: select IronMail, StarmetalMail, StarmetalEdge or ScrapTrade (the coins she gives for scrap: **Amount**) in the village, **Price** and **Scrap Price** (when one appears: **Shown If** and **Also Shown If**). How hard the Starmetal Edge hits: `_damage_factor()` in `src/entities/player/player.gd`; its violet swing: `_gild()` in the same script. How many plates and how fast they mend: `IRON_PLATES`, `STARMETAL_PLATES` and `MEND_TIME` in `src/core/armor.gd`. Which aliens leave scrap: select the enemy's top node in its scene, **Scrap Chance** in the Inspector (an elite leaves `ELITE_SCRAP`, in `src/entities/enemies/enemy.gd`). The quest: `smith` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_smithy_art.py` (Hedda: `make_villagers.py`; portrait: `raw_assets/ui/make_portraits.py`); the anvil, the clang, the scrap and the mending: `anvil.wav`, `armor_clang.wav`, `scrap_pickup.wav` and `plate_mend.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |
+| The farm (what grows, how many days each crop needs, what it sells for, which grow back) | `data/items/crops.json` (its `about` line explains every value). Seed and sprinkler prices: the ShopItems in `src/world/overworld/farm_top.tscn` (TurnipSeeds ... Sprinkler4). Where the field is: **Area** on the FarmField node of that room; where the sprinklers stand and how far they reach: `SPRINKLERS` and `SPRINKLER_REACH` in `src/core/farm.gd`. The prompt, frame and box at the top right: `src/entities/objects/farm_field.gd`; the shipping bin: `src/entities/objects/shipping_bin.gd`. The pictures: `raw_assets/sprites/make_farm_art.py` |
 | The storage chest in the cottage (what it keeps, how many) | `GOODS` and `MAX_STORED` in `src/core/home.gd` (fish are kept by their ids from `data/items/fish.json`); the screen: `src/ui/home/storage_screen.gd` (`ROWS`, where things sit); where it stands: StorageChest in `src/world/interiors/house_01_cottage_top.tscn`; its picture: `raw_assets/sprites/make_home_art.py` |
 | The trophy cabinet (what earns each trophy, what it is called, where it stands) | `EARNED_BY` (a boss's id or an item id), `NAMES` and `SPOTS` at the top of `src/entities/objects/trophy_shelf.gd`; where the cabinet stands: TrophyShelf in `src/world/interiors/house_01_cottage_top.tscn`; the pictures: `raw_assets/sprites/make_trophy_art.py` (move its `SLOTS` and the script's `SPOTS` together) |
 | Vesper and the fallen stars (the shards, the Moon Pendant) | Vesper: VesperStargazer in `src/world/overworld/village_top.tscn` (**Night Only**, and the gift settings); what Vesper says: `data/dialogue/vesper.json`; the quest on the QUESTS page: `stars` in `data/world/journal.json`. The shards: the StarShard nodes in the fields, woods and shore rooms (`src/entities/pickups/star_shard.tscn`, each with its own **Pickup Id**); their message and glow: `src/entities/pickups/star_shard.gd`. How much harder the pendant strikes: `moon_bonus` in `src/core/day_night.gd`. The sun or moon on the HUD: `src/ui/hud/day_clock.gd` |

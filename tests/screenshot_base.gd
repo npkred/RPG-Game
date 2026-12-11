@@ -36,6 +36,7 @@ const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
 const ISLE := "res://src/world/overworld/isle_top.tscn"
 const TOWER := "res://src/world/interiors/house_06_lighthouse_side.tscn"
+const FARM := "res://src/world/overworld/farm_top.tscn"
 const SENTRY_PATH := "res://src/entities/enemies/alien_sentry.tscn"
 
 var _out_dir: String = "user://screenshots"
@@ -506,6 +507,27 @@ func _show_pond_fishing() -> void:
 	await _save("54g_bag")
 	screen.close()
 	await get_tree().create_timer(0.3).timeout
+
+
+# Hydra's farm behind the cottage: a few rows of crops, some watered, some
+# ready to pick, with the prompt over the patch the hero faces; then the seed
+# stand and the shipping bin by the gate. The field is grass again after.
+func _show_farm() -> void:
+	var kinds: Array[StringName] = [&"turnip", &"carrot", &"pumpkin", &"starmelon"]
+	for x: int in range(8, 18):
+		for y: int in range(5, 10):
+			var crop: StringName = kinds[(x - 8) / 3 % 4] if y > 5 else &""
+			Farm.plots[Vector2i(x, y)] = {"crop": crop, "age": y - 6, "wet": x % 4 != 1}
+	Farm.give(&"carrot_seeds", 5)
+	Farm.basket[&"turnip"] = 3
+	Farm.last_day = DayNight.day()
+	await _show_room(FARM, &"South", Vector2(18 * 32 + 16, 5 * 32 + 20), "")
+	_game.get_hud().hide_message()
+	_game.player.facing = Vector2.LEFT
+	await _frames(20)
+	await _save("11b_farm")
+	await _show_room(FARM, &"South", Vector2(15 * 32, 16 * 32), "11c_farm_stand")
+	Farm.reset()
 
 
 # Meadow Harbor: the street with the general store, the tavern and the inn,

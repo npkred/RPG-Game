@@ -112,6 +112,7 @@ func new_game() -> void:
 	elites_defeated = 0
 	catches.clear()
 	Home.reset()
+	Farm.reset()
 	HeroStats.reset()
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
@@ -125,6 +126,9 @@ func has_item(item_id: StringName) -> bool:
 ## for counted items (coins, keys, potions, bombs, pieces of heart). announce:
 ## off = no message.
 func give_item(item_id: StringName, amount: int = 1, announce: bool = true) -> void:
+	if Farm.give(item_id, amount):
+		item_obtained.emit(item_id)
+		return
 	match item_id:
 		Items.COINS:
 			add_coins(amount)
@@ -286,6 +290,7 @@ func save_game() -> void:
 	file.set_value("stats", "bounty_marks", bounty_marks)
 	file.set_value("stats", "elites_defeated", elites_defeated)
 	Home.save_into(file)
+	Farm.save_into(file)
 	HeroStats.save_into(file)
 	var error := file.save(save_path)
 	if error != OK:
@@ -340,6 +345,7 @@ func load_game() -> bool:
 			if amount > 0:
 				catches[StringName(str(fish))] = amount
 	Home.load_from(file)
+	Farm.load_from(file)
 	HeroStats.load_from(file)
 	RoomManager.current_room_path = room as String
 	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))

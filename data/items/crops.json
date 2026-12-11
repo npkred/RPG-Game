@@ -1,0 +1,9 @@
+{
+	"about": "What grows on Hydra's farm (src/core/farm.gd, src/world/overworld/farm_top.tscn). In the order of the rows of assets/sprites/objects/farm_crops.png and of the packets in assets/ui/icons/seed_packets.png. id: the crop; its seeds are id + _seeds (sold at the seed stand on the farm, five to a packet; the price is set on each packet's ShopItem in farm_top.tscn). days: how many days a planted seed needs to be ready; it grows one day for each night it spends watered. coins: what one is worth in the shipping bin. regrow: 0, picking it leaves bare soil; a number, the plant stays and is ready again after that many more watered days. says: the line in its tip at the seed stand.",
+	"crops": [
+		{"id": "turnip", "name": "TURNIP", "days": 2, "coins": 4, "regrow": 0, "says": "QUICK AND EASY. READY IN 2 DAYS."},
+		{"id": "carrot", "name": "CARROT", "days": 3, "coins": 7, "regrow": 0, "says": "SWEET AND CRUNCHY. READY IN 3 DAYS."},
+		{"id": "pumpkin", "name": "PUMPKIN", "days": 5, "coins": 16, "regrow": 0, "says": "SLOW, BUT A BIG ONE SELLS WELL."},
+		{"id": "starmelon", "name": "STARMELON", "days": 4, "coins": 10, "regrow": 2, "says": "AN ALIEN MELON. ONCE PICKED IT GROWS BACK IN 2 DAYS."}
+	]
+}

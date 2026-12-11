@@ -3,14 +3,126 @@ extends DepthTests
 ## Game checks of the hero's home, the Cozy Cottage: the bed (its check is in
 ## tests/night_tests.gd) and the storage chest
 ## (src/entities/objects/storage_chest.gd, src/core/home.gd,
-## src/ui/home/storage_screen.gd). tests/level_tests.gd extends this script;
-## this one extends tests/depth_tests.gd.
+## src/ui/home/storage_screen.gd), and of the farm behind it (src/core/farm.gd,
+## src/entities/objects/farm_field.gd, src/world/overworld/farm_top.tscn).
+## tests/level_tests.gd extends this script; this one extends
+## tests/depth_tests.gd.
 
 
 ## The hero's home: sleeping in the bed, then the storage chest.
 func test_home() -> void:
 	await test_sleeping()
 	await _check_storage_chest()
+
+
+## Hydra's farm: the gate behind the cottage leads there; facing the field the
+## sword button tills, plants, waters and picks; watered crops grow each
+## night; seeds come from the stand, the bin pays for crops, sprinklers water
+## round them, and the farm stays in a saved game.
+func test_farm() -> void:
+	await _start_game(VILLAGE, &"Farm")
+	_hold(&"move_up", true)
+	var arrived := await _wait_until(func() -> bool: return game.room.scene_file_path == FARM, 200)
+	_hold(&"move_up", false)
+	_check(arrived, "the gate north of the cottage leads to the farm")
+	if not arrived:
+		await _stop_game()
+		return
+	await _frames(4)
+	var field := game.room.get_node_or_null(^"FarmField") as FarmField
+	_check(field != null, "the farm has a field")
+	if field == null:
+		await _stop_game()
+		return
+	var cell := Vector2i(11, 9)
+	_check(await _farm_press(cell) == Farm.TILL and Farm.plots.has(cell), "grass is tilled")
+	_check(field.action == Farm.NO_SEEDS, "without seeds bare soil asks for some")
+	await _check_seed_stand()
+	_check(await _farm_press(cell) == Farm.PLANT and Farm.stage(cell) == 0, "a seed is planted")
+	_check(Farm.seeds.get(&"turnip", 0) == 4, "it uses one seed")
+	_check(await _farm_press(cell) == Farm.WATER, "the seed is watered")
+	_check(bool(Farm.plots[cell]["wet"]) and field.action == &"", "a watered crop waits")
+	await _next_morning()
+	_check(Farm.stage(cell) == 2 and not bool(Farm.plots[cell]["wet"]), "it grew in the night")
+	await _next_morning()
+	_check(Farm.stage(cell) == 2, "a crop left dry does not grow")
+	await _farm_press(cell)
+	await _next_morning()
+	_check(Farm.action_at(cell) == Farm.HARVEST, "watered again it is ready to pick")
+	_check(await _farm_press(cell) == Farm.HARVEST, "the sword button picks it")
+	_check(Farm.basket.get(&"turnip", 0) == 1 and Farm.stage(cell) == -1, "it goes in the basket")
+	var coins := GameState.coins
+	var bin := _find_actor("ShippingBin") as ShippingBin
+	game.player.global_position = bin.global_position + Vector2(0, 30)
+	await _frames(6)
+	_check(GameState.coins == coins + 4 and Farm.basket_count() == 0, "the bin pays for crops")
+	_check(Farm.shipped == 1, "and counts them")
+	_check_regrowing_and_sprinklers()
+	GameState.save_game()
+	Farm.reset()
+	_check(GameState.load_game(), "the saved game loads")
+	_check(Farm.plots.has(cell) and Farm.shipped == 1, "the farm is saved")
+	_check(Farm.seeds.get(&"turnip", 0) == 4 and Farm.chosen == &"starmelon", "with its seeds")
+	Farm.load_from(ConfigFile.new())
+	_check(Farm.plots.is_empty(), "an old save without a farm has a field of grass")
+	await _stop_game()
+
+
+# Faces this patch from the left, presses the sword button and returns what
+# it did there (what the field offered just before).
+func _farm_press(cell: Vector2i) -> StringName:
+	game.player.global_position = Vector2((cell.x - 1) * 32 + 16, cell.y * 32 + 16)
+	game.player.velocity = Vector2.ZERO
+	game.player.facing = Vector2.RIGHT
+	await _frames(3)
+	var field := game.room.get_node(^"FarmField") as FarmField
+	var offered := field.action if field.target == cell else &"wrong patch"
+	_hold(&"attack", true)
+	await _frames(2)
+	_hold(&"attack", false)
+	await _frames(3)
+	return offered
+
+
+# Sleeps until six in the morning, and lets the field look at the clock.
+func _next_morning() -> void:
+	DayNight.wait_until_hour(6.0)
+	await get_tree().create_timer(FarmField.CHECK_TIME * 2.0).timeout
+
+
+# The seed stand: a packet of five, and sprinklers one after another.
+func _check_seed_stand() -> void:
+	GameState.coins = 100
+	var packet := _find_actor("TurnipSeeds") as ShopItem
+	game.player.global_position = packet.global_position
+	await _frames(6)
+	_check(
+		Farm.seeds.get(&"turnip", 0) == 5 and GameState.coins == 90, "a packet of seeds is bought"
+	)
+	_check(Farm.chosen == &"turnip", "the seeds bought last are planted first")
+	var second := _find_actor("Sprinkler2") as ShopItem
+	_check(second != null and not second.is_for_sale(), "the sprinklers are sold one at a time")
+
+
+# A starmelon grows back after picking; a sprinkler waters the patches round
+# it each morning, not those further away; rain waters them all.
+func _check_regrowing_and_sprinklers() -> void:
+	GameState.give_item(&"starmelon_seeds", 2, false)
+	var melon := Vector2i(11, 7)
+	var far := Vector2i(18, 7)
+	for patch: Vector2i in [melon, far]:
+		Farm.work(patch)
+		Farm.work(patch)
+	_check(Farm.plots[melon]["crop"] == &"starmelon", "starmelon seeds go in next")
+	Farm.plots[melon]["age"] = 4
+	_check(Farm.work(melon) == Farm.HARVEST and Farm.stage(melon) == 2, "a starmelon grows back")
+	GameState.set_flag(&"farm_sprinkler_1")
+	_check(Farm.action_at(Farm.SPRINKLERS[&"farm_sprinkler_1"]) == &"", "a sprinkler takes a patch")
+	Farm.last_day = DayNight.day() - 1
+	Farm.catch_up()
+	_check(bool(Farm.plots[melon]["wet"]), "a sprinkler waters the patches round it")
+	_check(not bool(Farm.plots[far]["wet"]), "but not those further away")
+	_check(Farm.water_all() and bool(Farm.plots[far]["wet"]), "rain waters every patch")
 
 
 # The storage chest: next to it the sword button opens its screen while the

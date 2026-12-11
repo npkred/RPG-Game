@@ -343,6 +343,7 @@ func _take_all() -> void:
 		await _frames(1)
 	_game.get_hud().hide_message()
 	await _show_room(STOREHOUSE, &"Door", Vector2(176, 200), "11_storehouse")
+	await _show_farm()
 	await _show_room(BEACH, &"North", Vector2(460, 170), "12_beach_meadow")
 	await _show_room(BEACH, &"North", Vector2(860, 420), "13_beach_crash_site")
 	await _show_fishing()

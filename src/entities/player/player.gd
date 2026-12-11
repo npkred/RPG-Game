@@ -722,15 +722,16 @@ func _handle_buttons() -> void:
 				shoot_arrow()
 
 
-# Next to a villager the sword button talks; by any water with the fishing
-# rod it casts a line. True when it did one of these.
+# Next to a villager the sword button talks; facing the farm's field it
+# works the soil; by any water with the fishing rod it casts a line. True
+# when it did one of these.
 func _talk_or_fish() -> bool:
 	var villager := Villager.next_to(self)
 	if villager != null:
 		villager.start_talking()
 		return true
 	var aim := get_global_mouse_position() if _aim_with_mouse else Vector2.INF
-	return FishingLine.try_cast(self, aim)
+	return FarmField.try_work(self, aim) or FishingLine.try_cast(self, aim)
 
 
 # In front of the hero's feet, but never inside a wall.

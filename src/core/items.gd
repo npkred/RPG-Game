@@ -150,9 +150,10 @@ const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
 const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
 
 
-## Whether the hero can own several of this item (shown as a number).
+## Whether the hero can own several of this item (shown as a number):
+## also the seeds of the farm (src/core/farm.gd).
 static func is_counted(item_id: StringName) -> bool:
-	return item_id in [COINS, KEY, POTION, BOMBS]
+	return item_id in [COINS, KEY, POTION, BOMBS] or Farm.crop_of_seed(item_id) != &""
 
 
 ## How many of the three Kingstones the hero carries.
@@ -237,6 +238,8 @@ static func icon(item_id: StringName) -> Texture2D:
 
 ## The text shown when the hero finds the item. amount: how many were found.
 static func found_message(item_id: StringName, amount: int = 1) -> String:
+	if item_id == Farm.SPRINKLER:
+		return "A SPRINKLER FOR THE FARM! IT WATERS\nTHE CROPS ROUND IT EVERY MORNING."
 	match item_id:
 		SWORD:
 			return Controls.fill_in("YOU FOUND A SWORD!\nPRESS {attack} TO SWING IT.")
