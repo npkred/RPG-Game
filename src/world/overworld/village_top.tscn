@@ -204,6 +204,8 @@ interior_entry = &"Door"
 
 [node name="Casino" parent="Actors" instance=ExtResource("40_casino")]
 position = Vector2(-608, 320)
+interior_room = "res://src/world/interiors/house_07_casino_top.tscn"
+interior_entry = &"Door"
 
 [node name="GeneralStore" parent="Actors" instance=ExtResource("37_store")]
 position = Vector2(-368, 320)

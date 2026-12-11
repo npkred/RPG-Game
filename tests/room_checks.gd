@@ -516,7 +516,8 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 			)
 		if villager.dialogue_file != "":
 			_check_dialogue_file(who, villager.dialogue_file)
-		else:
+		elif not (villager is CardDealer and villager.sets_flag == &""):
+			# Machines and tables open their game at once and say nothing.
 			_check(not villager.talk.is_empty(), who + " has something to say")
 		var spot := villager.position + Vector2(0, -3)
 		_check(not is_solid(tiles, spot), who + " stands inside a wall")

@@ -5,7 +5,7 @@ extends DepthTests
 ## (src/entities/objects/storage_chest.gd, src/core/home.gd,
 ## src/ui/home/storage_screen.gd), and of the farm behind it (src/core/farm.gd,
 ## src/entities/objects/farm_field.gd, src/world/overworld/farm_top.tscn).
-## tests/level_tests.gd extends this script; this one extends
+## tests/casino_tests.gd extends this script; this one extends
 ## tests/depth_tests.gd.
 
 

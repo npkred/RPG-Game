@@ -811,6 +811,21 @@ VILLAGERS = {
         belt=(120, 84, 50), hair=(70, 44, 80), hair_style="messy", blush=True,
         held="lute", shoulders=21, waist=18,
     ),
+    # Viola, who owns the Lucky Star casino on Market Row: a purple gown with
+    # gold, red hair in a bun and her ledger of winners.
+    "host": dict(
+        skin=(236, 190, 150), shirt=(120, 50, 150), sleeves=(120, 50, 150),
+        legs=(90, 36, 110), shoes=(40, 30, 40), belt=(226, 176, 64), hair=(170, 50, 40),
+        hair_style="bun", blush=True, held="ledger", shoulders=21, waist=18,
+    ),
+    # Silas, who deals the cards at the Lucky Star: a green waistcoat over a
+    # white shirt, a green dealer's cap and a hand of cards.
+    "croupier": dict(
+        skin=(206, 150, 110), shirt=(40, 100, 64), sleeves=(240, 236, 226),
+        legs=(40, 38, 50), shoes=(30, 26, 28), belt=(226, 176, 64), hat="cap",
+        hat_color=(50, 130, 80), hair=(60, 44, 36), hair_style="short",
+        held="cards", shoulders=22, waist=20,
+    ),
 }
 
 

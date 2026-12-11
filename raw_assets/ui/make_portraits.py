@@ -83,6 +83,10 @@ EXTRA = {
                    scar=True),
     # Tamsin, the keeper of the lighthouse, its lamp glowing behind.
     "keeper": dict(eyes=(110, 130, 160), back=(40, 62, 104), old=2, freckles=True, glow=True),
+    # Viola of the Lucky Star, in front of its purple walls.
+    "host": dict(eyes=(70, 120, 90), back=(70, 30, 90), earrings=True),
+    # Silas the dealer, in front of the green cloth of his table.
+    "croupier": dict(eyes=(90, 70, 50), back=(30, 84, 54), stubble=True),
 }
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0

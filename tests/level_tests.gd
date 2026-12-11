@@ -1,5 +1,5 @@
 class_name LevelTests
-extends HomeTests
+extends CasinoTests
 ## Game checks of the hero's level and stats (src/autoload/hero_stats.gd):
 ## XP from beaten creatures, levels and points, the CHARACTER page of the
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
@@ -7,7 +7,7 @@ extends HomeTests
 ## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode, the title
 ## cards and last moments of boss fights, and the bounty board.
 ## tests/side_area_tests.gd extends this script; this one extends
-## tests/home_tests.gd.
+## tests/casino_tests.gd.
 
 ## The width of a line in the message box, in HUD pixels.
 const MESSAGE_WIDTH := 276.0

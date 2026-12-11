@@ -749,7 +749,7 @@ func test_card_game() -> void:
 	_check(marlow.get_game() == null, "the first talk tells the rules")
 	marlow.start_talking()
 	await _frames(2)
-	var cards := marlow.get_game()
+	var cards := marlow.get_game() as CardGame
 	_check(cards != null and get_tree().paused, "then talking opens the card game")
 	if cards == null:
 		await _stop_game()

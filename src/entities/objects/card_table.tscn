@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/npcs/card_dealer.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/blackjack_table.png" id="2_picture"]
+[ext_resource type="Script" path="res://src/ui/pixel_text.gd" id="3_text"]
+[ext_resource type="PackedScene" path="res://src/ui/cards/blackjack_game.tscn" id="4_game"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(84, 26)
+
+[node name="CardTable" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+game_scene = ExtResource("4_game")
+speaker_name = "CARD TABLE"
+picture = ExtResource("2_picture")
+talk = PackedStringArray()
+prompt_word = "PLAY"
+faces_hero = false
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+hframes = 2
+offset = Vector2(0, -28)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="Prompt" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, -62)
+script = ExtResource("3_text")
+centered = true
+color = Color(1, 0.99, 0.25, 1)

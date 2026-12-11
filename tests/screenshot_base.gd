@@ -31,6 +31,7 @@ const DEN := "res://src/world/caves/cave_05_den_side.tscn"
 const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
 const FALLEN_SHIP := "res://src/world/overworld/fallen_ship_top.tscn"
 const HARBOR := "res://src/world/overworld/harbor_top.tscn"
+const CASINO := "res://src/world/interiors/house_07_casino_top.tscn"
 const STORE := "res://src/world/interiors/house_03_store_top.tscn"
 const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
@@ -606,7 +607,7 @@ func _show_cards() -> void:
 	GameState.coins = 42
 	marlow.start_talking()
 	await _frames(4)
-	var cards := marlow.get_game()
+	var cards := marlow.get_game() as CardGame
 	if cards == null:
 		return
 	cards.stacked = [4, 8]
@@ -617,6 +618,56 @@ func _show_cards() -> void:
 	await _save("57n_high_or_low")
 	cards.stop()
 	await get_tree().create_timer(0.3).timeout
+
+
+# The Lucky Star casino on Market Row: the hall, Viola, a slot machine
+# spinning and then on the jackpot, and a hand of blackjack.
+func _show_casino() -> void:
+	await _show_room(CASINO, &"Door", Vector2(320, 290), "57s_casino")
+	var viola := _game.room.get_node(^"Actors/ViolaHost") as Villager
+	_game.player.position = viola.position + Vector2(-28, 0)
+	_game.player.facing = Vector2.RIGHT
+	await _show_talk(viola, "57t_casino_viola")
+	GameState.coins = 500
+	var opened := await _open_game("Slot2")
+	var slots := opened as SlotGame
+	if slots != null:
+		slots.stacked = [5, 5, 5]
+		slots.spin()
+		await _frames(24)
+		await _save("57u_slots_spinning")
+		await _wait_until_still(slots)
+		await _frames(30)
+		await _save("57v_slots_jackpot")
+		slots.stop()
+		await get_tree().create_timer(0.3).timeout
+	opened = await _open_game("BlackjackTable")
+	var table := opened as BlackjackGame
+	if table != null:
+		table.stacked = [9, 5, 7, 22, 2, 34]
+		table.deal()
+		await _frames(100)
+		table.hit()
+		await _frames(150)
+		await _save("57w_blackjack")
+		table.stop()
+		await get_tree().create_timer(0.3).timeout
+
+
+func _open_game(actor: String) -> TableGame:
+	var dealer := _game.room.get_node_or_null("Actors/" + actor) as CardDealer
+	if dealer == null:
+		return null
+	dealer.start_talking()
+	await _frames(4)
+	return dealer.get_game()
+
+
+func _wait_until_still(slots: SlotGame) -> void:
+	for _i: int in 300:
+		if slots.state == SlotGame.State.IDLE:
+			return
+		await _frames(1)
 
 
 # Lighthouse Isle: the dock and the reef by day, Keeper Tamsin, a cast onto

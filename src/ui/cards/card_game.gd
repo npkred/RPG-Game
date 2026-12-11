@@ -1,12 +1,14 @@
 class_name CardGame
-extends CanvasLayer
+extends TableGame
 ## High or Low, the card game of the Salty Gull. Talking to Marlow the dealer
 ## (src/entities/npcs/card_dealer.gd) opens it; the world waits while it is
-## open.
+## open. The purple table of the Lucky Star casino plays it for higher stakes
+## (Stakes, src/ui/cards/table_game.gd): the stake and every pot are that
+## many times bigger.
 ##
 ## How it plays:
 ## - START (and after a game, WON or LOST): the sword button deals a new game
-##   for STAKE coins. The stake is the pot.
+##   for STAKE coins (times Stakes). The stake is the pot.
 ## - GUESS: one card (1 to 9) lies face up. Guess whether the next card is
 ##   higher or lower (left or right). A right guess makes the pot bigger
 ##   (POTS); a wrong guess, or the same card again (the house wins ties),
@@ -15,9 +17,6 @@ extends CanvasLayer
 ## The cancel button (Esc) leaves the table; a pot already won is taken.
 ## A click on LOWER, HIGHER or the button beside them does the same as its
 ## key. Laid out on a 320 x 180 grid and drawn twice as big, like the HUD.
-
-## The hero left the table: the game goes on.
-signal finished
 
 enum State { START, GUESS, WON, LOST }
 
@@ -69,9 +68,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.randomize()
 	_calm = START_DELAY
-	_title.text = "HIGH OR LOW"
+	_title.text = "HIGH OR LOW" if stakes <= 1 else "HIGH OR LOW: HIGH STAKES"
 	_info.text = (
-		"%d COINS A GAME. GUESS IF THE NEXT CARD IS\nHIGHER OR LOWER. RIGHT: THE POT GROWS." % STAKE
+		"%d COINS A GAME. GUESS IF THE NEXT CARD IS\nHIGHER OR LOWER. RIGHT: THE POT GROWS."
+		% stake()
 	)
 	_show()
 
@@ -86,7 +86,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.is_echo():
 		return
-	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+	if _is_leave(event):
 		stop()
 		return
 	if _calm > 0.0:
@@ -100,16 +100,18 @@ func _input(event: InputEvent) -> void:
 		guess(false)
 	elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
 		guess(true)
-	else:
-		for action: StringName in [&"attack", &"ui_accept", &"jump"]:
-			if event.is_action_pressed(action):
-				press()
-				return
+	elif _is_press(event):
+		press()
+
+
+## What one game costs at this table.
+func stake() -> int:
+	return STAKE * stakes
 
 
 ## The pot now: what taking it would pay.
 func pot() -> int:
-	return POTS[mini(right, POTS.size() - 1)]
+	return POTS[mini(right, POTS.size() - 1)] * stakes
 
 
 ## The sword button: deal a new game, or take the pot after a right guess.
@@ -125,10 +127,10 @@ func press() -> void:
 func deal() -> void:
 	if state == State.GUESS:
 		return
-	if not GameState.spend_coins(STAKE):
+	if not GameState.spend_coins(stake()):
 		Sound.play(&"locked", 0.0)
 		_title.text = "NOT ENOUGH COINS"
-		_info.text = "A GAME COSTS %d COINS. COME BACK WITH MORE." % STAKE
+		_info.text = "A GAME COSTS %d COINS. COME BACK WITH MORE." % stake()
 		_show()
 		return
 	Sound.play(&"menu_select", 0.0)
@@ -167,7 +169,7 @@ func guess(higher: bool) -> void:
 	_title.text = "RIGHT! IT WAS %d." % next
 	_info.text = (
 		"THE POT: %d COINS. NEXT RIGHT GUESS: %d.\nGUESS AGAIN, OR TAKE THE POT."
-		% [pot(), POTS[right + 1]]
+		% [pot(), POTS[right + 1] * stakes]
 	)
 	_after_flip(_move_card_left)
 	_show()
@@ -184,9 +186,7 @@ func stop() -> void:
 	if is_queued_for_deletion():
 		return
 	take()
-	Sound.play(&"menu_back", 0.0)
-	finished.emit()
-	queue_free()
+	super.stop()
 
 
 ## The text of the box shown now (the tests read it).
@@ -203,7 +203,7 @@ func _pay(title: String) -> void:
 	_title.text = title
 	_info.text = (
 		"%d COINS FOR YOU. %s: NEW GAME (%d COINS)"
-		% [won, Controls.describe_short(&"attack", 1), STAKE]
+		% [won, Controls.describe_short(&"attack", 1), stake()]
 	)
 	_show()
 
@@ -267,4 +267,4 @@ func _show() -> void:
 	if guessing:
 		_hint.text = "LEFT: LOWER   RIGHT: HIGHER   %s: TAKE" % attack
 	else:
-		_hint.text = "%s: DEAL (%d COINS)   ESC: LEAVE" % [attack, STAKE]
+		_hint.text = "%s: DEAL (%d COINS)   ESC: LEAVE" % [attack, stake()]

@@ -510,8 +510,8 @@ there so far:
    away.
    West of the village square runs **Market Row**, a cobbled street lined
    with the village's shops: the inn, the tavern, the **Lucky Star casino**,
-   the general store and **Hearth & Home**, the furniture shop (the casino
-   and the furniture shop are still shut). A small square with a well and a
+   the general store and **Hearth & Home**, the furniture shop (the
+   furniture shop is still shut). A small square with a well and a
    pond lies across the street. At the end of the street the road goes on to
    **Meadow Harbor** (top-down), with the docks and the sea. **Tobin's
    Goods**, the general store, sells potions and bombs, and Tobin buys any
@@ -523,7 +523,21 @@ over his head says SELL FISH). Your purse holds up to 99,999 coins. **The Salty 
    A card from 1 to 9 is turned over; say whether the next is higher or
    lower (left or right). Each right guess makes the pot bigger (8, 12, 20,
    30, 50, up to 80 coins); take it with the sword button whenever you like,
-   but a wrong guess, or the same card again, loses it. At **the Rose and Anchor**, Fenwick's inn, a night costs 10 coins:
+   but a wrong guess, or the same card again, loses it.
+   **The Lucky Star** is Viola's casino on Market Row. Walk up to a **slot
+   machine** and press the sword button: a pull costs 5 coins and the three
+   reels spin; press again to stop them one at a time, or let them stop by
+   themselves. Three of a kind on the middle line pay the pay table on the
+   left (cherries 5 times the bet, bells 10, coins 15, clovers 30, stars 60
+   and three crystals, the jackpot, 150 times); two cherries pay twice the
+   bet. The three gold machines bet 25 coins a pull and pay five times as
+   much. Silas deals **blackjack** at the green table for 10 coins a hand:
+   get closer to 21 than the dealer without going over. Left takes a card
+   (hit), right stands, up doubles the bet for one last card. The dealer
+   draws until 17. A win pays twice the bet, a blackjack (an ace and a ten
+   or a picture card) two and a half times, and a tie gives the bet back.
+   The purple table plays High or Low for 25 coins a game, with pots five
+   times as big. At **the Rose and Anchor**, Fenwick's inn, a night costs 10 coins:
    stand by a bed and press the sword button, and you wake with every heart
    full and your journey saved. Three wooden docks run out over the shallows
    to **deep water**, too deep to wade; from a dock you can cast into it
@@ -850,6 +864,8 @@ crops and the sprinklers are kept in your saved game.
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
 | Fishing (the fish, what each is worth, in which waters it bites, how often, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). Which water a room has: **Water Kind** on the room's top node (fresh, sea, alien or deep). How long a bite takes, the perfect hook, the balance bar (how fast the green moves, how fast the catch bar fills and drains), the runs (how often, how many presses) and what the golden hook and sturdy line change: the constants at the top of `src/ui/fishing/fishing_game.gd` (a fish's `speed` in `fish.json` makes it swim faster, give less time to hook it and need more presses in a run; its `zone` sets the size of the green part). Casting by any water (how far the line reaches, how near a creature may be): the constants at the top of `src/entities/objects/fishing_line.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod). The bag: `src/core/fish_bag.gd` (how many of one kind it holds, what the waters are called) and the FISH page of the HERO screen, `src/ui/menus/fish_page.gd`. Who buys fish: tick **Buys Catch** on a villager |
 | The card game in the Salty Gull (what a game costs, the pots, the cards) | `STAKE`, `POTS`, `LOWEST` and `HIGHEST` at the top of `src/ui/cards/card_game.gd`; Marlow's rules: Talk on MarlowDealer in `src/world/interiors/house_04_tavern_top.tscn` (his scene is `src/entities/npcs/card_dealer.tscn`) |
+| The casino's slot machines (what a pull costs, the reels, what three of a kind pays) | `BET`, `STRIP` (the symbols on each reel, in order) and `PAYS` (one number per symbol: cherry, bell, coin, clover, star, crystal) at the top of `src/ui/cards/slot_game.gd`; the gold machines: Stakes on GoldSlot1-3 in `src/world/interiors/house_07_casino_top.tscn` |
+| The casino's blackjack (what a hand costs, when the dealer stops) | `BET` and `DEALER_STANDS` at the top of `src/ui/cards/blackjack_game.gd`; the purple High or Low table's stakes: Stakes on HighLowTable in `src/world/interiors/house_07_casino_top.tscn` |
 | Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. The silver ChampionGong there is the Champion's Trial after the end: **Appears After**, **Start Message**, **Music** and **Prize Item** (the Champion's Crest); its bosses are in ChampionWave1 to ChampionWave3, each with an empty **Boss Id**. How fast the crest mends a heart: `mend_time` in `src/autoload/hero_stats.gd`. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
