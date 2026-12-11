@@ -621,7 +621,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	GameState.set_flag(&"maren_asked")
 	_check(_journal_texts("title")[1] == "THE GOLDEN CARP", "a quest begun shows up")
 	GameState.set_flag(&"shore_piece")
-	_check(Journal.count("heart_pieces") == Vector2i(1, 8), "the journal counts the pieces")
+	_check(Journal.count("heart_pieces") == Vector2i(1, 12), "the journal counts the pieces")
 	var lines := Journal.wrap("AAA BBB CCC", 7).split("\n")
 	_check(lines == PackedStringArray(["AAA BBB", "CCC"]), "journal text wraps at spaces")
 	var screen := pause_menu.open_journal()
@@ -629,7 +629,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	_check(screen.get_tab() == HeroScreen.Tab.QUESTS, "QUESTS opens the QUESTS page")
 	var page := screen.get_page() as QuestsPage
 	_check(page.shown_titles().size() == 3, "the QUESTS page shows the three quests")
-	_check(page.shown_text().contains("PIECES OF HEART 1 OF 8"), "the QUESTS page counts pieces")
+	_check(page.shown_text().contains("PIECES OF HEART 1 OF 12"), "the QUESTS page counts pieces")
 	_check(not page.scroll(1), "nothing to scroll on a short list")
 	screen.focus_spot(0)
 	_check(screen.tip_text().begins_with("LIGHT THE SUNSTONE"), "the main quest has a tip")

@@ -657,7 +657,12 @@ Rules that keep rooms working:
 - Pieces of heart (`src/entities/pickups/heart_piece.tscn`): four make one
   more heart, so keep their number in all rooms a multiple of four (the game
   tests count them), and add each Pickup Id to `heart_pieces` in
-  `data/world/journal.json` (section 18).
+  `data/world/journal.json` (section 18). A piece can also be given away,
+  sold or buried: a villager whose **Gift Item** is `heart_piece` (its
+  **Gift Id** counts, like Old Nerys's `nerys_piece`), a shop item selling
+  `heart_piece` (its **Sold Id** counts, like Tobin's `tobin_piece`) and a
+  DigSpot holding one (its **Pickup Id** counts, like `dug_verdant`). The
+  tests count those too, and their ids go in `heart_pieces` the same way.
 **Shadows and depth** (nothing to set up). The room adds
 three helpers by itself:
 
@@ -1051,8 +1056,10 @@ dug up; then it leaves a small hole. Drag one into a room's `Actors`, on open
 ground the dog can walk round, and give it a **Pickup Id** from `SPOTS` in
 `dig_spot.gd` (each used once), an **Item Id** (`coins`, `potion` ...) and
 an **Amount**. The quest `dog` in `data/world/journal.json` waits for every
-id in `SPOTS`: add a new id to both. There are two now, one in Sunhaven
-(`dug_sunhaven`) and one on Palm Shore (`dug_shore`).
+id in `SPOTS`: add a new id to both. There are five: in Sunhaven
+(`dug_sunhaven`), on Palm Shore (`dug_shore`), Coral Isle (`dug_coral`) and
+Ember Isle (`dug_ember`), all coins, and on Verdant Isle (`dug_verdant`), a
+piece of heart (Item Id `heart_piece`, Amount 1; listed in `heart_pieces`).
 
 **Orla the seer** (`src/entities/npcs/fortune_teller.tscn`, a villager
 with a script of its own) sells hints. The first talk is free and says
@@ -1260,7 +1267,8 @@ letters.
 `secrets` lists the ids counted as SECRETS on the QUESTS page and on the
 victory screen (cracked walls that hide places, hidden chests and the like;
 the list is empty for now), and
-`heart_pieces` the Pickup Id of every piece of heart. Add a new secret or
+`heart_pieces` the id of every piece of heart (its Pickup Id, or the Gift
+Id, Sold Id or DigSpot Pickup Id of one given, sold or buried). Add a new secret or
 piece of heart there too, and a hint for it to `hints`: Orla the seer in
 Sunhaven sells these, the first one not found yet, so keep the list in the
 order a player finds things (easiest first). Each hint must fit in one

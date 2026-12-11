@@ -8,7 +8,7 @@
     {"id": "elite_hunter", "name": "ELITE HUNTER", "text": "BEAT 10 ELITE CREATURES.", "kind": "elites", "goal": 10},
     {"id": "seasoned", "name": "SEASONED", "text": "REACH LEVEL 5.", "kind": "level", "goal": 5},
     {"id": "veteran", "name": "VETERAN", "text": "REACH LEVEL 12.", "kind": "level", "goal": 12},
-    {"id": "bounty_hunter", "name": "BOUNTY HUNTER", "text": "FINISH EVERY BOUNTY ON THE VILLAGE BOARD.", "kind": "bounties"},
+    {"id": "bounty_hunter", "name": "BOUNTY HUNTER", "text": "FINISH EVERY BOUNTY ON THE SUNHAVEN BOARD.", "kind": "bounties"},
     {"id": "angler", "name": "MASTER ANGLER", "text": "CATCH EVERY KIND OF FISH.", "kind": "fish"},
     {"id": "big_heart", "name": "BIG HEART", "text": "FIND EVERY PIECE OF HEART.", "kind": "heart_pieces"},
     {"id": "secret_keeper", "name": "SECRET KEEPER", "text": "FIND EVERY SECRET.", "kind": "secrets"},

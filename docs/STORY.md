@@ -155,7 +155,8 @@ mends Hydra's hearts while nothing hurts.
 ## Optional on the way
 
 Fishing in every kind of water, the farm, decorating the cottage, the cards
-and the casino, bounties, pieces of heart hidden on the islands, the stray
+and the casino, bounties, twelve pieces of heart hidden, given away and for
+sale on the islands, the stray
 dog to befriend, feats, and the fallen stars that glow on the beaches at
 night.
 
@@ -181,3 +182,6 @@ Done steps are marked (done).
 11. The old world goes: Meadow Village, the fields, the caves, the alien
     mothership and their creatures, with the tests and docs updated. (done)
 12. After the end: the Champion's Ring and the Champion's Trial. (done)
+13. Twelve pieces of heart: four more, given by Old Nerys for the moonray,
+    dug up by the dog, guarded by the cannon of Gunners' Point and sold in
+    Tobin's store. (done)

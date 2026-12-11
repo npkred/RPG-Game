@@ -191,7 +191,8 @@ pickup_id = &"verdant_piece"
 [node name="DigSpot" parent="Actors" instance=ExtResource("14_dig_spot")]
 position = Vector2(1296, 848)
 pickup_id = &"dug_verdant"
-amount = 20
+item_id = &"heart_piece"
+amount = 1
 
 [node name="Snapjaw1" parent="Actors" instance=ExtResource("15_snapjaw")]
 position = Vector2(560, 624)

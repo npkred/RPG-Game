@@ -160,6 +160,7 @@ func _take_all() -> void:
 	await _show_fort()
 	await _show_storm()
 	await _show_trial()
+	await _show_pieces()
 	await _show_elite()
 	await _show_map("11_map_early")
 	# Two quests heard of, and a bounty up on the board in Sunhaven: they
@@ -458,3 +459,13 @@ func _show_trial() -> void:
 		_game.get_hud().hide_message()
 		await _save("09zw_trial_round_three")
 	GameState.flags.erase(Game.WON_FLAG)
+
+
+# Pieces of heart that are not just lying about: Gunners' Point on Blackgale
+# Rock, with the cannon firing down the spit, and the one in Tobin's store.
+func _show_pieces() -> void:
+	await _show_room(BLACKGALE, &"Boat", Vector2(40.5, 5.5) * 32.0, "")
+	_game.player.facing = Vector2.UP
+	await _frames(45)
+	await _save("09zx_gunners_point")
+	await _show_room(STORE, &"Door", Vector2(6.5, 8) * 32.0, "09zy_tobin_piece")

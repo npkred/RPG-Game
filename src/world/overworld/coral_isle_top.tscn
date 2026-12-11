@@ -122,6 +122,9 @@ speaker_name = "OLD NERYS"
 picture = ExtResource("12_elder")
 dialogue_file = "res://data/dialogue/old_nerys.json"
 sets_flag = &"nerys_met"
+gift_if = &"caught_moonray"
+gift_item = &"heart_piece"
+gift_id = &"nerys_piece"
 
 [node name="GrottoWall" parent="Actors" instance=ExtResource("15_cracked_wall")]
 position = Vector2(288, 480)

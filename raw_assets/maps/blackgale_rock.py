@@ -1,14 +1,16 @@
 """Blackgale Rock: the corsairs' island, under a storm that never ends
 (docs/STORY.md, chapter 6).
 
-Once the Great Lighthouse shines again, the boat at the end of the fourth
-pier in Sunhaven rows out here. It lands at a jetty on the south beach. A
-stone road runs north to the gate of Blackgale Fort; cannons beside the road
-fire across it. The corsairs camp behind a palisade in the west, and the
-cliff in the east has a cracked wall with a cove behind it. Corsairs and
-their gunners keep watch. It always rains here (Stormy), until the storm
-breaks at the end of the story. Once Captain Vex is beaten, a second boat
-at the end of the jetty rows out to the Eye of the Storm (eye_of_the_storm.py).
+Once the Great Lighthouse shines again, the boat at the end of the fourth pier
+in Sunhaven rows out here. It lands at a jetty on the south beach. A stone
+road runs north to the gate of Blackgale Fort; cannons beside the road fire
+across it. The corsairs camp behind a palisade in the west, and the cliff in
+the east has a cracked wall with a cove behind it. North of the east beach a
+cannon guards a sandspit, Gunners' Point, with a piece of heart at its tip.
+Corsairs and their gunners keep watch. It always rains here (Stormy), until
+the storm breaks at the end of the story. Once Captain Vex is beaten, a second
+boat at the end of the jetty rows out to the Eye of the Storm
+(eye_of_the_storm.py).
 """
 
 FILE = "src/world/overworld/blackgale_rock_top.tscn"
@@ -22,12 +24,12 @@ EYE = "res://src/world/overworld/eye_of_the_storm_top.tscn"
 
 MAP = """
 ~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
-~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
-~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
-~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
-~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
-~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
-~~~~wwwwwwRRFFFFFFFFFFFffFFFFFFFFFFFRRwwwww~~~~~
+~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~w...w~~~~~
+~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~w...w~~~~~
+~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~.~~~~~~~
+~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~.~~~~~~~
+~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~.~~~~~~~
+~~~~wwwwwwRRFFFFFFFFFFFffFFFFFFFFFFFRRww.ww~~~~~
 ~~~ww:::::RRFFFFFFFFFFFffFFFFFFFFFFFRR::::www~~~
 ~~~w::::::RR:::::::::::==:::::::::::RR::::::w~~~
 ~~wwwo:::::::::::::::::==:::::,:::::::,:::,www~~
@@ -98,6 +100,16 @@ def _finds(room):
              rubble_color=room.raw("Color(0.75, 0.77, 0.84, 1)"))
     room.add(OBJ + "chest.tscn", "CoveChest", 38, 16, chest_id=n("blackgale_cove"),
              item_id=n("coins"), amount=100)
+    # Gunners' Point: a sandspit north of the east beach, with the corsairs'
+    # loot at its tip and a cannon that fires straight down the spit. Bat its
+    # shots back with the sword (or let the shield take them) to get there.
+    room.add(OBJ + "cannon.tscn", "CannonPoint", 0, 0, position=(1296, 64),
+             aim=room.raw("Vector2(0, 1)"), interval=1.3, reach=260.0)
+    room.add("res://src/entities/pickups/heart_piece.tscn", "HeartPiece", 41, 1,
+             pickup_id=n("blackgale_piece"))
+    room.add(OBJ + "hint_sign.tscn", "PointSign", 42, 8,
+             message="GUNNERS' POINT. OUR LOOT IS SAFE OUT\nTHERE: NOBODY GETS PAST OUR GUN!\n"
+             "(SIGNED: THE STORM CORSAIRS)")
     cannon = OBJ + "cannon.tscn"
     room.add(cannon, "CannonNorth", 21, 12, aim=room.raw("Vector2(1, 0)"), delay=0.0)
     room.add(cannon, "CannonMiddle", 26, 15, aim=room.raw("Vector2(-1, 0)"), delay=0.8)

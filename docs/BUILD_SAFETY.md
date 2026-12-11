@@ -421,7 +421,8 @@ in `tests/isle_tests.gd`; Blackgale Rock, its cannons, the fort's locked
 gates, Bosun Wren and Captain Vex in `tests/fort_tests.gd`; the boat to the
 Eye of the Storm, Thalassor, the end of the story and the calm sea after it
 in `tests/storm_tests.gd`; the Champion's Ring and the Champion's Trial in
-`tests/trial_tests.gd`; wading, fishing (on the shore, by the farm pond and
+`tests/trial_tests.gd`; the pieces of heart that are given, dug up, guarded
+by a cannon or sold in `tests/piece_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -445,7 +446,7 @@ pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room in `ROOMS` uses `room.gd`, has a music track and is on the map; its entry points are clear of walls, its edge is closed but for its exits, and every exit and house door leads to a room and an entry point that exist; villagers have a picture, a portrait and something to say and can be reached; star shards, dig spots, waystones, beds, rowing boats, braziers, archery ranges, push-block puzzles and quest items are set up right; every id the quest journal and the villagers' dialogue files wait for can happen, and Orla has one hint for every secret and piece of heart; the pieces of heart make whole hearts; every fish of `data/items/fish.json` bites in the water of some room |
+| every room in `ROOMS` uses `room.gd`, has a music track and is on the map; its entry points are clear of walls, its edge is closed but for its exits, and every exit and house door leads to a room and an entry point that exist; villagers have a picture, a portrait and something to say and can be reached; star shards, dig spots, waystones, beds, rowing boats, braziers, archery ranges, push-block puzzles and quest items are set up right; every id the quest journal and the villagers' dialogue files wait for can happen, and Orla has one hint for every secret and piece of heart; the pieces of heart (lying about, given by a villager, sold or buried) make whole hearts and are all listed in the journal; every fish of `data/items/fish.json` bites in the water of some room |
 | the title screen shows the game's name and the mouse buttons and plays its music; OPTIONS opens over it; every sound loads and the volumes work and are saved; NEW GAME opens the opening story, whose pages type out, turn and can be skipped, with pictures of 300 x 130 and texts that fit; the ending has five pages and then the victory screen, which shows the stats in boxes (time played reads 1:05 or 1:02:05) and how much is complete (0 percent for a new adventure, 100 when everything is done); the save slots on the title (CONTINUE, NEW GAME, HERO MODE after a win) work; the Controls menu lists the buttons, changes one, saves it and puts every button back |
 | a new game starts in Sunhaven with 3 hearts and no sword, little lights drift over the town, its music plays and entering a room saves the game; a welcome sign stands by the start; Keeper Tamsin waits by the lighthouse and hands Hydra a sword; the piece of heart in Sunhaven is picked up, counted and taken for good, and four pieces give one more heart |
 | the hero walks and turns; a bush stops the hero, and walking into its corner slides round it; dash and the OK button both dash, covering ground quickly; walking up and right faces right, aims up and right and steps as far across as up every frame; letting go of the two keys keeps the diagonal aim, and the arrow flies and points that way |
@@ -523,6 +524,10 @@ pressing the same buttons a player would, and checks the result:
 | after the end a boat on the south beach of Sunhaven rows the hero to the Champion's Ring, where the gong waits and a boat rows back |
 | the sword strikes the gong and the Champion's Trial begins: the five echoes rise one after another in the middle of the ring, each with its round on its title card and its health bar; an echo has no Boss Id, saves nothing and leaves no heart container or shard; what it called up fades with it and hearts fall before the next; beating the fifth wins the Champion's Crest and the ring's music comes back |
 | won again, the trial pays a purse of coins; falling in the middle of it starts the ring again, with the gong still and no echo left |
+| once the Great Light shines, Old Nerys tells of the moonray (which needs the light); caught, it earns a piece of heart at the next talk, only once, and the journal counts it |
+| the dog digs up a piece of heart on Verdant Isle; one spot dug up does not finish the dog's quest, all five do |
+| Gunners' Point on Blackgale Rock is open ground with deep water on both sides; its cannon fires down the spit, a ball batted back with a real sword swing wrecks it, and the piece at the tip is taken |
+| Tobin sells one piece of heart for 250 coins (249 are not enough); it is sold once and gone for good |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

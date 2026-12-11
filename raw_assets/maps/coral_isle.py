@@ -5,7 +5,9 @@ Nerys, a hermit of the reef, keeps watch. South of the beach a warm lagoon
 full of coral and jellyfish runs down to the Tide Temple, half sunk in the
 reef: wade out to its door. A rock to the west has a cracked wall that a
 bomb opens, with a chest in the grotto behind it; stepping stones in the
-east lead to an islet with another chest.
+east lead to an islet with another chest. Bring Nerys a moonray (a reef fish
+that bites at night once the Great Lighthouse shines) and Nerys gives Hydra a
+piece of heart.
 """
 
 FILE = "src/world/overworld/coral_isle_top.tscn"
@@ -90,7 +92,8 @@ def _finds(room):
              message="CORAL ISLE. THE TIDE TEMPLE SLEEPS IN\nTHE REEF TO THE SOUTH. WADE OUT!")
     room.add(NPC, "OldNerys", 0, 0, position=(592, 272), speaker_name="OLD NERYS",
              picture=room.res("res://assets/sprites/npcs/elder.png"),
-             dialogue_file="res://data/dialogue/old_nerys.json", sets_flag=n("nerys_met"))
+             dialogue_file="res://data/dialogue/old_nerys.json", sets_flag=n("nerys_met"),
+             gift_if=n("caught_moonray"), gift_item=n("heart_piece"), gift_id=n("nerys_piece"))
     # The grotto in the west rock, behind a wall that only a bomb breaks.
     room.add(OBJ + "cracked_wall.tscn", "GrottoWall", 0, 0, position=(288, 480),
              wall_id=n("coral_grotto_wall"),

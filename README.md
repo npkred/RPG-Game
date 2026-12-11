@@ -192,8 +192,9 @@ follows along.
 clifftop of Palm Shore, whimpering. Pet it (the sword button next to it) and
 it comes along: from then on it trots after you in every room and sits down
 when you stop. Its nose is keen. When you come near something buried, it
-runs there and digs it up: two things lie buried on Hearth Isle so far, one
-in Sunhaven and one on Palm Shore (coins), and the QUESTS page counts them.
+runs there and digs it up: five things lie buried, one in Sunhaven, one on
+Palm Shore, one on Coral Isle and one on Ember Isle (coins), and one on
+Verdant Isle (a piece of heart). The QUESTS page counts them.
 Near a piece of heart or a cracked wall it sits and barks. It never gets
 lost: if it falls far behind, it is back at your side at once.
 
@@ -709,14 +710,21 @@ blow costs you twice the hearts, and foes, plants and pots leave hearts half
 as often. The slot's line on the title screen says (HERO), and so does the
 HERO page of the HERO screen.
 
-**Pieces of heart:** eight are hidden so far. Four are on Hearth Isle: one
-out on the lighthouse point in Sunhaven, one in the locked storehouse, one in
-a corner of Hydra's farm and one on the sandbar off Palm Shore. One is in a
-grove behind bushes on Verdant Isle, one on a sandbar off Coral Isle, one on
-a rock in the lava of Ember Isle and one behind a cracked wall in the Ember
-Temple's forge (Orla the seer sells hints, and the dog barks at them). Each
-one fills a quarter of an empty heart after your last heart in the HUD;
-every fourth gives you one more heart for good.
+**Pieces of heart:** twelve are hidden. Five are on Hearth Isle: one out on
+the lighthouse point in Sunhaven, one in the locked storehouse, one in a
+corner of Hydra's farm, one on the sandbar off Palm Shore, and one for sale
+in Tobin's store (250 coins, only once). On Verdant Isle one is in a grove
+behind bushes and the dog digs another up; on Coral Isle one is on a sandbar
+and Old Nerys gives one away once you have caught her the moonray (a reef
+fish that bites only at night, after the Great Lighthouse shines again and
+once you have caught the coral snapper, the pufferfish and the parrotfish).
+One is on a rock in the lava of Ember Isle, one behind a cracked wall in the
+Ember Temple's forge, and one at the tip of Gunners' Point on Blackgale
+Rock, a sandspit with a corsair cannon that fires straight down it: bat its
+shots back with the sword (a ball batted back wrecks the cannon) or let the
+shield take them. Orla the seer sells hints, and the dog barks at the pieces
+lying about. Each one fills a quarter of an empty heart after your last heart
+in the HUD; every fourth gives you one more heart for good.
 
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts
@@ -828,7 +836,7 @@ interiors are not built that way: change them in the editor.
 | A quest for beating every enemy in a room | Select the room's top node: **Clear Flag** and **Clear Message**. See "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | The burrowing vine (how fast it tunnels, how long it stays up) | `src/entities/enemies/burrowing_vine.tscn` (its script is `burrower.gd`): the values are in the Inspector |
 | Palms and trees | `src/entities/objects/forest_tree.tscn`; select a tree in its room for its **Picture** (`island_palm.png`, `island_palm_2.png` or `jungle_tree.png` in `assets/sprites/objects/`; the scene on its own shows `forest_oak.png`) |
-| Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses. Keep the number of pieces a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
+| Pieces of heart | `src/entities/pickups/heart_piece.tscn`; drag it into a room's `Actors` and give it a **Pickup Id** no other pickup uses (a villager's gift, a shop item or a buried thing can be a piece of heart too; see "Pieces of heart" in docs/ASSET_GUIDE.md). List every piece in `heart_pieces` in `data/world/journal.json` and keep their number a multiple of four. How many make a heart: `PIECES_PER_HEART` in `src/autoload/game_state.gd` |
 | Bombs (fuse, blast size, damage) | `src/entities/projectiles/bomb.tscn`: select the Bomb node, the values are in the Inspector |
 | Push-block puzzles (stones, sockets) | `src/entities/objects/push_block.tscn` and `block_socket.tscn`. See "Push-block puzzles" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#17-push-block-puzzles) |
 | Pots | `src/entities/objects/pot.tscn`. Select a Pot in its room to change its Picture, shard colour and the chances of a heart or a coin. Every heart and coin that enemies, plants and pots leave behind comes from `src/core/loot.gd` |

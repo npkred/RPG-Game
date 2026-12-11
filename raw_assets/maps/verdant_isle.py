@@ -4,7 +4,8 @@ The boat from Sunhaven lands at a little pier on the south beach. A path
 winds north through the jungle, over a stream on an old rope bridge, to the
 steps of the Jungle Temple, whose doorway leads into its hall. Snapjaw
 plants, burrowing vines and jungle toads live along the way. A glade to
-the west, behind a wall of bushes, hides a chest.
+the west, behind a wall of bushes, hides a chest. In the south-east a piece
+of heart lies buried, where only the hero's dog can smell it.
 """
 
 FILE = "src/world/overworld/verdant_isle_top.tscn"
@@ -99,7 +100,9 @@ def _finds(room):
              item_id=n("coins"), amount=25)
     room.add("res://src/entities/pickups/heart_piece.tscn", "HeartPiece", 45, 3,
              pickup_id=n("verdant_piece"))
-    room.add(OBJ + "dig_spot.tscn", "DigSpot", 40, 26, pickup_id=n("dug_verdant"), amount=20)
+    # The dog's best find: a piece of heart, buried long ago.
+    room.add(OBJ + "dig_spot.tscn", "DigSpot", 40, 26, pickup_id=n("dug_verdant"),
+             item_id=n("heart_piece"), amount=1)
 
 
 def _creatures(room):

@@ -29,7 +29,8 @@ const FLAG_PROPERTIES: Array[StringName] = [
 
 ## What is wrong, one line each. Empty when every room checked is fine.
 var failures: Array[String] = []
-## The Pickup Id of every piece of heart in the rooms checked so far.
+## The id of every piece of heart in the rooms checked so far: a piece's
+## Pickup Id, a shop's Sold Id, a villager's Gift Id or a buried Pickup Id.
 var heart_pieces: Array[StringName] = []
 ## The Pickup Id of every star shard in the rooms checked so far.
 var star_shards: Array[StringName] = []
@@ -399,6 +400,9 @@ func _check_dig_spot(path: String, node: Node, tiles: TileMapLayer) -> void:
 	_check(DigSpot.SPOTS.has(spot.pickup_id), what + " has a Pickup Id from SPOTS")
 	_check(not dig_spots.has(spot.pickup_id), what + ": its Pickup Id is used twice")
 	_check(spot.amount > 0 and spot.item_id != &"", what + " has something in it")
+	if spot.item_id == Items.HEART_PIECE:
+		_check(spot.amount == 1, what + " holds one piece of heart")
+		_note_piece(what, spot.pickup_id)
 	for offset: Vector2 in [Vector2.ZERO, Vector2(-16, 0), Vector2(16, 0), Vector2(0, -16)]:
 		_check(not is_solid(tiles, spot.position + offset), what + " is not on open ground")
 	dig_spots.append(spot.pickup_id)
@@ -521,6 +525,9 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		for id: StringName in [villager.shown_if, villager.hidden_if, villager.gift_if]:
 			if id != &"":
 				awaited[id] = who
+		if villager.gift_item == Items.HEART_PIECE:
+			_check(villager.gift_id != &"", who + " gives a piece of heart, so has a Gift Id")
+			_note_piece(who + "'s piece of heart", villager.gift_id)
 	var wall := node as CrackedWall
 	if wall != null:
 		var what := "%s: cracked wall %s" % [path, wall.name]
@@ -546,9 +553,21 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 	if piece != null:
 		var what := "%s: heart piece %s" % [path, piece.name]
 		_check(piece.pickup_id != &"", what + " has a Pickup Id")
-		_check(not piece.pickup_id in heart_pieces, what + " has a Pickup Id of its own")
 		_check(not is_solid(tiles, piece.position + Vector2(0, -12)), what + " is inside a wall")
-		heart_pieces.append(piece.pickup_id)
+		_note_piece(what, piece.pickup_id)
+	var ware := node as ShopItem
+	if ware != null and ware.item_id == Items.HEART_PIECE:
+		# A piece of heart for sale is sold only once.
+		var what := "%s: piece of heart for sale %s" % [path, ware.name]
+		_check(ware.sold_id != &"", what + " has a Sold Id")
+		_note_piece(what, ware.sold_id)
+
+
+# Notes a piece of heart (on the ground, for sale, given or dug up) by the id
+# that is set once Hydra has it: no other piece may share it.
+func _note_piece(what: String, id: StringName) -> void:
+	_check(not id in heart_pieces, what + " has an id of its own (%s)" % id)
+	heart_pieces.append(id)
 
 
 func _check_exit(path: String, room_exit: RoomExit, entries: Array[Node]) -> void:

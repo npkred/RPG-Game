@@ -1,5 +1,5 @@
 {
-	"_help": "What Old Nerys, the hermit of Coral Isle, says (by the pier on the north beach, src/world/overworld/coral_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Nerys sets nerys_met (the villager's Sets Flag). shard_tide is set when Hydra picks up the Tide Sun Shard. storm_broken is set when Thalassor is beaten (the end of the story). The game tests check every id.",
+	"_help": "What Old Nerys, the hermit of Coral Isle, says (by the pier on the north beach, src/world/overworld/coral_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Nerys sets nerys_met (the villager's Sets Flag). shard_tide is set when Hydra picks up the Tide Sun Shard, lighthouse_lit when the Great Lighthouse shines again, storm_broken when Thalassor is beaten (the end of the story). caught_moonray is set when Hydra lands a moonray: at the next talk Nerys hands over a piece of heart (the villager's Gift If, Gift Item and Gift Id, nerys_piece), and from then on says the last stage. The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -25,9 +25,31 @@
 			]
 		},
 		{
+			"if": "lighthouse_lit",
+			"lines": [
+				"THE GREAT LIGHT SHINES AGAIN! ON CLEAR NIGHTS IT FALLS ALL THE WAY OUT HERE, ON MY REEF.",
+				"AND WHEN THE MOON IS UP, THE MOONRAY COMES TO THE LIGHT. A FISH LIKE A SILVER CLOAK. I HAVE NOT SEEN ONE IN FORTY YEARS.",
+				"THEY SAY IT ONLY BITES FOR SOMEONE WHO KNOWS THE REEF: WHO HAS CAUGHT ITS SNAPPERS, PUFFERS AND PARROTFISH. CATCH ME A MOONRAY, AND MY TREASURE IS YOURS."
+			]
+		},
+		{
 			"if": "storm_broken",
 			"lines": [
 				"THE STORM IS GONE! THE REEF HAS NEVER BEEN SO CLEAR. I CAN SEE THE FISH DOWN TO THE SAND.",
+				"COME AND FISH WITH ME SOME DAY, HERO. THE CRABS PROMISE TO BEHAVE."
+			]
+		},
+		{
+			"if": "caught_moonray",
+			"lines": [
+				"YOU... YOU CAUGHT THE MOONRAY? AFTER FORTY YEARS! I HAD STOPPED BELIEVING IT WAS REAL.",
+				"A PROMISE IS A PROMISE. HERE: MY TREASURE. IT WASHED UP ON THIS BEACH WHEN I WAS YOUNGER THAN YOU."
+			]
+		},
+		{
+			"if": "nerys_piece",
+			"lines": [
+				"THE MOONRAY! I STILL DREAM OF IT. THE REEF HAS NEVER BEEN SO CLEAR.",
 				"COME AND FISH WITH ME SOME DAY, HERO. THE CRABS PROMISE TO BEHAVE."
 			]
 		}

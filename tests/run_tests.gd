@@ -1,4 +1,4 @@
-extends TrialTests
+extends PieceTests
 ## Plays the real game without a window and checks the main features: moving,
 ## fighting, items, shops, rooms, doors, menus and games of chance, and that
 ## every room is wired up correctly.
@@ -115,6 +115,10 @@ func _run_all() -> void:
 		test_boat_to_the_ring,
 		test_champion_trial,
 		test_champion_trial_again,
+		test_nerys_moonray_gift,
+		test_dog_digs_a_piece,
+		test_gunners_point,
+		test_tobin_sells_a_piece,
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,
 		test_catch_of_the_day,

@@ -205,7 +205,10 @@
 					"where": "",
 					"until": [
 						"dug_sunhaven",
-						"dug_shore"
+						"dug_shore",
+						"dug_verdant",
+						"dug_coral",
+						"dug_ember"
 					],
 					"text": "YOUR DOG CAN SMELL BURIED THINGS. WALK THE ISLANDS WITH IT AND LET IT DIG THEM ALL UP."
 				}
@@ -246,7 +249,11 @@
 		"ember_piece",
 		"verdant_piece",
 		"coral_piece",
-		"forge_piece"
+		"forge_piece",
+		"nerys_piece",
+		"dug_verdant",
+		"blackgale_piece",
+		"tobin_piece"
 	],
 	"hints": [
 		{
@@ -258,6 +265,11 @@
 			"id": "storehouse_piece",
 			"where": "sunhaven",
 			"text": "IN THE LOCKED STOREHOUSE BY YOUR COTTAGE. ITS KEY LIES IN A CHEST ON PALM SHORE."
+		},
+		{
+			"id": "tobin_piece",
+			"where": "sunhaven",
+			"text": "TOBIN SELLS A PIECE OF HEART IN HIS SHOP IN SUNHAVEN. SAVE UP 250 COINS!"
 		},
 		{
 			"id": "farm_piece",
@@ -295,9 +307,19 @@
 			"text": "IN THE NORTH-EAST CORNER OF VERDANT ISLE, A WALL OF BUSHES HIDES A LITTLE GROVE. CUT YOUR WAY IN."
 		},
 		{
+			"id": "dug_verdant",
+			"where": "verdant",
+			"text": "SOMETHING IS BURIED IN THE SOUTH-EAST OF VERDANT ISLE. ONLY YOUR DOG CAN SMELL IT. BRING THE DOG!"
+		},
+		{
 			"id": "coral_piece",
 			"where": "coral",
 			"text": "OFF THE NORTH-WEST TIP OF CORAL ISLE, THE SHALLOWS LEAD OUT TO A TINY SANDBAR."
+		},
+		{
+			"id": "nerys_piece",
+			"where": "coral",
+			"text": "OLD NERYS ON CORAL ISLE DREAMS OF THE MOONRAY. IT BITES AT NIGHT ON THE REEF, ONCE THE GREAT LIGHT SHINES."
 		},
 		{
 			"id": "forge_piece",
@@ -308,6 +330,11 @@
 			"id": "blackgale_cove",
 			"where": "blackgale",
 			"text": "THE CLIFF IN THE EAST OF BLACKGALE ROCK HAS A CRACK IN IT. A BOMB OPENS A HIDDEN COVE."
+		},
+		{
+			"id": "blackgale_piece",
+			"where": "blackgale",
+			"text": "AT THE TIP OF GUNNERS' POINT ON BLACKGALE ROCK. BAT THE CANNON'S SHOTS BACK WITH YOUR SWORD!"
 		},
 		{
 			"id": "fort_stash",

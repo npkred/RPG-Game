@@ -48,7 +48,7 @@ position = Vector2(176, 120)
 speaker_name = "TOBIN"
 picture = ExtResource("5_shopkeeper")
 buys_catch = true
-talk = PackedStringArray("WELCOME TO TOBIN'S GOODS! IF IT IS FOR SALE IN SUNHAVEN, I SELL IT.", "AND IF IT SWIMS, I BUY IT. BRING ME YOUR CATCH AND I PAY FAIR COIN FOR EVERY FISH.", "A LANTERN, POTIONS AND BOMBS ON THE FLOOR THERE. WALK INTO ONE TO BUY IT.", "AND THAT SHINY LURE? FISH BITE SOONER, AND THE RARE ONES TWICE AS OFTEN. CAPTAIN CORWIN SWEARS BY IT.")
+talk = PackedStringArray("WELCOME TO TOBIN'S GOODS! IF IT IS FOR SALE IN SUNHAVEN, I SELL IT.", "AND IF IT SWIMS, I BUY IT. BRING ME YOUR CATCH AND I PAY FAIR COIN FOR EVERY FISH.", "A LANTERN, POTIONS AND BOMBS ON THE FLOOR THERE. WALK INTO ONE TO BUY IT.", "AND THAT PIECE OF HEART? IT CAME UP IN A CRATE OF OLD NETS. THE ONLY ONE I HAVE EVER SEEN, SO IT COSTS 250 COINS.", "AND THAT SHINY LURE? FISH BITE SOONER, AND THE RARE ONES TWICE AS OFTEN. CAPTAIN CORWIN SWEARS BY IT.")
 
 [node name="Lantern" parent="Actors" instance=ExtResource("7_shop_item")]
 position = Vector2(192, 212)
@@ -73,8 +73,15 @@ item_id = &"shiny_lure"
 price = 40
 sold_id = &"tobin_lure"
 
+[node name="HeartPiece" parent="Actors" instance=ExtResource("7_shop_item")]
+position = Vector2(144, 212)
+item_id = &"heart_piece"
+price = 250
+sold_id = &"tobin_piece"
+tip_text = "TOBIN FOUND IT IN A CRATE OF OLD NETS. ONLY ONE, AND IT IS NOT CHEAP."
+
 [node name="HintSign" parent="Actors" instance=ExtResource("8_hint_sign")]
 position = Vector2(384, 212)
-message = "LANTERN 30, POTION 20, 5 BOMBS 15, LURE 40.
-TOBIN BUYS ANY FISH YOU CATCH:
-TALK TO HIM TO SELL."
+message = "LANTERN 30, POTION 20, 5 BOMBS 15,
+LURE 40, PIECE OF HEART 250.
+TOBIN BUYS ANY FISH: TALK TO HIM."
