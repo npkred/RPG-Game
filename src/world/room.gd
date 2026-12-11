@@ -300,8 +300,9 @@ func is_solid_at(world_position: Vector2) -> bool:
 
 
 ## Cuts the plants (tiles with "cuttable" on) whose middle is within radius
-## of world_position: each turns into plain grass with a burst of leaves, and
-## sometimes leaves a heart or a coin. Returns how many were cut.
+## of world_position: each turns into the plain ground it grew on with a
+## burst of leaves, and sometimes leaves a heart or a coin. Returns how many
+## were cut.
 func cut_plants(world_position: Vector2, radius: float) -> int:
 	if not tiles.tile_set.has_custom_data_layer_by_name("cuttable"):
 		return 0
@@ -318,12 +319,23 @@ func cut_plants(world_position: Vector2, radius: float) -> int:
 				continue
 			if not _tile_flag(tiles.get_cell_tile_data(cell), "cuttable"):
 				continue
-			tiles.set_cell(cell, tiles.get_cell_source_id(cell), CUT_PLANT_TILE)
+			tiles.set_cell(cell, tiles.get_cell_source_id(cell), _ground_under(cell))
 			_after_plant_cut(tiles.to_global(middle))
 			cut += 1
 	if cut > 0:
 		Sound.play(&"grass_cut")
 	return cut
+
+
+## The plain tile of the ground a plant at cell grows on: the tile set's
+## metadata ground_tiles names one for each ground; plain grass otherwise.
+func _ground_under(cell: Vector2i) -> Vector2i:
+	var data := tiles.get_cell_tile_data(cell)
+	var grounds: Dictionary = tiles.tile_set.get_meta("ground_tiles", {})
+	var ground := str(data.get_custom_data("terrain")) if data != null else ""
+	if grounds.has(ground):
+		return grounds[ground] as Vector2i
+	return CUT_PLANT_TILE
 
 
 func _waits_for(gate: EnergyGate, bosses: Array[StringName]) -> bool:

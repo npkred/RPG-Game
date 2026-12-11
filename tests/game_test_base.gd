@@ -52,6 +52,7 @@ const TOWER := "res://src/world/interiors/house_06_lighthouse_side.tscn"
 const FARM := "res://src/world/overworld/farm_top.tscn"
 const CASINO := "res://src/world/interiors/house_07_casino_top.tscn"
 const FURNITURE_SHOP := "res://src/world/interiors/house_08_furniture_top.tscn"
+const PALM_SHORE := "res://src/world/overworld/palm_shore_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	VILLAGE,
@@ -84,6 +85,7 @@ const ROOMS := [
 	FARM,
 	CASINO,
 	FURNITURE_SHOP,
+	PALM_SHORE,
 ]
 
 var game: Game = null

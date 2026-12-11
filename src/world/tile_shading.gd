@@ -22,6 +22,10 @@ extends Node2D
 ## - raised: "block" for a wall that gets a front face (when FACES has one for
 ##   it), "ledge" for a hedge or cliff whose picture already shows its front.
 ##   Both cast a shadow.
+## A tile set can carry its own edge sheet and layout in its metadata
+## (made by raw_assets/sprites/make_island_tiles.py): edges (the sheet),
+## heights, bordered, faces, lit_column, details, detail_count. Without
+## them the old overworld sheet and layout below are used.
 
 ## The edge sheet. Its layout is described at the top of its script.
 const EDGES: Texture2D = preload("res://assets/tilesets/overworld/overworld_edges.png")
@@ -62,6 +66,14 @@ const LIT_LEFT := 5
 const DARK_RIGHT := 6
 
 var _tiles: TileMapLayer
+## The edge sheet and its layout for the tile set being shaded.
+var _edges: Texture2D = EDGES
+var _heights: Array[String] = HEIGHTS
+var _bordered: Array[String] = BORDERED
+var _faces: Dictionary[Vector2i, int] = FACES
+var _detail_tiles: Dictionary[Vector2i, int] = DETAIL_TILES
+var _details := DETAILS
+var _lit := LIT_TOP
 ## Each ground's tile sides, by tile (column, row in the tile sheet).
 var _sides_cache: Dictionary[Vector2i, PackedStringArray] = {}
 ## What to draw, in order: a piece of the edge sheet and where it goes.
@@ -77,12 +89,13 @@ static func applies_to(tiles: TileMapLayer) -> bool:
 ## Works out what to draw over the tiles. Call again after tiles change.
 func shade(tiles: TileMapLayer) -> void:
 	_tiles = tiles
+	_read_layout(tiles.tile_set)
 	position = tiles.position
 	_sources.clear()
 	_spots.clear()
 	var cells := tiles.get_used_cells()
 	var borders: Array[Array] = []
-	for _i: int in BORDERED.size() * 3:
+	for _i: int in _bordered.size() * 3:
 		borders.append([])
 	for cell: Vector2i in cells:
 		_add_detail(cell)
@@ -116,7 +129,29 @@ func sides_at(cell: Vector2i) -> PackedStringArray:
 
 func _draw() -> void:
 	for i: int in _sources.size():
-		draw_texture_rect_region(EDGES, Rect2(_spots[i], Vector2(TILE, TILE)), _sources[i])
+		draw_texture_rect_region(_edges, Rect2(_spots[i], Vector2(TILE, TILE)), _sources[i])
+
+
+## Takes the edge sheet and its layout from the tile set's metadata, where
+## it has them.
+func _read_layout(tile_set: TileSet) -> void:
+	if not tile_set.has_meta("edges"):
+		return
+	_edges = tile_set.get_meta("edges") as Texture2D
+	var heights: Array[String] = []
+	heights.assign(tile_set.get_meta("heights") as PackedStringArray)
+	_heights = heights
+	var bordered: Array[String] = []
+	bordered.assign(tile_set.get_meta("bordered") as PackedStringArray)
+	_bordered = bordered
+	var faces: Dictionary[Vector2i, int] = {}
+	faces.assign(tile_set.get_meta("faces") as Dictionary)
+	_faces = faces
+	var details: Dictionary[Vector2i, int] = {}
+	details.assign(tile_set.get_meta("details") as Dictionary)
+	_detail_tiles = details
+	_details = tile_set.get_meta("detail_count") as int
+	_lit = tile_set.get_meta("lit_column") as int
 
 
 func _read_sides(data: TileData) -> PackedStringArray:
@@ -150,10 +185,10 @@ func _add_borders(cell: Vector2i, borders: Array[Array]) -> void:
 		var next := sides_at(cell + SIDES[d])[(d + 2) % 4]
 		if _runs_onto(next, own[d]):
 			over[d] = next
-			var row := BORDERED.find(next) * 4
+			var row := _bordered.find(next) * 4
 			var col := d * SHAPES + _shape(cell, d)
-			borders[BORDERED.find(next) * 3].append([_piece(col, row + 1), cell])
-			borders[BORDERED.find(next) * 3 + 1].append([_piece(col, row), cell])
+			borders[_bordered.find(next) * 3].append([_piece(col, row + 1), cell])
+			borders[_bordered.find(next) * 3 + 1].append([_piece(col, row), cell])
 	for k: int in 4:
 		var a := CORNER_SIDES[k].x
 		var b := CORNER_SIDES[k].y
@@ -167,17 +202,17 @@ func _add_borders(cell: Vector2i, borders: Array[Array]) -> void:
 			if own[a] == own[b] and _runs_onto(corner, own[a]):
 				ground = corner
 		if ground != "":
-			var row := BORDERED.find(ground) * 4
-			borders[BORDERED.find(ground) * 3].append([_piece(col, row + 3), cell])
-			borders[BORDERED.find(ground) * 3 + 2].append([_piece(col, row + 2), cell])
+			var row := _bordered.find(ground) * 4
+			borders[_bordered.find(ground) * 3].append([_piece(col, row + 3), cell])
+			borders[_bordered.find(ground) * 3 + 2].append([_piece(col, row + 2), cell])
 
 
 ## True if the ground high runs onto the ground low: both take part, high
 ## is higher and has borders.
 func _runs_onto(high: String, low: String) -> bool:
-	if not BORDERED.has(high) or not HEIGHTS.has(low):
+	if not _bordered.has(high) or not _heights.has(low):
 		return false
-	return HEIGHTS.find(high) > HEIGHTS.find(low)
+	return _heights.find(high) > _heights.find(low)
 
 
 ## The ground at one corner of the tile at cell (0 north-east ... 3
@@ -197,28 +232,28 @@ func _shape(cell: Vector2i, side: int) -> int:
 ## Now and then a small detail on a plain ground tile.
 func _add_detail(cell: Vector2i) -> void:
 	var atlas := _tiles.get_cell_atlas_coords(cell)
-	if not DETAIL_TILES.has(atlas):
+	if not _detail_tiles.has(atlas):
 		return
 	var roll := posmod(cell.x * 92821 + cell.y * 68917 + cell.x * cell.y * 31, 100)
 	if roll >= DETAIL_CHANCE:
 		return
-	var row := BORDERED.size() * 4 + 2 + DETAIL_TILES[atlas]
-	_add(_piece(posmod(cell.x * 13 + cell.y * 29 + roll, DETAILS), row), cell)
+	var row := _bordered.size() * 4 + 2 + _detail_tiles[atlas]
+	_add(_piece(posmod(cell.x * 13 + cell.y * 29 + roll, _details), row), cell)
 
 
 func _add_wall(cell: Vector2i) -> void:
 	if _raised(cell) != "block":
 		return
-	var walls := BORDERED.size() * 4
+	var walls := _bordered.size() * 4
 	var atlas := _tiles.get_cell_atlas_coords(cell)
-	if FACES.has(atlas) and not _is_high(cell + Vector2i.DOWN):
-		_add(_piece(FACES[atlas], walls), cell)
+	if _faces.has(atlas) and not _is_high(cell + Vector2i.DOWN):
+		_add(_piece(_faces[atlas], walls), cell)
 	if not _is_high(cell + Vector2i.UP):
-		_add(_piece(LIT_TOP, walls), cell)
+		_add(_piece(_lit, walls), cell)
 	if not _is_high(cell + Vector2i.LEFT):
-		_add(_piece(LIT_LEFT, walls), cell)
+		_add(_piece(_lit + LIT_LEFT - LIT_TOP, walls), cell)
 	if not _is_high(cell + Vector2i.RIGHT):
-		_add(_piece(DARK_RIGHT, walls), cell)
+		_add(_piece(_lit + DARK_RIGHT - LIT_TOP, walls), cell)
 
 
 ## The shadow walls, hedges and cliffs to the north, west and north-west
@@ -234,7 +269,7 @@ func _add_wall_shadow(cell: Vector2i) -> void:
 	if _raised(cell + Vector2i(-1, -1)) != "":
 		flags += 4
 	if flags > 0:
-		_add(_piece(flags, BORDERED.size() * 4 + 1), cell)
+		_add(_piece(flags, _bordered.size() * 4 + 1), cell)
 
 
 func _piece(col: int, row: int) -> Rect2:

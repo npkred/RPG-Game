@@ -16,6 +16,12 @@ two names that differ only in capital letters are still rejected.
   it in your paint program) and `apply_palette.py`, which moves pictures in
   `assets/` onto it. Run it after changing a picture (see
   [docs/ASSET_GUIDE.md](../docs/ASSET_GUIDE.md), section 11).
+- `maps/`: the room plans of the Starfall Isles, one `.py` file per room (a
+  map drawn with letters, and who and what stands where), and
+  `build_rooms.py`, which turns them into the room scenes in `src/world/`.
+  Run `python3 raw_assets/maps/build_rooms.py <room>` after changing a plan.
+  It writes the whole scene again, so change a built room in its plan, not
+  in the Godot editor (or stop building that room).
 - Windows (`.ico`) or Mac (`.icns`) icon files, if you ever make one: an
   export preset may point at them here. Godot does not need them: it makes
   the Windows icon from `icon.svg` by itself.

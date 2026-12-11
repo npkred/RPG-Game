@@ -18,6 +18,7 @@
 		{"id": "ring", "name": "RING", "x": 2, "y": 1, "room": "res://src/world/overworld/ring_top.tscn"}
 	],
 	"inside": {
+		"res://src/world/overworld/palm_shore_top.tscn": "shore",
 		"res://src/world/interiors/house_01_cottage_top.tscn": "village",
 		"res://src/world/interiors/house_02_storehouse_top.tscn": "village",
 		"res://src/world/caves/cave_04_well_side.tscn": "village",

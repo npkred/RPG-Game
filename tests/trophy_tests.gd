@@ -246,6 +246,42 @@ func test_tile_shading() -> void:
 	_check(found_plain, "a grass tile is grass on all four sides")
 	_check(found_edge, "an edge tile has a different ground on two sides")
 	await _stop_game()
+	await _check_island_shading()
 	await _start_game(CAVE, &"Top")
 	_check(game.room.get_node_or_null(^"TileShading") == null, "a cave room has no such layer")
+	await _stop_game()
+
+
+## The islands' tile set brings its own edge sheet (its metadata): sand
+## runs onto the sea there, and a bush cut on the sand leaves sand.
+func _check_island_shading() -> void:
+	await _start_game(PALM_SHORE, &"Town")
+	var shading := game.room.get_node_or_null(^"TileShading") as TileShading
+	_check(shading != null and shading.piece_count() > 100, "an island room is shaded too")
+	var tiles := game.room.tiles
+	var grounds: Dictionary = tiles.tile_set.get_meta("ground_tiles", {})
+	_check(grounds.has("sand"), "the island tile set names its plain sand tile")
+	var shore := false
+	var bush := Vector2i(-1, -1)
+	for cell: Vector2i in tiles.get_used_cells():
+		var sides := shading.sides_at(cell) if shading != null else PackedStringArray()
+		shore = (
+			shore
+			or (
+				sides.size() == 4
+				and sides[0] == "sand"
+				and shading.sides_at(cell + Vector2i.DOWN)[0] == "water"
+			)
+		)
+		var data := tiles.get_cell_tile_data(cell)
+		if data.get_custom_data("cuttable") and data.get_custom_data("terrain") == "sand":
+			bush = cell
+	_check(shore, "the beach meets the sea")
+	_check(bush != Vector2i(-1, -1), "a plant grows on the sand")
+	if bush != Vector2i(-1, -1):
+		game.room.cut_plants(tiles.to_global(tiles.map_to_local(bush)), 4.0)
+		_check(
+			tiles.get_cell_atlas_coords(bush) == grounds.get("sand"),
+			"cut, it leaves plain sand behind"
+		)
 	await _stop_game()
