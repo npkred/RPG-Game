@@ -1,0 +1,113 @@
+"""Coral Isle: the island of white sand and reefs south of Hearth Isle (docs/STORY.md).
+
+The boat from Sunhaven lands at a little pier on the north beach, where Old
+Nerys, a hermit of the reef, keeps watch. South of the beach a warm lagoon
+full of coral and jellyfish runs down to the Tide Temple, half sunk in the
+reef: wade out to its door. A rock to the west has a cracked wall that a
+bomb opens, with a chest in the grotto behind it; stepping stones in the
+east lead to an islet with another chest.
+"""
+
+FILE = "src/world/overworld/coral_isle_top.tscn"
+NODE = "CoralIsleTop"
+OBJ = "res://src/entities/objects/"
+FOE = "res://src/entities/enemies/"
+NPC = "res://src/entities/npcs/villager.tscn"
+TREE = OBJ + "forest_tree.tscn"
+TOWN = "res://src/world/overworld/sunhaven_top.tscn"
+HALL = "res://src/world/dungeons/tide_temple_01_hall_top.tscn"
+
+MAP = """
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~a||~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~ww||ww~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~wwwwwwwww||wwwwwwwww~~~~~~~~~~~~~~
+~~~~~~~~~~~~wwwwwwwwwww||wwwwwwwwwww~~~~~~~~~~~~
+~~~~~~~~~~ww''''''''''''''''''''''''ww~~~~~~~~~~
+~~~~~~~~~''''s''''''''''''''''s''''''''~~~~~~~~~
+~~~~~~~w''''''''''''S'''''o''''''''g''''w~~~~~~~
+~~~~~RRRRRRRR'''g''''''''''''''''''''''''w~~~~~~
+~~~~~R''''''R''''''''''''''''''W'''''s''''~~~~~~
+~~~~~R''''''R'''''''''''''''''''''''''''*'w~~~~~
+~~~~wR''''''R''''''''''''''''''''S'''''''www~~~~
+~~~~wR''''''R'W'''d''''''''''''''''''''''wrw~~~~
+~~~~wR''''''R'''''''''''''''g''''''''''g'www~~~~
+~~~~wRRR''RRR'''''''''''''''''''''''d''''www~~~~
+~~~~ww''''''wwwwwwwwwwwwwwwwwwwwwwww'''''www~~~~
+~~~~wr''''''owwwwwvwwwwwwwwwwwvwwwww''S''www~~~~
+~~~~ww''''''wwcckwwwwwwwwwwwwwwwwwww'''''w~~~~~~
+~~~~ww''s'''wwwwwwwwwwwwwwwwwwccwwww'''''w~''''~
+~~~~ww''''''wwwvwwwwcwwwwwvwwwwwkwww'''''nn'S''~
+~~~~ww''''g'vwwwwwwwwwwwwwwwwwwwwwvw'''''w~''''~
+~~~~ww''''''wwwwwcwwwwvwwwwwwwwwwwwwwwwwww~''''~
+~~~~ww''''''wcwwwwwwwwwwwwwwcwwwwcwwwwwwww~~~~~~
+~~~~~ww''''wwwwwwwwkwwwwwvwwwkwwwwwwwwwwwww~~~~~
+~~~~~~w''''wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww~~~~~~
+~~~~~~wwwwwwwwwwwTTT1tttttt1TTTwwwwwwwwwww~~~~~~
+~~~~~~~wwwwwwwwwwTTTttttttttTTTwwwwwwwrww~~~~~~~
+~~~~~~~~~rwwwwwwwTTTTTTttTTTTTTwwwwwwww~~~~~~~~~
+~~~~~~~~~~wwwwwwwTTTTTTttTTTTTTwwwwwww~~~~~~~~~~
+~~~~~~~~~~~~wwwwwTTTTTTttTTTTTTwwwww~~~~~~~~~~~~
+~~~~~~~~~~~~~~wwwTTTTTTttTTTTTTwww~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~TTTTTTttTTTTTT~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~TTTTTTttTTTTTT~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~TTTTTTttTTTTTT~~~~~~~~~~~~~~~~~
+"""
+
+# Palms on the sand (tile positions of the trunks).
+PALMS = [(11, 7), (17, 6), (33, 6), (38, 8), (15, 13), (32, 13), (8, 19), (38, 18), (45, 21)]
+
+
+def build(room):
+    room.map(MAP)
+    room.props = {
+        "display_name": "CORAL ISLE",
+        "water_kind": "sea",
+        "background_color": room.raw("Color(0.18, 0.56, 0.85, 1)"),
+        "music": room.res("res://assets/audio/music/fields_theme.ogg"),
+        "outdoors": True,
+        "birds": 4,
+    }
+    room.entry("Boat", 23.5, 2)
+    room.entry("Temple", 23.5, 31)
+    room.entry("Waystone", 28, 9)
+    room.exit("ToTemple", 23, 33, 2, 1, HALL, "North")
+    palm = room.res("res://assets/sprites/objects/island_palm.png")
+    palm_2 = room.res("res://assets/sprites/objects/island_palm_2.png")
+    for i, (x, y) in enumerate(PALMS):
+        room.add(TREE, "Palm%d" % (i + 1), x, y, picture=palm if i % 2 == 0 else palm_2)
+    _finds(room)
+    _creatures(room)
+
+
+def _finds(room):
+    n = room.name_value
+    room.add(OBJ + "row_boat.tscn", "BoatHome", 0, 0, position=(808, 96),
+             picture=room.res("res://assets/sprites/objects/row_boat.png"),
+             target_room=TOWN, target_entry=n("Pier2"))
+    room.add(OBJ + "waystone.tscn", "Waystone", 27, 8, stone_id=n("coral_isle"))
+    room.add(OBJ + "hint_sign.tscn", "Sign", 21, 6,
+             message="CORAL ISLE. THE TIDE TEMPLE SLEEPS IN\nTHE REEF TO THE SOUTH. WADE OUT!")
+    room.add(NPC, "OldNerys", 0, 0, position=(592, 272), speaker_name="OLD NERYS",
+             picture=room.res("res://assets/sprites/npcs/elder.png"),
+             dialogue_file="res://data/dialogue/old_nerys.json", sets_flag=n("nerys_met"))
+    # The grotto in the west rock, behind a wall that only a bomb breaks.
+    room.add(OBJ + "cracked_wall.tscn", "GrottoWall", 0, 0, position=(288, 480),
+             wall_id=n("coral_grotto_wall"),
+             picture=room.res("res://assets/sprites/objects/cracked_cliff.png"),
+             rubble_color=room.raw("Color(0.75, 0.77, 0.84, 1)"))
+    room.add(OBJ + "chest.tscn", "GrottoChest", 8, 10, chest_id=n("coral_grotto"),
+             item_id=n("lucky_charm"))
+    room.add(OBJ + "chest.tscn", "IsletChest", 45, 19, chest_id=n("coral_islet"),
+             item_id=n("golden_hook"))
+    room.add(OBJ + "dig_spot.tscn", "DigSpot", 38, 15, pickup_id=n("dug_coral"), amount=20)
+
+
+def _creatures(room):
+    for i, (x, y) in enumerate([(15, 10), (30, 11), (9, 17), (38, 12)]):
+        room.add(FOE + "sand_crab.tscn", "Crab%d" % (i + 1), x, y)
+    for i, (x, y) in enumerate([(16, 19), (24, 18), (31, 21), (20, 22)]):
+        room.add(FOE + "jellyfish.tscn", "Jelly%d" % (i + 1), x, y)
+    room.add(FOE + "shellback.tscn", "Shellback", 25, 12)
+    for i, (x, y) in enumerate([(14, 6), (35, 10)]):
+        room.add(FOE + "gull.tscn", "Gull%d" % (i + 1), x, y)

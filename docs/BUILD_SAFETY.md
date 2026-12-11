@@ -415,8 +415,8 @@ The engine test proves that every file loads. The game tests go further: they
 `tools/godot_tests.sh` starts `tests/run_tests.tscn`, whose script
 `tests/run_tests.gd` holds the tests. They are spread over several files
 that build on each other: the checks of every room in `tests/room_checks.gd`;
-the rowing boats, Verdant Isle, the Jungle Temple and Thornmaw in
-`tests/isle_tests.gd`; wading, fishing (on the shore, by the farm pond and
+the rowing boats, Verdant Isle, the Jungle Temple, Thornmaw, Coral Isle,
+the Tide Temple and King Pincer in `tests/isle_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -498,6 +498,9 @@ pressing the same buttons a player would, and checks the result:
 | the boat at the end of the first pier in Sunhaven waits until Tamsin has handed over the sword, then rows the hero to Verdant Isle; the boat there rows back to the first pier |
 | in the Jungle Temple the rune gate is shut until the push block slides onto the socket; the chest behind it holds the bow; the hall's north gate stays shut until both power crystals are shattered (a sword bounces off them, an arrow breaks them) |
 | Thornmaw waits in its lair and a storm seal shuts the door; nothing hits it under the ground; it bursts out, a sword hurts it, it spits a fan of seeds; when it falls the seal breaks and the Jungle Sun Shard lies there; walking over it picks it up (one shard of three) |
+| the boat at the end of the second pier waits for the first Sun Shard, then rows the hero to Coral Isle, where Old Nerys lives by the pier; the boat there rows back to the second pier |
+| in the Tide Temple a chest holds bombs and a bomb breaks the cracked wall in the east; the block slides up, over the bridge and into the rune socket, which opens the hall's south gate; a blast opens the alcove with the big bomb bag |
+| King Pincer waits in its lair behind a storm seal; sword and arrow clang off its shell, a bomb hurts it; it winds up and charges, and a charge into the wall leaves it dizzy; dizzy, the sword hurts it; badly hurt, it blows bubbles as it gets up; when it falls the seal breaks and walking over the Tide Sun Shard picks it up |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

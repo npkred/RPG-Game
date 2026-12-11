@@ -13,6 +13,13 @@
 		{"id": "ember_slime", "name": "EMBER SLIME", "scene": "res://src/entities/enemies/ember_slime.tscn", "frame": 0, "text": "A BLOB OF LIVING LAVA. SLOW, BUT IT HITS HARD. KEEP MOVING."},
 		{"id": "corsair", "name": "CORSAIR", "scene": "res://src/entities/enemies/corsair.tscn", "frame": 0, "text": "ONE OF CAPTAIN VEX'S CREW, WITH A CUTLASS AND A BUCKLER. STRIKE FROM BEHIND."},
 		{"id": "corsair_gunner", "name": "CORSAIR GUNNER", "scene": "res://src/entities/enemies/corsair_gunner.tscn", "frame": 0, "text": "A CORSAIR WITH A BLUNDERBUSS. IT FIRES FROM AFAR. DASH IN CLOSE."},
-		{"id": "thornmaw", "name": "THORNMAW", "scene": "res://src/entities/bosses/thornmaw.tscn", "frame": 2, "text": "THE JUNGLE TEMPLE'S BOSS. IT TUNNELS, SPITS SEEDS AND CALLS VINES. STRIKE WHEN IT IS UP."}
+		{"id": "thornmaw", "name": "THORNMAW", "scene": "res://src/entities/bosses/thornmaw.tscn", "frame": 2, "text": "THE JUNGLE TEMPLE'S BOSS. IT TUNNELS, SPITS SEEDS AND CALLS VINES. STRIKE WHEN IT IS UP."},
+		{
+			"id": "king_pincer",
+			"name": "KING PINCER",
+			"scene": "res://src/entities/bosses/king_pincer.tscn",
+			"frame": 0,
+			"text": "THE TIDE TEMPLE'S BOSS. ITS SHELL TURNS BLADES. LURE IT INTO A PILLAR, THEN STRIKE."
+		}
 	]
 }

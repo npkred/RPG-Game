@@ -80,6 +80,9 @@ position = Vector2(1152, 752)
 [node name="Pier1" type="Marker2D" parent="Entries"]
 position = Vector2(424, 976)
 
+[node name="Pier2" type="Marker2D" parent="Entries"]
+position = Vector2(744, 976)
+
 [node name="Cottage" type="Marker2D" parent="Entries"]
 position = Vector2(300, 362)
 
@@ -269,6 +272,13 @@ position = Vector2(464, 976)
 picture = ExtResource("23_row_boat")
 shown_if = &"tamsin_sword"
 target_room = "res://src/world/overworld/verdant_isle_top.tscn"
+target_entry = &"Boat"
+
+[node name="BoatCoral" parent="Actors" instance=ExtResource("24_row_boat")]
+position = Vector2(784, 976)
+picture = ExtResource("23_row_boat")
+shown_if = &"shard_jungle"
+target_room = "res://src/world/overworld/coral_isle_top.tscn"
 target_entry = &"Boat"
 
 [node name="KeeperTamsin" parent="Actors" instance=ExtResource("26_villager")]

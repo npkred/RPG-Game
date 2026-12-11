@@ -155,6 +155,7 @@ func _take_all() -> void:
 	await _show_room(PALM_SHORE, &"Town", Vector2(672, 448), "09b_shore_beach")
 	await _show_room(PALM_SHORE, &"Town", Vector2(688, 700), "09c_shore_jetty")
 	await _show_verdant()
+	await _show_coral()
 	await _show_elite()
 	await _show_map("11_map_early")
 	# Two quests heard of, and a bounty up on the board in Sunhaven: they

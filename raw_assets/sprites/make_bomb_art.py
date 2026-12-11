@@ -5,9 +5,9 @@ Needs Pillow and numpy. Writes into assets/ (overwriting the old pictures):
 
   assets/sprites/weapons/bomb.png            2 frames of 24 x 24 (plain, flashing)
   assets/sprites/effects/explosion.png       6 frames of 96 x 96
-  assets/sprites/objects/cracked_cliff.png   64 x 32, the beach cliff with cracks
-  assets/sprites/objects/cliff_cave_mouth.png 64 x 32, the opening behind it
-  assets/sprites/objects/cracked_rock.png    32 x 64, cave rock with cracks
+  assets/sprites/objects/cracked_cliff.png   64 x 32, island rock wall with cracks
+  assets/sprites/objects/cracked_rock.png    32 x 64, the same, standing upright
+  assets/sprites/objects/cracked_tide_wall.png 32 x 64, Tide Temple wall with cracks
   assets/ui/hud/hud_bomb.png                 7 x 7, next to the bomb count
   assets/ui/icons/icon_bombs.png             10 x 10, shop and chest icon
 
@@ -158,12 +158,22 @@ def tile(sheet, col, row):
     return sheet.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32))
 
 
+def island_tile(name):
+    """One tile of the island sheet by its name in raw_assets/maps/island_tiles.json."""
+    import json
+
+    with open(ROOT + "raw_assets/maps/island_tiles.json", encoding="utf-8") as f:
+        col, row = json.load(f)["tiles"][name]["cell"]
+    sheet = Image.open(ROOT + "assets/tilesets/overworld/islands_top.png").convert("RGBA")
+    return tile(sheet, col, row)
+
+
 def cracked_cliff():
-    sheet = Image.open(ROOT + "assets/tilesets/overworld/overworld_top.png").convert("RGBA")
-    cliff = tile(sheet, 9, 6)
+    """64 x 32: two tiles of island rock wall (R in the room plans), cracked."""
+    rock = island_tile("rock")
     img = Image.new("RGBA", (64, 32))
-    img.paste(cliff, (0, 0))
-    img.paste(cliff.transpose(Image.FLIP_LEFT_RIGHT), (32, 0))
+    img.paste(rock, (0, 0))
+    img.paste(rock.transpose(Image.FLIP_LEFT_RIGHT), (32, 0))
     # A hollow, darker patch where the rock has given way a little.
     px = img.load()
     for y in range(6, 32):
@@ -173,46 +183,30 @@ def cracked_cliff():
                 r, g, b, a = px[x, y]
                 k = 0.78 + 0.22 * d
                 px[x, y] = (int(r * k), int(g * k), int(b * k), a)
-    img = add_cracks(img, 11, (24, 16, 14, 255), (196, 170, 136, 255),
+    img = add_cracks(img, 11, (34, 36, 52, 255), (226, 230, 240, 255),
                      [(32, 5, 1.6, 26), (31, 14, 2.8, 18), (34, 15, 0.4, 18), (28, 22, 2.2, 8)])
     # Loose stones at the foot of the wall.
     for x, y in [(22, 30), (23, 30), (40, 29), (41, 29), (40, 30), (41, 30), (30, 31), (36, 31)]:
-        px[x, y] = (120, 100, 84, 255)
+        px[x, y] = (132, 136, 150, 255)
     return img
 
 
-def cliff_cave_mouth():
-    """64 x 32: the dark opening in the cliff that the cracked wall hides."""
-    sheet = Image.open(ROOT + "assets/tilesets/overworld/overworld_top.png").convert("RGBA")
-    cliff = tile(sheet, 9, 6)
-    img = Image.new("RGBA", (64, 32))
-    img.paste(cliff, (0, 0))
-    img.paste(cliff.transpose(Image.FLIP_LEFT_RIGHT), (32, 0))
-    px = img.load()
-    for y in range(32):
-        for x in range(64):
-            # An arch: round at the top, straight down to the ground.
-            dx = (x - 31.5) / 19.0
-            top = 7.0 + 14.0 * dx * dx if abs(dx) <= 1.0 else 99.0
-            if y >= top:
-                depth = (y - top) / max(32.0 - top, 1.0)
-                shade = int(10 + 26 * depth)
-                px[x, y] = (shade + 4, shade, shade + 2, 255)
-            elif y >= top - 1.5:
-                px[x, y] = (30, 20, 18, 255)
-            elif y >= top - 3.0:
-                px[x, y] = (186, 160, 128, 255)
-    return img
+def cracked_upright(name, seed, dark, light):
+    """32 x 64: two tiles of a wall from the island sheet, one above the other, cracked."""
+    wall = island_tile(name)
+    img = Image.new("RGBA", (32, 64))
+    img.paste(wall, (0, 0))
+    img.paste(wall.transpose(Image.FLIP_LEFT_RIGHT), (0, 32))
+    return add_cracks(img, seed, dark, light,
+                      [(16, 4, 1.5, 26), (16, 30, 1.7, 28), (14, 22, 3.4, 10), (18, 40, -0.3, 10)])
 
 
 def cracked_rock():
-    sheet = Image.open(ROOT + "assets/tilesets/caves/cave_side.png").convert("RGBA")
-    rock = tile(sheet, 0, 0)
-    img = Image.new("RGBA", (32, 64))
-    img.paste(rock, (0, 0))
-    img.paste(rock.transpose(Image.FLIP_LEFT_RIGHT), (0, 32))
-    return add_cracks(img, 12, (22, 18, 28, 255), (150, 146, 170, 255),
-                      [(16, 4, 1.5, 26), (16, 30, 1.7, 28), (14, 22, 3.4, 10), (18, 40, -0.3, 10)])
+    return cracked_upright("rock", 12, (34, 36, 52, 255), (226, 230, 240, 255))
+
+
+def cracked_tide_wall():
+    return cracked_upright("tide_wall", 13, (16, 40, 96, 255), (190, 236, 255, 255))
 
 
 # Small bombs for the HUD (7 x 7) and the shop / chest icon (10 x 10), drawn
@@ -258,8 +252,8 @@ def main():
     bomb.save(ROOT + "assets/sprites/weapons/bomb.png")
     explosion_frames().save(ROOT + "assets/sprites/effects/explosion.png")
     cracked_cliff().save(ROOT + "assets/sprites/objects/cracked_cliff.png")
-    cliff_cave_mouth().save(ROOT + "assets/sprites/objects/cliff_cave_mouth.png")
     cracked_rock().save(ROOT + "assets/sprites/objects/cracked_rock.png")
+    cracked_tide_wall().save(ROOT + "assets/sprites/objects/cracked_tide_wall.png")
     small_bomb(HUD_BOMB).save(ROOT + "assets/ui/hud/hud_bomb.png")
     small_bomb(ICON_BOMB).save(ROOT + "assets/ui/icons/icon_bombs.png")
     print("Bomb pictures written.")

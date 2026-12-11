@@ -252,7 +252,7 @@ GROUND_SHADOW = {
     "deep": SEA[0],
     "planks": WOOD[1],
     "jungle_floor": GREY[0],
-    "tide_floor": SEA[1],
+    "tide_floor": SAND[1],
     "ember_floor": BASALT[0],
     "fort_floor": INK[2],
 }
@@ -344,7 +344,8 @@ def floor_art(name, v):
     if name == "jungle_floor":
         return slabs(v, GREY[2], GREY[1], GREY[0], INK[2], GRASS[2], 1)
     if name == "tide_floor":
-        return slabs(v, SEA[4], SEA[3], SEA[2], SEA[1], CORAL[1], 2)
+        # Pale sandstone with sea moss, so the blue walls stand out.
+        return slabs(v, SAND[4], SAND[3], SAND[2], SAND[1], SHALLOW[0], 2)
     if name == "ember_floor":
         return slabs(v, BASALT[2], BASALT[1], BASALT[0], RED[1], ORANGE[0], 3)
     return slabs(v, GREY[1], GREY[0], INK[2], INK[1], WOOD[2], 4)

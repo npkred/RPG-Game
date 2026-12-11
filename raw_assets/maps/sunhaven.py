@@ -17,6 +17,7 @@ TREE = OBJ + "forest_tree.tscn"
 FARM = "res://src/world/overworld/farm_top.tscn"
 SHORE = "res://src/world/overworld/palm_shore_top.tscn"
 VERDANT = "res://src/world/overworld/verdant_isle_top.tscn"
+CORAL = "res://src/world/overworld/coral_isle_top.tscn"
 INSIDE = "res://src/world/interiors/"
 
 MAP = """
@@ -104,8 +105,9 @@ def _ways(room):
     room.entry("Shore", 68, 17.5)
     room.entry("Waystone", 37, 17.5)
     room.entry("Docks", 35.5, 23)
-    # The far end of the first pier, where the boat from Verdant Isle lands.
+    # The far ends of the piers, where the boats from the islands land.
     room.entry("Pier1", 12.75, 30)
+    room.entry("Pier2", 22.75, 30)
     room.entry("Cottage", 8.875, 10.8125)
     room.entry("Storehouse", 15.875, 10.8125)
     for name, _scene, _inside, x, dx in MARKET:
@@ -190,6 +192,8 @@ def _harbor(room):
     boat = room.res("res://assets/sprites/objects/row_boat.png")
     room.add(OBJ + "row_boat.tscn", "BoatVerdant", 0, 0, position=(464, 976), picture=boat,
              shown_if=n("tamsin_sword"), target_room=VERDANT, target_entry=n("Boat"))
+    room.add(OBJ + "row_boat.tscn", "BoatCoral", 0, 0, position=(784, 976), picture=boat,
+             shown_if=n("shard_jungle"), target_room=CORAL, target_entry=n("Boat"))
 
 
 def _people(room):

@@ -96,8 +96,11 @@ out.
 **Chapter 2: Verdant Isle.** Through the jungle to the Jungle Temple; the
 bow is found inside. Thornmaw guards the first shard.
 
-**Chapter 3: Coral Isle.** Wading over the reef into the sunken Tide Temple.
-King Pincer guards the second shard.
+**Chapter 3: Coral Isle.** Old Nerys, a hermit of the reef, tells of the
+shiny thing the corsairs threw into the temple. Wading over the reef into the
+sunken Tide Temple, Hydra finds bombs, breaks its cracked walls and sinks the
+old stone block into its socket. King Pincer, whose shell turns every blade,
+guards the second shard: crashed into a pillar, it is dizzy and open.
 
 **Chapter 4: Ember Isle.** Up the volcano into the Ember Temple. Cinderhulk
 guards the third shard.
@@ -133,9 +136,9 @@ Done steps are marked (done).
 4. Sunhaven and the farm, with every building, the docks and the lighthouse.
    (done)
 5. Palm Shore with its creatures (done); the boats between the islands
-   (done for Verdant Isle; one more boat for each new island).
+   (done for Verdant Isle and Coral Isle; one more boat for Ember Isle).
 6. Verdant Isle and the Jungle Temple with Thornmaw. (done)
-7. Coral Isle and the Tide Temple with King Pincer.
+7. Coral Isle and the Tide Temple with King Pincer. (done)
 8. Ember Isle and the Ember Temple with Cinderhulk.
 9. The lighthouse relit, Blackgale Fort and Captain Vex.
 10. The Eye of the Storm and Thalassor; the story pages and the ending.

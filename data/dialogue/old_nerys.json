@@ -1,0 +1,28 @@
+{
+	"_help": "What Old Nerys, the hermit of Coral Isle, says (by the pier on the north beach, src/world/overworld/coral_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Nerys sets nerys_met (the villager's Sets Flag). shard_tide is set when Hydra picks up the Tide Sun Shard. The game tests check every id.",
+	"stages": [
+		{
+			"if": "",
+			"lines": [
+				"A VISITOR! NOBODY ROWS OUT TO CORAL ISLE THESE DAYS. I AM NERYS. I HAVE LIVED ON THIS REEF FOR SIXTY TIDES OF SIXTY YEARS. OR SO IT FEELS.",
+				"THE CORSAIRS CAME BY IN THE NIGHT AND THREW SOMETHING SHINY INTO THE OLD TIDE TEMPLE, SOUTH ACROSS THE LAGOON. SINCE THEN THE CRABS HAVE GONE MAD.",
+				"WADE OUT TO IT. MIND THE GLOW JELLIES: THEY STING. AND THE SHELLBACKS TURN THEIR SHELLS TO YOUR SWORD, SO GO ROUND THEM."
+			]
+		},
+		{
+			"if": "nerys_met",
+			"lines": [
+				"THE TEMPLE IS OLD, AND ITS WALLS ARE CRACKED. A BOMB, SET DOWN WITH {bomb}, OPENS A CRACKED WALL. STAND WELL BACK!",
+				"MY OLD ROCK IN THE WEST HAS A CRACK LIKE THAT TOO. I HID SOMETHING LUCKY IN THERE, LONG AGO. IT IS YOURS IF YOU CAN GET IN.",
+				"DEEP IN THE TEMPLE LIVES KING PINCER, THE OLDEST CRAB OF ALL. ITS SHELL IS HARDER THAN IRON. BUT IT CHARGES WITHOUT LOOKING WHERE IT GOES..."
+			]
+		},
+		{
+			"if": "shard_tide",
+			"lines": [
+				"YOU BEAT THE OLD KING? AND YOU FOUND THE SHINY THING! THE CRABS HAVE CALMED DOWN ALREADY.",
+				"TAKE IT HOME TO YOUR LIGHTHOUSE KEEPER. AND COME BACK TO FISH SOME TIME: THE REEF IS FULL OF BRIGHT FISH."
+			]
+		}
+	]
+}

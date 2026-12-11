@@ -1,6 +1,6 @@
 class_name BlockSocket
 extends Node2D
-## A rune socket in the floor of the old shrine. A PushBlock pushed onto it
+## A rune socket in the floor of an old temple. A PushBlock pushed onto it
 ## drops in and stays there for good: the socket's Socket Id is saved as
 ## done, which an EnergyGate can wait for (put the id in its Opened By).
 ##
@@ -11,6 +11,9 @@ extends Node2D
 ## A name no other socket, block, chest or door uses, for example
 ## &"shrine_socket_west".
 @export var socket_id: StringName = &""
+## Shown when a block drops in, for example when the gate it opens is in
+## another room. Empty: no message.
+@export_multiline var message: String = ""
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -38,3 +41,6 @@ func fill() -> void:
 		GameState.set_flag(socket_id)
 	_sprite.frame = 1
 	Sound.play(&"block_lock", 0.0)
+	if message != "":
+		Sound.play(&"secret", 0.0)
+		GameState.show_message(message)

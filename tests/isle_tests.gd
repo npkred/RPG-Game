@@ -3,7 +3,9 @@ extends LifeTests
 ## Game checks of the islands out at sea and their temples: the boats at
 ## the ends of the Sunhaven piers, Verdant Isle, the Jungle Temple (its power
 ## crystals and gate, the push block that opens the bow's nook) and
-## Thornmaw, who guards the Jungle Sun Shard. tests/run_tests.gd extends this
+## Thornmaw, who guards the Jungle Sun Shard; Coral Isle, the Tide Temple
+## (bombs, cracked walls and the block for the rune socket) and King Pincer,
+## who guards the Tide Sun Shard. tests/run_tests.gd extends this
 ## script; this one extends tests/life_tests.gd.
 
 
@@ -113,6 +115,139 @@ func test_thornmaw() -> void:
 		var got := func() -> bool: return GameState.has_item(Items.JUNGLE_SHARD)
 		_check(await _wait_until(got, 60), "walking over the shard picks it up")
 	_check(Items.shards_found() == 1, "one shard of three is found")
+	await _stop_game()
+
+
+# The boat at the end of the second pier waits for the first Sun Shard, then
+# rows to Coral Isle, where Old Nerys keeps watch by the pier.
+func test_boats_to_coral_isle() -> void:
+	await _start_game(SUNHAVEN, &"Pier2")
+	var boat := _find_actor("BoatCoral") as RowBoat
+	_check(boat != null and not boat.visible, "the boat to Coral Isle waits for the first shard")
+	if boat == null:
+		await _stop_game()
+		return
+	GameState.items[Items.JUNGLE_SHARD] = true
+	await _frames(3)
+	_check(boat.visible, "then it waits at the end of the second pier")
+	_check(boat.can_talk_with(game.player), "the hero steps off the pier right next to it")
+	boat.start_talking()
+	var there := func() -> bool: return game.room.scene_file_path == CORAL and not game.is_busy()
+	_check(await _wait_until(there, 180), "the boat rows the hero to Coral Isle")
+	var home := _find_actor("BoatHome") as RowBoat
+	_check(home != null and home.can_talk_with(game.player), "a boat waits there to row back")
+	_check(home != null and home.target_entry == &"Pier2", "back to the second pier")
+	_check(_find_actor("OldNerys") is Villager, "Old Nerys lives by the pier")
+	await _stop_game()
+
+
+# The chest by the hall's door holds bombs, and a bomb opens the cracked wall
+# in the east. In the deep hall the old block goes up, over the bridge and
+# into the rune socket, which opens the hall's south gate; the big bomb bag
+# waits behind another cracked wall.
+func test_tide_temple() -> void:
+	await _start_game(TIDE_HALL, &"North")
+	_remove_enemies()
+	var chest := _find_actor("BombChest") as Chest
+	_check(chest != null and chest.item_id == Items.BOMBS, "a chest in the hall holds bombs")
+	if chest != null:
+		chest.open()
+	_check(GameState.bombs > 0, "and gives the hero bombs")
+	var wall := _find_actor("EastWall") as CrackedWall
+	_check(wall != null, "a cracked wall shuts the way east")
+	if wall != null:
+		game.player.position = wall.position + Vector2(-40, -32)
+		game.player.facing = Vector2.RIGHT
+		await _frames(40)
+		_check(game.player.place_bomb() != null, "the hero sets a bomb down by it")
+		game.player.position = wall.position + Vector2(-220, -32)
+		var opened := func() -> bool: return GameState.has_flag(&"tide_hall_wall")
+		_check(await _wait_until(opened, 300), "the blast breaks it")
+	var gate := _find_actor("Gate") as EnergyGate
+	_check(gate != null and not gate.is_open(), "the south gate is shut")
+	await _stop_game()
+	await _start_game(TIDE_DEEP, &"West")
+	_remove_enemies()
+	var block := _find_actor("Block") as PushBlock
+	_check(block != null and _find_actor("Socket") is BlockSocket, "a block and a socket")
+	if block == null:
+		await _stop_game()
+		return
+	# Up one tile, right along the bridge row, then up into the socket.
+	var moves: Array[Vector2] = [Vector2.UP]
+	for _i: int in 10:
+		moves.append(Vector2.RIGHT)
+	moves.append_array([Vector2.UP, Vector2.UP, Vector2.UP])
+	var all_moved := true
+	for step: Vector2 in moves:
+		all_moved = all_moved and block.push(step)
+		var still := func() -> bool:
+			return GameState.has_flag(&"tide_socket") or not block.is_busy()
+		await _wait_until(still, 60)
+	_check(all_moved, "the block slides over the bridge")
+	_check(GameState.has_flag(&"tide_socket"), "and sinks into the rune socket")
+	_check(game.get_hud().current_message().contains("GATE"), "a rumble tells of the gate")
+	var alcove := _find_actor("AlcoveWall") as CrackedWall
+	if alcove != null:
+		alcove.take_hit(1, alcove.position, &"bomb")
+	_check(GameState.has_flag(&"tide_alcove_wall"), "a blast opens the alcove")
+	var bag := _find_actor("BombBagChest") as Chest
+	_check(bag != null and bag.item_id == Items.BOMB_BAG, "where the big bomb bag waits")
+	await _stop_game()
+	await _start_game(TIDE_HALL, &"South", false)
+	await _frames(2)
+	_check(_find_actor("Gate") == null, "back in the hall, the gate is gone")
+	_check(GameState.has_flag(&"tide_gate"), "for good")
+	await _stop_game()
+
+
+# King Pincer seals the lair's door while it lives. Sword and arrow clang off
+# its shell, a bomb still hurts; after a charge into a wall it is dizzy and
+# open to the sword. Badly hurt, it blows a ring of bubbles when it gets
+# up. It leaves the Tide Sun Shard when it falls.
+func test_king_pincer() -> void:
+	await _start_game(TIDE_LAIR, &"North")
+	_lots_of_hearts()
+	var boss := _find_actor("KingPincer") as KingPincer
+	_check(boss != null, "King Pincer waits in the lair")
+	if boss == null:
+		await _stop_game()
+		return
+	await _frames(5)
+	_check(game.room.living_bosses().has(&"king_pincer"), "the lair has a living boss")
+	var seal := _find_actor("BossSeal") as EnergyGate
+	_check(seal != null and not seal.is_open(), "and a storm seal shuts its door")
+	var health := boss.health
+	var spot := boss.global_position + Vector2(0, 40)
+	boss.take_hit(1, spot, &"sword")
+	boss.take_hit(1, spot, &"arrow")
+	_check(boss.health == health and boss.clanged == 2, "sword and arrow clang off its shell")
+	boss.take_hit(1, spot, &"bomb")
+	_check(boss.health == health - 1, "a bomb still hurts it")
+	var charging := func() -> bool: return boss.state == KingPincer.State.CHARGE
+	_check(await _wait_until(charging, 400), "it winds up and charges")
+	var dizzy := func() -> bool: return boss.state == KingPincer.State.DIZZY
+	_check(await _wait_until(dizzy, 200), "a charge into the wall leaves it dizzy")
+	boss.take_hit(1, boss.global_position + Vector2(0, 40), &"sword")
+	_check(boss.health == health - 2, "while it is dizzy, the sword hurts it")
+	boss.health = boss.max_health / 2
+	boss.stun()
+	var bubbles := func() -> bool: return _find_actor_of(EnemyShot) != null
+	_check(await _wait_until(bubbles, 200), "badly hurt, it blows bubbles as it gets up")
+	boss.stun()
+	boss.health = 1
+	boss.take_hit(1, boss.global_position + Vector2(0, 40), &"sword")
+	var gone := func() -> bool: return GameState.has_flag(&"king_pincer")
+	_check(await _wait_until(gone, 240), "King Pincer falls")
+	if seal != null:
+		_check(await _wait_until(seal.is_open, 120), "and the storm seal breaks")
+	var shard := func() -> bool: return _find_actor_of(SunShard) != null
+	_check(await _wait_until(shard, 240), "the Tide Sun Shard lies where it fell")
+	var sun_shard := _find_actor_of(SunShard) as SunShard
+	if sun_shard != null:
+		game.player.global_position = sun_shard.global_position
+		var got := func() -> bool: return GameState.has_item(Items.TIDE_SHARD)
+		_check(await _wait_until(got, 60), "walking over the shard picks it up")
 	await _stop_game()
 
 

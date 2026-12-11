@@ -17,9 +17,9 @@
 					"text": "FIND THE JUNGLE SUN SHARD ON VERDANT ISLE. THE BOATS WAIT AT THE ENDS OF THE PIERS."
 				},
 				{
-					"where": "sunhaven",
+					"where": "coral",
 					"until": "shard_tide",
-					"text": "FIND THE TIDE SUN SHARD IN THE TIDE TEMPLE ON CORAL ISLE."
+					"text": "ROW FROM THE SECOND PIER TO CORAL ISLE. THE TIDE SUN SHARD IS IN ITS SUNKEN TEMPLE."
 				},
 				{
 					"where": "sunhaven",
@@ -173,7 +173,8 @@
 		}
 	],
 	"secrets": [
-		"verdant_glade"
+		"verdant_glade",
+		"coral_grotto"
 	],
 	"heart_pieces": [
 		"sunhaven_piece",
@@ -206,6 +207,11 @@
 			"id": "verdant_glade",
 			"where": "verdant",
 			"text": "ON VERDANT ISLE A WALL OF BUSHES HIDES A GLADE IN THE WEST. CUT YOUR WAY IN."
+		},
+		{
+			"id": "coral_grotto",
+			"where": "coral",
+			"text": "THE ROCK IN THE WEST OF CORAL ISLE HAS A CRACKED WALL ON ITS SOUTH SIDE. A BOMB OPENS IT."
 		}
 	]
 }

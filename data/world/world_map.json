@@ -4,7 +4,9 @@
 		{"id": "sunhaven", "name": "SUNHAVEN", "x": 0, "y": 0, "room": "res://src/world/overworld/sunhaven_top.tscn", "waystone": "sunhaven"},
 		{"id": "shore", "name": "PALM SHORE", "x": 1, "y": 0, "room": "res://src/world/overworld/palm_shore_top.tscn", "waystone": "palm_shore"},
 		{"id": "verdant", "name": "VERDANT ISLE", "x": -1, "y": 0, "room": "res://src/world/overworld/verdant_isle_top.tscn", "waystone": "verdant_isle"},
-		{"id": "jungle_temple", "name": "JUNGLE TEMPLE", "x": -1, "y": -1, "room": "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"}
+		{"id": "jungle_temple", "name": "JUNGLE TEMPLE", "x": -1, "y": -1, "room": "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"},
+		{"id": "coral", "name": "CORAL ISLE", "x": 0, "y": 1, "room": "res://src/world/overworld/coral_isle_top.tscn", "waystone": "coral_isle"},
+		{"id": "tide_temple", "name": "TIDE TEMPLE", "x": 0, "y": 2, "room": "res://src/world/dungeons/tide_temple_01_hall_top.tscn"}
 	],
 	"inside": {
 		"res://src/world/overworld/farm_top.tscn": "sunhaven",
@@ -16,11 +18,15 @@
 		"res://src/world/interiors/house_07_casino_top.tscn": "sunhaven",
 		"res://src/world/interiors/house_08_furniture_top.tscn": "sunhaven",
 		"res://src/world/dungeons/jungle_temple_02_bow_top.tscn": "jungle_temple",
-		"res://src/world/dungeons/jungle_temple_03_lair_top.tscn": "jungle_temple"
+		"res://src/world/dungeons/jungle_temple_03_lair_top.tscn": "jungle_temple",
+		"res://src/world/dungeons/tide_temple_02_deep_top.tscn": "tide_temple",
+		"res://src/world/dungeons/tide_temple_03_lair_top.tscn": "tide_temple"
 	},
 	"paths": [
 		{"a": "sunhaven", "b": "shore"},
 		{"a": "sunhaven", "b": "verdant"},
-		{"a": "verdant", "b": "jungle_temple"}
+		{"a": "verdant", "b": "jungle_temple"},
+		{"a": "sunhaven", "b": "coral"},
+		{"a": "coral", "b": "tide_temple"}
 	]
 }

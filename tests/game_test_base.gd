@@ -36,6 +36,10 @@ const VERDANT := "res://src/world/overworld/verdant_isle_top.tscn"
 const JUNGLE_HALL := "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"
 const JUNGLE_BOW := "res://src/world/dungeons/jungle_temple_02_bow_top.tscn"
 const JUNGLE_LAIR := "res://src/world/dungeons/jungle_temple_03_lair_top.tscn"
+const CORAL := "res://src/world/overworld/coral_isle_top.tscn"
+const TIDE_HALL := "res://src/world/dungeons/tide_temple_01_hall_top.tscn"
+const TIDE_DEEP := "res://src/world/dungeons/tide_temple_02_deep_top.tscn"
+const TIDE_LAIR := "res://src/world/dungeons/tide_temple_03_lair_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	SUNHAVEN,
@@ -52,6 +56,10 @@ const ROOMS := [
 	JUNGLE_HALL,
 	JUNGLE_BOW,
 	JUNGLE_LAIR,
+	CORAL,
+	TIDE_HALL,
+	TIDE_DEEP,
+	TIDE_LAIR,
 ]
 
 var game: Game = null
@@ -605,7 +613,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	_check(not page.scroll(1), "nothing to scroll on a short list")
 	screen.focus_spot(0)
 	_check(screen.tip_text().begins_with("LIGHT THE SUNSTONE"), "the main quest has a tip")
-	_check(screen.tip_text().contains("WHERE: SUNHAVEN."), "the tip names the place")
+	_check(screen.tip_text().contains("WHERE: CORAL ISLE."), "the tip names the place")
 	screen.focus_id(&"storehouse")
 	_check(screen.tip_text().contains("DONE!"), "a finished quest's tip says it is done")
 	_press_key(KEY_ESCAPE)

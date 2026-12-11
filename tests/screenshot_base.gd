@@ -26,6 +26,10 @@ const VERDANT := "res://src/world/overworld/verdant_isle_top.tscn"
 const JUNGLE_HALL := "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"
 const JUNGLE_BOW := "res://src/world/dungeons/jungle_temple_02_bow_top.tscn"
 const JUNGLE_LAIR := "res://src/world/dungeons/jungle_temple_03_lair_top.tscn"
+const CORAL := "res://src/world/overworld/coral_isle_top.tscn"
+const TIDE_HALL := "res://src/world/dungeons/tide_temple_01_hall_top.tscn"
+const TIDE_DEEP := "res://src/world/dungeons/tide_temple_02_deep_top.tscn"
+const TIDE_LAIR := "res://src/world/dungeons/tide_temple_03_lair_top.tscn"
 # Open grass in Sunhaven, west of the town square: room to swing a sword,
 # throw a bomb and line creatures up.
 const MEADOW := Vector2(560, 512)
@@ -259,6 +263,34 @@ func _show_verdant() -> void:
 	(boss.get_node(^"Sprite") as Sprite2D).frame = 3
 	await _frames(2)
 	await _save("09j_thornmaw_up")
+
+
+# The boat at the second pier, Coral Isle (the north beach, the lagoon with
+# the temple rising out of the reef, the cracked rock in the west), the Tide
+# Temple's halls, and King Pincer standing guard, then dizzy.
+func _show_coral() -> void:
+	GameState.items[Items.JUNGLE_SHARD] = true
+	await _show_room(SUNHAVEN, &"Pier2", Vector2(23.25, 30.5) * 32.0, "09k_pier2_boat")
+	await _show_room(CORAL, &"Boat", Vector2(23.5, 8) * 32.0, "09l_coral_beach")
+	await _show_room(CORAL, &"Boat", Vector2(23.5, 20) * 32.0, "09m_coral_lagoon")
+	await _show_room(CORAL, &"Boat", Vector2(9, 16.5) * 32.0, "09n_coral_grotto")
+	await _show_calm_room(TIDE_HALL, &"North", Vector2(12.5, 4.5) * 32.0)
+	await _save("09o_tide_hall")
+	await _show_calm_room(TIDE_DEEP, &"West", Vector2(5, 10) * 32.0)
+	await _save("09p_tide_deep")
+	await _show_room(TIDE_LAIR, &"North", Vector2(10.5, 3.5) * 32.0, "")
+	var boss := _game.room.get_node_or_null(^"Actors/KingPincer") as KingPincer
+	if boss == null:
+		return
+	boss.set_physics_process(false)
+	_game.get_hud().hide_message()
+	_game.get_hud().show_room_name("")
+	await _frames(2)
+	await _save("09q_king_pincer")
+	boss.stun()
+	(boss.get_node(^"Sprite") as Sprite2D).frame = KingPincer.DIZZY_FRAME
+	await _frames(2)
+	await _save("09r_king_pincer_dizzy")
 
 
 # Hydra's farm up the path north of Sunhaven: a few rows of crops, some

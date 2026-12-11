@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/bosses/king_pincer.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/king_pincer.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(60, 40)
+
+[node name="KingPincer" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_script")
+blood_color = Color(0.3, 0.75, 0.95, 1)
+max_health = 14
+knockback_speed = 0.0
+heart_drop_chance = 0.0
+coin_drop_chance = 0.0
+boss_name = "KING PINCER"
+boss_title = "CROWNED TERROR OF THE REEF"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -44)
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_body")
