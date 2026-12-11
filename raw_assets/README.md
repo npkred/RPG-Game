@@ -12,6 +12,10 @@ two names that differ only in capital letters are still rejected.
 - `audio/`: audio project files. Keep long masters as FLAC (much smaller than
   WAV) or outside the project.
 - `reference/`: reference pictures, mood boards, concept sketches
+- `palette/`: the game's shared palette (`starfall_palette.gpl`, open it in
+  your paint program) and `apply_palette.py`, which moves all art in
+  `assets/` onto it. Run it after changing any picture (see
+  [docs/ASSET_GUIDE.md](../docs/ASSET_GUIDE.md), section 11).
 - Windows (`.ico`) or Mac (`.icns`) icon files, if you ever make one: an
   export preset may point at them here. Godot does not need them: it makes
   the Windows icon from `icon.svg` by itself.

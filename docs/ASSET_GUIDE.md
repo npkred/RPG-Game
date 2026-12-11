@@ -375,6 +375,26 @@ any of them at full detail when you like. Your first five creatures (the
 walker, the wisp, the ghost mage, the blood bat and the horned brute) have
 been drawn again at full detail from your designs, with animation frames.
 
+**One shared palette.** All the art of the world (tiles, buildings,
+creatures, the hero, objects, effects and icons) uses one palette of about a
+hundred colours: `raw_assets/palette/starfall_palette.gpl` (it opens in GIMP,
+Aseprite and Krita; `starfall_palette.png` beside it shows every colour). The
+script `raw_assets/palette/apply_palette.py` keeps it that way. It moves
+every pixel to the nearest colour of the palette, and it calms the textures
+of the tile sheets first (grass, stone and planks read as one quiet surface,
+so the hero and the creatures stand out). It never changes transparency, and
+it leaves alone the font, the faces in the dialogue box, the story pictures
+and plain grey or white pictures (the game colours those itself). **After
+drawing or changing any picture, by hand or with a `make_*.py` script, run**
+
+    python3 raw_assets/palette/apply_palette.py
+
+A picture that already uses only palette colours is not touched, so running
+it twice is safe. Drawing with the palette from the start is best: then the
+script finds nothing to change. `--new-palette` builds the palette again from
+the art as it is (the colours the art uses most, the ones it would miss most,
+and the hero's main colours exactly).
+
 | Picture | From | Used for |
 |---|---|---|
 | `sprites/player/hero_*.png` (15 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping, falling and the downward plunge) | your updated sheet and your Hydra sketch, drawn again by `raw_assets/sprites/make_hero.py`: spiky blue hair over a face you can see, a white armoured suit, a dark gunmetal plate over the shoulders with its lower edge a V, two vents on the chest, small diamonds on the upper arms, dark bracers and gloves, steel-blue boots with gold bands, dark eyes with a slash mark on each cheek, and the steel sword with a blue gem. Each frame is posed on one skeleton, so the proportions never change, and the walks have 8 frames each | the hero's animations (see below) |
