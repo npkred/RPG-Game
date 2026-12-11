@@ -470,11 +470,23 @@ there so far:
    water**: stand at the edge of a pond, a river, the sea or a glowing alien
    pool (or wade in), face the water, and when "FISH" shows over your head
    press the sword button to cast (with the mouse, click the water). Her
-   fishing post on the beach works too. The world waits while you fish: wait
-   until the float is pulled under (pressing too soon scares the fish), press
-   to hook the fish, then press three times while the marker running along
-   the bar is in the green part (two misses snap the line). Not while a
-   creature is close by: then the sword button swings the sword. Every kind
+   fishing post on the beach works too. The world waits while you fish:
+   1. **Wait** until the float is pulled right under. Now and then a fish
+      only nibbles and the float twitches: pressing then (or any time too
+      soon) scares the fish.
+   2. **Hook** it: press the sword button the moment the float goes under.
+      Fast fish give you less time. Hooked at once is a **PERFECT HOOK**:
+      the catch bar starts fuller.
+   3. **Reel it in**: a fish swims to and fro along a bar. Hold the sword
+      button and the green part moves right; let go and it slides back.
+      Keep the fish in the green and the catch bar on the right fills; let
+      it out and the bar drains. Full: the fish is yours. Empty: it is gone.
+   4. **Runs**: a strong fish suddenly makes a dash for it (IT'S RUNNING!).
+      Mash the sword button fast enough before the time runs out to hold
+      it, and the catch bar jumps up; too slow and it pulls line (the bar
+      drops a lot). Rare fish need more presses.
+   Not while a creature is close by: then the sword button swings the
+   sword. Every kind
    of water has its own fish: ponds and rivers (perch, brook trout, the mud
    catfish that feeds at night), the sea (flounder, red crabs, glowing
    guppies) and the alien pools in the lair and the hatchery (goo leeches
@@ -514,7 +526,8 @@ over his head says SELL FISH). Your purse holds up to 99,999 coins. **The Salty 
    and the legendary **starfin** may rise: it fights like a storm and is
    worth 150 coins. Captain Corwin, the harbor master, keeps the middle dock.
    Land **eight kinds** of fish (any water counts) and he gives you his
-   **sturdy line**: a fish can slip away one more time before it snaps.
+   **sturdy line**: the catch bar drains more slowly while a fish is out of
+   the green.
    Tobin sells a **shiny lure** for 40 coins: fish bite sooner, and the
    rare ones twice as often. Both show on the ITEMS and UPGRADES pages of
    the HERO screen (Tab),
@@ -530,8 +543,8 @@ over his head says SELL FISH). Your purse holds up to 99,999 coins. **The Salty 
    is a dark climb (side view) of planks, crumbling boards, bats, a hopper
    and a skimmer; walk up to the lamp at the top with the lantern to light
    it, and the dark lifts. From then on the lighthouse shines, and at night
-   its beams sweep the sea. Tamsin gives you her **golden hook**: a fish is
-   landed with two good pulls instead of three. Then she tells of the
+   its beams sweep the sea. Tamsin gives you her **golden hook**: the catch
+   bar fills faster, so fish come in sooner. Then she tells of the
    **moonray**: once you have caught the three reef fish it may bite at
    night (never by day), and it is worth 120 coins. The QUESTS page follows
    both. On the map the isle counts as part of the village too.
@@ -792,7 +805,7 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
 | The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
-| Fishing (the fish, what each is worth, in which waters it bites, how often, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). Which water a room has: **Water Kind** on the room's top node (fresh, sea, alien or deep). How long a bite takes and how many good pulls land a fish: the constants at the top of `src/ui/fishing/fishing_game.gd`. Casting by any water (how far the line reaches, how near a creature may be): the constants at the top of `src/entities/objects/fishing_line.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod). The bag: `src/core/fish_bag.gd` (how many of one kind it holds, what the waters are called) and the FISH page of the HERO screen, `src/ui/menus/fish_page.gd`. Who buys fish: tick **Buys Catch** on a villager |
+| Fishing (the fish, what each is worth, in which waters it bites, how often, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). Which water a room has: **Water Kind** on the room's top node (fresh, sea, alien or deep). How long a bite takes, the perfect hook, the balance bar (how fast the green moves, how fast the catch bar fills and drains), the runs (how often, how many presses) and what the golden hook and sturdy line change: the constants at the top of `src/ui/fishing/fishing_game.gd` (a fish's `speed` in `fish.json` makes it swim faster, give less time to hook it and need more presses in a run; its `zone` sets the size of the green part). Casting by any water (how far the line reaches, how near a creature may be): the constants at the top of `src/entities/objects/fishing_line.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod). The bag: `src/core/fish_bag.gd` (how many of one kind it holds, what the waters are called) and the FISH page of the HERO screen, `src/ui/menus/fish_page.gd`. Who buys fish: tick **Buys Catch** on a villager |
 | The card game in the Salty Gull (what a game costs, the pots, the cards) | `STAKE`, `POTS`, `LOWEST` and `HIGHEST` at the top of `src/ui/cards/card_game.gd`; Marlow's rules: Talk on MarlowDealer in `src/world/interiors/house_04_tavern_top.tscn` (his scene is `src/entities/npcs/card_dealer.tscn`) |
 | Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn`; select the ArcheryRange in the Whispering Woods for its **Range Id**, **Time Limit** and **Reward Item**. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Trials of strength (the gong, its waves of foes and the doors it shuts) | `src/entities/objects/trial_gong.tscn`; select the TrialGong in its room (`src/world/overworld/ring_top.tscn`) for its **Trial Id**, **Waves** and **Doors**. The silver ChampionGong there is the Champion's Trial after the end: **Appears After**, **Start Message**, **Music** and **Prize Item** (the Champion's Crest); its bosses are in ChampionWave1 to ChampionWave3, each with an empty **Boss Id**. How fast the crest mends a heart: `mend_time` in `src/autoload/hero_stats.gd`. See "Trials: a gong and waves of foes" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |

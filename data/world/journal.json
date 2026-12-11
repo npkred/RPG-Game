@@ -226,7 +226,7 @@
 				{"where": "village", "until": "lighthouse_lit", "text": "CLIMB THE DARK LIGHTHOUSE ON THE ISLE AND LIGHT THE GREAT LAMP AT THE TOP."},
 				{"where": "village", "until": "tamsin_hook", "text": "THE LAMP BURNS AGAIN! TELL KEEPER TAMSIN AT THE FOOT OF THE TOWER."}
 			],
-			"done": "THE LAMP BURNS AGAIN. TAMSIN GAVE YOU HER GOLDEN HOOK: ONE PULL FEWER."
+			"done": "THE LAMP BURNS AGAIN. TAMSIN GAVE YOU HER GOLDEN HOOK: FISH COME IN FASTER."
 		},
 		{
 			"id": "moonray",

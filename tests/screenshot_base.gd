@@ -421,6 +421,18 @@ func _show_den() -> void:
 	await _save("53b_den_angry")
 
 
+# Lands the fish on the line at once: a full catch bar, the green on the fish.
+func _land_now(fishing: FishingGame) -> void:
+	fishing.run_in = 99.0
+	for _i: int in 30:
+		if fishing.state != FishingGame.State.REEL:
+			break
+		fishing.catch_bar = 0.999
+		fishing.zone_start = clampf(fishing.fish_at - 0.05, 0.0, 1.0 - fishing.zone_size)
+		await _frames(1)
+	await _frames(10)
+
+
 # Fishing on the Sunny Shore: Maren and her fishing post, then the fishing
 # game while the golden carp is reeled in, and the carp landed.
 func _show_fishing() -> void:
@@ -436,13 +448,21 @@ func _show_fishing() -> void:
 	await _frames(3)
 	fishing.fish = FishingGame.load_fish()[5]
 	fishing.press()
-	fishing.pulls = 2
-	fishing.marker = maxf(fishing.zone_start - 0.2, 0.0)
-	await _frames(6)
+	fishing.run_in = 99.0
+	for _i: int in 30:
+		fishing.catch_bar = 0.65
+		fishing.zone_start = clampf(fishing.fish_at - 0.06, 0.0, 1.0 - fishing.zone_size)
+		await _frames(1)
 	await _save("54b_fishing_reel")
-	fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
-	fishing.press()
-	await _frames(10)
+	fishing.run_in = 0.0
+	await _frames(3)
+	for _i: int in 4:
+		fishing.press()
+	await _frames(3)
+	await _save("54b2_fishing_run")
+	for _i: int in fishing.presses_needed():
+		fishing.press()
+	await _land_now(fishing)
 	await _save("54c_golden_carp")
 	fishing.stop()
 	await get_tree().create_timer(0.2).timeout
@@ -471,10 +491,7 @@ func _show_pond_fishing() -> void:
 	await _frames(3)
 	fishing.fish = FishBag.fish_data(&"brook_trout")
 	fishing.press()
-	for _i: int in FishingGame.PULLS_NEEDED:
-		fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
-		fishing.press()
-	await _frames(10)
+	await _land_now(fishing)
 	await _save("54f_pond_trout")
 	fishing.stop()
 	await get_tree().create_timer(0.3).timeout
@@ -535,10 +552,7 @@ func _show_deep_sea() -> void:
 	await _frames(3)
 	fishing.fish = FishBag.fish_data(&"starfin")
 	fishing.press()
-	for _i: int in FishingGame.PULLS_NEEDED:
-		fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
-		fishing.press()
-	await _frames(10)
+	await _land_now(fishing)
 	await _save("57i_starfin_landed")
 	fishing.stop()
 	await get_tree().create_timer(0.3).timeout

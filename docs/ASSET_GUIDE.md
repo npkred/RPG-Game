@@ -840,11 +840,12 @@ pulls are in `data/items/fish.json`. Every kind caught sets the flag
 journal can use. Once the fish log holds `Items.FISH_LOG_FOR_LINE` kinds
 (8), the flag `seasoned_angler` is set: Captain Corwin's **Gift If** in
 `harbor_top.tscn` waits for it (his lines are in
-`data/dialogue/corwin.json`). The `sturdy_line` allows one more miss and the
+`data/dialogue/corwin.json`). The `sturdy_line` drains the catch bar more slowly and the
 `shiny_lure` shortens the wait and doubles how often fish worth coins with
-a **weight** of at most 15 bite, and with the `golden_hook` a fish is landed
-with one good pull fewer (`fishing_game.gd`). The game tests check
-the whole game: the rod, a bite, a miss, landing a fish, a snapped line,
+a **weight** of at most 15 bite, and with the `golden_hook` the catch bar
+fills faster (`fishing_game.gd`). The game tests check
+the whole game: the rod, a bite, the perfect hook, the balance bar, a run
+mashed through and one lost, landing a fish, a fish that gets away,
 the golden carp, the deep-sea fish, the starfin, the line and the lure.
 
 **Rowing boats.** A rowing boat (`src/entities/objects/row_boat.tscn`)

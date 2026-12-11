@@ -82,14 +82,12 @@ func test_reef_fish() -> void:
 	DayNight.wait_until_hour(12.0)
 	_check(not _bites(fishing, "moonray"), "but never by day")
 	DayNight.enabled = false
-	_check(FishingGame.pulls_needed() == 3, "three good pulls land a fish")
+	var plain_fill := FishingGame.fill_rate()
 	GameState.give_item(Items.GOLDEN_HOOK, 1, false)
-	_check(FishingGame.pulls_needed() == 2, "with the golden hook, two")
+	_check(FishingGame.fill_rate() > plain_fill, "with the golden hook the catch bar fills faster")
 	await _hook_fish(fishing, FishBag.fish_data(&"parrotfish"))
-	for _i: int in 2:
-		fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
-		fishing.press()
-	_check(fishing.state == FishingGame.State.CAUGHT, "two good pulls land the parrotfish")
+	await _reel_in(fishing)
+	_check(fishing.state == FishingGame.State.CAUGHT, "the parrotfish is landed")
 	_check(FishBag.count(&"parrotfish") == 1, "it goes into the bag")
 	_press_key(KEY_ESCAPE)
 	await get_tree().create_timer(0.25).timeout

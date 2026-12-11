@@ -54,13 +54,14 @@ extends RefCounted
 ##   by themselves; Hedda can temper it into starmetal mail with more plates
 ##   (src/core/armor.gd). Its picture shows which mail it is.
 ## - Sturdy line (from Captain Corwin in Meadow Harbor, once the fish log
-##   holds FISH_LOG_FOR_LINE kinds): in the fishing game one more miss is
-##   allowed before the line snaps (src/ui/fishing/fishing_game.gd).
+##   holds FISH_LOG_FOR_LINE kinds): in the fishing game the catch bar
+##   drains more slowly while the fish is out of the green
+##   (src/ui/fishing/fishing_game.gd).
 ## - Shiny lure (sold by Tobin in Meadow Harbor): fish bite sooner, and the
 ##   rarest fish bite twice as often.
 ## - Golden hook (from Tamsin, the keeper of Lighthouse Isle, once the lamp of
-##   the lighthouse burns again): in the fishing game a fish is landed with one
-##   good pull fewer.
+##   the lighthouse burns again): in the fishing game the catch bar fills
+##   faster.
 ## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern in Meadow
 ##   Harbor): every heart is full again at once. Eaten on the spot, not kept,
 ##   so it is not on the ITEMS page.
@@ -280,11 +281,11 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 		FISHING_ROD:
 			return Controls.fill_in("A FISHING ROD! FACE ANY WATER\nAND PRESS {attack} TO FISH.")
 		STURDY_LINE:
-			return "A STURDY LINE! IT TAKES ONE\nMORE MISS BEFORE IT SNAPS."
+			return "A STURDY LINE! THE CATCH BAR\nDRAINS MORE SLOWLY."
 		SHINY_LURE:
 			return "A SHINY LURE! FISH BITE SOONER,\nAND RARE FISH MORE OFTEN."
 		GOLDEN_HOOK:
-			return "THE GOLDEN HOOK! FISH ARE\nLANDED WITH ONE PULL FEWER."
+			return "THE GOLDEN HOOK! THE CATCH\nBAR FILLS FASTER."
 		FEATHER_CLOAK:
 			return Controls.fill_in(
 				"A FEATHER CLOAK! HOLD {jump} WHILE\nFALLING TO GLIDE. RISING WIND\nCARRIES YOU UP."

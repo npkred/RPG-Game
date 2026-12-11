@@ -128,10 +128,10 @@ func test_fishing_on_the_shore() -> void:
 
 
 # The fishing game: pressing before the float goes under scares the fish, a
-# bite is hooked with a press, and three presses with the marker in the green
-# land the fish (into the bag, and the kind is remembered); two misses snap
-# the line. The golden carp bites only once the four other fish have been
-# caught, and only until it is caught.
+# bite is hooked with a press (at once: a perfect hook), and keeping the fish
+# in the green lands it (into the bag, and the kind is remembered); a fish
+# kept out of the green gets away. The golden carp bites only once the four
+# other fish have been caught, and only until it is caught.
 func _check_fishing_game(fishing: FishingGame) -> void:
 	var all_fish := FishingGame.load_fish()
 	var pictures := load("res://assets/ui/menus/fishing_fish.png") as Texture2D
@@ -151,20 +151,17 @@ func _check_fishing_game(fishing: FishingGame) -> void:
 	var coins := GameState.coins
 	await _hook_fish(fishing, all_fish[1])
 	_check(fishing.state == FishingGame.State.REEL, "a press hooks the fish")
-	fishing.marker = 1.0 if fishing.zone_start < 0.5 else 0.0
-	fishing.press()
-	var missed := fishing.misses == 1 and fishing.state == FishingGame.State.REEL
-	_check(missed, "a press outside the green is a miss")
-	_reel_in(fishing)
-	_check(fishing.state == FishingGame.State.CAUGHT, "three good pulls land the fish")
+	var fuller := fishing.perfect and fishing.catch_bar >= FishingGame.PERFECT_CATCH - 0.02
+	_check(fuller, "hooked at once: a perfect hook, the catch bar starts fuller")
+	await _check_balance(fishing)
+	await _reel_in(fishing)
+	_check(fishing.state == FishingGame.State.CAUGHT, "keeping the fish in the green lands it")
 	_check(FishBag.count(&"perch") == 1, "the perch goes into the bag")
 	_check(GameState.coins == coins and FishBag.worth() == 3, "worth 3 coins, paid when sold")
 	_check(FishingGame.has_caught("perch"), "the kind of fish caught is remembered")
 	await _hook_fish(fishing, all_fish[0])
-	for _i: int in FishingGame.MISSES_ALLOWED:
-		fishing.marker = 1.0 if fishing.zone_start < 0.5 else 0.0
-		fishing.press()
-	_check(fishing.state == FishingGame.State.LOST, "two misses snap the line")
+	await _keep_off(fishing, 300)
+	_check(fishing.state == FishingGame.State.LOST, "a fish kept out of the green gets away")
 	var guppies := Vector2i.ZERO
 	for _i: int in 2000:
 		guppies.x += int(fishing.pick_fish().get("id", "") == "alien_guppy")
@@ -188,7 +185,7 @@ func _check_fishing_game(fishing: FishingGame) -> void:
 		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
 	_check(_bites(fishing, "golden_carp"), "once the four fish are caught the golden carp bites")
 	await _hook_fish(fishing, all_fish[5])
-	_reel_in(fishing)
+	await _reel_in(fishing)
 	_check(FishingGame.has_caught("golden_carp"), "the golden carp can be landed")
 	_check(FishBag.value_of(&"golden_carp") == 100, "the golden carp is worth 100 coins")
 	_check(not _bites(fishing, "golden_carp"), "the golden carp bites only once")
@@ -210,11 +207,71 @@ func _hook_fish(fishing: FishingGame, fish: Dictionary) -> void:
 	fishing.press()
 
 
-# Presses with the marker in the green until the fish is landed.
+# Keeps the green on the fish, and mashes through its runs, until it is
+# landed (or lost).
 func _reel_in(fishing: FishingGame) -> void:
-	for _i: int in FishingGame.PULLS_NEEDED:
-		fishing.marker = fishing.zone_start + fishing.zone_size / 2.0
+	for _i: int in 900:
+		if fishing.state == FishingGame.State.RUN:
+			fishing.press()
+		elif fishing.state == FishingGame.State.REEL:
+			_green_on_fish(fishing)
+		else:
+			return
+		await _frames(1)
+
+
+func _green_on_fish(fishing: FishingGame) -> void:
+	var most := 1.0 - fishing.zone_size
+	fishing.zone_start = clampf(fishing.fish_at - fishing.zone_size / 2.0, 0.0, most)
+
+
+# Keeps the green away from the fish (and lets it run) for frames frames.
+func _keep_off(fishing: FishingGame, frames: int) -> void:
+	for _i: int in frames:
+		if fishing.state != FishingGame.State.REEL and fishing.state != FishingGame.State.RUN:
+			return
+		fishing.zone_start = 0.0 if fishing.fish_at > 0.5 else 1.0 - fishing.zone_size
+		await _frames(1)
+
+
+# The balance: holding the button moves the green right, letting go lets it
+# slide back; the catch bar fills while the fish is in the green and drains
+# while it is out. A run: mashing holds the fish (the bar jumps up), too few
+# presses and it pulls line (the bar drops).
+func _check_balance(fishing: FishingGame) -> void:
+	fishing.run_in = 99.0
+	fishing.zone_start = 0.0
+	fishing.holding = true
+	await _frames(12)
+	var right := fishing.zone_start
+	_check(right > 0.05, "holding the button moves the green right (%.2f)" % right)
+	fishing.holding = false
+	await _frames(45)
+	_check(fishing.zone_start < right, "let go, it slides back (%.2f)" % fishing.zone_start)
+	fishing.catch_bar = 0.5
+	for _i: int in 10:
+		_green_on_fish(fishing)
+		await _frames(1)
+	_check(fishing.catch_bar > 0.5, "the catch bar fills while the fish is in the green")
+	var filled := fishing.catch_bar
+	await _keep_off(fishing, 10)
+	_check(fishing.catch_bar < filled, "and drains while it is out")
+	fishing.catch_bar = 0.5
+	fishing.run_in = 0.0
+	await _frames(2)
+	_check(fishing.state == FishingGame.State.RUN, "now and then the fish makes a run")
+	for _i: int in fishing.presses_needed():
 		fishing.press()
+	var held := fishing.state == FishingGame.State.REEL and fishing.catch_bar > 0.55
+	_check(held, "mashing the button holds it: the catch bar jumps up")
+	fishing.run_in = 0.0
+	await _frames(2)
+	var before := fishing.catch_bar
+	await _wait_until(func() -> bool: return fishing.state != FishingGame.State.RUN, 150)
+	var pulled := before - fishing.catch_bar >= FishingGame.RUN_PENALTY - 0.02
+	_check(pulled, "too few presses and it pulls line: the bar drops")
+	fishing.catch_bar = 0.5
+	fishing.run_in = 99.0
 
 
 # True when this fish bites at least once in many tries.
@@ -260,11 +317,11 @@ func test_fishing_anywhere() -> void:
 		_check(not _bites(fishing, id), "fish of the sea and alien pools stay away: " + id)
 	var coins := GameState.coins
 	await _hook_fish(fishing, FishBag.fish_data(&"brook_trout"))
-	_reel_in(fishing)
+	await _reel_in(fishing)
 	var kept := FishBag.count(&"brook_trout") == 1 and GameState.coins == coins
 	_check(kept, "a trout landed goes into the bag")
 	await _hook_fish(fishing, FishBag.fish_data(&"old_boot"))
-	_reel_in(fishing)
+	await _reel_in(fishing)
 	var tossed := FishBag.count(&"old_boot") == 0 and FishingGame.has_caught("old_boot")
 	_check(tossed, "an old boot is tossed back, but it counts in the fish log")
 	_press_key(KEY_ESCAPE)
@@ -523,13 +580,14 @@ func test_deep_sea_fish() -> void:
 	GameState.set_flag(&"caught_flounder")
 	_check(not GameState.has_flag(Items.FISH_LOG_FLAG), "seven kinds are not enough")
 	await _hook_fish(fishing, FishBag.fish_data(&"red_crab"))
-	_reel_in(fishing)
+	await _reel_in(fishing)
 	_check(
 		GameState.has_flag(Items.FISH_LOG_FLAG), "the eighth kind landed makes a seasoned angler"
 	)
 	_press_key(KEY_ESCAPE)
 	await get_tree().create_timer(0.25).timeout
-	_check(FishingGame.misses_allowed() == 2, "two misses snap a plain line")
+	var plain_drain := FishingGame.drain_rate()
+	_check(plain_drain == FishingGame.DRAIN_RATE, "a plain line drains at the usual speed")
 	if corwin != null:
 		corwin.start_talking()
 		await _close_dialogue()
@@ -542,7 +600,7 @@ func test_deep_sea_fish() -> void:
 		await _close_dialogue()
 		var tale := str(_quest_entry("starfin").get("text", ""))
 		_check(tale.contains("STARFIN MAY RISE"), "his tale starts the starfin quest: " + tale)
-	_check(FishingGame.misses_allowed() == 3, "the sturdy line takes one more miss")
+	_check(FishingGame.drain_rate() < plain_drain, "the sturdy line drains more slowly")
 	await _test_shiny_lure(tunas)
 
 
@@ -590,11 +648,9 @@ func _test_shiny_lure(tunas: int) -> void:
 	var sooner := longest <= FishingGame.WAIT_MAX * FishingGame.LURE_WAIT + 0.01
 	_check(sooner, "with the lure fish bite sooner (%.2f s at most)" % longest)
 	await _hook_fish(fishing, FishBag.fish_data(&"starfin"))
-	for _i: int in 2:
-		fishing.marker = 1.0 if fishing.zone_start < 0.5 else 0.0
-		fishing.press()
-	_check(fishing.state == FishingGame.State.REEL, "two misses do not snap the sturdy line")
-	_reel_in(fishing)
+	var harder := fishing.presses_needed() > FishingGame.RUN_PRESSES
+	_check(harder, "the starfin's runs take more mashing (%d)" % fishing.presses_needed())
+	await _reel_in(fishing)
 	_check(FishingGame.has_caught("starfin"), "the starfin can be landed")
 	_check(FishBag.value_of(&"starfin") == 150, "the starfin is worth 150 coins")
 	_check(not _bites(fishing, "starfin"), "the starfin bites only once")
