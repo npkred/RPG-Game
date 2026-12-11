@@ -422,7 +422,8 @@ gates, Bosun Wren and Captain Vex in `tests/fort_tests.gd`; the boat to the
 Eye of the Storm, Thalassor, the end of the story and the calm sea after it
 in `tests/storm_tests.gd`; the Champion's Ring and the Champion's Trial in
 `tests/trial_tests.gd`; the pieces of heart that are given, dug up, guarded
-by a cannon or sold in `tests/piece_tests.gd`; wading, fishing (on the shore, by the farm pond and
+by a cannon or sold, and Vex's chart and the corsairs' hoard, in
+`tests/piece_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -528,6 +529,8 @@ pressing the same buttons a player would, and checks the result:
 | the dog digs up a piece of heart on Verdant Isle; one spot dug up does not finish the dog's quest, all five do |
 | Gunners' Point on Blackgale Rock is open ground with deep water on both sides; its cannon fires down the spit, a ball batted back with a real sword swing wrecks it, and the piece at the tip is taken |
 | Tobin sells one piece of heart for 250 coins (249 are not enough); it is sold once and gone for good |
+| beaten, Captain Vex leaves a chart; picked up, it starts the hunt for the corsairs' hoard in the journal (leading to Coral Isle); after an older game beat Vex without the chart, it still lies on the keep |
+| the hoard on Coral Isle is hidden, even from the dog, without the chart; with it the dog smells it, and it holds the scout's spyglass and coins and finishes the hunt |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

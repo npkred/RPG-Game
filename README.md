@@ -194,7 +194,9 @@ it comes along: from then on it trots after you in every room and sits down
 when you stop. Its nose is keen. When you come near something buried, it
 runs there and digs it up: five things lie buried, one in Sunhaven, one on
 Palm Shore, one on Coral Isle and one on Ember Isle (coins), and one on
-Verdant Isle (a piece of heart). The QUESTS page counts them.
+Verdant Isle (a piece of heart). The QUESTS page counts them. A sixth, the
+corsairs' hoard, stays hidden even from the dog until you have Captain
+Vex's chart.
 Near a piece of heart or a cracked wall it sits and barks. It never gets
 lost: if it falls far behind, it is back at your side at once.
 
@@ -655,7 +657,11 @@ short walkthrough of what is there so far:
    **lunges**; after either, Vex stands open for a moment. A bomb always
    hurts. Each third of Vex's health lost sends Vex down on one knee to
    whistle up two corsairs of the crew. Badly hurt, Vex follows every slash
-   with a lunge. Vex leaves a heart container.
+   with a lunge. Vex leaves a heart container and **Vex's chart**: a red X
+   marks the little islet east of Coral Isle, where the corsairs buried
+   their hoard. Take your dog there and it digs up 150 coins and the
+   **scout's spyglass** (from then on the map marks every place where a
+   piece of heart or a secret still hides). The QUESTS page follows the hunt.
 
 7. **The Eye of the Storm.** With Vex beaten, the corsairs flee, but the
    storm in the east still howls. Bosun Wren ties a second boat at the end
@@ -877,7 +883,7 @@ interiors are not built that way: change them in the editor.
 | The villagers' portraits | `assets/ui/portraits/`, drawn by `raw_assets/ui/make_portraits.py`; a portrait has the file name of the villager's picture. See "Villagers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#14-villagers) |
 | The map in the pause menu (where each place sits, the ways between them) | `data/world/world_map.json`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | A room that changes later (for example once the storm is broken) | a RoomChange node in the room (the script `src/world/room_change.gd`; no room has one yet): **After**, **Tile Swaps**, **New Name**, **New Background Color**, **New Ambience**, **New Music** and **Removes**. See "A room that changes later" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
-| The scout's spyglass (the map marks hidden things) | its message and icon: `src/core/items.gd` (the icon is drawn by `raw_assets/ui/make_scout_eye_icon.py`); the sparkles it puts on the map: `src/ui/menus/world_map.gd` |
+| The scout's spyglass (the map marks hidden things) | it is buried in the corsairs' hoard on Coral Isle (the HoardSpot in `src/world/overworld/coral_isle_top.tscn`, which waits for `vex_chart`); Vex's chart, its picture and message: `src/entities/bosses/captain_vex.gd` (the picture is drawn by `raw_assets/sprites/make_chart_art.py`); its message and icon: `src/core/items.gd` (the icon is drawn by `raw_assets/ui/make_scout_eye_icon.py`); the sparkles it puts on the map: `src/ui/menus/world_map.gd` |
 | Waystones (fast travel from the map) | `src/entities/objects/waystone.tscn`; see "Waystones" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#19-waystones) |
 | The creature book (names, tips, which picture is shown) | `data/world/bestiary.json`; see "The creature book" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#20-the-creature-book) |
 | The quests in the pause menu, and which secrets and pieces of heart are counted | `data/world/journal.json`; see "The quest journal" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#18-the-quest-journal) |

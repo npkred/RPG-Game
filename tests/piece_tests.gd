@@ -3,7 +3,8 @@ extends TrialTests
 ## Game tests for the four pieces of heart that are not just lying about: Old
 ## Nerys's gift for the moonray, the one the dog digs up on Verdant Isle, the
 ## one at the tip of Gunners' Point on Blackgale Rock and the one for sale in
-## Tobin's store. run_tests.gd extends this and lists the tests.
+## Tobin's store; and for the corsairs' hoard, which Captain Vex's chart
+## leads to. run_tests.gd extends this and lists the tests.
 
 const MOONRAY_FLAG := &"caught_moonray"
 
@@ -135,6 +136,81 @@ func test_tobin_sells_a_piece() -> void:
 	await _start_game(STORE, &"Door", false)
 	_check(_find_actor("HeartPiece") == null, "and it is gone from the floor for good")
 	await _stop_game()
+
+
+# Beating Captain Vex leaves the chart beside the heart container, and
+# picking it up starts the hunt for the hoard. A game saved after Vex fell
+# but without the chart finds it lying on the keep.
+func test_vex_chart() -> void:
+	await _start_game(FORT_DECK, &"South")
+	_lots_of_hearts()
+	var vex := _find_actor("CaptainVex") as Enemy
+	_check(vex != null, "Captain Vex waits on the keep")
+	if vex == null:
+		await _stop_game()
+		return
+	vex.die()
+	var dropped := func() -> bool: return _find_actor_of(QuestItem) != null
+	_check(await _wait_until(dropped, 300), "beaten, Vex leaves a chart behind")
+	var chart := _find_actor_of(QuestItem) as QuestItem
+	_check(chart != null and chart.item_flag == &"vex_chart", "the chart is Vex's")
+	_check(_hoard_entry().is_empty(), "the hoard is not in the journal yet")
+	if chart != null:
+		game.player.position = chart.position
+		await _frames(3)
+	_check(GameState.has_flag(&"vex_chart"), "the hero picks up the chart")
+	var hunt := _hoard_entry()
+	var known: bool = not hunt.is_empty() and hunt.get("done", true) == false
+	_check(known, "and the hunt for the corsairs' hoard begins in the journal")
+	_check(str(hunt.get("where", "")) == "coral", "it leads to Coral Isle")
+	await _stop_game()
+	GameState.new_game()
+	GameState.set_flag(&"captain_vex")
+	await _start_game(FORT_DECK, &"South", false)
+	await _frames(3)
+	var left := _find_actor_of(QuestItem) as QuestItem
+	_check(left != null, "after an older game beat Vex, the chart still lies on the keep")
+	_check(_find_actor("CaptainVex") == null, "and Vex stays beaten")
+	await _stop_game()
+
+
+# The hoard on the islet east of Coral Isle stays hidden, even from the dog,
+# until Hydra has the chart. Then it holds coins and the scout's spyglass.
+func test_corsairs_hoard() -> void:
+	await _start_game(CORAL, &"Boat")
+	var spot := _find_actor("HoardSpot") as DigSpot
+	var hidden := spot != null and not spot.is_buried()
+	_check(hidden and not spot.is_in_group(Dog.BURIED_GROUP), "without the chart, no hoard")
+	if spot == null:
+		await _stop_game()
+		return
+	spot.dig_up()
+	_check(not GameState.has_item(Items.SCOUT_EYE), "and nothing to dig up")
+	await _stop_game()
+	GameState.set_flag(&"vex_chart")
+	await _start_game(CORAL, &"Boat", false)
+	spot = _find_actor("HoardSpot") as DigSpot
+	_check(spot != null and spot.is_in_group(Dog.BURIED_GROUP), "with the chart, the dog smells it")
+	if spot == null:
+		await _stop_game()
+		return
+	var coins := GameState.coins
+	spot.dig_up()
+	await _frames(2)
+	_check(GameState.has_item(Items.SCOUT_EYE), "the hoard holds the scout's spyglass")
+	_check(GameState.coins == coins + spot.coins, "and %d coins" % spot.coins)
+	_check(GameState.has_flag(&"dug_hoard"), "the spot is remembered")
+	_check(_hoard_entry().get("done", false) == true, "the journal's hunt for the hoard is done")
+	await _stop_game()
+
+
+# The hunt for the corsairs' hoard as the journal shows it (empty while it is
+# not known).
+func _hoard_entry() -> Dictionary:
+	for quest: Dictionary in Journal.load_data().get("quests", []):
+		if str(quest.get("id", "")) == "hoard":
+			return Journal.entry_for(quest)
+	return {}
 
 
 # True when the moonray (data/items/fish.json) bites only once the Great

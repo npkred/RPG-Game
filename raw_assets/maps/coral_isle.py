@@ -7,7 +7,8 @@ reef: wade out to its door. A rock to the west has a cracked wall that a
 bomb opens, with a chest in the grotto behind it; stepping stones in the
 east lead to an islet with another chest. Bring Nerys a moonray (a reef fish
 that bites at night once the Great Lighthouse shines) and Nerys gives Hydra a
-piece of heart.
+piece of heart. The corsairs buried their hoard on the islet, under the X of
+Captain Vex's chart: once Hydra has the chart, the dog can dig it up.
 """
 
 FILE = "src/world/overworld/coral_isle_top.tscn"
@@ -104,6 +105,12 @@ def _finds(room):
     room.add(OBJ + "chest.tscn", "IsletChest", 45, 19, chest_id=n("coral_islet"),
              item_id=n("golden_hook"))
     room.add(OBJ + "dig_spot.tscn", "DigSpot", 38, 15, pickup_id=n("dug_coral"), amount=20)
+    # The corsairs' hoard on the islet, under the X of Captain Vex's chart:
+    # the dog smells it only once Hydra has the chart.
+    room.add(OBJ + "dig_spot.tscn", "HoardSpot", 44, 20, pickup_id=n("dug_hoard"),
+             item_id=n("scout_eye"), amount=1, coins=150, needs=n("vex_chart"),
+             message="THE CORSAIRS' HOARD! 150 COINS, AND\nA SCOUT'S SPYGLASS: YOUR MAP NOW\n"
+             "MARKS WHERE PIECES OF HEART AND\nSECRETS STILL HIDE.")
     # The sandbar off the north-west tip, through the shallows.
     room.add("res://src/entities/pickups/heart_piece.tscn", "HeartPiece", 3, 5,
              pickup_id=n("coral_piece"))

@@ -24,7 +24,8 @@ const FLAG_PROPERTIES: Array[StringName] = [
 	&"gift_id",
 	&"boss_id",
 	&"brazier_id",
-	&"range_id"
+	&"range_id",
+	&"chart_flag"
 ]
 
 ## What is wrong, one line each. Empty when every room checked is fine.
@@ -406,6 +407,8 @@ func _check_dig_spot(path: String, node: Node, tiles: TileMapLayer) -> void:
 	for offset: Vector2 in [Vector2.ZERO, Vector2(-16, 0), Vector2(16, 0), Vector2(0, -16)]:
 		_check(not is_solid(tiles, spot.position + offset), what + " is not on open ground")
 	dig_spots.append(spot.pickup_id)
+	if spot.needs != &"":
+		awaited[spot.needs] = what
 
 
 ## Checks data/world/world_map.json against the rooms checked: every place

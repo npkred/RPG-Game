@@ -128,8 +128,10 @@ the captain's key fits. In the armory, under the guns, Hydra finds a key to
 a cell and frees Bosun Wren, who had lifted the captain's key from a snoring
 cook. On the storm-lashed roof of the keep, Captain Vex fights with a
 cutlass, parrying every blow from the front and whistling up the crew when
-hurt. Beaten, Vex flees with the corsairs, but the storm in the east still
-howls: the corsairs only woke what lives in it.
+hurt. Beaten, Vex flees with the corsairs, dropping a chart with a red X:
+the crew's hoard lies buried on an islet off Coral Isle, where Hydra's dog
+can dig it up. But the storm in the east still howls: the corsairs only woke
+what lives in it.
 
 **Chapter 7: the Eye of the Storm.** Bosun Wren ties a second boat at the
 end of the Blackgale jetty, and Keeper Tamsin sees the lighthouse beam swing
@@ -185,3 +187,5 @@ Done steps are marked (done).
 13. Twelve pieces of heart: four more, given by Old Nerys for the moonray,
     dug up by the dog, guarded by the cannon of Gunners' Point and sold in
     Tobin's store. (done)
+14. The corsairs' hoard: Captain Vex leaves a chart, and the dog digs up
+    the hoard on Coral Isle with the scout's spyglass. (done)

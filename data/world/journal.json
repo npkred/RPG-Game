@@ -58,6 +58,19 @@
 			"done": "CAPTAIN VEX IS BEATEN AND THE CORSAIRS FLEE. BUT THE STORM IN THE EAST STILL HOWLS."
 		},
 		{
+			"id": "hoard",
+			"title": "THE CORSAIRS' HOARD",
+			"known_if": "vex_chart",
+			"steps": [
+				{
+					"where": "coral",
+					"until": "dug_hoard",
+					"text": "VEX'S CHART HAS AN X ON THE ISLET EAST OF CORAL ISLE. BRING YOUR DOG TO DIG THERE."
+				}
+			],
+			"done": "YOUR DOG DUG UP THE CORSAIRS' HOARD: COINS, AND A SCOUT'S SPYGLASS FOR YOUR MAP."
+		},
+		{
 			"id": "storm",
 			"title": "THE EYE OF THE STORM",
 			"known_if": "captain_vex",

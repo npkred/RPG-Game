@@ -9,7 +9,9 @@ extends Enemy
 ## slow to turn round, and parries nothing from behind. A bomb always hurts.
 ## Each time a third of Vex's health is gone, Vex drops to one knee and
 ## whistles up two corsairs of the crew. Badly hurt, Vex follows every slash
-## with a lunge. Beating Vex leaves a heart container.
+## with a lunge. Beating Vex leaves a heart container and Vex's chart (a
+## quest item: its X marks where the corsairs buried their hoard, which the
+## hero's dog can then dig up on Coral Isle).
 ## The picture has 6 frames, facing left: two of walking, the cutlass
 ## raised, the slash, the lunge, down on one knee.
 
@@ -23,6 +25,14 @@ const CREW_SCENE: PackedScene = preload("res://src/entities/enemies/corsair.tscn
 const HEART_CONTAINER_SCENE: PackedScene = preload(
 	"res://src/entities/pickups/heart_container.tscn"
 )
+const CHART_SCENE: PackedScene = preload("res://src/entities/pickups/quest_item.tscn")
+const CHART_PICTURE: Texture2D = preload("res://assets/sprites/items/corsair_chart.png")
+const CHART_MESSAGE := (
+	"CAPTAIN VEX'S CHART! A RED X MARKS\nTHE LITTLE ISLET EAST OF CORAL ISLE.\n"
+	+ "YOUR DOG COULD DIG THERE."
+)
+## Where the chart falls, from where Vex fell.
+const CHART_OFFSET := Vector2(28, 8)
 const SPARK_COLOR := Color(1.0, 0.9, 0.55)
 const SLASH_COLOR := Color(0.85, 0.95, 1.0, 0.9)
 ## How far the slash reaches in front of Vex, and how wide it is (pixels).
@@ -37,6 +47,8 @@ const TURN_TIME := 0.4
 @export var boss_id: StringName = &"captain_vex"
 ## The id of the heart container Vex leaves behind.
 @export var heart_id: StringName = &"captain_vex_heart"
+## Set once the hero picks up the chart Vex leaves behind (its Item Flag).
+@export var chart_flag: StringName = &"vex_chart"
 @export var guard_speed: float = 60.0
 @export var lunge_speed: float = 300.0
 ## How long Vex circles before attacking (seconds).
@@ -76,6 +88,9 @@ var _slash_shape: CollisionShape2D = null
 
 func _enemy_ready() -> void:
 	if GameState.has_flag(boss_id):
+		# Beaten already. A chart not picked up yet (or one from a game saved
+		# before there was a chart) still lies where Vex fell.
+		_leave_chart(position)
 		queue_free()
 		return
 	_home = position
@@ -209,6 +224,19 @@ func _on_death() -> void:
 	heart.position = position + Vector2(0, 8)
 	heart.pickup_id = heart_id
 	get_parent().add_child.call_deferred(heart)
+	_leave_chart(position)
+
+
+# Leaves Vex's chart near spot, unless the hero has it already.
+func _leave_chart(spot: Vector2) -> void:
+	if chart_flag == &"" or GameState.has_flag(chart_flag):
+		return
+	var chart := CHART_SCENE.instantiate() as QuestItem
+	chart.item_flag = chart_flag
+	chart.picture = CHART_PICTURE
+	chart.message = CHART_MESSAGE
+	chart.position = spot + CHART_OFFSET
+	get_parent().add_child.call_deferred(chart)
 
 
 func _angry() -> bool:

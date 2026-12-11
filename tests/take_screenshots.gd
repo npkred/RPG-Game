@@ -462,10 +462,17 @@ func _show_trial() -> void:
 
 
 # Pieces of heart that are not just lying about: Gunners' Point on Blackgale
-# Rock, with the cannon firing down the spit, and the one in Tobin's store.
+# Rock, with the cannon firing down the spit, and the one in Tobin's store;
+# and Captain Vex's chart, which leads to the corsairs' hoard.
 func _show_pieces() -> void:
 	await _show_room(BLACKGALE, &"Boat", Vector2(40.5, 5.5) * 32.0, "")
 	_game.player.facing = Vector2.UP
 	await _frames(45)
 	await _save("09zx_gunners_point")
 	await _show_room(STORE, &"Door", Vector2(6.5, 8) * 32.0, "09zy_tobin_piece")
+	# Captain Vex's chart, lying on the keep after the fight.
+	GameState.set_flag(&"captain_vex")
+	await _show_calm_room(FORT_DECK, &"South", Vector2(10.5, 8) * 32.0)
+	_game.player.facing = Vector2.UP
+	await _save("09zz_vex_chart")
+	GameState.flags.erase(&"captain_vex")

@@ -147,6 +147,15 @@ position = Vector2(1232, 496)
 pickup_id = &"dug_coral"
 amount = 20
 
+[node name="HoardSpot" parent="Actors" instance=ExtResource("17_dig_spot")]
+position = Vector2(1424, 656)
+pickup_id = &"dug_hoard"
+item_id = &"scout_eye"
+amount = 1
+coins = 150
+needs = &"vex_chart"
+message = "THE CORSAIRS' HOARD! 150 COINS, AND\nA SCOUT'S SPYGLASS: YOUR MAP NOW\nMARKS WHERE PIECES OF HEART AND\nSECRETS STILL HIDE."
+
 [node name="HeartPiece" parent="Actors" instance=ExtResource("18_heart_piece")]
 position = Vector2(112, 176)
 pickup_id = &"coral_piece"

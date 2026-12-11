@@ -1060,6 +1060,16 @@ id in `SPOTS`: add a new id to both. There are five: in Sunhaven
 (`dug_sunhaven`), on Palm Shore (`dug_shore`), Coral Isle (`dug_coral`) and
 Ember Isle (`dug_ember`), all coins, and on Verdant Isle (`dug_verdant`), a
 piece of heart (Item Id `heart_piece`, Amount 1; listed in `heart_pieces`).
+A DigSpot can also hold **Coins** as well as its item, show its own
+**Message** when dug up (empty: the dog's usual words and the item's), and
+wait with **Needs** (an item id or a flag): until that has happened it is
+not buried at all, and the dog cannot smell it. The sixth spot,
+`dug_hoard`, is the corsairs' hoard on the islet east of Coral Isle: it
+Needs `vex_chart` (the chart Captain Vex leaves behind, its picture
+`assets/sprites/items/corsair_chart.png` drawn by
+`raw_assets/sprites/make_chart_art.py`) and holds the scout's spyglass and
+150 coins. Its own quest, `hoard`, follows it, so the dog's quest leaves it
+out.
 
 **Orla the seer** (`src/entities/npcs/fortune_teller.tscn`, a villager
 with a script of its own) sells hints. The first talk is free and says

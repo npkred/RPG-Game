@@ -119,6 +119,8 @@ func _run_all() -> void:
 		test_dog_digs_a_piece,
 		test_gunners_point,
 		test_tobin_sells_a_piece,
+		test_vex_chart,
+		test_corsairs_hoard,
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,
 		test_catch_of_the_day,
