@@ -1,5 +1,5 @@
 {
-	"_help": "What Keeper Tamsin of the Great Lighthouse in Sunhaven says over the story. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn points here (built from raw_assets/maps/sunhaven.py). The LAST stage whose if has happened is said, so keep them in order. Talking to Tamsin sets tamsin_met, and the first talk hands over the sword (Gift If / Gift Item in the scene; the gift is remembered as tamsin_sword). shard_jungle, shard_tide and shard_ember are set when Hydra picks up a Sun Shard in a temple. sets: lighthouse_lit is set when Tamsin puts the three shards back in the lamp (the stage that waits for all three), which lights the Great Lighthouse (src/entities/objects/lighthouse.gd). captain_vex is set when Captain Vex is beaten. storm_broken is set when Thalassor is beaten (the end of the story). The game tests check every id.",
+	"_help": "What Keeper Tamsin of the Great Lighthouse in Sunhaven says over the story. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn points here (built from raw_assets/maps/sunhaven.py). The LAST stage whose if has happened is said, so keep them in order. Talking to Tamsin sets tamsin_met, and the first talk hands over the sword (Gift If / Gift Item in the scene; the gift is remembered as tamsin_sword). shard_jungle, shard_tide and shard_ember are set when Hydra picks up a Sun Shard in a temple. sets: lighthouse_lit is set when Tamsin puts the three shards back in the lamp (the stage that waits for all three), which lights the Great Lighthouse (src/entities/objects/lighthouse.gd). captain_vex is set when Captain Vex is beaten. storm_broken is set when Thalassor is beaten (the end of the story). champion_crest is the prize of the Champion's Trial (src/entities/objects/champion_gong.gd). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -57,7 +57,16 @@
 			"if": "storm_broken",
 			"lines": [
 				"LIGHTWARDEN HYDRA! I STILL CAN'T SAY IT WITHOUT GRINNING.",
-				"THE SUNSTONE HAS NEVER BURNED SO CALM. THE SEA ROADS ARE OPEN, AND THE ISLANDS ARE OURS TO EXPLORE AGAIN."
+				"THE SUNSTONE HAS NEVER BURNED SO CALM. THE SEA ROADS ARE OPEN, AND THE ISLANDS ARE OURS TO EXPLORE AGAIN.",
+				"WITH THE SEA SO LOW, THE OLD CHAMPION'S RING HAS RISEN OUT OF THE WAVES. HARBOR GUARDS ONCE PROVED THEMSELVES THERE.",
+				"STRIKE ITS GONG AND THE RING CALLS UP THE BEASTS YOU BEAT, ONE AFTER ANOTHER. A BOAT ON THE SOUTH BEACH WILL TAKE YOU."
+			]
+		},
+		{
+			"if": "champion_crest",
+			"lines": [
+				"THE CHAMPION'S CREST! I HAVEN'T SEEN ONE SINCE I WAS A YOUNG GUARD AT THE HARBOR GATE.",
+				"FIRST THE STORM, NOW ALL FIVE BEASTS AT ONCE. THE SONGS ABOUT YOU ARE GOING TO BE VERY LONG, HYDRA."
 			]
 		}
 	]

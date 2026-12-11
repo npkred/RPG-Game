@@ -466,11 +466,12 @@ the palette from the start is best: then the script finds nothing to change.
 | `sprites/npcs/angler.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Maren the angler on Palm Shore |
 | `sprites/npcs/stargazer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Vesper the stargazer, in Sunhaven at night: a navy robe with silver stars, a pointed hat and a telescope |
 | `ui/icons/icon_moon_pendant.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_moon_icon.py` | the Moon Pendant (a silver crescent and a star on a gold loop), in the HUD once Vesper has made it. The star shards themselves have no picture: `src/entities/pickups/star_shard.gd` draws them |
-| `ui/icons/icon_champion_crest.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_crest_icon.py` | the Champion's Crest (a red shield with a gold rim and a silver cross), in the HUD once the Champion's Trial is won (a trial still to come, after the end) |
+| `ui/icons/icon_champion_crest.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_crest_icon.py` | the Champion's Crest (a red shield with a gold rim and a silver cross), in the HUD once the Champion's Trial is won (the prize of the Champion's Trial, after the end) |
 | `sprites/npcs/dog.png` (2 frames of 48 x 80) and `sprites/npcs/dog_companion.png` (10 frames of 48 x 40: four steps of a trot, standing, sitting, sitting and barking, two of digging, pointing) | drawn for the game by `raw_assets/sprites/make_dog_art.py` | the stray dog sitting on the clifftop of Palm Shore (a villager picture, so its portrait is `ui/portraits/dog.png`), and the hero's dog with its blue neckerchief once adopted (`src/entities/npcs/dog.gd`). The dog faces right; the game mirrors it. Its paws are 3 pixels above the bottom of each frame |
 | `sprites/objects/forge.png` (3 frames of 96 x 80: the coals glowing brighter and dimmer) | drawn for the game by `raw_assets/sprites/make_smithy_art.py` | Hedda the smith's forge in Sunhaven: the bellows, a stone hearth under a brick chimney, and an anvil on a stump. Everything stands on the bottom rows; the warm light round it at night and the sparks off the anvil are drawn by `forge.gd`, not the picture |
 | `sprites/objects/storage_chest.png` (96 x 38, two frames of 48 x 38) | drawn for the game by `raw_assets/sprites/make_home_art.py` | the big storage trunk in the Cozy Cottage (`src/entities/objects/storage_chest.tscn`): oak planks, iron bands and a brass lock; the first frame shut, the second open while its screen shows. The feet stand on the bottom rows, with a soft shadow |
 | `sprites/objects/trophy_shelf.png` (64 x 70) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the trophy cabinet in the Cozy Cottage: two shelves of three places with a brass plaque under each. The feet stand on the bottom rows; the trophies are drawn over it by `trophy_shelf.gd` |
+| `sprites/objects/champion_gong.png` (2 frames of 64 x 72) | drawn for the game by `raw_assets/sprites/make_gong_art.py` with the bright palette | the great gong of the Champion's Ring (`src/entities/objects/champion_gong.tscn`): two carved driftwood posts, a crossbar with red cloth, and a bronze gong with a sun on its face; the second frame is the gong just struck, shining, with rings of sound. The posts stand on the bottom row |
 | `sprites/objects/trophies.png` (6 frames of 20 x 24) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the six trophies in the cabinet, each on its own little stand, in the bright palette: Thornmaw's thorn, King Pincer's claw, Cinderhulk's heart stone, Captain Vex's hat, Thalassor's scale and the champion's cup (`NAMES` in `trophy_shelf.gd`). Keep the order: `EARNED_BY` in `trophy_shelf.gd` follows it |
 | `sprites/items/scrap.png` (4 frames of 12 x 12), `ui/hud/hud_scrap.png` (7 x 7) | the same script | scrap left by beaten foes, a glint running down its seam (still the green seam of the old world's alien scrap); the scrap counter under the hearts |
 | `ui/hud/plate_full.png`, `plate_empty.png` (7 x 7) | the same script | the steel plates of the hero's mail, drawn after the hearts (`src/ui/hud/hud_bar.gd`): in place, and knocked away |
@@ -878,11 +879,11 @@ name.
 | `village_theme.ogg` | Title screen, Sunhaven, Hydra's farm, the ending pages |
 | `beach_theme.ogg` | Palm Shore |
 | `house_theme.ogg` | Every house inside: the cottage, the storehouse, the store, the tavern, the inn, the casino and Hearth & Home |
-| `boss_theme.ogg` | The three temple lairs and the deck of Blackgale Fort |
-| `final_boss_theme.ogg` | The Eye of the Storm, while Thalassor lives (the calm eye plays `beach_theme.ogg` after) |
+| `boss_theme.ogg` | The three temple lairs, the deck of Blackgale Fort and the Champion's Trial (`src/entities/objects/champion_gong.gd` plays it) |
+| `final_boss_theme.ogg` | The Eye of the Storm, while Thalassor lives (the calm eye plays `beach_theme.ogg` after), and the last round of the Champion's Trial |
 | `woods_theme.ogg` | Verdant Isle |
 | `fields_theme.ogg` | Coral Isle and Ember Isle |
-| `shrine_theme.ogg` | The Jungle Temple (hall and bow room) |
+| `shrine_theme.ogg` | The Jungle Temple (hall and bow room) and the Champion's Ring |
 | `cave_theme.ogg` | The Tide Temple (hall and deep hall) |
 | `mine_theme.ogg` | The Ember Temple (hall and forge) |
 | `mothership_theme.ogg` | Blackgale Rock and Blackgale Fort (yard and armory) |

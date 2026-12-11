@@ -89,6 +89,9 @@ position = Vector2(1064, 976)
 [node name="Pier4" type="Marker2D" parent="Entries"]
 position = Vector2(1384, 976)
 
+[node name="Ring" type="Marker2D" parent="Entries"]
+position = Vector2(2032, 1104)
+
 [node name="Cottage" type="Marker2D" parent="Entries"]
 position = Vector2(300, 362)
 
@@ -299,6 +302,13 @@ position = Vector2(1424, 976)
 picture = ExtResource("23_row_boat")
 shown_if = &"lighthouse_lit"
 target_room = "res://src/world/overworld/blackgale_rock_top.tscn"
+target_entry = &"Boat"
+
+[node name="BoatRing" parent="Actors" instance=ExtResource("24_row_boat")]
+position = Vector2(2040, 1140)
+picture = ExtResource("23_row_boat")
+shown_if = &"storm_broken"
+target_room = "res://src/world/overworld/champions_ring_top.tscn"
 target_entry = &"Boat"
 
 [node name="KeeperTamsin" parent="Actors" instance=ExtResource("26_villager")]

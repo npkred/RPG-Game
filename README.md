@@ -686,6 +686,22 @@ that, CONTINUE on the title screen takes you home to Sunhaven to finish what
 is left (quests, secrets, pieces of heart), and the people there talk about
 what Hydra did.
 
+**The Champion's Trial:** once the storm is broken, a rowing boat waits on
+the south beach of Sunhaven (below the lighthouse). It rows out to the
+**Champion's Ring**, an old ring of rock with a shallow pool in the middle
+where harbor guards once proved themselves. Strike the great **gong** at its
+north end with the sword and the trial begins: the **echoes** of the five
+bosses rise in the middle of the ring one after another (Thornmaw, King
+Pincer, Cinderhulk, Captain Vex and last Thalassor), each fighting just as
+it did the first time, and each title card says which round it is. An echo
+leaves no heart container or shard, whatever it called up (vines, crew,
+gulls) fades with it, and three hearts fall before the next one rises.
+Falling, or rowing away, ends the trial; strike the gong to start again.
+Beat all five and you win the **Champion's Crest**: while nothing hurts you,
+your hearts slowly mend. A golden cup appears in your trophy cabinet, and
+Keeper Tamsin has something to say. Every win after that is worth a purse
+of 100 coins.
+
 **Hero Mode:** once an adventure has been won (its save slot shows a star),
 NEW GAME asks NORMAL or HERO MODE after you pick a slot. In Hero Mode every
 foe has half as much health again (and gives half as much XP again), every
@@ -787,12 +803,13 @@ interiors are not built that way: change them in the editor.
 | A locked iron gate (what opens it, what it says) | Select the gate in its room (`KeepGate` in the fort's yard, `CellGate` in the armory): **Gate Id**, **Opened By** (an item or flag that opens it instead of a common key; empty: any key), **Locked Message** and **Open Message**. The script is `src/entities/objects/locked_gate.gd` |
 | Thalassor, the last boss (how near the hero must come to wake it, how long it guards, spits, aims, lies dazed, reels and stays under; how many orbs and lightning bolts, and how many once badly hurt; how far and fast its head strikes, what the strike costs, its health) | `src/entities/bosses/thalassor.gd` (the numbers are in the Inspector when you select Thalassor in `src/entities/bosses/thalassor.tscn`); the order of its attacks: `ATTACKS` in the script; where it sleeps: `src/world/overworld/eye_of_the_storm_top.tscn` (placed by `raw_assets/maps/eye_of_the_storm.py`) |
 | Thalassor's lightning (how long the warning ring shows, how wide a bolt hurts, what it costs) | `WARN_TIME`, `RADIUS` and `damage` in `src/entities/projectiles/storm_bolt.gd` |
+| The Champion's Trial (which echoes rise and in what order, how long between rounds, how many hearts fall, the coins for winning again, the music) | `ECHOES`, `FIGHT_MUSIC` and `LAST_MUSIC` at the top of `src/entities/objects/champion_gong.gd`; the rest in the Inspector when you select the Gong in `src/world/overworld/champions_ring_top.tscn` (built by `raw_assets/maps/champions_ring.py`). An echo is the boss scene itself with its **Boss Id** emptied, so a boss changed in its own scene changes in the trial too |
 | How far the camera leans towards a boss in a fight | `BOSS_LEAN`, `BOSS_LEAN_MAX` and `BOSS_LEAN_REACH` at the top of `src/entities/player/player.gd` |
 | Where it storms | Select the room's top node: **Stormy** (it rains there always until the story breaks the storm). Blackgale Rock, the roof of the keep and the Eye of the Storm storm |
 | Lava (where it burns, how much) | Lava is a tile in the island tile sheet (`L` in the room plans in `raw_assets/maps/`); every tile marked as a hazard burns the hero for one heart and knocks them back the way they came (`_check_hazards` in `src/entities/player/player.gd`). A dash, or the moment of safety after a hit, carries the hero over it unhurt |
 | The jungle toad (how far and how high it leaps, how long it crouches) | `src/entities/enemies/hopper.gd`, used by `src/entities/enemies/jungle_toad.tscn` |
 | The Sun Shard a temple boss leaves behind | `src/entities/pickups/sun_shard.tscn`; which shard each boss leaves: its **Shard Id** in the Inspector |
-| The rowing boats between the islands (where they go, when they wait) | Select the boat in its room (`BoatVerdant`, `BoatCoral`, `BoatEmber` and `BoatFort` at the ends of the four piers in `src/world/overworld/sunhaven_top.tscn`, `BoatHome` on each island, `BoatStorm` at the end of the Blackgale jetty): **Target Room**, **Target Entry** and **Shown If**. The script is `src/entities/objects/row_boat.gd` |
+| The rowing boats between the islands (where they go, when they wait) | Select the boat in its room (`BoatVerdant`, `BoatCoral`, `BoatEmber` and `BoatFort` at the ends of the four piers in `src/world/overworld/sunhaven_top.tscn`, `BoatRing` on the south beach of Sunhaven, `BoatHome` on each island, `BoatStorm` at the end of the Blackgale jetty): **Target Room**, **Target Entry** and **Shown If**. The script is `src/entities/objects/row_boat.gd` |
 | The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/palm_shore_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in Sunhaven and on Palm Shore (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Hedda the smith, scrap and the mail (the prices, how many plates, how fast they mend, which foes leave scrap) | Hedda: HeddaSmith in `src/world/overworld/sunhaven_top.tscn`; what Hedda says: `data/dialogue/hedda.json`. The forge: Forge in the same room (`src/entities/objects/forge.tscn`; its glow, light and anvil: the values at the top of `forge.gd`). The prices: IronMail, StarmetalMail, StarmetalEdge and ScrapTrade (the coins Hedda gives for scrap: **Amount**) in the same room, **Price** and **Scrap Price** (when one appears: **Shown If** and **Also Shown If**); they are set in `_forge()` of `raw_assets/maps/sunhaven.py`. How hard the Starmetal Edge hits: `_damage_factor()` in `src/entities/player/player.gd`; its violet swing: `_gild()` in the same script. How many plates and how fast they mend: `IRON_PLATES`, `STARMETAL_PLATES` and `MEND_TIME` in `src/core/armor.gd`. Which foes leave scrap: select the enemy's top node in its scene, **Scrap Chance** in the Inspector (an elite leaves `ELITE_SCRAP`, in `src/entities/enemies/enemy.gd`). The quest: `smith` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_smithy_art.py` (Hedda: `make_villagers.py`; portrait: `raw_assets/ui/make_portraits.py`); the anvil, the clang, the scrap and the mending: `anvil.wav`, `armor_clang.wav`, `scrap_pickup.wav` and `plate_mend.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |

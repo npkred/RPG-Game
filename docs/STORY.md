@@ -38,6 +38,7 @@ island.
 | Ember Isle | A smoking volcano of black rock and lava; the **Ember Temple** (shard 3) |
 | Blackgale Fort | The corsairs' fortress on a storm-beaten rock, reached once the lighthouse shines again |
 | The Eye of the Storm | The whirlpool at the heart of the storm, where Thalassor rises |
+| The Champion's Ring | After the end: an old ring of rock off Sunhaven, where the Champion's Trial is fought |
 
 ## The people
 
@@ -144,6 +145,13 @@ isles: the Eye is calm, and the people of the isles talk of nothing else.
 **The ending.** Story pages, then home to Sunhaven: the people talk about
 what Hydra did, and the islands stay open to explore, fish and farm.
 
+**After the end: the Champion's Trial.** With the sea calm, the old
+Champion's Ring rises out of the waves south-west of Sunhaven, and a boat
+on the south beach rows out to it. Keeper Tamsin tells how harbor guards
+once proved themselves there. Its gong calls up the echoes of all five
+bosses, one after another; beat them all for the Champion's Crest, which
+mends Hydra's hearts while nothing hurts.
+
 ## Optional on the way
 
 Fishing in every kind of water, the farm, decorating the cottage, the cards
@@ -172,3 +180,4 @@ Done steps are marked (done).
     (done)
 11. The old world goes: Meadow Village, the fields, the caves, the alien
     mothership and their creatures, with the tests and docs updated. (done)
+12. After the end: the Champion's Ring and the Champion's Trial. (done)

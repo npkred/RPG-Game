@@ -76,6 +76,24 @@
 			"done": "THALASSOR SANK INTO THE DEEP AND THE STORM IS BROKEN. THE SEA IS CALM AT LAST."
 		},
 		{
+			"id": "trial",
+			"title": "THE CHAMPION'S TRIAL",
+			"known_if": "storm_broken",
+			"steps": [
+				{
+					"where": "sunhaven",
+					"until": "visited_champions_ring_top",
+					"text": "A BOAT ON THE SOUTH BEACH OF SUNHAVEN ROWS OUT TO THE OLD CHAMPION'S RING."
+				},
+				{
+					"where": "ring",
+					"until": "champion_crest",
+					"text": "STRIKE THE GONG, THEN BEAT THE ECHOES OF ALL FIVE BEASTS, ONE AFTER ANOTHER."
+				}
+			],
+			"done": "YOU WON THE CHAMPION'S TRIAL: WHILE NOTHING HURTS YOU, YOUR HEARTS MEND."
+		},
+		{
 			"id": "storehouse",
 			"title": "THE LOCKED STOREHOUSE",
 			"known_if": "tamsin_sword",

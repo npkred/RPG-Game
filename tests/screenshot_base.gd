@@ -39,6 +39,7 @@ const FORT_YARD := "res://src/world/dungeons/blackgale_fort_01_yard_top.tscn"
 const FORT_ARMORY := "res://src/world/dungeons/blackgale_fort_02_armory_top.tscn"
 const FORT_DECK := "res://src/world/dungeons/blackgale_fort_03_deck_top.tscn"
 const EYE := "res://src/world/overworld/eye_of_the_storm_top.tscn"
+const CHAMPIONS_RING := "res://src/world/overworld/champions_ring_top.tscn"
 # Open grass in Sunhaven, west of the town square: room to swing a sword,
 # throw a bomb and line creatures up.
 const MEADOW := Vector2(560, 512)

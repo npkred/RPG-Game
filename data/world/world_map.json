@@ -11,7 +11,8 @@
 		{"id": "ember_temple", "name": "EMBER TEMPLE", "x": 1, "y": 2, "room": "res://src/world/dungeons/ember_temple_01_hall_top.tscn"},
 		{"id": "blackgale", "name": "BLACKGALE ROCK", "x": 0, "y": -1, "room": "res://src/world/overworld/blackgale_rock_top.tscn", "waystone": "blackgale_rock"},
 		{"id": "blackgale_fort", "name": "BLACKGALE FORT", "x": 0, "y": -2, "room": "res://src/world/dungeons/blackgale_fort_01_yard_top.tscn"},
-		{"id": "eye", "name": "EYE OF THE STORM", "x": 1, "y": -1, "room": "res://src/world/overworld/eye_of_the_storm_top.tscn"}
+		{"id": "eye", "name": "EYE OF THE STORM", "x": 1, "y": -1, "room": "res://src/world/overworld/eye_of_the_storm_top.tscn"},
+		{"id": "ring", "name": "CHAMPION'S RING", "x": -1, "y": 1, "room": "res://src/world/overworld/champions_ring_top.tscn", "secret": true}
 	],
 	"inside": {
 		"res://src/world/overworld/farm_top.tscn": "sunhaven",
@@ -41,6 +42,7 @@
 		{"a": "ember", "b": "ember_temple"},
 		{"a": "sunhaven", "b": "blackgale"},
 		{"a": "blackgale", "b": "blackgale_fort"},
-		{"a": "blackgale", "b": "eye"}
+		{"a": "blackgale", "b": "eye"},
+		{"a": "sunhaven", "b": "ring"}
 	]
 }

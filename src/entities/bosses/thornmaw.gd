@@ -133,6 +133,12 @@ func _on_hit(_kind: StringName) -> void:
 
 func _on_death() -> void:
 	GameState.defeat_boss(boss_id)
+	# Its vines wither with it.
+	for vine: Burrower in vines():
+		vine.die()
+	# An echo in the Champion's Trial (no Boss Id) leaves nothing behind.
+	if boss_id == &"":
+		return
 	var heart := HEART_CONTAINER_SCENE.instantiate() as HeartContainer
 	heart.position = position + Vector2(-28, 0)
 	heart.pickup_id = heart_id
@@ -141,9 +147,6 @@ func _on_death() -> void:
 	shard.position = position + Vector2(28, 0)
 	shard.item_id = shard_id
 	get_parent().add_child.call_deferred(shard)
-	# Its vines wither with it.
-	for vine: Burrower in vines():
-		vine.die()
 
 
 func _tunnel(delta: float) -> void:

@@ -159,6 +159,7 @@ func _take_all() -> void:
 	await _show_ember()
 	await _show_fort()
 	await _show_storm()
+	await _show_trial()
 	await _show_elite()
 	await _show_map("11_map_early")
 	# Two quests heard of, and a bounty up on the board in Sunhaven: they
@@ -428,3 +429,32 @@ func _show_storm() -> void:
 	await _show_room(EYE, &"Boat", Vector2(14.5, 12) * 32.0, "09zt_calm_eye")
 	for flag: StringName in [&"captain_vex", &"thalassor", Game.WON_FLAG]:
 		GameState.flags.erase(flag)
+
+
+# The Champion's Trial after the end: the boat on Sunhaven's south beach, the
+# ring and its gong, and an echo fighting.
+func _show_trial() -> void:
+	GameState.set_flag(Game.WON_FLAG)
+	await _show_room(SUNHAVEN, &"Ring", Vector2(62, 34) * 32.0, "09zu_ring_boat")
+	await _show_calm_room(CHAMPIONS_RING, &"Boat", Vector2(14.5, 4.5) * 32.0)
+	_game.player.facing = Vector2.UP
+	await _save("09zv_champions_ring")
+	var gong := _game.room.get_node_or_null(^"Actors/Gong") as ChampionGong
+	if gong != null:
+		gong.round_delay = 0.1
+		gong.strike()
+		for i: int in 3:
+			for _f: int in 60:
+				if gong.echo() != null:
+					break
+				await _frames(1)
+			if i < 2 and gong.echo() != null:
+				gong.echo().die()
+				await _frames(2)
+		_game.player.position = Vector2(8.5, 11.5) * 32.0
+		_game.player.facing = Vector2.RIGHT
+		await _frames(40)
+		GameState.restore_full_health()
+		_game.get_hud().hide_message()
+		await _save("09zw_trial_round_three")
+	GameState.flags.erase(Game.WON_FLAG)

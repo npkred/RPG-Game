@@ -420,7 +420,8 @@ the Tide Temple, King Pincer, Ember Isle, the Ember Temple and Cinderhulk
 in `tests/isle_tests.gd`; Blackgale Rock, its cannons, the fort's locked
 gates, Bosun Wren and Captain Vex in `tests/fort_tests.gd`; the boat to the
 Eye of the Storm, Thalassor, the end of the story and the calm sea after it
-in `tests/storm_tests.gd`; wading, fishing (on the shore, by the farm pond and
+in `tests/storm_tests.gd`; the Champion's Ring and the Champion's Trial in
+`tests/trial_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -519,6 +520,9 @@ pressing the same buttons a player would, and checks the result:
 | Thalassor calls lightning: rings warn first, then the bolts strike and hurt a hero who stayed in the ring |
 | a third of Thalassor's health gone, it dives under the whirlpool where nothing reaches it, two storm gulls come, and it rises again; when it falls the storm breaks (`storm_broken`) and the adventure is won |
 | after the end the Eye is calm: no Thalassor, a new name, no storm |
+| after the end a boat on the south beach of Sunhaven rows the hero to the Champion's Ring, where the gong waits and a boat rows back |
+| the sword strikes the gong and the Champion's Trial begins: the five echoes rise one after another in the middle of the ring, each with its round on its title card and its health bar; an echo has no Boss Id, saves nothing and leaves no heart container or shard; what it called up fades with it and hearts fall before the next; beating the fifth wins the Champion's Crest and the ring's music comes back |
+| won again, the trial pays a purse of coins; falling in the middle of it starts the ring again, with the gong still and no echo left |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

@@ -119,6 +119,9 @@ func _move(delta: float) -> void:
 
 func _on_death() -> void:
 	GameState.defeat_boss(boss_id)
+	# An echo in the Champion's Trial (no Boss Id) leaves nothing behind.
+	if boss_id == &"":
+		return
 	var heart := HEART_CONTAINER_SCENE.instantiate() as HeartContainer
 	heart.position = position + Vector2(-32, 0)
 	heart.pickup_id = heart_id

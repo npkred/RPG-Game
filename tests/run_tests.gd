@@ -1,4 +1,4 @@
-extends StormTests
+extends TrialTests
 ## Plays the real game without a window and checks the main features: moving,
 ## fighting, items, shops, rooms, doors, menus and games of chance, and that
 ## every room is wired up correctly.
@@ -112,6 +112,9 @@ func _run_all() -> void:
 		test_thalassor_storm,
 		test_thalassor_falls,
 		test_calm_eye,
+		test_boat_to_the_ring,
+		test_champion_trial,
+		test_champion_trial_again,
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,
 		test_catch_of_the_day,
