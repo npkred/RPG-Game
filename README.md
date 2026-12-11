@@ -81,7 +81,7 @@ reaches you and it flies back the way it came, faster and golden, with a
 ting. A batted shot never hurts you, and the first creature it hits takes as
 much as two blows of a plain sword. The seeds of snapjaw plants, the globs of
 burrowing vines and the shots of corsair gunners can all be paid back this
-way (those creatures live on the islands still to come); only a shockwave
+way (those creatures live on Verdant Isle and Blackgale); only a shockwave
 rolling along the ground cannot be batted. Guard Oswin in Sunhaven knows the
 trick.
 
@@ -419,8 +419,8 @@ short walkthrough of what is there so far:
    free until you find that thing. The **bounty board** on the square posts
    one hunting job at a time (BEAT 8 SAND CRABS first; the third asks for
    shade panthers, so it is done at night, and the jobs after that ask for
-   the creatures of the islands still to come); a gold "!" over it means a
-   new bounty or a reward is waiting. Only creatures beaten after a bounty
+   the creatures of the islands, from snapjaws to corsair gunners); a gold
+   "!" over it means a new bounty or a reward is waiting. Only creatures beaten after a bounty
    goes up count; the QUESTS page shows how far along it is, and a message
    tells you when it is done. Walk back to the board for the coins and XP.
    Hedda the smith works at the forge (see **Hedda the smith** above) and
@@ -543,9 +543,11 @@ short walkthrough of what is there so far:
    sword. Every kind of water has its own fish: ponds (perch, brook trout,
    the mud catfish that feeds at night), the sea (flounder, red crabs, glow
    guppies) and the deep water off the piers of Sunhaven (see above). The
-   islands still to come bring warm lagoons (goo leeches and the rare star
-   squid) and coral reefs (coral snappers, pufferfish, parrotfish and, once
-   the lighthouse shines again, the moonray at night). A fish you land goes
+   warm water round Ember Isle is a **lagoon** (goo leeches, glow guppies
+   and the rare star squid), and the water round Coral Isle is a **reef**
+   (coral snappers, pufferfish, parrotfish and, once the lighthouse shines
+   again, the moonray at night; the fish of the sea bite there too, but
+   less often). A fish you land goes
    into your **bag**: press **Tab** and pick the FISH page to see it, with a
    box for every kind of fish; its tip tells what it is worth and where it
    bites (a kind never caught shows only where it bites). Below are the

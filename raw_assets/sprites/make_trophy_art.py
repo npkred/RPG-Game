@@ -11,21 +11,22 @@ Writes into <project folder> (normally "."), overwriting the old pictures:
   assets/sprites/objects/trophies.png      120 x 24: six frames of 20 x 24,
                                            each trophy on its own stand, the
                                            stand's foot on the bottom row:
-                                           the Horned Brute's horn, the
-                                           Burrower Queen's fang, the Great
-                                           Hopper's crest, the Crypt Warden's
-                                           broken blade, the Overmind's eye in
-                                           a jar, and the champion's cup.
-
+                                           Thornmaw's thorn, King Pincer's
+                                           claw, Cinderhulk's heart stone,
+                                           Captain Vex's hat, Thalassor's
+                                           scale, and the champion's cup.
 Needs Python 3 with Pillow. From the project folder:
     python3 raw_assets/sprites/make_trophy_art.py .
 Add a second path to also save an enlarged preview of a full cabinet.
 """
 
-import math
+import os
 import sys
 
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from island_art import BASALT, CORAL, GRASS, GREY, INK, ORANGE, RED, SEA, SHALLOW, YELLOW  # noqa: E402
 
 OUTLINE = (20, 14, 18, 255)
 WOOD = (118, 76, 44)
@@ -107,64 +108,61 @@ def frame(draw_trophy):
     return outlined(img)
 
 
-def horn(d, img):
-    bone, tip = (232, 220, 188), (176, 160, 128)
-    d.polygon([(6, 18), (12, 18), (12, 12), (14, 7), (15, 2), (12, 4), (9, 9), (7, 13)],
-              fill=rgba(bone))
-    for y, x0 in ((13, 7), (10, 9), (7, 11)):
-        d.line([(x0, y), (x0 + 3, y)], fill=rgba(tip))
-    d.line([(14, 3), (15, 2)], fill=rgba(tip))
+def thorn(d, img):
+    """Thornmaw's thorn: a great curved jungle thorn, green with a red tip."""
+    d.polygon([(5, 18), (13, 18), (12, 14), (12, 9), (13, 5), (16, 1), (10, 4), (8, 9),
+               (6, 13)], fill=rgba(GRASS[1]))
+    d.line([(8, 16), (9, 11), (11, 6)], fill=rgba(GRASS[3]))
+    d.polygon([(13, 5), (16, 1), (12, 3)], fill=rgba(RED[2]))
+    img.putpixel((12, 4), rgba(RED[1]))
+    # A little side thorn.
+    d.polygon([(12, 12), (15, 10), (12, 10)], fill=rgba(GRASS[2]))
 
 
-def fang(d, img):
-    """A curved mandible, base on the stand and point up and to the right,
-    with little teeth along its inner edge."""
-    chitin, root = (196, 124, 58), (112, 62, 36)
-    for y in range(1, 20):
-        for x in range(3, 17):
-            dx, dy = x + 0.5 - 12.5, y + 0.5 - 10.0
-            dist = math.hypot(dx, dy)
-            a = math.degrees(math.atan2(dy, -dx))
-            if not -110 <= a <= 90:
-                continue
-            s = (90 - a) / 200
-            inner = 3.4 + 5.0 * s ** 1.6
-            if any(abs(s - t) < 0.04 for t in (0.34, 0.5, 0.65)):
-                inner -= 2.4
-            if inner <= dist <= 8.8:
-                img.putpixel((x, y), rgba(root if s < 0.1 else chitin))
+def claw(d, img):
+    """King Pincer's claw: a coral-red pincer standing open."""
+    d.ellipse([4, 9, 15, 18], fill=rgba(RED[2]))
+    d.polygon([(4, 12), (4, 6), (6, 2), (8, 1), (9, 4), (8, 9), (7, 12)], fill=rgba(RED[2]))
+    d.polygon([(11, 10), (12, 6), (14, 3), (16, 4), (15, 9), (14, 11)], fill=rgba(RED[2]))
+    for x, y in ((7, 13), (11, 15), (9, 11), (6, 5)):
+        img.putpixel((x, y), rgba(CORAL[2]))
+    d.line([(5, 16), (13, 16)], fill=rgba(RED[1]))
 
 
-def crest(d, img):
-    red, dark = (214, 56, 48), (140, 30, 34)
-    d.polygon([(9, 18), (3, 6), (6, 9), (7, 2), (9, 8), (11, 1), (12, 8), (14, 3), (14, 9),
-               (17, 6), (11, 18)], fill=rgba(red))
-    for x, y in ((6, 11), (9, 12), (12, 11)):
-        d.line([(x, y), (x + 1, y + 4)], fill=rgba(dark))
-    d.rectangle([8, 16, 11, 18], fill=rgba((90, 60, 50)))
+def heart_stone(d, img):
+    """Cinderhulk's heart stone: a lump of basalt with glowing cracks."""
+    d.ellipse([3, 5, 16, 19], fill=rgba(BASALT[1]))
+    d.ellipse([7, 9, 12, 14], fill=rgba(ORANGE[0]))
+    d.ellipse([8, 10, 11, 13], fill=rgba(YELLOW[0]))
+    for line in (((9, 9), (8, 6)), ((12, 11), (15, 9)), ((10, 14), (11, 17)),
+                 ((7, 12), (4, 13))):
+        d.line(line, fill=rgba(ORANGE[1]))
+    img.putpixel((9, 11), rgba(YELLOW[1]))
 
 
-def blade(d, img):
-    steel, purple = (176, 186, 204), (150, 70, 170)
-    # The broken blade, point up and snapped off, in a purple growth.
-    d.polygon([(8, 15), (8, 5), (10, 2), (12, 4), (11, 6), (12, 15)], fill=rgba(steel))
-    d.line([(9, 6), (9, 14)], fill=rgba((230, 236, 246)))
-    d.rectangle([5, 15, 15, 16], fill=rgba((112, 98, 70)))
-    d.ellipse([5, 15, 10, 19], fill=rgba(purple))
-    d.ellipse([10, 16, 15, 19], fill=rgba(purple))
-    img.putpixel((7, 16), rgba((214, 130, 230)))
-    img.putpixel((12, 17), rgba((214, 130, 230)))
+def hat(d, img):
+    """Captain Vex's hat: a black tricorn with a gold trim and a red feather,
+    on a peg."""
+    d.rectangle([9, 14, 10, 19], fill=rgba((120, 80, 48)))
+    d.polygon([(5, 11), (6, 6), (10, 4), (14, 6), (15, 11)], fill=rgba(INK[2]))
+    d.polygon([(1, 10), (18, 10), (16, 14), (10, 12), (3, 14)], fill=rgba(GREY[0]))
+    d.line([(2, 10), (17, 10)], fill=rgba(YELLOW[0]))
+    d.line([(13, 6), (15, 3), (17, 1)], fill=rgba(RED[2]))
+    d.line([(14, 6), (16, 3)], fill=rgba(RED[3]))
+    img.putpixel((10, 7), rgba((236, 236, 236)))
 
 
-def eye(d, img):
-    glass, liquid = (150, 200, 210), (70, 170, 100)
-    d.rectangle([4, 4, 15, 18], fill=rgba(glass))
-    d.rectangle([5, 7, 14, 17], fill=rgba(liquid))
-    d.rectangle([5, 2, 14, 4], fill=rgba((110, 110, 120)))
-    d.ellipse([6, 8, 13, 15], fill=rgba((236, 244, 220)))
-    d.ellipse([8, 10, 11, 13], fill=rgba((160, 40, 160)))
-    img.putpixel((9, 11), rgba((20, 10, 24)))
-    d.line([(5, 6), (5, 16)], fill=rgba((214, 240, 246)))
+def scale(d, img):
+    """Thalassor's scale: a big sea-blue scale shining like a shell, in a
+    little holder."""
+    d.polygon([(4, 4), (8, 2), (11, 2), (15, 4), (16, 9), (13, 15), (10, 17), (7, 15),
+               (4, 9)], fill=rgba(SEA[2]))
+    for y, (x0, x1) in ((6, (6, 13)), (9, (6, 13)), (12, (8, 11))):
+        d.line([(x0, y), (x1, y)], fill=rgba(SEA[3]))
+    d.line([(6, 4), (8, 3)], fill=rgba(SEA[5]))
+    for x, y in ((7, 7), (12, 10), (9, 13)):
+        img.putpixel((x, y), rgba(SHALLOW[1]))
+    d.rectangle([7, 16, 12, 18], fill=rgba((120, 80, 48)))
 
 
 def cup(d, img):
@@ -180,7 +178,7 @@ def cup(d, img):
     img.putpixel((8, 5), rgba((255, 248, 210)))
 
 
-TROPHIES = [horn, fang, crest, blade, eye, cup]
+TROPHIES = [thorn, claw, heart_stone, hat, scale, cup]
 
 
 def shelf():

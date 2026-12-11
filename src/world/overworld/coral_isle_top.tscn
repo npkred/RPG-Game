@@ -29,7 +29,7 @@ size = Vector2(64, 32)
 [node name="CoralIsleTop" type="Node2D"]
 script = ExtResource("1_room")
 display_name = "CORAL ISLE"
-water_kind = "sea"
+water_kind = "reef"
 background_color = Color(0.18, 0.56, 0.85, 1)
 music = ExtResource("4_fields_theme")
 outdoors = true

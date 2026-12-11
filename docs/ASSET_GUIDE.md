@@ -471,7 +471,7 @@ the palette from the start is best: then the script finds nothing to change.
 | `sprites/objects/forge.png` (3 frames of 96 x 80: the coals glowing brighter and dimmer) | drawn for the game by `raw_assets/sprites/make_smithy_art.py` | Hedda the smith's forge in Sunhaven: the bellows, a stone hearth under a brick chimney, and an anvil on a stump. Everything stands on the bottom rows; the warm light round it at night and the sparks off the anvil are drawn by `forge.gd`, not the picture |
 | `sprites/objects/storage_chest.png` (96 x 38, two frames of 48 x 38) | drawn for the game by `raw_assets/sprites/make_home_art.py` | the big storage trunk in the Cozy Cottage (`src/entities/objects/storage_chest.tscn`): oak planks, iron bands and a brass lock; the first frame shut, the second open while its screen shows. The feet stand on the bottom rows, with a soft shadow |
 | `sprites/objects/trophy_shelf.png` (64 x 70) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the trophy cabinet in the Cozy Cottage: two shelves of three places with a brass plaque under each. The feet stand on the bottom rows; the trophies are drawn over it by `trophy_shelf.gd` |
-| `sprites/objects/trophies.png` (6 frames of 20 x 24) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the six trophies in the cabinet, each on its own little stand. The pictures are still those of the old world's bosses (a horn, a fang, a crest, a broken blade, an eye in a jar and the champion's cup) and are to be redrawn for the new ones: Thornmaw's thorn, King Pincer's claw, Cinderhulk's heart stone, Captain Vex's hat, Thalassor's scale and the champion's cup (`NAMES` in `trophy_shelf.gd`). Keep the order: `EARNED_BY` in `trophy_shelf.gd` follows it |
+| `sprites/objects/trophies.png` (6 frames of 20 x 24) | drawn for the game by `raw_assets/sprites/make_trophy_art.py` | the six trophies in the cabinet, each on its own little stand, in the bright palette: Thornmaw's thorn, King Pincer's claw, Cinderhulk's heart stone, Captain Vex's hat, Thalassor's scale and the champion's cup (`NAMES` in `trophy_shelf.gd`). Keep the order: `EARNED_BY` in `trophy_shelf.gd` follows it |
 | `sprites/items/scrap.png` (4 frames of 12 x 12), `ui/hud/hud_scrap.png` (7 x 7) | the same script | scrap left by beaten foes, a glint running down its seam (still the green seam of the old world's alien scrap); the scrap counter under the hearts |
 | `ui/hud/plate_full.png`, `plate_empty.png` (7 x 7) | the same script | the steel plates of the hero's mail, drawn after the hearts (`src/ui/hud/hud_bar.gd`): in place, and knocked away |
 | `ui/icons/icon_mail.png`, `icon_star_mail.png` (10 x 10) | the same script | the iron mail and the starmetal mail, on Hedda's table and on the ITEMS page of the HERO screen |
@@ -755,8 +755,9 @@ sense.
 **Water for fishing.** With the rod the hero can fish by any water tile
 (tiles with "water" on). What bites depends on the room's **Water Kind**
 (on its top node): `fresh` (ponds and rivers, the default; the farm pond),
-`sea` (Sunhaven and Palm Shore), `lagoon` (warm glowing pools), `deep` or
-`reef` (the coral water round the islands still to come); each fish in
+`sea` (Sunhaven, Palm Shore and Verdant Isle), `lagoon` (the warm water
+round Ember Isle), `deep` (Blackgale Rock and the Eye of the Storm) or
+`reef` (the coral water round Coral Isle); each fish in
 `data/items/fish.json` lists the
 `waters` it bites in. Tiles with **deep** on are `deep` whatever the room
 says (`Room.water_kind_at()`): they are too deep to wade (they are solid),
@@ -877,8 +878,14 @@ name.
 | `village_theme.ogg` | Title screen, Sunhaven, Hydra's farm, the ending pages |
 | `beach_theme.ogg` | Palm Shore |
 | `house_theme.ogg` | Every house inside: the cottage, the storehouse, the store, the tavern, the inn, the casino and Hearth & Home |
-| `boss_theme.ogg`, `final_boss_theme.ogg` | Kept for the boss fights still to come |
-| `fields_theme.ogg`, `cave_theme.ogg`, `mine_theme.ogg`, `mothership_theme.ogg`, `shrine_theme.ogg`, `woods_theme.ogg` | Left from the old world; no room plays them now. Give them to new rooms or make new tunes |
+| `boss_theme.ogg` | The three temple lairs and the deck of Blackgale Fort |
+| `final_boss_theme.ogg` | The Eye of the Storm, while Thalassor lives (the calm eye plays `beach_theme.ogg` after) |
+| `woods_theme.ogg` | Verdant Isle |
+| `fields_theme.ogg` | Coral Isle and Ember Isle |
+| `shrine_theme.ogg` | The Jungle Temple (hall and bow room) |
+| `cave_theme.ogg` | The Tide Temple (hall and deep hall) |
+| `mine_theme.ogg` | The Ember Temple (hall and forge) |
+| `mothership_theme.ogg` | Blackgale Rock and Blackgale Fort (yard and armory) |
 | `night_theme.ogg` | Every outdoor area at night, instead of its own music (`src/effects/night.gd`) |
 | `victory_fanfare.ogg` | Once, when the final boss falls |
 

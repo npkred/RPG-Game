@@ -44,6 +44,9 @@ var braziers: Dictionary[StringName, bool] = {}
 ## Ids that dialogue files, villagers, signs and room changes wait for, and
 ## who waits for them.
 var awaited: Dictionary[StringName, String] = {}
+## The kinds of water in the rooms checked so far (a room's Water Kind, and
+## "deep" for deep water tiles), for check_fish().
+var waters: Dictionary[String, bool] = {}
 
 
 func check_room(path: String) -> void:
@@ -65,6 +68,7 @@ func check_room(path: String) -> void:
 		if room_exit != null:
 			_check_exit(path, room_exit, entries)
 	_check_edges(path, room, tiles)
+	_note_waters(room, tiles)
 	flags[WorldMap.visited_flag(path)] = true
 	var actors := room.get_node(^"Actors").get_children()
 	# Plain Node2D holders and archery ranges hold actors too.
@@ -93,6 +97,31 @@ func check_room(path: String) -> void:
 		if node is RoomChange:
 			_check_room_change(path, node as RoomChange, tiles)
 	room.free()
+
+
+# Which kinds of water the room has: deep water tiles are always "deep", any
+# other water tile is the room's Water Kind.
+func _note_waters(room: Room, tiles: TileMapLayer) -> void:
+	var tile_set := tiles.tile_set
+	if not tile_set.has_custom_data_layer_by_name("water"):
+		return
+	var has_deep := tile_set.has_custom_data_layer_by_name("deep")
+	for cell: Vector2i in tiles.get_used_cells():
+		var data := tiles.get_cell_tile_data(cell)
+		if has_deep and data.get_custom_data("deep") == true:
+			waters["deep"] = true
+		elif data.get_custom_data("water") == true:
+			waters[room.water_kind] = true
+
+
+## Every fish of data/items/fish.json bites in the water of some room checked
+## so far (call it after check_room for every room).
+func check_fish() -> void:
+	for entry: Dictionary in FishingGame.load_fish():
+		var bites := false
+		for water: String in waters:
+			bites = bites or FishingGame.bites_in(entry, water)
+		_check(bites, "no room has the water the fish %s bites in" % entry.get("id", ""))
 
 
 # Nothing keeps the hero inside a room but its tiles: every cell on the edge

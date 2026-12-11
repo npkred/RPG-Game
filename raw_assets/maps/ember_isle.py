@@ -66,7 +66,7 @@ def build(room):
     room.map(MAP)
     room.props = {
         "display_name": "EMBER ISLE",
-        "water_kind": "sea",
+        "water_kind": "lagoon",
         "background_color": room.raw("Color(0.16, 0.12, 0.2, 1)"),
         "music": room.res("res://assets/audio/music/fields_theme.ogg"),
         "outdoors": True,
