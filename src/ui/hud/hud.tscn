@@ -89,6 +89,13 @@ script = ExtResource("3_text")
 text = "RMB"
 centered = true
 
+[node name="GrappleKey" type="Node2D" parent="."]
+visible = false
+position = Vector2(272, 24)
+script = ExtResource("3_text")
+text = "Q"
+centered = true
+
 [node name="BossBar" type="Node2D" parent="."]
 visible = false
 position = Vector2(160, 0)

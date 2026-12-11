@@ -8,7 +8,9 @@ bomb opens, with a chest in the grotto behind it; stepping stones in the
 east lead to an islet with another chest. Bring Nerys a moonray (a reef fish
 that bites at night once the Great Lighthouse shines) and Nerys gives Hydra a
 piece of heart. The corsairs buried their hoard on the islet, under the X of
-Captain Vex's chart: once Hydra has the chart, the dog can dig it up.
+Captain Vex's chart: once Hydra has the chart, the dog can dig it up. Out in
+the deep water north-east of the beach a sandbar holds a piece of heart: the
+corsair grapple pulls the hero over from the post at the corner of the beach.
 """
 
 FILE = "src/world/overworld/coral_isle_top.tscn"
@@ -23,8 +25,8 @@ HALL = "res://src/world/dungeons/tide_temple_01_hall_top.tscn"
 MAP = """
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~a||~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~ww||ww~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~wwwwwwwww||wwwwwwwww~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~ww||ww~~~~~~~~~~~~~~~''''~~
+~~~~~~~~~~~~~~wwwwwwwww||wwwwwwwww~~~~~~~~'s''~~
 ~~~ww~~~~~~~wwwwwwwwwww||wwwwwwwwwww~~~~~~~~~~~~
 ~~w''w~~~~ww''''''''''''''''''''''''ww~~~~~~~~~~
 ~~w''wwww''''s''''''''''''''''s''''''''~~~~~~~~~
@@ -114,6 +116,12 @@ def _finds(room):
     # The sandbar off the north-west tip, through the shallows.
     room.add("res://src/entities/pickups/heart_piece.tscn", "HeartPiece", 3, 5,
              pickup_id=n("coral_piece"))
+    # A second sandbar, out in the deep water north-east of the beach: only
+    # the corsair grapple reaches it, from the post at the corner of the beach.
+    room.add(OBJ + "grapple_post.tscn", "BeachPost", 38, 6)
+    room.add(OBJ + "grapple_post.tscn", "SandbarPost", 42, 3)
+    room.add("res://src/entities/pickups/heart_piece.tscn", "SandbarPiece", 44, 2,
+             pickup_id=n("sandbar_piece"))
 
 
 def _creatures(room):

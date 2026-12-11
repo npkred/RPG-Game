@@ -433,6 +433,7 @@ the palette from the start is best: then the script finds nothing to change.
 | `sprites/objects/shipping_bin.png` (40 x 36), `seed_stand.png` (96 x 64), `sprinkler.png` (32 x 32) | the same script | the shipping bin and the seed stand by the farm gate, and a sprinkler standing on its patch of the field (the stand's sprinkler for sale shows part of it) |
 | `ui/icons/seed_packets.png` (4 frames of 16 x 16) | the same script | the seed packets for sale at the seed stand, one per crop in the same order |
 | `sprites/objects/forest_oak.png` (80 x 112), `forest_pine.png` (64 x 112) | drawn for the game by `raw_assets/sprites/make_woods_art.py` | an oak and a pine for `src/entities/objects/forest_tree.tscn` (the oak is what the scene shows until its **Picture** is changed); no room uses them now |
+| `ui/icons/icon_grapple.png` (10 x 10), `sprites/items/grapple_hook.png` (10 x 8), `sprites/objects/grapple_post.png` (20 x 40) | drawn for the game by `raw_assets/sprites/make_grapple_art.py` | the corsair grapple's icon (HUD slot, ITEMS page, Controls menu), the hook at the end of its rope, and a mooring post with an iron ring the hook catches on |
 | `ui/icons/icon_bomb_bag.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_well_art.py` | the big bomb bag (to be found in the Tide Temple), above its chest when opened |
 | `sprites/weapons/ground_wave.png` (24 x 16) | drawn for the game by `raw_assets/sprites/make_ember_wave_art.py` with the bright palette | a wave of fire rolling along the floor (`src/entities/projectiles/ground_wave.tscn`, an enemy shot that cannot be batted back): Cinderhulk's smash sends a ring of them |
 | `ui/portraits/*.png` (3 frames of 96 x 96: mouth shut, talking, blinking) | drawn for the game by `raw_assets/ui/make_portraits.py` | the villagers' portraits in the dialogue box, one for each picture in `sprites/npcs/` |
@@ -1128,6 +1129,22 @@ Temple, Blackgale Rock and the fort's armory have some: see
 `ember_temple_02_forge.py`, `blackgale_rock.py` and
 `blackgale_fort_02_armory.py`.
 
+**The corsair grapple and mooring posts:** the grapple (Bosun Wren's gift,
+item id `grapple`) throws a hook up to eight tiles. It catches on a
+**mooring post** and the rope pulls the hero across, over deep water or
+lava; it dazes ordinary creatures (`daze()` in
+`src/entities/enemies/enemy.gd`) and clinks off walls. Its numbers (reach,
+speeds, how long a daze lasts) are at the top of
+`src/entities/player/hero_grapple.gd`. To add a crossing, drag
+`src/entities/objects/grapple_post.tscn` onto a room's Actors node twice,
+one post on each side of the water, at most eight tiles apart (so the hero
+can get back). The post's position is its feet; the hero lands on open
+ground right beside it, so leave at least one walkable tile next to each
+post. The room check in `tests/room_checks.gd` makes sure of all this. The
+four islets with pieces of heart are in `raw_assets/maps/verdant_isle.py`
+(`pond_piece`), `coral_isle.py` (`sandbar_piece`), `blackgale_rock.py`
+(`wreck_piece`) and `sunhaven.py` (`gull_rock_piece`).
+
 The game tests check that every cracked wall has a Wall Id and a picture.
 
 ## 16. Energy gates and boss rooms
@@ -1400,7 +1417,7 @@ row), left to right. Each box has:
   The icon is the one that file gives the item.
 - `name`: shown in the tip once the hero has found the item.
 - `text`: what the item does, at most three lines of 46 letters. `{attack}`,
-  `{shoot}`, `{bomb}`, `{jump}` (OK / DASH), `{dash}` or `{bag}` show the
+  `{shoot}`, `{bomb}`, `{grapple}`, `{jump}` (OK / DASH), `{dash}` or `{bag}` show the
   player's own buttons.
 - `where`: where to look for it, shown in the tip while the item is not found
   yet (`SOLD IN TOBIN'S STORE IN SUNHAVEN.`). Every item needs one.

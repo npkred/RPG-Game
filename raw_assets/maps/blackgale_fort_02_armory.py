@@ -4,8 +4,10 @@ A long gallery where cannons along the north wall fire down across the
 floor: dodge from crate to crate, or bat a cannonball back with the sword to
 wreck its cannon. A chest at the far end holds the hunter's quiver, another
 the key to the cell in the south-east, where the corsairs keep Bosun Wren of
-Captain Corwin's old crew. Freed, Wren hands over the captain's key, which
-opens the keep. A cracked wall in the north-east hides the corsairs' stash.
+Captain Corwin's old crew. Freed, Wren hands over the corsairs' grapple
+(which pulls the hero over water to mooring posts) and the captain's key,
+which opens the keep. A cracked wall in the north-east hides the corsairs'
+stash.
 """
 
 FILE = "src/world/dungeons/blackgale_fort_02_armory_top.tscn"
@@ -59,7 +61,7 @@ def build(room):
     room.add(NPC, "BosunWren", 0, 0, position=(608, 376), speaker_name="BOSUN WREN",
              picture=room.res("res://assets/sprites/npcs/bosun.png"),
              dialogue_file="res://data/dialogue/bosun_wren.json",
-             gift_if=n("fort_cell_gate"), gift_item=n("potion"), gift_amount=2,
+             gift_if=n("fort_cell_gate"), gift_item=n("grapple"),
              gift_id=n("wren_gift"), talk_reach=72.0)
     room.add(OBJ + "cracked_wall.tscn", "StashWall", 0, 0, position=(592, 128),
              wall_id=n("fort_stash_wall"),

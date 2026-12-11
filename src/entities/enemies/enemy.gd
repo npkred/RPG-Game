@@ -9,6 +9,8 @@ extends CharacterBody2D
 ## _move(). An enemy scene needs a Sprite2D called "Sprite" and a collision
 ## shape, and sits on the "enemies" collision layer (layer 3).
 ##
+## The hero's grapple dazes a creature for a moment (see daze()).
+##
 ## Now and then a room has an elite: one of its ordinary creatures is tougher
 ## than the rest of its kind and glows gold (see make_elite()).
 
@@ -39,6 +41,10 @@ const SLAM_DAMAGE := 1
 const THROW_HEIGHT := 12.0
 const SLAM_COLOR := Color(1.0, 0.75, 0.3)
 const ELITE_SHADER: Shader = preload("res://assets/shaders/elite_outline.gdshader")
+## A dazed creature is tinted this colour and sways this far (radians).
+const DAZED_COLOR := Color(0.75, 0.8, 1.25)
+const DAZED_SWAY := 0.18
+const DAZED_STAR := Color(1.0, 0.92, 0.45)
 
 ## Off: no elites appear by themselves (the tests and the screenshots switch
 ## it off; make_elite() still works).
@@ -95,6 +101,8 @@ var _launched: bool = false
 var _launch_time: float = 0.0
 var _sprite_scale: Vector2 = Vector2.ONE
 var _winding: bool = false
+var _daze_timer: float = 0.0
+var _daze_stars: Node2D = null
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -128,6 +136,9 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if _launched:
 			_fly(_knockback_timer <= 0.0 or _hit_something())
+		return
+	if _daze_timer > 0.0:
+		_dazed(delta)
 		return
 	_move(delta)
 
@@ -170,6 +181,28 @@ func launch(from_position: Vector2, factor: float, seconds: float) -> void:
 	_launched = true
 
 
+## Dazed by the grapple for seconds: the creature stands still and sways,
+## and touching it does not hurt the hero (see is_dazed()). Bosses shrug it
+## off.
+func daze(seconds: float) -> void:
+	if _dead or boss_name != "":
+		return
+	_daze_timer = maxf(_daze_timer, seconds)
+	wind_up = 0.0
+	if _daze_stars == null:
+		_daze_stars = Node2D.new()
+		_daze_stars.z_index = 2
+		_daze_stars.draw.connect(_draw_daze_stars)
+		add_child(_daze_stars)
+	_daze_stars.position = Vector2(0, body_centre().y - global_position.y - body_size() * 0.5 - 7)
+	_daze_stars.show()
+
+
+## True while dazed by the grapple.
+func is_dazed() -> bool:
+	return _daze_timer > 0.0 and not _dead
+
+
 ## False once the enemy is dying, so it cannot hurt the hero any more.
 func is_harmful() -> bool:
 	return not _dead
@@ -184,6 +217,8 @@ func die() -> void:
 	if _dead:
 		return
 	_dead = true
+	if _daze_stars != null:
+		_daze_stars.hide()
 	GameState.foes_defeated += 1
 	if elite:
 		GameState.elites_defeated += 1
@@ -321,6 +356,31 @@ func _hit_something() -> bool:
 
 # Getting ready to strike (wind_up above 0): squashed down, shaking and
 # glowing red, more and more until the blow.
+# Stands still and sways while dazed; looks itself again after.
+func _dazed(delta: float) -> void:
+	_daze_timer = maxf(_daze_timer - delta, 0.0)
+	velocity = Vector2.ZERO
+	if _daze_timer > 0.0:
+		_sprite.rotation = sin(_daze_timer * 14.0) * DAZED_SWAY
+		if _flash_timer <= 0.0:
+			_sprite.modulate = DAZED_COLOR
+		_daze_stars.queue_redraw()
+	else:
+		_sprite.rotation = 0.0
+		_daze_stars.hide()
+
+
+# Three little stars circle over a dazed creature's head.
+func _draw_daze_stars() -> void:
+	for i: int in 3:
+		var angle := _daze_timer * 7.0 + TAU * i / 3.0
+		var spot := Vector2(cos(angle) * 10.0, sin(angle) * 3.0).round()
+		var star := DAZED_STAR if sin(angle) > 0.0 else DAZED_STAR.darkened(0.3)
+		_daze_stars.draw_rect(Rect2(spot + Vector2(-1, -1), Vector2(3, 3)), star)
+		_daze_stars.draw_rect(Rect2(spot + Vector2(-2, 0), Vector2(5, 1)), star)
+		_daze_stars.draw_rect(Rect2(spot + Vector2(0, -2), Vector2(1, 5)), star)
+
+
 func _show_wind_up() -> void:
 	if wind_up <= 0.0:
 		if _winding:

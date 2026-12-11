@@ -62,6 +62,7 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Spin attack (uses stamina): after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow (once you have the bow) | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
+| Throw the corsair grapple (once you have it) | Q or F | Left shoulder (L1/LB) |
 | HERO screen: your level and stats, items, upgrades, quests, fish and more (see below) | Tab | Back / Select |
 | Pause menu | Esc or P | Start |
 | Controls menu (on the title screen and in the pause menu) | C | |
@@ -648,8 +649,8 @@ short walkthrough of what is there so far:
    wall fire down: dodge behind the crates. A chest there holds the
    **hunter's quiver**, another a key that opens the locked **cell** in the
    south-east, where **Bosun Wren** of Captain Corwin's old crew waits
-   (talk through the bars). Freed, Wren gives you two potions and the
-   **captain's key**. A cracked wall in the north-east hides the corsairs'
+   (talk through the bars). Freed, Wren gives you the **corsair grapple**
+   and the **captain's key**. A cracked wall in the north-east hides the corsairs'
    stash. On the roof of the keep waits **Captain Vex**, under the storm.
    Vex **parries** every blow and arrow from the front (a clang and
    sparks), but is slow to turn round: **dash** past and strike from
@@ -716,7 +717,7 @@ blow costs you twice the hearts, and foes, plants and pots leave hearts half
 as often. The slot's line on the title screen says (HERO), and so does the
 HERO page of the HERO screen.
 
-**Pieces of heart:** twelve are hidden. Five are on Hearth Isle: one out on
+**Pieces of heart:** sixteen are hidden. Five are on Hearth Isle: one out on
 the lighthouse point in Sunhaven, one in the locked storehouse, one in a
 corner of Hydra's farm, one on the sandbar off Palm Shore, and one for sale
 in Tobin's store (250 coins, only once). On Verdant Isle one is in a grove
@@ -728,9 +729,24 @@ One is on a rock in the lava of Ember Isle, one behind a cracked wall in the
 Ember Temple's forge, and one at the tip of Gunners' Point on Blackgale
 Rock, a sandspit with a corsair cannon that fires straight down it: bat its
 shots back with the sword (a ball batted back wrecks the cannon) or let the
-shield take them. Orla the seer sells hints, and the dog barks at the pieces
+shield take them. Four more lie on islets that only the corsair grapple
+reaches: one on the island in the pond of Verdant Isle, one on Gull Rock
+south of Sunhaven's harbor, one on the white sandbar off the north-east
+beach of Coral Isle and one on the wreck islet off the north-west shore of
+Blackgale Rock. Orla the seer sells hints, and the dog barks at the pieces
 lying about. Each one fills a quarter of an empty heart after your last heart
 in the HUD; every fourth gives you one more heart for good.
+
+**The corsair grapple:** Bosun Wren gives it to you in Blackgale Fort. Press
+Q or F (gamepad LB) and the hook flies up to eight tiles the way you aim
+(towards the crosshair when you use the mouse). On a wooden **mooring post**
+it catches and the rope pulls you across to the post, over deep water or
+lava; nothing can hurt you on the rope. On a creature it strikes: the
+creature is **dazed** for a moment (it stands still with stars over its
+head and does not hurt to touch) and is dragged a little closer. Bosses
+shrug it off. On a wall, a rock or a tree it clinks and comes back. Posts
+always stand in pairs, so you can get back. The grapple has a slot in the
+HUD, left of the sword, with its button under it.
 
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts

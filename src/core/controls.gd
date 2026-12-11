@@ -24,6 +24,7 @@ const ACTIONS: Array[StringName] = [
 	&"attack",
 	&"shoot",
 	&"bomb",
+	&"grapple",
 	&"bag",
 	&"pause",
 ]
@@ -37,6 +38,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"attack": "SWORD",
 	&"shoot": "BOW",
 	&"bomb": "BOMB",
+	&"grapple": "GRAPPLE",
 	&"bag": "BAG",
 	&"pause": "PAUSE",
 }

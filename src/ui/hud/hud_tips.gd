@@ -174,12 +174,15 @@ static func _slot_spots(bar: HudBar) -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
 	var golden := GameState.has_item(Items.SWORD) and GameState.has_item(Items.SWORD_UPGRADE)
 	var steel := GameState.has_item(Items.BOW) and GameState.has_item(Items.BOW_UPGRADE)
-	# The sword and the bow: their slot and the button written under it.
+	# The sword, the bow and the grapple: their slot and the button written
+	# under it.
 	var tall := Vector2(HudBar.SLOT_SIZE.x, 26)
 	var sword := Items.SWORD_UPGRADE if golden else Items.SWORD
 	list.append(_item_spot(Rect2(HudBar.SWORD_SLOT, tall), sword))
 	list.append(_item_spot(Rect2(HudBar.BOW_SLOT, tall), Items.BOW_UPGRADE if steel else Items.BOW))
-	var corner := HudBar.SWORD_SLOT
+	if GameState.has_item(Items.GRAPPLE):
+		list.append(_item_spot(Rect2(HudBar.GRAPPLE_SLOT, tall), Items.GRAPPLE))
+	var corner := HudBar.first_passive_slot()
 	for item_id: StringName in HudBar.PASSIVE_ITEMS:
 		if GameState.has_item(item_id):
 			corner.x -= HudBar.SLOT_STEP

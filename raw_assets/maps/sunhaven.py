@@ -5,8 +5,10 @@ Market Row along the north street (the inn, the Salty Gull, the Lucky Star,
 Tobin's store, Hearth & Home), Hydra's cottage and storehouse to the west
 with the path up to the farm, Hedda's forge in its yard to the north-east,
 the town square with the waystone and the bounty board, the docks along the
-south shore and the Great Lighthouse out on its rocky point. The road east
-leads to Palm Shore.
+south shore and the Great Lighthouse out on its rocky point. Out in the
+harbor, Gull Rock holds a piece of heart: the corsair grapple pulls the hero
+over from the old mooring post in the shallows between the second and third
+piers. The road east leads to Palm Shore.
 """
 
 FILE = "src/world/overworld/sunhaven_top.tscn"
@@ -59,8 +61,8 @@ Rw..ww___________________________________________Q_.www..,==x,,,,,,,,,,~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..,,,,,,,,,x,,,,~
 ~~r~~~~~~~~~~~~~~~~~~~~~~~~r~~~~~~~~~~~~~~~~~~~~~~~~~~~..,,,,+,,,,,,,,,~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ro....o....o...o~
-~~~~~~~~~~~~~~~~~r~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwww~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~r~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~r~~~~~~~~~...r~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwww~
+~~~~~~~~~~~~~~~~~~~~~~~~~~r..d~~~~~~~~r~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 
@@ -189,6 +191,12 @@ def _square(room):
              pickup_id=n("sunhaven_piece"))
     room.add(pick + "star_shard.tscn", "StarShard", 0, 0, position=(1856, 1040),
              pickup_id=n("star_shard_town"))
+    # Gull Rock, out in the harbor: an old mooring post in the shallows
+    # between the second and third piers, and one on the rock. Only the
+    # corsair grapple gets the hero across.
+    room.add(OBJ + "grapple_post.tscn", "HarborPost", 28, 31)
+    room.add(OBJ + "grapple_post.tscn", "GullRockPost", 28, 35)
+    room.add(pick + "heart_piece.tscn", "GullRockPiece", 27, 36, pickup_id=n("gull_rock_piece"))
 
 
 def _harbor(room):

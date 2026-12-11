@@ -55,6 +55,7 @@ var _world_tip: WorldTip = null
 @onready var _big_hint: PixelText = $BigHint
 @onready var _sword_key: PixelText = $SwordKey
 @onready var _bow_key: PixelText = $BowKey
+@onready var _grapple_key: PixelText = $GrappleKey
 @onready var _fade: ColorRect = $Fade
 @onready var _boss_bar: BossBar = $BossBar
 @onready var _boss_intro: BossIntro = $BossIntro
@@ -92,6 +93,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_grapple_key.visible = GameState.has_item(Items.GRAPPLE)
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
@@ -160,11 +162,12 @@ func hide_big_text() -> void:
 	_big_hint.text = ""
 
 
-## Writes the sword and bow buttons under their slots (after the player
-## changed them in the Controls menu).
+## Writes the sword, bow and grapple buttons under their slots (after the
+## player changed them in the Controls menu).
 func refresh_key_labels() -> void:
 	_sword_key.text = Controls.short_name(&"attack")
 	_bow_key.text = Controls.short_name(&"shoot")
+	_grapple_key.text = Controls.short_name(&"grapple")
 
 
 func current_big_text() -> String:

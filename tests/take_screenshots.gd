@@ -161,6 +161,7 @@ func _take_all() -> void:
 	await _show_storm()
 	await _show_trial()
 	await _show_pieces()
+	await _show_grapple()
 	await _show_elite()
 	await _show_map("11_map_early")
 	# Two quests heard of, and a bounty up on the board in Sunhaven: they
@@ -476,3 +477,36 @@ func _show_pieces() -> void:
 	_game.player.facing = Vector2.UP
 	await _save("09zz_vex_chart")
 	GameState.flags.erase(&"captain_vex")
+
+
+# The corsair grapple: the rope pulls the hero over the pond on Verdant Isle
+# to the post on the islet in the middle, and the hook dazes a crab.
+func _show_grapple() -> void:
+	GameState.give_item(Items.GRAPPLE, 1, false)
+	await _show_calm_room(VERDANT, &"Boat", Vector2(13.5, 20.5) * 32.0)
+	var grapple := _game.player.get_node(^"Grapple") as HeroGrapple
+	var pond := _game.room.get_node_or_null(^"Actors/PondPost") as Node2D
+	if grapple == null or pond == null:
+		return
+	_game.player.aim = _game.player.position.direction_to(pond.position)
+	grapple.throw()
+	for _f: int in 60:
+		if grapple.is_pulling():
+			break
+		await _frames(1)
+	await _frames(14)
+	await _save("09zza_grapple_pull")
+	await _show_calm_room(VERDANT, &"Boat", Vector2(24, 12) * 32.0)
+	grapple = _game.player.get_node(^"Grapple") as HeroGrapple
+	var crab := CRAB_SCENE.instantiate() as Enemy
+	_game.room.add_actor(crab)
+	crab.position = _game.player.position + Vector2(110, 0)
+	await _frames(20)
+	grapple.throw(_game.player.position.direction_to(crab.position))
+	for _f: int in 30:
+		if crab.is_dazed():
+			break
+		await _frames(1)
+	await _frames(4)
+	await _save("09zzb_grapple_daze")
+	crab.queue_free()

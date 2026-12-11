@@ -92,6 +92,7 @@ func check_room(path: String) -> void:
 		_check_waystone(path, node, tiles, entries)
 		_check_brazier(path, node, tiles)
 		_check_range(path, node, tiles)
+	_check_grapple_posts(path, actors, tiles)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -460,6 +461,29 @@ static func _on_grid(point: Vector2) -> bool:
 
 
 # A brazier has an id of its own and stands clear of walls.
+# A mooring post stands on open ground, has open ground beside it (where the
+# hero lands) and another post within the grapple's reach, so the hero can
+# get back.
+func _check_grapple_posts(path: String, actors: Array[Node], tiles: TileMapLayer) -> void:
+	var posts: Array[GrapplePost] = []
+	for node: Node in actors:
+		if node is GrapplePost:
+			posts.append(node as GrapplePost)
+	for post: GrapplePost in posts:
+		var what := "%s: mooring post %s" % [path, post.name]
+		_check(not is_solid(tiles, post.position), what + " stands on open ground")
+		var partner := false
+		for other: GrapplePost in posts:
+			var gap := post.position.distance_to(other.position)
+			partner = partner or (other != post and gap <= HeroGrapple.REACH)
+		_check(partner, what + " has another post within the grapple's reach")
+		var open := false
+		for i: int in 8:
+			var side := Vector2.RIGHT.rotated(TAU * i / 8.0) * HeroGrapple.LAND_GAP
+			open = open or not is_solid(tiles, post.position + side + Vector2(0, -5))
+		_check(open, what + " has open ground beside it")
+
+
 func _check_brazier(path: String, node: Node, tiles: TileMapLayer) -> void:
 	var brazier := node as Brazier
 	if brazier == null:

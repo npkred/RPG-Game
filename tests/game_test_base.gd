@@ -3,8 +3,10 @@ extends Node
 ## What the game tests in tests/run_tests.gd share: starting and stopping the
 ## game, waiting, made-up key presses, recording what went wrong, and a few
 ## longer checks. The chain of test scripts: run_tests.gd extends
-## isle_tests.gd, which extends life_tests.gd, which extends
-## level_tests.gd, which extends
+## grapple_tests.gd, which extends piece_tests.gd, which extends
+## trial_tests.gd, which extends storm_tests.gd, which extends
+## fort_tests.gd, which extends isle_tests.gd, which extends
+## life_tests.gd, which extends level_tests.gd, which extends
 ## casino_tests.gd, which extends decor_tests.gd, which extends
 ## home_tests.gd, which extends depth_tests.gd, which extends
 ## combat_tests.gd, which extends night_tests.gd, which extends
@@ -621,7 +623,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	GameState.set_flag(&"maren_asked")
 	_check(_journal_texts("title")[1] == "THE GOLDEN CARP", "a quest begun shows up")
 	GameState.set_flag(&"shore_piece")
-	_check(Journal.count("heart_pieces") == Vector2i(1, 12), "the journal counts the pieces")
+	_check(Journal.count("heart_pieces") == Vector2i(1, 16), "the journal counts the pieces")
 	var lines := Journal.wrap("AAA BBB CCC", 7).split("\n")
 	_check(lines == PackedStringArray(["AAA BBB", "CCC"]), "journal text wraps at spaces")
 	var screen := pause_menu.open_journal()
@@ -629,7 +631,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	_check(screen.get_tab() == HeroScreen.Tab.QUESTS, "QUESTS opens the QUESTS page")
 	var page := screen.get_page() as QuestsPage
 	_check(page.shown_titles().size() == 3, "the QUESTS page shows the three quests")
-	_check(page.shown_text().contains("PIECES OF HEART 1 OF 12"), "the QUESTS page counts pieces")
+	_check(page.shown_text().contains("PIECES OF HEART 1 OF 16"), "the QUESTS page counts pieces")
 	_check(not page.scroll(1), "nothing to scroll on a short list")
 	screen.focus_spot(0)
 	_check(screen.tip_text().begins_with("LIGHT THE SUNSTONE"), "the main quest has a tip")

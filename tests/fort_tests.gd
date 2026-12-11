@@ -59,7 +59,7 @@ func test_cannons() -> void:
 
 
 # The cell gate in the armory takes a common key from the chest beside it.
-# Bosun Wren, freed, gives two potions and the captain's key, the only key
+# Bosun Wren, freed, gives the corsair grapple and the captain's key, the only key
 # that fits the keep gate in the yard.
 func test_fort_keys_and_wren() -> void:
 	await _start_game(FORT_YARD, &"South")
@@ -97,13 +97,12 @@ func test_fort_keys_and_wren() -> void:
 	_check(await _wait_until(opened, 60), "the key opens the cell")
 	_check(GameState.keys == 0, "and the key is used up")
 	await _frames(40)
-	var potions := GameState.potions
 	game.player.position = wren.position + Vector2(0, -30)
 	await _frames(3)
 	wren.start_talking()
 	await _close_dialogue()
 	_check(GameState.has_flag(&"captains_key"), "Wren hands over the captain's key")
-	_check(GameState.potions == potions + 2, "and two potions")
+	_check(GameState.has_item(Items.GRAPPLE), "and the corsair grapple")
 	game.load_room(FORT_YARD, &"North")
 	await _frames(3)
 	_remove_enemies()

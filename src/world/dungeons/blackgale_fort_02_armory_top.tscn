@@ -88,8 +88,7 @@ speaker_name = "BOSUN WREN"
 picture = ExtResource("8_bosun")
 dialogue_file = "res://data/dialogue/bosun_wren.json"
 gift_if = &"fort_cell_gate"
-gift_item = &"potion"
-gift_amount = 2
+gift_item = &"grapple"
 gift_id = &"wren_gift"
 talk_reach = 72.0
 

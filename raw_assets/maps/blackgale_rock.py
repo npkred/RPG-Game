@@ -7,7 +7,10 @@ road runs north to the gate of Blackgale Fort; cannons beside the road fire
 across it. The corsairs camp behind a palisade in the west, and the cliff in
 the east has a cracked wall with a cove behind it. North of the east beach a
 cannon guards a sandspit, Gunners' Point, with a piece of heart at its tip.
-Corsairs and their gunners keep watch. It always rains here (Stormy), until
+Off the north-west shore lies the islet of an old wreck, with another piece
+of heart: the corsair grapple (from Bosun Wren in the fort) pulls the hero
+over from the post on the shore. Corsairs and their gunners keep watch. It
+always rains here (Stormy), until
 the storm breaks at the end of the story. Once Captain Vex is beaten, a second
 boat at the end of the jetty rows out to the Eye of the Storm
 (eye_of_the_storm.py).
@@ -24,8 +27,8 @@ EYE = "res://src/world/overworld/eye_of_the_storm_top.tscn"
 
 MAP = """
 ~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
-~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~w...w~~~~~
-~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~w...w~~~~~
+~~~~~~~....~FFFFFFFFFFFffFFFFFFFFFFF~~w...w~~~~~
+~~~~~~~d..q~FFFFFFFFFFFffFFFFFFFFFFF~~w...w~~~~~
 ~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~.~~~~~~~
 ~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~.~~~~~~~
 ~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~.~~~~~~~
@@ -110,6 +113,12 @@ def _finds(room):
     room.add(OBJ + "hint_sign.tscn", "PointSign", 42, 8,
              message="GUNNERS' POINT. OUR LOOT IS SAFE OUT\nTHERE: NOBODY GETS PAST OUR GUN!\n"
              "(SIGNED: THE STORM CORSAIRS)")
+    # The wreck islet off the north-west shore: the corsair grapple pulls the
+    # hero over from the post on the shore to the post on the islet.
+    room.add(OBJ + "grapple_post.tscn", "ShorePost", 6, 7)
+    room.add(OBJ + "grapple_post.tscn", "WreckPost", 8, 1)
+    room.add("res://src/entities/pickups/heart_piece.tscn", "WreckPiece", 10, 1,
+             pickup_id=n("wreck_piece"))
     cannon = OBJ + "cannon.tscn"
     room.add(cannon, "CannonNorth", 21, 12, aim=room.raw("Vector2(1, 0)"), delay=0.0)
     room.add(cannon, "CannonMiddle", 26, 15, aim=room.raw("Vector2(-1, 0)"), delay=0.8)

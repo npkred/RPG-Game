@@ -1,4 +1,4 @@
-extends PieceTests
+extends GrappleTests
 ## Plays the real game without a window and checks the main features: moving,
 ## fighting, items, shops, rooms, doors, menus and games of chance, and that
 ## every room is wired up correctly.
@@ -19,6 +19,7 @@ const ACTIONS := [
 	&"shoot",
 	&"dash",
 	&"bomb",
+	&"grapple",
 ]
 ## Island tiles that the sword cuts, and lava (atlas cells in islands_top.tres).
 const TALL_GRASS_TILE := Vector2i(8, 5)
@@ -121,6 +122,9 @@ func _run_all() -> void:
 		test_tobin_sells_a_piece,
 		test_vex_chart,
 		test_corsairs_hoard,
+		test_grapple_pulls_to_posts,
+		test_grapple_clinks_and_dazes,
+		test_grapple_islets,
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,
 		test_catch_of_the_day,

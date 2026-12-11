@@ -266,7 +266,11 @@
 		"nerys_piece",
 		"dug_verdant",
 		"blackgale_piece",
-		"tobin_piece"
+		"tobin_piece",
+		"gull_rock_piece",
+		"pond_piece",
+		"sandbar_piece",
+		"wreck_piece"
 	],
 	"hints": [
 		{
@@ -283,6 +287,11 @@
 			"id": "tobin_piece",
 			"where": "sunhaven",
 			"text": "TOBIN SELLS A PIECE OF HEART IN HIS SHOP IN SUNHAVEN. SAVE UP 250 COINS!"
+		},
+		{
+			"id": "gull_rock_piece",
+			"where": "sunhaven",
+			"text": "GULL ROCK, OUT IN THE SUNHAVEN HARBOR. AN OLD MOORING POST STANDS IN THE SHALLOWS: GRAPPLE IT!"
 		},
 		{
 			"id": "farm_piece",
@@ -325,6 +334,11 @@
 			"text": "SOMETHING IS BURIED IN THE SOUTH-EAST OF VERDANT ISLE. ONLY YOUR DOG CAN SMELL IT. BRING THE DOG!"
 		},
 		{
+			"id": "pond_piece",
+			"where": "verdant",
+			"text": "IN THE JUNGLE POND IN THE SOUTH-WEST OF VERDANT ISLE. GRAPPLE THE POST ON ITS ISLET FROM THE EAST BANK."
+		},
+		{
 			"id": "coral_piece",
 			"where": "coral",
 			"text": "OFF THE NORTH-WEST TIP OF CORAL ISLE, THE SHALLOWS LEAD OUT TO A TINY SANDBAR."
@@ -333,6 +347,11 @@
 			"id": "nerys_piece",
 			"where": "coral",
 			"text": "OLD NERYS ON CORAL ISLE DREAMS OF THE MOONRAY. IT BITES AT NIGHT ON THE REEF, ONCE THE GREAT LIGHT SHINES."
+		},
+		{
+			"id": "sandbar_piece",
+			"where": "coral",
+			"text": "OUT IN THE DEEP WATER NORTH-EAST OF CORAL ISLE'S BEACH. GRAPPLE THE POST ON THE SANDBAR."
 		},
 		{
 			"id": "forge_piece",
@@ -348,6 +367,11 @@
 			"id": "blackgale_piece",
 			"where": "blackgale",
 			"text": "AT THE TIP OF GUNNERS' POINT ON BLACKGALE ROCK. BAT THE CANNON'S SHOTS BACK WITH YOUR SWORD!"
+		},
+		{
+			"id": "wreck_piece",
+			"where": "blackgale",
+			"text": "ON THE WRECK ISLET OFF THE NORTH-WEST SHORE OF BLACKGALE ROCK. GRAPPLE OVER FROM THE POST."
 		},
 		{
 			"id": "fort_stash",

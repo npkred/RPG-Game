@@ -53,6 +53,10 @@ extends RefCounted
 ## - Shiny lure (sold by Tobin in the general store): fish bite sooner, and
 ##   the rarest fish bite twice as often.
 ## - Golden hook: in the fishing game the catch bar fills faster.
+## - Corsair grapple (from Bosun Wren in Blackgale Fort): the grapple button
+##   throws a hook. On a mooring post it pulls the hero across water or lava
+##   to the post; a creature it hits is dazed and dragged a little closer
+##   (src/entities/player/hero_grapple.gd, src/entities/objects/grapple_post.gd).
 ## - The three Sun Shards (one in each island temple): the pieces of the
 ##   Sunstone, the lamp of the Sunhaven lighthouse.
 ## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern): every
@@ -89,6 +93,7 @@ const MEAL := &"meal"
 const STURDY_LINE := &"sturdy_line"
 const SHINY_LURE := &"shiny_lure"
 const GOLDEN_HOOK := &"golden_hook"
+const GRAPPLE := &"grapple"
 ## Set once the fish log holds this many kinds of fish: Captain Corwin then
 ## gives the sturdy line.
 const FISH_LOG_FOR_LINE := 8
@@ -139,6 +144,7 @@ const MEAL_ICON_PATH := "res://assets/ui/icons/icon_meal.png"
 const STURDY_LINE_ICON_PATH := "res://assets/ui/icons/icon_sturdy_line.png"
 const SHINY_LURE_ICON_PATH := "res://assets/ui/icons/icon_shiny_lure.png"
 const GOLDEN_HOOK_ICON_PATH := "res://assets/ui/icons/icon_golden_hook.png"
+const GRAPPLE_ICON_PATH := "res://assets/ui/icons/icon_grapple.png"
 const JUNGLE_SHARD_ICON_PATH := "res://assets/ui/icons/icon_shard_jungle.png"
 const TIDE_SHARD_ICON_PATH := "res://assets/ui/icons/icon_shard_tide.png"
 const EMBER_SHARD_ICON_PATH := "res://assets/ui/icons/icon_shard_ember.png"
@@ -208,6 +214,8 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(SHINY_LURE_ICON_PATH) as Texture2D
 		GOLDEN_HOOK:
 			return load(GOLDEN_HOOK_ICON_PATH) as Texture2D
+		GRAPPLE:
+			return load(GRAPPLE_ICON_PATH) as Texture2D
 		CHAMPION_CREST:
 			return load(CHAMPION_CREST_ICON_PATH) as Texture2D
 		SCOUT_EYE:
@@ -281,6 +289,13 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "A SHINY LURE! FISH BITE SOONER,\nAND RARE FISH MORE OFTEN."
 		GOLDEN_HOOK:
 			return "THE GOLDEN HOOK! THE CATCH\nBAR FILLS FASTER."
+		GRAPPLE:
+			return Controls.fill_in(
+				(
+					"THE CORSAIR GRAPPLE! PRESS {grapple}\nTO THROW IT. IT PULLS YOU OVER\n"
+					+ "WATER TO ANY MOORING POST."
+				)
+			)
 		CHAMPION_CREST:
 			return "THE CHAMPION'S CREST! WHILE NO\nFOE HURTS YOU, YOUR HEARTS\nSLOWLY MEND."
 		MOON_PENDANT:

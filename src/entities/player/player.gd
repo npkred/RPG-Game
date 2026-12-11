@@ -13,6 +13,8 @@ extends CharacterBody2D
 ## way he aims (see hero_bow.gd: diagonals too). The jump button dashes too.
 ## Walking into the corner of a wall slides the hero around it, and diagonal
 ## steps stay smooth (see hero_walk.gd).
+## With the corsair grapple the grapple button throws a hook that pulls the
+## hero to mooring posts and dazes creatures (see hero_grapple.gd).
 ##
 ## The pictures are animations in assets/sprites/player/hero_frames.tres, one
 ## set per direction: idle_down, idle_up, idle_side, walk_down, walk_up,
@@ -56,6 +58,9 @@ const SPIN_MASK := 1 | 4
 ## in front of the hero.
 const CUT_REACH := 24.0
 const CUT_RADIUS := 20.0
+## Long enough for any pull of the grapple: the hero holds the rope (the
+## shooting pose) until it ends.
+const GRAPPLE_POSE_TIME := 5.0
 
 @export_group("Top-down rooms")
 ## Walking speed in pixels per second (the wind boots make it faster).
@@ -159,6 +164,7 @@ var _aim_with_mouse: bool = false
 @onready var _walk: HeroWalk = $Walk
 @onready var _combo: HeroCombo = $Combo
 @onready var _sprint: HeroSprint = $Sprint
+@onready var _grapple: HeroGrapple = $Grapple
 
 
 func _ready() -> void:
@@ -167,6 +173,8 @@ func _ready() -> void:
 	_sword_hitbox.monitoring = false
 	_play(_animation_name(&"idle"))
 	_camera.make_current()
+	_grapple.caught.connect(_on_grapple_caught)
+	_grapple.landed.connect(_on_grapple_landed)
 
 
 func _exit_tree() -> void:
@@ -175,7 +183,8 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"attack") or event.is_action_pressed(&"shoot"):
+	var aims := event.is_action_pressed(&"attack") or event.is_action_pressed(&"shoot")
+	if aims or event.is_action_pressed(&"grapple"):
 		_aim_with_mouse = event is InputEventMouseButton
 
 
@@ -183,6 +192,9 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	_update_timers(delta)
+	if _grapple.is_pulling():
+		_ride_grapple(delta)
+		return
 	_update_wading()
 	if _dash_timer > 0.0:
 		_dash_movement(delta)
@@ -276,7 +288,7 @@ func spin_attack() -> void:
 
 
 func is_invincible() -> bool:
-	return _invincible_timer > 0.0
+	return _invincible_timer > 0.0 or _grapple.is_pulling()
 
 
 ## Keeps the hero from being hurt for this many seconds (they blink). The
@@ -396,9 +408,33 @@ func start_dash() -> void:
 	dashed.emit()
 
 
+# The grapple (hero_grapple.gd) caught on a post: the hero lets go of
+# everything else and holds on while the rope pulls.
+func _on_grapple_caught() -> void:
+	_end_attack()
+	_attack_queued = false
+	_charge_timer = -1.0
+	_dash_timer = 0.0
+	_knockback_timer = 0.0
+	_walk_velocity = Vector2.ZERO
+	_trail_timer = 0.0
+	_shoot_pose_timer = GRAPPLE_POSE_TIME
+	_squash(Vector2(0.85, 1.15))
+
+
+# The rope has pulled the hero to the post: a little landing.
+func _on_grapple_landed() -> void:
+	velocity = Vector2.ZERO
+	_walk_velocity = Vector2.ZERO
+	_shoot_pose_timer = 0.0
+	_squash(Vector2(1.2, 0.8))
+	_spawn_effect(_make_dust(6, 12.0), global_position)
+	Sound.play(&"land", 0.05)
+
+
 ## Loses hearts and gets pushed away from from_position.
 func take_damage(amount: int, from_position: Vector2) -> void:
-	if _dead or _invincible_timer > 0.0 or _dash_timer > 0.0:
+	if _dead or _invincible_timer > 0.0 or _dash_timer > 0.0 or _grapple.is_pulling():
 		return
 	if HeroStats.blocks(self):
 		# DEFENSE: the blow is blocked, and the hero is safe for a moment.
@@ -550,11 +586,12 @@ func _top_down_movement(delta: float) -> void:
 	if _knockback_timer > 0.0:
 		velocity = _knockback
 		return
-	var direction := _input_vector()
+	# The hero stands still while the grapple's hook is out.
+	var direction := Vector2.ZERO if _grapple.is_busy() else _input_vector()
 	var top_speed := walk_speed * _speed_factor()
 	if _attack_timer > 0.0 or is_charging():
 		top_speed *= attack_move_factor
-	else:
+	elif not _grapple.is_busy():
 		_bow.follow(direction, delta)
 	var rate := acceleration if direction != Vector2.ZERO else friction
 	_walk_velocity = _walk_velocity.move_toward(direction * top_speed, rate * delta)
@@ -571,13 +608,25 @@ func _dash_movement(delta: float) -> void:
 		_leave_after_image()
 
 
+# Pulled along the grapple's rope: nothing hurts the hero on the way, and a
+# trail of after-images follows.
+func _ride_grapple(delta: float) -> void:
+	velocity = Vector2.ZERO
+	_grapple.pull(delta)
+	_trail_timer -= delta
+	if _trail_timer <= 0.0 and _grapple.is_pulling():
+		_trail_timer = 0.04
+		_leave_after_image()
+	_update_looks(delta)
+
+
 func _end_dash() -> void:
 	_dash_timer = 0.0
 	_walk_velocity = _dash_direction * walk_speed * _speed_factor()
 
 
 func _handle_buttons() -> void:
-	if not input_enabled or _knockback_timer > 0.0:
+	if not input_enabled or _knockback_timer > 0.0 or _grapple.is_busy():
 		return
 	# There is nothing to jump on, so the jump button dashes too.
 	var dash_pressed := Input.is_action_just_pressed(&"dash")
@@ -594,8 +643,7 @@ func _handle_buttons() -> void:
 		if late and Input.is_action_just_pressed(&"attack"):
 			_attack_queued = true
 		return
-	if Input.is_action_just_pressed(&"bomb") and _bomb_timer <= 0.0:
-		place_bomb()
+	if _use_bomb_or_grapple():
 		return
 	if Input.is_action_just_pressed(&"attack") and _talk_or_fish():
 		return
@@ -610,6 +658,20 @@ func _handle_buttons() -> void:
 				shoot_towards(get_global_mouse_position())
 			else:
 				shoot_arrow()
+
+
+# The bomb and grapple buttons. True when one of them was used.
+func _use_bomb_or_grapple() -> bool:
+	if Input.is_action_just_pressed(&"bomb") and _bomb_timer <= 0.0:
+		place_bomb()
+		return true
+	if Input.is_action_just_pressed(&"grapple") and _grapple.can_throw():
+		if _aim_with_mouse:
+			_grapple.throw_towards(get_global_mouse_position())
+		else:
+			_grapple.throw()
+		return true
+	return false
 
 
 # Next to a villager the sword button talks; facing the farm's field it
@@ -717,7 +779,7 @@ func _check_hurtbox() -> void:
 		return
 	for body: Node2D in _hurtbox.get_overlapping_bodies():
 		var enemy := body as Enemy
-		if enemy != null and enemy.is_harmful():
+		if enemy != null and enemy.is_harmful() and not enemy.is_dazed():
 			take_damage(enemy.contact_damage, enemy.global_position)
 			return
 	for area: Area2D in _hurtbox.get_overlapping_areas():

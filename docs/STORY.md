@@ -54,7 +54,7 @@ island.
 | Maren | Palm Shore | Fishing |
 | Old Nerys | Coral Isle | A hermit of the reef; tips on the Tide Temple |
 | Sooty Pell | Ember Isle | An old prospector camped by the pier; tips on lava, fire and the Ember Temple |
-| Bosun Wren | Blackgale Fort | Captain Corwin's old bosun, locked in the armory; gives the captain's key |
+| Bosun Wren | Blackgale Fort | Captain Corwin's old bosun, locked in the armory; gives the corsair grapple and the captain's key |
 | Captain Vex Blackgale | Blackgale Fort | Leader of the Storm Corsairs, the villain |
 | Thalassor the Tidewyrm | The Eye of the Storm | The storm serpent, the last boss |
 
@@ -126,7 +126,8 @@ Hydra runs a road raked by cannons (a cannonball batted back with the sword
 wrecks its cannon) and fights into the fort. Its keep is locked, and only
 the captain's key fits. In the armory, under the guns, Hydra finds a key to
 a cell and frees Bosun Wren, who had lifted the captain's key from a snoring
-cook. On the storm-lashed roof of the keep, Captain Vex fights with a
+cook, and kept the corsairs' grapple hidden in the straw: a hook on a rope
+that pulls Hydra over water to any mooring post. On the storm-lashed roof of the keep, Captain Vex fights with a
 cutlass, parrying every blow from the front and whistling up the crew when
 hurt. Beaten, Vex flees with the corsairs, dropping a chart with a red X:
 the crew's hoard lies buried on an islet off Coral Isle, where Hydra's dog
@@ -157,8 +158,8 @@ mends Hydra's hearts while nothing hurts.
 ## Optional on the way
 
 Fishing in every kind of water, the farm, decorating the cottage, the cards
-and the casino, bounties, twelve pieces of heart hidden, given away and for
-sale on the islands, the stray
+and the casino, bounties, sixteen pieces of heart hidden, given away and for
+sale on the islands (four on islets only the grapple reaches), the stray
 dog to befriend, feats, and the fallen stars that glow on the beaches at
 night.
 
@@ -189,3 +190,6 @@ Done steps are marked (done).
     Tobin's store. (done)
 14. The corsairs' hoard: Captain Vex leaves a chart, and the dog digs up
     the hoard on Coral Isle with the scout's spyglass. (done)
+15. The corsair grapple from Bosun Wren: a hook that pulls Hydra over
+    water to mooring posts and dazes creatures, and four islets with a
+    piece of heart each (sixteen in all). (done)

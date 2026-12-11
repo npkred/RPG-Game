@@ -5,7 +5,9 @@ winds north through the jungle, over a stream on an old rope bridge, to the
 steps of the Jungle Temple, whose doorway leads into its hall. Snapjaw
 plants, burrowing vines and jungle toads live along the way. A glade to
 the west, behind a wall of bushes, hides a chest. In the south-east a piece
-of heart lies buried, where only the hero's dog can smell it.
+of heart lies buried, where only the hero's dog can smell it. Another lies
+on an islet in the jungle pond in the south-west: the corsair grapple pulls
+the hero over from the post on the east bank.
 """
 
 FILE = "src/world/overworld/verdant_isle_top.tscn"
@@ -35,13 +37,13 @@ MAP = """
 ~wwwwwwwwwwwwwwwwwwwwwwIIwwwwwwwwwwwwwwwywwwwww~
 ~wwwlwwwwwwwwwwwywwwwwwIIwwwwwwwwwlwwwwwwwywwww~
 #;;;;;;;;;;;;;;;;;;;;;;==;;;;;;;;;;;;;;;;;;;;;;#
-#;;;z;;;;;;;"";;;;;;;;;==;;;;;;;;;;;;;;;;;;;;;;#
-#;;;;;;;;;;;"";;;;;;;;;==;;;;;;;;;;;m;;;;;;;;;;#
-#;;;;;;m;;;;;;;;;;;;;;;==;;;;;;;;;;;;;;;;;"";;;#
-#;;;;;;;;;*;;;;;;;X;;;;==;;;;;;;;;;;;;;;;;"";;;#
-#;;;;;;;;;;;;;;;;;;;;;;==;;;;;;;;z;;;;;;;;;;;;;#
-#;;;;;;;;;;m;;;;;;;;;;;==;;;;;*;;;;;;;;;;;;;;;;#
-#;;;;;;;;;;;;;;;;;;;;;;==;;;;;;;;;;;;;;;;;;;;;;#
+#;ww~~~~~ww;"";;;;;;;;;==;;;;;;;;;;;;;;;;;;;;;;#
+#;w~~~~~~~w;"";;;;;;;;;==;;;;;;;;;;;m;;;;;;;;;;#
+#;w~~..~~~w;;;;;;;;;;;;==;;;;;;;;;;;;;;;;;"";;;#
+#;w~~..~~~w;;;;;;;X;;;;==;;;;;;;;;;;;;;;;;"";;;#
+#;w~~~~~~~w;;;;;;;;;;;;==;;;;;;;;z;;;;;;;;;;;;;#
+#;ww~~~~~wwm;;;;;;;;;;;==;;;;;*;;;;;;;;;;;;;;;;#
+#;;wwwwwww;;;;;;;;;;;;;==;;;;;;;;;;;;;;;;;;;;;;#
 #,,,,,,,,,,,,,,,,,,,,,,==,,,,,,,,,,,,,,,,,,,,,,#
 #..g.....s.......g.....==.......g.......s....g.#
 #.......S..........d...==...........S..........#
@@ -54,8 +56,8 @@ MAP = """
 
 # Broad jungle trees and palms (tile positions of the trunks).
 TREES = [(4, 2), (10, 3), (3, 7), (11, 7), (36, 2), (42, 4), (38, 8), (45, 7), (13, 11),
-         (30, 11), (38, 12), (44, 11), (5, 18), (16, 17), (29, 17), (40, 17), (9, 21),
-         (35, 21), (44, 21), (19, 22)]
+         (30, 11), (38, 12), (44, 11), (16, 17), (29, 17), (40, 17), (35, 21), (44, 21),
+         (19, 22)]
 PALMS = [(3, 26), (13, 25), (33, 25), (44, 26)]
 
 
@@ -103,6 +105,12 @@ def _finds(room):
     # The dog's best find: a piece of heart, buried long ago.
     room.add(OBJ + "dig_spot.tscn", "DigSpot", 40, 26, pickup_id=n("dug_verdant"),
              item_id=n("heart_piece"), amount=1)
+    # The jungle pond in the south-west: an islet in deep water, reached
+    # with the corsair grapple from the post on the east bank.
+    room.add(OBJ + "grapple_post.tscn", "BankPost", 12, 20)
+    room.add(OBJ + "grapple_post.tscn", "PondPost", 5, 19)
+    room.add("res://src/entities/pickups/heart_piece.tscn", "PondPiece", 6, 20,
+             pickup_id=n("pond_piece"))
 
 
 def _creatures(room):
@@ -110,6 +118,6 @@ def _creatures(room):
         room.add(FOE + "snapjaw.tscn", "Snapjaw%d" % (i + 1), x, y)
     for i, (x, y) in enumerate([(27, 21), (12, 6), (35, 5)]):
         room.add(FOE + "burrowing_vine.tscn", "Vine%d" % (i + 1), x, y)
-    for i, (x, y) in enumerate([(9, 19), (37, 20), (28, 11)]):
+    for i, (x, y) in enumerate([(14, 22), (37, 20), (28, 11)]):
         room.add(FOE + "jungle_toad.tscn", "Toad%d" % (i + 1), x, y)
     room.add(FOE + "shade_panther.tscn", "ShadePanther", 20, 12)

@@ -423,7 +423,8 @@ Eye of the Storm, Thalassor, the end of the story and the calm sea after it
 in `tests/storm_tests.gd`; the Champion's Ring and the Champion's Trial in
 `tests/trial_tests.gd`; the pieces of heart that are given, dug up, guarded
 by a cannon or sold, and Vex's chart and the corsairs' hoard, in
-`tests/piece_tests.gd`; wading, fishing (on the shore, by the farm pond and
+`tests/piece_tests.gd`; the corsair grapple and the four islets it reaches
+in `tests/grapple_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -447,7 +448,7 @@ pressing the same buttons a player would, and checks the result:
 
 | Test checks that ... |
 |---|
-| every room in `ROOMS` uses `room.gd`, has a music track and is on the map; its entry points are clear of walls, its edge is closed but for its exits, and every exit and house door leads to a room and an entry point that exist; villagers have a picture, a portrait and something to say and can be reached; star shards, dig spots, waystones, beds, rowing boats, braziers, archery ranges, push-block puzzles and quest items are set up right; every id the quest journal and the villagers' dialogue files wait for can happen, and Orla has one hint for every secret and piece of heart; the pieces of heart (lying about, given by a villager, sold or buried) make whole hearts and are all listed in the journal; every fish of `data/items/fish.json` bites in the water of some room |
+| every room in `ROOMS` uses `room.gd`, has a music track and is on the map; its entry points are clear of walls, its edge is closed but for its exits, and every exit and house door leads to a room and an entry point that exist; villagers have a picture, a portrait and something to say and can be reached; star shards, dig spots, waystones, beds, rowing boats, braziers, archery ranges, push-block puzzles, quest items and mooring posts (each on open ground, with room to land beside it and another post within the grapple's reach) are set up right; every id the quest journal and the villagers' dialogue files wait for can happen, and Orla has one hint for every secret and piece of heart; the pieces of heart (lying about, given by a villager, sold or buried) make whole hearts and are all listed in the journal; every fish of `data/items/fish.json` bites in the water of some room |
 | the title screen shows the game's name and the mouse buttons and plays its music; OPTIONS opens over it; every sound loads and the volumes work and are saved; NEW GAME opens the opening story, whose pages type out, turn and can be skipped, with pictures of 300 x 130 and texts that fit; the ending has five pages and then the victory screen, which shows the stats in boxes (time played reads 1:05 or 1:02:05) and how much is complete (0 percent for a new adventure, 100 when everything is done); the save slots on the title (CONTINUE, NEW GAME, HERO MODE after a win) work; the Controls menu lists the buttons, changes one, saves it and puts every button back |
 | a new game starts in Sunhaven with 3 hearts and no sword, little lights drift over the town, its music plays and entering a room saves the game; a welcome sign stands by the start; Keeper Tamsin waits by the lighthouse and hands Hydra a sword; the piece of heart in Sunhaven is picked up, counted and taken for good, and four pieces give one more heart |
 | the hero walks and turns; a bush stops the hero, and walking into its corner slides round it; dash and the OK button both dash, covering ground quickly; walking up and right faces right, aims up and right and steps as far across as up every frame; letting go of the two keys keeps the diagonal aim, and the arrow flies and points that way |
@@ -514,7 +515,7 @@ pressing the same buttons a player would, and checks the result:
 | Cinderhulk sleeps on one knee and does not hurt; a storm seal shuts the door; it wakes when the hero comes near; a swing of the sword hurts it; its smash sends fire waves rolling out; a third of its health gone, it kneels; when it falls the seal breaks and walking over the Ember Sun Shard picks it up |
 | the boat at the end of the fourth pier waits until the lighthouse is lit, then rows the hero to Blackgale Rock, where it storms; the boat there rows back to the fourth pier |
 | a cannon in the armory fires while the hero is in reach; a cannonball batted back flies home and wrecks its cannon; a bomb wrecks one too |
-| a common key does not open the keep gate; the chest in the armory holds a key that opens the cell; Bosun Wren can be talked to through the bars and, freed, gives the captain's key and two potions; the captain's key opens the keep gate |
+| a common key does not open the keep gate; the chest in the armory holds a key that opens the cell; Bosun Wren can be talked to through the bars and, freed, gives the captain's key and the corsair grapple; the captain's key opens the keep gate |
 | Captain Vex waits behind a storm seal; a blow from the front is parried, but Vex is slow to turn and a blow from behind lands; a slash hurts a hero in front, then Vex stands open and a blow lands; a third of Vex's health gone, Vex kneels and two corsairs come running; when Vex falls the seal breaks and a heart container is left |
 | the boat to the Eye of the Storm waits at the end of the Blackgale jetty until Captain Vex is beaten, then rows the hero into the storm, and a boat there rows back |
 | Thalassor sleeps under the whirlpool (no boss bar, nothing reaches it) and rises when the hero comes near; its scales turn the sword while its eye is shut, but a bomb hurts; it opens its eye to spit a fan of water orbs, and one batted back leaves it reeling and hurt, open to the sword |
@@ -531,6 +532,9 @@ pressing the same buttons a player would, and checks the result:
 | Tobin sells one piece of heart for 250 coins (249 are not enough); it is sold once and gone for good |
 | beaten, Captain Vex leaves a chart; picked up, it starts the hunt for the corsairs' hoard in the journal (leading to Coral Isle); after an older game beat Vex without the chart, it still lies on the keep |
 | the hoard on Coral Isle is hidden, even from the dog, without the chart; with it the dog smells it, and it holds the scout's spyglass and coins and finishes the hunt |
+| without the grapple its button does nothing; with it the button throws the hook, which catches on the far post of the pond on Verdant Isle; on the rope nothing hurts the hero, who lands on the island and is pulled back to the bank the same way |
+| the hook clinks off a tree and comes back with the hero standing still; it dazes a crab and drags it closer, a dazed crab does not hurt to touch, and the daze wears off |
+| on each of the four islets (Verdant Isle's pond, Coral Isle's sandbar, Blackgale Rock's wreck, Gull Rock off Sunhaven) the rope lands the hero beside the post, the piece of heart lies a few open steps away and is picked up, and the rope takes the hero back to the shore |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

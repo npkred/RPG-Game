@@ -17,7 +17,7 @@ signal closed
 
 ## Each action's row: its picture (in ICON_FOLDER), what it does, how its
 ## gamepad button is drawn (an arm of the D-pad, a face button A, B, X or
-## Y, RB, BACK or START) and that button's name.
+## Y, RB, LB, BACK or START) and that button's name.
 const ROWS: Dictionary[StringName, Array] = {
 	&"move_up": ["icon_ctl_up", "WALK UP.", "up", "D-PAD OR LEFT STICK"],
 	&"move_down": ["icon_ctl_down", "WALK DOWN.", "down", "D-PAD OR LEFT STICK"],
@@ -46,6 +46,13 @@ const ROWS: Dictionary[StringName, Array] = {
 	],
 	&"shoot": ["icon_bow", "SHOOT AN ARROW AT THE CROSSHAIR.", "B", "B (THE RIGHT BUTTON)"],
 	&"bomb": ["icon_bombs", "SET DOWN A BOMB, ONCE YOU HAVE SOME.", "Y", "Y (THE TOP BUTTON)"],
+	&"grapple":
+	[
+		"icon_grapple",
+		"THROW THE GRAPPLE: IT PULLS YOU TO A POST.",
+		"LB",
+		"LEFT SHOULDER (L1 / LB)",
+	],
 	&"bag":
 	[
 		"icon_tab_items",
@@ -66,7 +73,7 @@ const PAD_WIDTH := 22.0
 ## The band behind the chosen row.
 const BAND_LEFT := 3.0
 const BAND_WIDTH := 314.0
-const FIRST_ROW_Y := 30.0
+const FIRST_ROW_Y := 26.0
 const ROW_HEIGHT := 11.0
 const HELP := "CLICK/ENTER: CHANGE  DEL: CLEAR  R: RESET ALL  ESC: BACK"
 const BAND_COLOR := Color(0.96, 0.56, 0.82, 0.16)
@@ -342,10 +349,10 @@ func _add_text(at: Vector2) -> PixelText:
 	return text
 
 
-# The letters on a gamepad button that has some (A, B, X, Y and RB).
+# The letters on a gamepad button that has some (A, B, X, Y, RB and LB).
 func _add_pad_words(row: int) -> void:
 	var look := str(_row_info(Controls.ACTIONS[row])[2])
-	if not FACE_COLORS.has(look) and look != "RB":
+	if not FACE_COLORS.has(look) and look not in ["RB", "LB"]:
 		return
 	var label := _add_text(_pad_centre(row) + Vector2(0, 0.5))
 	label.centered = true
@@ -380,14 +387,14 @@ func _draw_rows() -> void:
 
 
 # The action's gamepad button: an arm of the D-pad lit, a round face
-# button, the right shoulder button, or the BACK or START button.
+# button, a shoulder button, or the BACK or START button.
 func _draw_pad_button(row: int) -> void:
 	var look := str(_row_info(Controls.ACTIONS[row])[2])
 	var centre := _pad_centre(row)
 	if FACE_COLORS.has(look):
 		_rows.draw_circle(centre + Vector2(0.5, 0.5), 5.0, FACE_COLORS[look].darkened(0.35))
 		_rows.draw_circle(centre + Vector2(0.5, 0.5), 4.0, PAD_DARK)
-	elif look == "RB":
+	elif look in ["RB", "LB"]:
 		var bumper := Rect2(centre - Vector2(8, 4), Vector2(18, 10))
 		_rows.draw_rect(bumper, PAD_GREY.darkened(0.2))
 		_rows.draw_rect(bumper.grow(-1.0), PAD_DARK)

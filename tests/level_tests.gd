@@ -537,7 +537,7 @@ func test_items_page() -> void:
 	_press_key(KEY_RIGHT)
 	_press_key(KEY_DOWN)
 	var page := screen.get_page()
-	_check(page.spot_id(page.focused) == Items.FISHING_ROD, "right, then down, picks the box below")
+	_check(page.spot_id(page.focused) == Items.LANTERN, "right, then down, picks the box below")
 	var box := page.spot_rect(page.find_spot(Items.KEY))
 	screen.hover(box.get_center())
 	_check(screen.tip_text().begins_with("KEYS"), "pointing at a box shows its tip")

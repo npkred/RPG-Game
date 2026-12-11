@@ -1,6 +1,7 @@
 class_name HudBar
 extends Node2D
-## Draws the hearts (top left) and the item slots (top right; the shield, the
+## Draws the hearts (top left) and the item slots (top right; the grapple,
+## with its button under it, then the shield, the
 ## lucky charm, the wind boots, the lantern, the quiver, the fishing rod, the
 ## Champion's Crest and the Moon Pendant only once the hero has them). Once
 ## the hero has met Tamsin the lighthouse keeper (or found a Sun Shard), three
@@ -28,6 +29,8 @@ const SLOT_SIZE := Vector2(14, 14)
 ## Top-left corners of the sword slot and the bow slot.
 const SWORD_SLOT := Vector2(284, 3)
 const BOW_SLOT := Vector2(302, 3)
+## The corsair grapple's slot, left of the sword's, once the hero has it.
+const GRAPPLE_SLOT := Vector2(266, 3)
 ## Items that work by themselves get a slot left of the sword's once the hero
 ## has them, in this order from right to left.
 const PASSIVE_ITEMS: Array[StringName] = [
@@ -104,7 +107,9 @@ func _draw() -> void:
 	_draw_slot(SWORD_SLOT, Items.SWORD_UPGRADE if golden else Items.SWORD)
 	var steel := GameState.has_item(Items.BOW) and GameState.has_item(Items.BOW_UPGRADE)
 	_draw_slot(BOW_SLOT, Items.BOW_UPGRADE if steel else Items.BOW)
-	var corner := SWORD_SLOT
+	var corner := first_passive_slot()
+	if GameState.has_item(Items.GRAPPLE):
+		_draw_slot(GRAPPLE_SLOT, Items.GRAPPLE)
 	for item_id: StringName in PASSIVE_ITEMS:
 		if GameState.has_item(item_id):
 			corner.x -= SLOT_STEP
@@ -122,6 +127,12 @@ func _draw() -> void:
 ## plates come after them.
 static func hearts_shown() -> int:
 	return GameState.max_health + (1 if GameState.heart_pieces > 0 else 0)
+
+
+## The slot right of the first item that works by itself: the grapple's
+## when the hero has it, otherwise the sword's.
+static func first_passive_slot() -> Vector2:
+	return GRAPPLE_SLOT if GameState.has_item(Items.GRAPPLE) else SWORD_SLOT
 
 
 ## True once the Sun Shard sockets are shown.
