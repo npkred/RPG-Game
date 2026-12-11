@@ -1,0 +1,30 @@
+{
+	"_help": "What Bosun Wren says: one of Captain Corwin's old crew, locked in the cell of the armory of Blackgale Fort (src/world/dungeons/blackgale_fort_02_armory_top.tscn). Wren stands just behind the cell gate, so Hydra can talk through the bars. The LAST stage whose if has happened is said, so keep them in order. fort_cell_gate is set when the cell gate is opened with a key (its Gate Id); the villager then hands over two potions (Gift If / Gift Item in the scene). sets: captains_key is the flag that opens the keep gate in the yard (its Opened By). captain_vex is set when Captain Vex is beaten. The game tests check every id.",
+	"stages": [
+		{
+			"if": "",
+			"lines": [
+				"PSST! OVER HERE, BY THE BARS! NAME'S WREN, BOSUN OF THE GOOD SHIP GULLWING. CAPTAIN CORWIN'S OLD CREW.",
+				"THE CORSAIRS SANK US AND LOCKED ME UP IN HERE. THEY KEEP THE KEY TO THIS CELL IN A CHEST, SOMEWHERE IN THIS VERY ROOM.",
+				"OPEN THIS GATE, FRIEND, AND I'LL MAKE IT WORTH YOUR WHILE. MIND THOSE CANNONS!"
+			]
+		},
+		{
+			"if": "fort_cell_gate",
+			"sets": "captains_key",
+			"lines": [
+				"FREE AT LAST! THANK YOU, FRIEND. HERE, TWO POTIONS I PINCHED FROM THEIR STORES.",
+				"AND THIS: THE CAPTAIN'S KEY. I LIFTED IT FROM A SNORING COOK. IT OPENS THE KEEP GATE, NORTH OF THE YARD.",
+				"CAPTAIN VEX WAITS ON THE TOP OF THE KEEP. VEX PARRIES ANY BLOW FROM THE FRONT, SO STRIKE FROM THE SIDE OR BEHIND, OR AFTER A MISSED ATTACK.",
+				"AND WHEN VEX DROPS TO ONE KNEE, THE CREW COMES RUNNING. DEAL WITH THEM FIRST."
+			]
+		},
+		{
+			"if": "captain_vex",
+			"lines": [
+				"VEX IS BEATEN?! HA! THE CORSAIRS ARE RUNNING FOR THEIR SHIPS.",
+				"I'LL ROW HOME AND TELL CORWIN THE NEWS. BUT THAT STORM IN THE EAST STILL HOWLS. SOMETHING BIG LIVES IN THE MIDDLE OF IT."
+			]
+		}
+	]
+}

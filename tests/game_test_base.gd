@@ -44,6 +44,10 @@ const EMBER := "res://src/world/overworld/ember_isle_top.tscn"
 const EMBER_HALL := "res://src/world/dungeons/ember_temple_01_hall_top.tscn"
 const EMBER_FORGE := "res://src/world/dungeons/ember_temple_02_forge_top.tscn"
 const EMBER_LAIR := "res://src/world/dungeons/ember_temple_03_lair_top.tscn"
+const BLACKGALE := "res://src/world/overworld/blackgale_rock_top.tscn"
+const FORT_YARD := "res://src/world/dungeons/blackgale_fort_01_yard_top.tscn"
+const FORT_ARMORY := "res://src/world/dungeons/blackgale_fort_02_armory_top.tscn"
+const FORT_DECK := "res://src/world/dungeons/blackgale_fort_03_deck_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	SUNHAVEN,
@@ -68,6 +72,10 @@ const ROOMS := [
 	EMBER_HALL,
 	EMBER_FORGE,
 	EMBER_LAIR,
+	BLACKGALE,
+	FORT_YARD,
+	FORT_ARMORY,
+	FORT_DECK,
 ]
 
 var game: Game = null

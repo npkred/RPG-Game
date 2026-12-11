@@ -19,6 +19,7 @@ SHORE = "res://src/world/overworld/palm_shore_top.tscn"
 VERDANT = "res://src/world/overworld/verdant_isle_top.tscn"
 CORAL = "res://src/world/overworld/coral_isle_top.tscn"
 EMBER = "res://src/world/overworld/ember_isle_top.tscn"
+FORT = "res://src/world/overworld/blackgale_rock_top.tscn"
 INSIDE = "res://src/world/interiors/"
 
 MAP = """
@@ -110,6 +111,7 @@ def _ways(room):
     room.entry("Pier1", 12.75, 30)
     room.entry("Pier2", 22.75, 30)
     room.entry("Pier3", 32.75, 30)
+    room.entry("Pier4", 42.75, 30)
     room.entry("Cottage", 8.875, 10.8125)
     room.entry("Storehouse", 15.875, 10.8125)
     for name, _scene, _inside, x, dx in MARKET:
@@ -198,6 +200,8 @@ def _harbor(room):
              shown_if=n("shard_jungle"), target_room=CORAL, target_entry=n("Boat"))
     room.add(OBJ + "row_boat.tscn", "BoatEmber", 0, 0, position=(1104, 976), picture=boat,
              shown_if=n("shard_tide"), target_room=EMBER, target_entry=n("Boat"))
+    room.add(OBJ + "row_boat.tscn", "BoatFort", 0, 0, position=(1424, 976), picture=boat,
+             shown_if=n("lighthouse_lit"), target_room=FORT, target_entry=n("Boat"))
 
 
 def _people(room):

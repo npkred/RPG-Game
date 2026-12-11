@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/locked_gate.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/fort_gate.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(64, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_touch"]
+size = Vector2(68, 48)
+
+[node name="LockedGate" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+picture = ExtResource("2_tex")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="Touch" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Touch"]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_touch")

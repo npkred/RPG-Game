@@ -417,7 +417,8 @@ The engine test proves that every file loads. The game tests go further: they
 that build on each other: the checks of every room in `tests/room_checks.gd`;
 the rowing boats, Verdant Isle, the Jungle Temple, Thornmaw, Coral Isle,
 the Tide Temple, King Pincer, Ember Isle, the Ember Temple and Cinderhulk
-in `tests/isle_tests.gd`; wading, fishing (on the shore, by the farm pond and
+in `tests/isle_tests.gd`; Blackgale Rock, its cannons, the fort's locked
+gates, Bosun Wren and Captain Vex in `tests/fort_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -506,6 +507,10 @@ pressing the same buttons a player would, and checks the result:
 | a dash ends in a river of lava two tiles wide and the lava burns; in the wind boots the dash crosses it unhurt; a plain dash crosses a stream one tile wide unhurt |
 | in the Ember Temple the old fire burns and both braziers across the lava are cold; a plain arrow stops at a cold brazier and does not light it; an arrow shot through the old fire catches and lights the brazier it reaches; with both lit the gate to the lair opens; the forge's chest holds the wind boots and a blast opens the alcove |
 | Cinderhulk sleeps on one knee and does not hurt; a storm seal shuts the door; it wakes when the hero comes near; a swing of the sword hurts it; its smash sends fire waves rolling out; a third of its health gone, it kneels; when it falls the seal breaks and walking over the Ember Sun Shard picks it up |
+| the boat at the end of the fourth pier waits until the lighthouse is lit, then rows the hero to Blackgale Rock, where it storms; the boat there rows back to the fourth pier |
+| a cannon in the armory fires while the hero is in reach; a cannonball batted back flies home and wrecks its cannon; a bomb wrecks one too |
+| a common key does not open the keep gate; the chest in the armory holds a key that opens the cell; Bosun Wren can be talked to through the bars and, freed, gives the captain's key and two potions; the captain's key opens the keep gate |
+| Captain Vex waits behind a storm seal; a blow from the front is parried, but Vex is slow to turn and a blow from behind lands; a slash hurts a hero in front, then Vex stands open and a blow lands; a third of Vex's health gone, Vex kneels and two corsairs come running; when Vex falls the seal breaks and a heart container is left |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

@@ -692,6 +692,14 @@ VILLAGERS = {
         belt=(130, 90, 52), hair=(110, 70, 40), hair_style="short", held="bow",
         shoulders=22, waist=19,
     ),
+    # Bosun Wren of Captain Corwin's old crew, held in a cell in Blackgale
+    # Fort: a red bandana, a white shirt gone grey and a blue sailor's coat.
+    "bosun": dict(
+        skin=(150, 100, 72), shirt=(212, 212, 222), sleeves=(44, 70, 120),
+        legs=(56, 64, 100), shoes=(50, 40, 30), belt=(120, 84, 50), hat="cap",
+        hat_color=(190, 48, 52), hair=(30, 26, 30), hair_style="messy",
+        beard=(30, 26, 30), shoulders=24, waist=20,
+    ),
     "miner": dict(
         skin=(214, 160, 120), shirt=(150, 96, 60), sleeves=(150, 96, 60),
         legs=(70, 66, 74), shoes=(52, 40, 32), overalls=(86, 84, 96), hat="miner",

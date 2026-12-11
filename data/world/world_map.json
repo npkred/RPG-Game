@@ -8,7 +8,9 @@
 		{"id": "coral", "name": "CORAL ISLE", "x": 0, "y": 1, "room": "res://src/world/overworld/coral_isle_top.tscn", "waystone": "coral_isle"},
 		{"id": "tide_temple", "name": "TIDE TEMPLE", "x": 0, "y": 2, "room": "res://src/world/dungeons/tide_temple_01_hall_top.tscn"},
 		{"id": "ember", "name": "EMBER ISLE", "x": 1, "y": 1, "room": "res://src/world/overworld/ember_isle_top.tscn", "waystone": "ember_isle"},
-		{"id": "ember_temple", "name": "EMBER TEMPLE", "x": 1, "y": 2, "room": "res://src/world/dungeons/ember_temple_01_hall_top.tscn"}
+		{"id": "ember_temple", "name": "EMBER TEMPLE", "x": 1, "y": 2, "room": "res://src/world/dungeons/ember_temple_01_hall_top.tscn"},
+		{"id": "blackgale", "name": "BLACKGALE ROCK", "x": 0, "y": -1, "room": "res://src/world/overworld/blackgale_rock_top.tscn", "waystone": "blackgale_rock"},
+		{"id": "blackgale_fort", "name": "BLACKGALE FORT", "x": 0, "y": -2, "room": "res://src/world/dungeons/blackgale_fort_01_yard_top.tscn"}
 	],
 	"inside": {
 		"res://src/world/overworld/farm_top.tscn": "sunhaven",
@@ -24,7 +26,9 @@
 		"res://src/world/dungeons/tide_temple_02_deep_top.tscn": "tide_temple",
 		"res://src/world/dungeons/tide_temple_03_lair_top.tscn": "tide_temple",
 		"res://src/world/dungeons/ember_temple_02_forge_top.tscn": "ember_temple",
-		"res://src/world/dungeons/ember_temple_03_lair_top.tscn": "ember_temple"
+		"res://src/world/dungeons/ember_temple_03_lair_top.tscn": "ember_temple",
+		"res://src/world/dungeons/blackgale_fort_02_armory_top.tscn": "blackgale_fort",
+		"res://src/world/dungeons/blackgale_fort_03_deck_top.tscn": "blackgale_fort"
 	},
 	"paths": [
 		{"a": "sunhaven", "b": "shore"},
@@ -33,6 +37,8 @@
 		{"a": "sunhaven", "b": "coral"},
 		{"a": "coral", "b": "tide_temple"},
 		{"a": "sunhaven", "b": "ember"},
-		{"a": "ember", "b": "ember_temple"}
+		{"a": "ember", "b": "ember_temple"},
+		{"a": "sunhaven", "b": "blackgale"},
+		{"a": "blackgale", "b": "blackgale_fort"}
 	]
 }

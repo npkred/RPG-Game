@@ -55,6 +55,7 @@ EXTRA = {
                    grey_streaks=True),
     "hunter": dict(eyes=(80, 120, 60), back=(56, 88, 54), quiver=True),
     "miner": dict(eyes=(90, 66, 44), back=(76, 58, 50), soot=True, old=1, glow=True),
+    "bosun": dict(eyes=(70, 90, 120), back=(40, 60, 96), stubble=True, scar=True),
     "angler": dict(eyes=(70, 110, 190), back=(70, 130, 180), freckles=True, lashes=True),
     "knight": dict(eyes=(84, 110, 150), back=(86, 46, 70), stubble=True, grey_streaks=True,
                    mark=True, old=1),

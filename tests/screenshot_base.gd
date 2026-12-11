@@ -34,6 +34,10 @@ const EMBER := "res://src/world/overworld/ember_isle_top.tscn"
 const EMBER_HALL := "res://src/world/dungeons/ember_temple_01_hall_top.tscn"
 const EMBER_FORGE := "res://src/world/dungeons/ember_temple_02_forge_top.tscn"
 const EMBER_LAIR := "res://src/world/dungeons/ember_temple_03_lair_top.tscn"
+const BLACKGALE := "res://src/world/overworld/blackgale_rock_top.tscn"
+const FORT_YARD := "res://src/world/dungeons/blackgale_fort_01_yard_top.tscn"
+const FORT_ARMORY := "res://src/world/dungeons/blackgale_fort_02_armory_top.tscn"
+const FORT_DECK := "res://src/world/dungeons/blackgale_fort_03_deck_top.tscn"
 # Open grass in Sunhaven, west of the town square: room to swing a sword,
 # throw a bomb and line creatures up.
 const MEADOW := Vector2(560, 512)

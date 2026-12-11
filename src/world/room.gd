@@ -33,6 +33,8 @@ const SEAL_SCENE: PackedScene = preload("res://src/entities/objects/energy_gate.
 const SEAL_REACH := 96.0
 const SEAL_COLOR := Color(1.0, 0.35, 0.5)
 const SEAL_MESSAGE := "A STORM SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK IT."
+## Set when the last boss falls: then no room is stormy any more.
+const STORM_BROKEN_FLAG := &"storm_broken"
 
 ## Shown at the top of the screen when the hero enters.
 @export var display_name: String = ""
@@ -50,6 +52,10 @@ const SEAL_MESSAGE := "A STORM SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK I
 ## On: the room is under the open sky, so it rains here when a shower passes
 ## over the kingdom (src/core/weather.gd, src/effects/rain.gd).
 @export var outdoors: bool = false
+## On (with Outdoors): the storm never leaves this room, so it always rains
+## here (Blackgale Rock), until the storm breaks at the end of the story
+## (the flag storm_broken).
+@export var stormy: bool = false
 ## How many small birds peck about on the open ground (top-down rooms only;
 ## src/effects/birds.gd). They fly off when the hero comes near and stay
 ## away in the rain. 0: none.
@@ -84,6 +90,7 @@ func _ready() -> void:
 	if outdoors:
 		rain = Rain.new()
 		rain.name = "Rain"
+		rain.stormy = stormy and not GameState.has_flag(STORM_BROKEN_FLAG)
 	# What stands in the room casts a shadow on the ground
 	# (src/effects/sun_shadows.gd).
 	var actors := get_node_or_null(^"Actors")

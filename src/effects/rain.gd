@@ -5,7 +5,8 @@ extends Node2D
 ## (src/core/weather.gd) it shows nothing. When a shower starts it fades in:
 ## slanting streaks of rain, little splashes on the ground of a top-down room,
 ## a darker sky, the sound of rain, and now and then a flash of lightning with
-## thunder after it. When the shower ends it fades out again.
+## thunder after it. When the shower ends it fades out again. In a stormy
+## room (Stormy on the room's top node) it rains all the time.
 
 ## How fast the rain fades in and out (1 = from dry to full rain in a second).
 const FADE_SPEED := 0.35
@@ -36,6 +37,9 @@ const SOFT_FLASH := 0.2
 const SOUND_GAP := 3.1
 ## How loud the rain sound is at full rain (decibels).
 const SOUND_DB := -9.0
+
+## On: it rains here whatever the weather (a stormy room, see room.gd).
+var stormy: bool = false
 
 var _amount: float = 0.0
 var _flash: float = 0.0
@@ -74,12 +78,12 @@ func _ready() -> void:
 		_players.append(player)
 	_next_flash = randf_range(FLASH_GAP.x, FLASH_GAP.y) * 0.5
 	# Coming in from another room during a shower: it is raining here too.
-	_amount = 1.0 if Weather.is_raining() else 0.0
+	_amount = 1.0 if _raining() else 0.0
 	visible = _amount > 0.0
 
 
 func _process(delta: float) -> void:
-	var goal := 1.0 if Weather.is_raining() else 0.0
+	var goal := 1.0 if _raining() else 0.0
 	_amount = move_toward(_amount, goal, FADE_SPEED * delta)
 	_flash = maxf(0.0, _flash - FLASH_FADE * delta)
 	_update_sound(delta)
@@ -208,3 +212,7 @@ func _draw() -> void:
 		if not Settings.flashing:
 			bright = _flash * _flash * SOFT_FLASH
 		draw_rect(Rect2(Vector2.ZERO, view), Color(FLASH_COLOR, FLASH_COLOR.a * bright))
+
+
+func _raining() -> bool:
+	return stormy or Weather.is_raining()

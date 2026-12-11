@@ -34,7 +34,8 @@ extends StaticBody2D
 ## portrait in assets/ui/portraits/ with the picture's file name is used
 ## (elder.png for the elder), drawn by raw_assets/ui/make_portraits.py.
 
-## How close (pixels, feet to feet) the hero must be to talk.
+## How close (pixels, feet to feet) the hero must be to talk, as a rule
+## (Talk Reach).
 const TALK_RANGE := 46.0
 ## The word in the hint above a fish buyer's head while the hero has fish.
 const SELL_WORD := "SELL FISH"
@@ -66,6 +67,9 @@ const PORTRAIT_FOLDER := "res://assets/ui/portraits/"
 @export var prompt_word: String = "TALK"
 ## Turns to look at the hero standing near.
 @export var faces_hero: bool = true
+## How close (pixels, feet to feet) the hero must be to talk. Bosun Wren,
+## behind the bars of a cell, is heard from a little further off.
+@export var talk_reach: float = TALK_RANGE
 ## On: the villager buys fish (src/core/fish_bag.gd). While the hero's bag
 ## holds fish, talking sells them all, and the villager says what they paid
 ## instead of the usual lines. Last, they name the catch of the day.
@@ -146,7 +150,7 @@ func _process(delta: float) -> void:
 
 ## True when the hero is close enough to talk.
 func can_talk_with(hero: Node2D) -> bool:
-	return _talk_cooldown <= 0.0 and global_position.distance_to(hero.global_position) <= TALK_RANGE
+	return _talk_cooldown <= 0.0 and global_position.distance_to(hero.global_position) <= talk_reach
 
 
 ## What the villager says now (it depends on Later If and Last If, or on the

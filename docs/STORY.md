@@ -53,6 +53,7 @@ island.
 | Maren | Palm Shore | Fishing |
 | Old Nerys | Coral Isle | A hermit of the reef; tips on the Tide Temple |
 | Sooty Pell | Ember Isle | An old prospector camped by the pier; tips on lava, fire and the Ember Temple |
+| Bosun Wren | Blackgale Fort | Captain Corwin's old bosun, locked in the armory; gives the captain's key |
 | Captain Vex Blackgale | Blackgale Fort | Leader of the Storm Corsairs, the villain |
 | Thalassor the Tidewyrm | The Eye of the Storm | The storm serpent, the last boss |
 
@@ -114,10 +115,20 @@ over the floor, and each time it loses a third of its strength it sinks to
 one knee.
 
 **Chapter 5: the light returns.** Tamsin sets the three shards in the lamp.
-Its beam cuts a path through the storm to Blackgale Fort.
+Its beam cuts a path through the storm to Blackgale Fort. Captain Corwin
+ties the fastest boat in the harbor at the end of the fourth pier, and asks
+Hydra to look for Wren, the Gullwing's old bosun, taken when the corsairs
+sank that ship.
 
-**Chapter 6: Blackgale Fort.** Hydra fights through the corsairs and beats
-Captain Vex, who calls on the Tidewyrm in a last rage.
+**Chapter 6: Blackgale Fort.** On Blackgale Rock the storm never stops.
+Hydra runs a road raked by cannons (a cannonball batted back with the sword
+wrecks its cannon) and fights into the fort. Its keep is locked, and only
+the captain's key fits. In the armory, under the guns, Hydra finds a key to
+a cell and frees Bosun Wren, who had lifted the captain's key from a snoring
+cook. On the storm-lashed roof of the keep, Captain Vex fights with a
+cutlass, parrying every blow from the front and whistling up the crew when
+hurt. Beaten, Vex flees with the corsairs, but the storm in the east still
+howls: the corsairs only woke what lives in it.
 
 **Chapter 7: the Eye of the Storm.** Thalassor rises from the whirlpool.
 When it falls, the storm breaks and the sun comes out over the isles.
@@ -148,7 +159,7 @@ Done steps are marked (done).
 6. Verdant Isle and the Jungle Temple with Thornmaw. (done)
 7. Coral Isle and the Tide Temple with King Pincer. (done)
 8. Ember Isle and the Ember Temple with Cinderhulk. (done)
-9. The lighthouse relit, Blackgale Fort and Captain Vex.
+9. The lighthouse relit, Blackgale Fort and Captain Vex. (done)
 10. The Eye of the Storm and Thalassor; the story pages and the ending.
 11. The old world goes: Meadow Village, the fields, the caves, the alien
     mothership and their creatures, with the tests and docs updated. (done)

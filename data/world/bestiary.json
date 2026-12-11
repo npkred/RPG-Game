@@ -27,6 +27,13 @@
 			"scene": "res://src/entities/bosses/cinderhulk.tscn",
 			"frame": 0,
 			"text": "THE EMBER TEMPLE'S BOSS. ITS FIST SENDS FIRE ROLLING. HIDE BEHIND PILLARS."
+		},
+		{
+			"id": "captain_vex",
+			"name": "CAPTAIN VEX",
+			"scene": "res://src/entities/bosses/captain_vex.tscn",
+			"frame": 0,
+			"text": "LEADER OF THE STORM CORSAIRS. PARRIES FROM THE FRONT: STRIKE AFTER A MISSED ATTACK."
 		}
 	]
 }

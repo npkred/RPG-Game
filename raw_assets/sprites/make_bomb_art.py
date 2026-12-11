@@ -10,6 +10,7 @@ Needs Pillow and numpy. Writes into assets/ (overwriting the old pictures):
   assets/sprites/objects/cracked_tide_wall.png 32 x 64, Tide Temple wall with cracks
   assets/sprites/objects/cracked_basalt.png  32 x 64, Ember Isle basalt wall, cracks glowing
   assets/sprites/objects/cracked_ember_wall.png 32 x 64, Ember Temple wall, cracks glowing
+  assets/sprites/objects/cracked_fort_wall.png 32 x 64, Blackgale Fort wall with cracks
   assets/ui/hud/hud_bomb.png                 7 x 7, next to the bomb count
   assets/ui/icons/icon_bombs.png             10 x 10, shop and chest icon
 
@@ -220,6 +221,10 @@ def cracked_ember_wall():
     return cracked_upright("ember_wall", 15, (26, 20, 48, 255), (255, 198, 90, 255))
 
 
+def cracked_fort_wall():
+    return cracked_upright("fort_wall", 16, (26, 20, 48, 255), (238, 241, 251, 255))
+
+
 # Small bombs for the HUD (7 x 7) and the shop / chest icon (10 x 10), drawn
 # pixel by pixel: o outline, b body, l light, w shine, c cap, s spark.
 HUD_BOMB = [
@@ -267,6 +272,7 @@ def main():
     cracked_tide_wall().save(ROOT + "assets/sprites/objects/cracked_tide_wall.png")
     cracked_basalt().save(ROOT + "assets/sprites/objects/cracked_basalt.png")
     cracked_ember_wall().save(ROOT + "assets/sprites/objects/cracked_ember_wall.png")
+    cracked_fort_wall().save(ROOT + "assets/sprites/objects/cracked_fort_wall.png")
     small_bomb(HUD_BOMB).save(ROOT + "assets/ui/hud/hud_bomb.png")
     small_bomb(ICON_BOMB).save(ROOT + "assets/ui/icons/icon_bombs.png")
     print("Bomb pictures written.")

@@ -5,7 +5,9 @@ extends HarmfulArea
 ## A swing of the hero's sword (or a spin) that meets an orb bats it back the
 ## way it came, faster and golden (bat_back()). From then on it is the hero's:
 ## it flies past the hero and hurts the first creature it hits. Shockwaves
-## along the ground (Can Bat Back off) cannot be batted back.
+## along the ground (Can Bat Back off) cannot be batted back. A cannonball
+## keeps its own picture when batted (Batted Picture), and flies back into
+## the cannon that fired it, which it wrecks (src/entities/objects/cannon.gd).
 
 ## The collision layers of project.godot a batted orb moves to: it is one of
 ## the hero's attacks (layer 4), and stops at walls and creatures (1 and 3).
@@ -27,6 +29,8 @@ const BATTED_TEXTURE: Texture2D = preload("res://assets/sprites/weapons/energy_o
 @export var lifetime: float = 3.0
 ## Off: the hero's sword cannot bat it back.
 @export var can_bat_back: bool = true
+## The picture once batted back. Empty: the golden orb.
+@export var batted_picture: Texture2D = null
 
 var direction: Vector2 = Vector2.RIGHT
 ## True once the hero has batted it back.
@@ -89,7 +93,7 @@ func bat_back() -> bool:
 	collision_mask = BATTED_MASK
 	var sprite := get_node_or_null(^"Sprite") as Sprite2D
 	if sprite != null:
-		sprite.texture = BATTED_TEXTURE
+		sprite.texture = batted_picture if batted_picture != null else BATTED_TEXTURE
 	modulate = Color.WHITE
 	var sparks := Debris.new()
 	sparks.color = BATTED_COLOR
@@ -104,7 +108,9 @@ func bat_back() -> bool:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if batted and body.is_in_group(&"enemies") and body.has_method(&"take_hit"):
+	if batted and body is Cannon:
+		(body as Cannon).wreck()
+	elif batted and body.is_in_group(&"enemies") and body.has_method(&"take_hit"):
 		var damage := HeroStats.strike(BATTED_DAMAGE, body)
 		body.call(&"take_hit", damage, global_position, &"orb")
 	# A wall, or (once batted) a creature: either stops it. Before it is

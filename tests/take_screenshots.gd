@@ -157,6 +157,7 @@ func _take_all() -> void:
 	await _show_verdant()
 	await _show_coral()
 	await _show_ember()
+	await _show_fort()
 	await _show_elite()
 	await _show_map("11_map_early")
 	# Two quests heard of, and a bounty up on the board in Sunhaven: they
@@ -355,3 +356,33 @@ func _take_all() -> void:
 	await _save("35_victory")
 	print("Screenshots saved in " + ProjectSettings.globalize_path(_out_dir))
 	get_tree().quit()
+
+
+# Blackgale Rock and its fort: the boat at the fourth pier, the beach, the
+# cannons by the road, the corsair camp and the fort gate; the yard, the
+# armory with Bosun Wren in the cell, and Captain Vex on the roof of the keep,
+# first on guard, then slashing. The story flags are taken back after.
+func _show_fort() -> void:
+	GameState.set_flag(&"lighthouse_lit")
+	await _show_room(SUNHAVEN, &"Pier4", Vector2(42.75, 30.5) * 32.0, "09zb_pier4_boat")
+	await _show_room(BLACKGALE, &"Boat", Vector2(23.5, 28) * 32.0, "09zc_blackgale_beach")
+	await _show_room(BLACKGALE, &"Boat", Vector2(23.5, 17) * 32.0, "09zd_blackgale_cannons")
+	await _show_room(BLACKGALE, &"Boat", Vector2(17, 19.5) * 32.0, "09ze_blackgale_camp")
+	await _show_room(BLACKGALE, &"Fort", Vector2(23.5, 10) * 32.0, "09zf_blackgale_gate")
+	await _show_room(FORT_YARD, &"South", Vector2(12.5, 9) * 32.0, "09zg_fort_yard")
+	await _show_calm_room(FORT_ARMORY, &"West", Vector2(11, 8) * 32.0)
+	await _save("09zh_fort_armory")
+	_game.player.position = Vector2(19, 9.4) * 32.0
+	_game.player.facing = Vector2.DOWN
+	await _frames(10)
+	await _show_talk(_game.room.get_node_or_null(^"Actors/BosunWren") as Villager, "09zi_wren")
+	await _show_room(FORT_DECK, &"South", Vector2(10.5, 9) * 32.0, "")
+	var boss := _game.room.get_node_or_null(^"Actors/CaptainVex") as CaptainVex
+	if boss != null:
+		_game.get_hud().hide_message()
+		await _frames(30)
+		await _save("09zj_captain_vex")
+		boss.start_slash()
+		await _frames(int((boss.raise_time + boss.slash_time * 0.5) * 60.0))
+		await _save("09zk_vex_slash")
+	GameState.flags.erase(&"lighthouse_lit")

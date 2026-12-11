@@ -35,6 +35,29 @@
 			"done": "THE SUNSTONE BURNS AGAIN! ITS BEAM POINTS TO BLACKGALE FORT."
 		},
 		{
+			"id": "corsairs",
+			"title": "THE STORM CORSAIRS",
+			"known_if": "lighthouse_lit",
+			"steps": [
+				{
+					"where": "blackgale",
+					"until": "visited_blackgale_fort_01_yard_top",
+					"text": "ROW FROM THE FOURTH PIER TO BLACKGALE ROCK AND BREAK INTO THE CORSAIRS' FORT."
+				},
+				{
+					"where": "blackgale_fort",
+					"until": "captains_key",
+					"text": "THE KEEP GATE NEEDS THE CAPTAIN'S KEY. SEARCH THE ARMORY, EAST OF THE YARD."
+				},
+				{
+					"where": "blackgale_fort",
+					"until": "captain_vex",
+					"text": "OPEN THE KEEP WITH THE CAPTAIN'S KEY, THEN BEAT CAPTAIN VEX ON ITS ROOF."
+				}
+			],
+			"done": "CAPTAIN VEX IS BEATEN AND THE CORSAIRS FLEE. BUT THE STORM IN THE EAST STILL HOWLS."
+		},
+		{
 			"id": "storehouse",
 			"title": "THE LOCKED STOREHOUSE",
 			"known_if": "tamsin_sword",
@@ -175,7 +198,9 @@
 	"secrets": [
 		"verdant_glade",
 		"coral_grotto",
-		"ember_hollow"
+		"ember_hollow",
+		"blackgale_cove",
+		"fort_stash"
 	],
 	"heart_pieces": [
 		"sunhaven_piece",
@@ -242,6 +267,16 @@
 			"id": "forge_piece",
 			"where": "ember_temple",
 			"text": "IN THE EMBER TEMPLE'S FORGE, A CRACKED WALL IN THE NORTH-EAST HIDES A PIECE OF HEART. A BOMB OPENS IT."
+		},
+		{
+			"id": "blackgale_cove",
+			"where": "blackgale",
+			"text": "THE CLIFF IN THE EAST OF BLACKGALE ROCK HAS A CRACK IN IT. A BOMB OPENS A HIDDEN COVE."
+		},
+		{
+			"id": "fort_stash",
+			"where": "blackgale_fort",
+			"text": "IN THE FORT'S ARMORY, A CRACKED WALL IN THE NORTH-EAST HIDES THE CORSAIRS' STASH."
 		}
 	]
 }

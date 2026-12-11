@@ -400,9 +400,9 @@ the palette from the start is best: then the script finds nothing to change.
 | Picture | From | Used for |
 |---|---|---|
 | `sprites/player/hero_*.png` (15 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus a fall shown when the hero is beaten; `hero_jump_side.png` and `hero_plunge_side.png` are left from the old side-view rooms and no longer used) | your updated sheet and your Hydra sketch, drawn again by `raw_assets/sprites/make_hero.py`: spiky blue hair over a face you can see, a white armoured suit, a dark gunmetal plate over the shoulders with its lower edge a V, two vents on the chest, small diamonds on the upper arms, dark bracers and gloves, steel-blue boots with gold bands, dark eyes with a slash mark on each cheek, and the steel sword with a blue gem. Each frame is posed on one skeleton, so the proportions never change, and the walks have 8 frames each | the hero's animations (see below) |
-| `sprites/bosses/thornmaw.png` (4 frames of 96 x 104: buried, bursting out, up with the jaws shut, jaws wide open), `king_pincer.png` (4 frames of 80 x 96: two of walking, lowered for the charge, dizzy), `cinderhulk.png` (6 frames of 80 x 96: two of walking, the fist raised, the fist smashing down, charging, down on one knee), `captain_vex.png` (6 frames of 80 x 96, the same order: two of walking, the cutlass raised, the slash, the lunge, down on one knee), `thalassor.png` (2 frames of 128 x 128: guarded with the eye shut, open with the eye open) | drawn for the game by `raw_assets/sprites/make_island_bosses_art.py` with the bright palette | the five bosses of the story: Thornmaw in the Jungle Temple, King Pincer in the Tide Temple, Cinderhulk in the Ember Temple, Captain Vex in Blackgale Fort and Thalassor the Tidewyrm, the last boss. Thornmaw, King Pincer and Cinderhulk fight already (`src/entities/bosses/`); the others are still to come. Each faces left with its feet at the bottom middle; the game will mirror it |
+| `sprites/bosses/thornmaw.png` (4 frames of 96 x 104: buried, bursting out, up with the jaws shut, jaws wide open), `king_pincer.png` (4 frames of 80 x 96: two of walking, lowered for the charge, dizzy), `cinderhulk.png` (6 frames of 80 x 96: two of walking, the fist raised, the fist smashing down, charging, down on one knee), `captain_vex.png` (6 frames of 80 x 96, the same order: two of walking, the cutlass raised, the slash, the lunge, down on one knee), `thalassor.png` (2 frames of 128 x 128: guarded with the eye shut, open with the eye open) | drawn for the game by `raw_assets/sprites/make_island_bosses_art.py` with the bright palette | the five bosses of the story: Thornmaw in the Jungle Temple, King Pincer in the Tide Temple, Cinderhulk in the Ember Temple, Captain Vex in Blackgale Fort and Thalassor the Tidewyrm, the last boss. Thornmaw, King Pincer, Cinderhulk and Captain Vex fight already (`src/entities/bosses/`); Thalassor is still to come. Each faces left with its feet at the bottom middle; the game will mirror it |
 | `sprites/enemies/sand_crab.png` (4 frames of 48 x 36: a sideways scuttle), `gull.png` (3 frames of 40 x 28: wings up, wings down, the dive), `snapjaw.png` (2 frames of 40 x 44: jaws shut, jaws open to spit), `jungle_toad.png` (3 frames of 40 x 32: sitting, crouched, leaping), `burrowing_vine.png` (4 frames of 52 x 60: buried, half out, up, up and spitting), `jellyfish.png` (4 frames of 28 x 40: a gentle pulse) | drawn for the game by `raw_assets/sprites/make_shore_creatures_art.py` with the bright palette | the sand crabs and storm gulls of Palm Shore; the snapjaws, burrowing vines and jungle toads of Verdant Isle (the toad's scene is `src/entities/enemies/jungle_toad.tscn`); the glow jellies of Coral Isle and the Tide Temple. The gull and the toad face left; the game mirrors them |
-| `sprites/enemies/shellback.png` (2 frames of 58 x 64: a two-step walk), `cinder_bat.png` (4 frames of 58 x 40: a flap), `ember_slime.png` (4 frames of 48 x 40: a creeping cycle), `corsair.png` (2 frames of 58 x 64: a two-step walk), `corsair_gunner.png` (5 frames of 48 x 64: four of an idle sway, then firing), `shade_panther.png` (4 frames of 56 x 36: two steps of walking, crouched to pounce, pouncing) | drawn for the game by `raw_assets/sprites/make_isle_creatures_art.py` with the bright palette | the shade panther that hunts Palm Shore at night; the shellbacks, cinder bats, ember slimes, corsairs and corsair gunners of the islands still to come. They face left; the game mirrors them. The shields of the shellback and the corsair are drawn by the game, not the picture. The game draws the panther's eyes once more over the dark of the night (`EYE_SPOTS` in `src/entities/enemies/prowler.gd`, `PANTHER_EYES` in the script): if you move its head in the picture, move those too |
+| `sprites/enemies/shellback.png` (2 frames of 58 x 64: a two-step walk), `cinder_bat.png` (4 frames of 58 x 40: a flap), `ember_slime.png` (4 frames of 48 x 40: a creeping cycle), `corsair.png` (2 frames of 58 x 64: a two-step walk), `corsair_gunner.png` (5 frames of 48 x 64: four of an idle sway, then firing), `shade_panther.png` (4 frames of 56 x 36: two steps of walking, crouched to pounce, pouncing) | drawn for the game by `raw_assets/sprites/make_isle_creatures_art.py` with the bright palette | the shade panther that hunts Palm Shore at night; the shellbacks of Coral Isle, the cinder bats and ember slimes of Ember Isle, and the corsairs and corsair gunners of Blackgale Rock and its fort. They face left; the game mirrors them. The shields of the shellback and the corsair are drawn by the game, not the picture. The game draws the panther's eyes once more over the dark of the night (`EYE_SPOTS` in `src/entities/enemies/prowler.gd`, `PANTHER_EYES` in the script): if you move its head in the picture, move those too |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the source of the arrow pictures below. `sword.png` (the old crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show the sword and bow |
 | `sprites/weapons/arrow_turns.png` (32 frames of 20 x 20 in one row) | the same arrow already turned 32 ways, in steps of 11.25 degrees, clockwise from pointing right, by `raw_assets/sprites/make_arrow_art.py` (frame 0 is `arrow.png` itself) | flying arrows: the game shows the frame nearest to the way the arrow flies, so it stays crisp at any angle (a pixel-art picture turned by the game looks ragged). After redrawing `arrow.png`, run the script again |
 | `sprites/objects/chest.png`, `willow_tree.png`, `boulder.png` | your sheets (the boulder from the updated one), twice the size | objects in the rooms |
@@ -439,6 +439,9 @@ the palette from the start is best: then the script finds nothing to change.
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | the steel arrowheads (to be found on Verdant Isle), in the HUD's bow slot |
 | `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the floor of Hedda's forge, and in the HUD (left of the sword slot) once bought |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | the picture a lost thing for a side quest shows unless you pick another (`src/entities/pickups/quest_item.tscn`); no quest uses one yet |
+| `sprites/objects/fort_gate.png` (64 x 32), `cannon.png` (2 frames of 32 x 32: ready, kicked back after a shot), `sprites/weapons/cannonball.png` (12 x 12) | drawn for the game by `raw_assets/sprites/make_fort_art.py` with the bright palette | the locked iron gates of Blackgale Fort (two fort-wall tiles with bars and a brass padlock), the corsairs' cannons (seen from above, the muzzle pointing down: the game turns it to its **Aim**) and their cannonballs |
+| `sprites/objects/cracked_fort_wall.png` (32 x 64) | `raw_assets/sprites/make_bomb_art.py`, cut out of the fort wall tile (F) with cracks drawn on | the cracked wall in front of the corsairs' stash in the fort's armory |
+| `sprites/npcs/bosun.png` (2 frames of 48 x 80) and `ui/portraits/bosun.png` | `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py` | Bosun Wren, in a red cap and a white shirt, with a black beard |
 | `sprites/npcs/miner.png` (2 frames of 48 x 80) and `ui/portraits/miner.png` | `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py` | Sooty Pell, the old prospector of Ember Isle, with a lamp on the helmet and soot on the cheeks |
 | `sprites/npcs/seer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Orla the seer in Sunhaven, in a starry robe with a crystal ball |
 | `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
@@ -793,7 +796,7 @@ the golden carp, the deep-sea fish, the starfin, the line and the lure.
 
 **Rowing boats.** A rowing boat (`src/entities/objects/row_boat.tscn`)
 takes the hero to another room across the water: the boats at the ends of
-the Sunhaven piers row to the other islands (the first pier's boat to Verdant Isle, the second pier's to Coral Isle and the third pier's to Ember Isle). The
+the Sunhaven piers row to the other islands (the first pier's boat to Verdant Isle, the second pier's to Coral Isle, the third pier's to Ember Isle and the fourth pier's to Blackgale Rock). The
 boat shows its own picture (`row_boat.png`, rocking on the water); put the
 RowBoat node in `Actors` at the end of a pier and set **Target Room** and
 **Target Entry** (a Marker2D in that room). Next to it a hint says ROW and
@@ -901,7 +904,9 @@ panel at the bottom of the screen shows them as the buses "Music" and
 A villager is the scene `src/entities/npcs/villager.tscn` placed in a room
 (under its Actors node). Their pictures are in `assets/sprites/npcs/`: two
 48 x 80 pictures side by side (the second one breathing in), the feet at the
-bottom middle. The base game's villagers were drawn by
+bottom middle. The hero can talk to a villager from **Talk Reach** pixels
+away (46, feet to feet); Bosun Wren, behind the bars of a cell, is heard from
+72. The base game's villagers were drawn by
 `raw_assets/sprites/make_villagers.py`, in the hero's style: every part (shirt,
 sleeves, hands, head, hair, hat ...) shaded on its own from the top left in
 five tones, soft dark lines between parts and a black outline round the
@@ -946,6 +951,7 @@ villager to both scripts and run them again.
 | `carpenter.png` | Juniper (Hearth & Home) |
 | `elder.png` | Old Nerys, the hermit of the reef (Coral Isle) |
 | `miner.png` | Sooty Pell, the old prospector (Ember Isle) |
+| `bosun.png` | Bosun Wren of Captain Corwin's old crew (in the cell of Blackgale Fort's armory) |
 
 **Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
 FileSystem dock onto the Actors node, move it where they should stand (the
@@ -1084,14 +1090,17 @@ Inspector give it a **Wall Id** no other chest, door or wall uses (so it stays
 broken), and a **Picture**: `cracked_cliff.png` for a rock wall (two tiles
 wide), `cracked_rock.png` for the same standing upright, `cracked_tide_wall.png`
 for the Tide Temple's walls, `cracked_basalt.png` and `cracked_ember_wall.png`
-for the black rock of Ember Isle and the Ember Temple's walls, or your own. The wall takes the size of its picture. Put it
+for the black rock of Ember Isle and the Ember Temple's walls, `cracked_fort_wall.png`
+for the walls of Blackgale Fort, or your own. The wall takes the size of its picture. Put it
 over a gap in the wall tiles, with whatever it hides behind it (a way on, a
 chest, a piece of heart). **Rubble Color** is the colour of the stones that
 fly off. If the wall hides a secret place, add its Wall Id to `secrets` in
 `data/world/journal.json` (section 18), so the QUESTS page and the victory
 screen count it. Coral Isle, the Tide Temple, Ember Isle and the Ember
-Temple have some: see `raw_assets/maps/coral_isle.py`,
-`tide_temple_01_hall.py`, `ember_isle.py` and `ember_temple_02_forge.py`.
+Temple, Blackgale Rock and the fort's armory have some: see
+`raw_assets/maps/coral_isle.py`, `tide_temple_01_hall.py`, `ember_isle.py`,
+`ember_temple_02_forge.py`, `blackgale_rock.py` and
+`blackgale_fort_02_armory.py`.
 
 The game tests check that every cracked wall has a Wall Id and a picture.
 
@@ -1123,7 +1132,7 @@ wakes.
 
 **The bosses.** Their pictures are in `assets/sprites/bosses/`
 (section 11) and their scenes in `src/entities/bosses/`: Thornmaw, King
-Pincer and Cinderhulk so far; Captain Vex and Thalassor are still to come. Any enemy with a **Boss Name** in the Inspector gets the health bar
+Pincer, Cinderhulk and Captain Vex so far; Thalassor is still to come. Any enemy with a **Boss Name** in the Inspector gets the health bar
 at the top of the screen while it is in the room, and **Boss Title** is the
 line of words under the name on the title card that comes up across the
 middle of the screen when its fight starts (`src/ui/hud/boss_intro.gd`; keep
@@ -1139,6 +1148,29 @@ STORM BREAKS!, plays the victory fanfare and then the ending pages
 
 The game tests check that every energy gate has a Gate Id and an Opened By
 list.
+
+**A locked iron gate** (`src/entities/objects/locked_gate.tscn`) blocks a
+doorway until the hero walks into it with a key. Its position is the bottom
+middle; its **Picture** (`fort_gate.png`, two tiles wide) sets its size.
+Give it a **Gate Id** no other thing uses, so it stays open. With **Opened
+By** empty any common key opens it (and is used up); with an item id or a
+flag there (`captains_key` for the keep gate of Blackgale Fort), only that
+opens it, and no key is used. **Locked Message** is what the hero is told
+at a locked gate, **Open Message** what is said when it opens.
+
+**A cannon** (`src/entities/objects/cannon.tscn`) fires a cannonball
+(`src/entities/projectiles/cannonball.tscn`) every **Interval** seconds in
+the direction of **Aim** (`Vector2(0, 1)` is down, `Vector2(1, 0)` right),
+but only while the hero is within **Reach** pixels; **Delay** puts cannons
+side by side out of step. A fuse sparks just before each shot. The sword
+can bat a cannonball back: it flies home and wrecks its cannon. A bomb
+wrecks one too. Put cannons in a room's Actors node; Blackgale Rock and the
+fort's yard and armory have them.
+
+**Stormy rooms.** Tick **Stormy** on a room's top node (with **Outdoors**)
+and rain falls there always, whatever the weather, until the flag
+`storm_broken` is set at the end of the story. Blackgale Rock and the roof
+of the keep are stormy.
 
 ## 17. Push-block puzzles
 
