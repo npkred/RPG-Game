@@ -11,7 +11,9 @@ extends Node2D
 ##   on the way;
 ## - on a creature it strikes: the creature is dazed for DAZE_TIME seconds and
 ##   dragged a little closer (bosses shrug it off);
-## - on a wall, a rock or anything else solid it clinks and comes back.
+## - on a wall, a rock or anything else solid it clinks and comes back;
+## - on dropped loot (coins, hearts, scrap) it snags it and brings it back
+##   to the hero, over water and lava too.
 ## While the hook is out the hero stands still. Keys and the gamepad aim in
 ## eight directions, so a post near the aim is aimed at exactly (Aim Help).
 
@@ -49,6 +51,12 @@ const DRAG := 1.6
 const DRAG_TIME := 0.22
 ## Seconds before the hook can be thrown again.
 const COOLDOWN := 0.25
+## Loot this close (pixels) to the hook is snagged and comes back with it,
+## and with it all the loot this close to the hook: a whole pile at once.
+const LOOT_REACH := 14.0
+const LOOT_GATHER := 30.0
+## The physics layer of pickups (coins, hearts, scrap).
+const LOOT_LAYER := 32
 const ROPE_COLOR := Color(0.93, 0.8, 0.55)
 const ROPE_SHADE := Color(0.45, 0.3, 0.2)
 
@@ -61,6 +69,7 @@ var _post: GrapplePost = null
 var _landing: Vector2 = Vector2.ZERO
 var _cooldown: float = 0.0
 var _pull_time: float = 0.0
+var _loot: Array[Area2D] = []
 
 @onready var _hero: Player = get_parent() as Player
 @onready var _bow: HeroBow = get_node(^"../Bow") as HeroBow
@@ -77,6 +86,7 @@ func _physics_process(delta: float) -> void:
 			_fly_out(delta)
 		State.BACK:
 			_fly_back(delta)
+	_carry_loot()
 	if state != State.READY:
 		queue_redraw()
 
@@ -143,6 +153,7 @@ func let_go() -> void:
 		_hero.velocity = Vector2.ZERO
 	state = State.READY
 	_post = null
+	_hand_over_loot()
 	queue_redraw()
 
 
@@ -188,6 +199,9 @@ func _fly_out(delta: float) -> void:
 		if foe != null:
 			_strike(foe)
 			return
+		if _snag_loot():
+			state = State.BACK
+			return
 		if _blocked_at(_tip):
 			_clink()
 			return
@@ -203,6 +217,8 @@ func _fly_back(delta: float) -> void:
 	if to_go.length() <= step:
 		state = State.READY
 		_cooldown = COOLDOWN
+		_tip = home
+		_hand_over_loot()
 		queue_redraw()
 		return
 	_tip += to_go.normalized() * step
@@ -309,6 +325,51 @@ func _blocked_at(point: Vector2) -> bool:
 		if thing is CollisionObject2D:
 			return true
 	return false
+
+
+# Snags the coins, hearts and scrap close to the hook, and the rest of their
+# pile. True when it got any.
+func _snag_loot() -> bool:
+	if _loot_near(LOOT_REACH).is_empty():
+		return false
+	_loot = _loot_near(LOOT_GATHER)
+	Sound.play(&"block_lock", 0.1, -4.0, 1.4)
+	return true
+
+
+func _loot_near(radius: float) -> Array[Area2D]:
+	var circle := CircleShape2D.new()
+	circle.radius = radius
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.transform = Transform2D(0.0, _tip)
+	query.collision_mask = LOOT_LAYER
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var found: Array[Area2D] = []
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, 16):
+		var loot := hit.get("collider") as Area2D
+		if (loot is CoinPickup or loot is HeartPickup) and not found.has(loot):
+			found.append(loot)
+	return found
+
+
+# Snagged loot rides on the hook, at the height the hook is drawn.
+func _carry_loot() -> void:
+	if _loot.is_empty():
+		return
+	for loot: Area2D in _loot:
+		if is_instance_valid(loot):
+			loot.global_position = _tip + Vector2(0, 8.0 - DRAWN_HEIGHT)
+
+
+# The hook is back: the loot drops at the hero's feet and flies to the hero
+# by itself (see coin_pickup.gd).
+func _hand_over_loot() -> void:
+	for loot: Area2D in _loot:
+		if is_instance_valid(loot):
+			loot.global_position = _hero.global_position + Vector2(0, -8)
+	_loot.clear()
 
 
 func _clink() -> void:

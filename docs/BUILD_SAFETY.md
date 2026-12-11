@@ -534,6 +534,7 @@ pressing the same buttons a player would, and checks the result:
 | the hoard on Coral Isle is hidden, even from the dog, without the chart; with it the dog smells it, and it holds the scout's spyglass and coins and finishes the hunt |
 | without the grapple its button does nothing; with it the button throws the hook, which catches on the far post of the pond on Verdant Isle; on the rope nothing hurts the hero, who lands on the island and is pulled back to the bank the same way |
 | the hook clinks off a tree and comes back with the hero standing still; it dazes a crab and drags it closer, a dazed crab does not hurt to touch, and the daze wears off |
+| the hook snags a coin and a heart lying on deep water, and brings both back to the hero, who picks them up and stays put |
 | on each of the four islets (Verdant Isle's pond, Coral Isle's sandbar, Blackgale Rock's wreck, Gull Rock off Sunhaven) the rope lands the hero beside the post, the piece of heart lies a few open steps away and is picked up, and the rope takes the hero back to the shore |
 
 The tests never touch your own saved games or settings: they save into

@@ -7,6 +7,8 @@ extends PieceTests
 
 ## Each islet: the room, the post on the shore, the post on the islet and the
 ## piece of heart there.
+const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
+const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
 const ISLETS := [
 	[VERDANT, &"Boat", "BankPost", "PondPost", "PondPiece"],
 	[CORAL, &"Boat", "BeachPost", "SandbarPost", "SandbarPiece"],
@@ -107,6 +109,43 @@ func test_grapple_clinks_and_dazes() -> void:
 	crab.queue_free()
 	await _frames(2)
 	_check(await _wait_until(back, 60), "the hook is back in hand")
+	await _stop_game()
+
+
+# The hook snags a coin and a heart lying out on deep water and brings them
+# back to the hero, who picks them up.
+func test_grapple_fetches_loot() -> void:
+	await _start_game(VERDANT, &"Boat")
+	_remove_enemies()
+	GameState.give_item(Items.GRAPPLE, 1, false)
+	var grapple := game.player.get_node(^"Grapple") as HeroGrapple
+	var bank := _find_actor("BankPost") as GrapplePost
+	var pond := _find_actor("PondPost") as GrapplePost
+	if grapple == null or bank == null or pond == null:
+		_check(false, "the pond on Verdant Isle has its posts")
+		await _stop_game()
+		return
+	game.player.position = _spot_near(bank, pond)
+	await _frames(3)
+	var out_there := Vector2(7.5, 22.5) * 32.0
+	_check(game.room.is_solid_at(out_there), "the loot lies out on deep water")
+	var coin := COIN_SCENE.instantiate() as CoinPickup
+	coin.value = 5
+	game.room.add_actor(coin)
+	coin.position = out_there
+	var heart := HEART_SCENE.instantiate() as HeartPickup
+	game.room.add_actor(heart)
+	heart.position = out_there + Vector2(6, 0)
+	GameState.health = 2
+	var coins := GameState.coins
+	await _frames(30)
+	grapple.throw(game.player.position.direction_to(out_there), 0.0)
+	var back := func() -> bool: return not grapple.is_busy()
+	_check(await _wait_until(back, 120), "the hook comes back")
+	await _frames(30)
+	_check(GameState.coins == coins + 5, "with the coin, which the hero picks up")
+	_check(GameState.health == 3, "and the heart")
+	_check(game.player.position.distance_to(_spot_near(bank, pond)) < 2.0, "the hero stays put")
 	await _stop_game()
 
 

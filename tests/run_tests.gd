@@ -124,6 +124,7 @@ func _run_all() -> void:
 		test_corsairs_hoard,
 		test_grapple_pulls_to_posts,
 		test_grapple_clinks_and_dazes,
+		test_grapple_fetches_loot,
 		test_grapple_islets,
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,

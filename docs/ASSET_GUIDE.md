@@ -1133,7 +1133,8 @@ Temple, Blackgale Rock and the fort's armory have some: see
 item id `grapple`) throws a hook up to eight tiles. It catches on a
 **mooring post** and the rope pulls the hero across, over deep water or
 lava; it dazes ordinary creatures (`daze()` in
-`src/entities/enemies/enemy.gd`) and clinks off walls. Its numbers (reach,
+`src/entities/enemies/enemy.gd`), snags dropped coins, hearts and scrap
+and brings them back, and clinks off walls. Its numbers (reach,
 speeds, how long a daze lasts) are at the top of
 `src/entities/player/hero_grapple.gd`. To add a crossing, drag
 `src/entities/objects/grapple_post.tscn` onto a room's Actors node twice,

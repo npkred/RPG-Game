@@ -744,7 +744,9 @@ it catches and the rope pulls you across to the post, over deep water or
 lava; nothing can hurt you on the rope. On a creature it strikes: the
 creature is **dazed** for a moment (it stands still with stars over its
 head and does not hurt to touch) and is dragged a little closer. Bosses
-shrug it off. On a wall, a rock or a tree it clinks and comes back. Posts
+shrug it off. On coins, hearts or scrap it snags the whole pile and brings
+it back to you, even from over the water. On a wall, a rock or a tree it
+clinks and comes back. Posts
 always stand in pairs, so you can get back. The grapple has a slot in the
 HUD, left of the sword, with its button under it.
 
