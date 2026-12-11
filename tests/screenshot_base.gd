@@ -557,6 +557,29 @@ func _show_casino() -> void:
 
 # Hearth & Home on Market Row: the shop, Juniper, the catalogue on the sofa,
 # then decorating the cottage at the planning desk and the cottage after.
+# The clothes rack at Hearth & Home (src/ui/home/outfit_rack.gd): the rack
+# with Hydra in TIDE TEAL bought and EMBER ORANGE chosen, then Hydra in the
+# shop wearing BLOSSOM PINK. Hydra's own colours go back on after.
+func _show_wardrobe() -> void:
+	GameState.coins = 400
+	await _show_room(FURNITURE_SHOP, &"Door", Vector2(480, 300), "")
+	_game.player.facing = Vector2.UP
+	var rack := await _open_game("ClothesRack") as OutfitRack
+	if rack != null:
+		rack.choose(&"tide")
+		rack.use()
+		rack.choose(&"ember")
+		await _frames(10)
+		await _save("21e_clothes_rack")
+		rack.choose(&"blossom")
+		rack.use()
+		rack.stop()
+		await get_tree().create_timer(0.3).timeout
+	await _frames(20)
+	await _save("21f_new_outfit")
+	Outfits.wear(Outfits.DEFAULT)
+
+
 func _show_furniture() -> void:
 	await _show_room(FURNITURE_SHOP, &"Door", Vector2(288, 250), "21_furniture_shop")
 	var juniper := _game.room.get_node(^"Actors/JuniperCarpenter") as Villager

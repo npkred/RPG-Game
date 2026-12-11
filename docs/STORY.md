@@ -49,7 +49,7 @@ island.
 | Captain Corwin | The docks | Harbor master; lends the boats and knows the sea routes |
 | Tobin, Greta, Fenwick, Lyra, Marlow | Market Row | The store, the tavern, the inn, songs and rumours, High or Low |
 | Viola and Silas | The Lucky Star | The casino: slots, blackjack, high-stakes High or Low |
-| Juniper | Hearth & Home | Furniture for Hydra's cottage |
+| Juniper | Hearth & Home | Furniture for Hydra's cottage, and outfits on the clothes rack |
 | Hedda | The forge | Sword upgrades and armour plates |
 | Maren | Palm Shore | Fishing |
 | Old Nerys | Coral Isle | A hermit of the reef; tips on the Tide Temple |

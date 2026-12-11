@@ -197,6 +197,7 @@ func _take_all() -> void:
 	await _show_cards()
 	await _show_casino()
 	await _show_furniture()
+	await _show_wardrobe()
 	# Two pieces of heart found: half a heart after the last one in the HUD.
 	GameState.heart_pieces = 2
 	await _show_room(SUNHAVEN, &"Start", Vector2(2142, 1006), "22_heart_piece")

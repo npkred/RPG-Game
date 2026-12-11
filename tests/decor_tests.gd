@@ -2,7 +2,8 @@ class_name DecorTests
 extends HomeTests
 ## Game checks of furniture: Hearth & Home, the furniture shop in Sunhaven
 ## (src/world/interiors/house_08_furniture_top.tscn), Juniper's catalogue
-## (src/ui/home/furniture_catalog.gd), and decorating the hero's home at the
+## (src/ui/home/furniture_catalog.gd), the clothes rack there
+## (src/ui/home/outfit_rack.gd), and decorating the hero's home at the
 ## planning desk (src/ui/home/decorate_mode.gd, src/entities/objects/
 ## home_decor.gd, src/core/decor.gd). tests/casino_tests.gd extends this
 ## script; this one extends tests/home_tests.gd.
@@ -112,6 +113,64 @@ func test_decorating() -> void:
 	_check(kept, "the furniture of the cottage and the bag are saved")
 	Decor.load_from(ConfigFile.new())
 	_check(Decor.index_at(Vector2i(16, 2)) >= 0, "a game saved before furniture starts furnished")
+	await _stop_game()
+
+
+## The clothes rack at Hearth & Home sells outfits that dye Hydra's hair,
+## suit and boots (src/core/outfits.gd, src/ui/home/outfit_rack.gd); more
+## come in as the story goes on, and the one worn is saved.
+func test_wardrobe() -> void:
+	await _start_game(FURNITURE_SHOP, &"Door")
+	await _frames(4)
+	var material := game.player.get_node(^"Sprite").material as ShaderMaterial
+	var plain := material != null and int(material.get_shader_parameter(&"dye_count")) == 0
+	_check(plain and Outfits.worn == Outfits.DEFAULT, "a new game starts in Hydra's own colours")
+	var rack_object := _find_actor("ClothesRack") as CardDealer
+	if rack_object == null:
+		_check(false, "Hearth & Home has a clothes rack")
+		await _stop_game()
+		return
+	game.player.position = rack_object.position + Vector2(0, 70)
+	_hold(&"move_up", true)
+	var near := await _wait_until(func() -> bool: return rack_object.can_talk_with(game.player), 90)
+	_hold(&"move_up", false)
+	_check(near, "the hero can walk up to the clothes rack")
+	GameState.coins = 130
+	var rack := await _open("ClothesRack") as OutfitRack
+	_check(rack != null and get_tree().paused, "the clothes rack opens and the world waits")
+	if rack == null:
+		await _stop_game()
+		return
+	var offered := rack.ids()
+	_check(offered.has(&"tide") and not offered.has(&"storm"), "later outfits are not out yet")
+	_check(not Outfits.wear(&"tide"), "an outfit not bought cannot be worn")
+	rack.choose(&"ember")
+	_check(not rack.use() and GameState.coins == 130, "without the coins nothing is bought")
+	rack.choose(&"tide")
+	var bought := rack.use() and GameState.coins == 10 and Outfits.owns(&"tide")
+	_check(bought and Outfits.worn == &"tide", "TIDE TEAL costs 120 and is put on at once")
+	var dyes := int(material.get_shader_parameter(&"dye_count"))
+	_check(dyes == 17, "the hero in the world is dyed: hair, suit and boots")
+	_check(rack.shown_text().contains("WEARING"), "the rack says which outfit is worn")
+	var shown := rack.preview().material as ShaderMaterial
+	var dyed := shown != null and int(shown.get_shader_parameter(&"dye_count")) == 17
+	_check(dyed, "the picture on the rack shows Hydra in the chosen outfit")
+	rack.choose(Outfits.DEFAULT)
+	var own := rack.use() and int(material.get_shader_parameter(&"dye_count")) == 0
+	_check(own and Outfits.worn == Outfits.DEFAULT, "Hydra's own colours go back on for free")
+	rack.choose(&"tide")
+	_check(rack.use() and GameState.coins == 10, "an outfit owned is put on again for free")
+	_check(await _leave(rack), "Esc leaves the clothes rack")
+	GameState.set_flag(&"thalassor")
+	_check(Outfits.offered().has(&"storm"), "calming the storm brings STORM VIOLET to the rack")
+	var file := ConfigFile.new()
+	Outfits.save_into(file)
+	Outfits.reset()
+	Outfits.load_from(file)
+	_check(Outfits.worn == &"tide", "the outfit worn is saved")
+	file.set_value("hero", "outfit", "ember")
+	Outfits.load_from(file)
+	_check(Outfits.worn == Outfits.DEFAULT, "an outfit not owned is never loaded on")
 	await _stop_game()
 
 

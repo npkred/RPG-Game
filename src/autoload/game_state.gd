@@ -3,8 +3,8 @@ extends Node
 ## potions, bombs, scrap, everything already done (opened chests and doors, broken
 ## crystals, defeated bosses), the time played and the number of foes defeated.
 ## What the hero keeps at home (the storage chest) is kept by Home
-## (src/core/home.gd), its furniture by Decor (src/core/decor.gd); both are
-## saved in the same file.
+## (src/core/home.gd), its furniture by Decor (src/core/decor.gd), Hydra's
+## outfit by Outfits (src/core/outfits.gd); all are saved in the same file.
 ## The hero's level and stats are kept by HeroStats (src/autoload/
 ## hero_stats.gd) and saved in the same file.
 ##
@@ -33,6 +33,8 @@ signal dialogue_requested(speaker: String, lines: PackedStringArray, portrait: T
 signal player_died
 ## A boss was beaten.
 signal boss_defeated(boss_id: StringName)
+## Hydra put on another outfit (src/core/outfits.gd).
+signal outfit_changed
 
 ## Hearts at the start of a new game.
 const START_MAX_HEALTH := 3
@@ -115,6 +117,7 @@ func new_game() -> void:
 	Home.reset()
 	Decor.reset()
 	Farm.reset()
+	Outfits.reset()
 	HeroStats.reset()
 	health_changed.emit(health, max_health)
 	counters_changed.emit()
@@ -294,6 +297,7 @@ func save_game() -> void:
 	Home.save_into(file)
 	Decor.save_into(file)
 	Farm.save_into(file)
+	Outfits.save_into(file)
 	HeroStats.save_into(file)
 	var error := file.save(save_path)
 	if error != OK:
@@ -350,6 +354,7 @@ func load_game() -> bool:
 	Home.load_from(file)
 	Decor.load_from(file)
 	Farm.load_from(file)
+	Outfits.load_from(file)
 	HeroStats.load_from(file)
 	RoomManager.current_room_path = room as String
 	RoomManager.current_entry = StringName(str(file.get_value("game", "entry", "")))

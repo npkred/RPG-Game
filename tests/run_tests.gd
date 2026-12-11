@@ -134,6 +134,7 @@ func _run_all() -> void:
 		test_card_game,
 		test_casino,
 		test_furniture_shop,
+		test_wardrobe,
 		test_decorating,
 		test_pixel_text,
 		test_exits_and_doors_lead_to_other_rooms,

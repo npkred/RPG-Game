@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npcs/carpenter.png" id="6_juniper"]
 [ext_resource type="PackedScene" path="res://src/ui/home/furniture_catalog.tscn" id="7_catalog"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/furniture.tscn" id="8_furniture"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/clothes_rack.tscn" id="9_rack"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToTown"]
 size = Vector2(64, 24)
@@ -66,7 +67,7 @@ position = Vector2(288, 92)
 game_scene = ExtResource("7_catalog")
 speaker_name = "JUNIPER"
 picture = ExtResource("6_juniper")
-talk = PackedStringArray("WELCOME TO HEARTH & HOME! I AM JUNIPER, AND I MADE EVERY PIECE IN HERE WITH THESE TWO HANDS.", "CHAIRS, RUGS, PAINTINGS, A FISH TANK... A HOUSE IS NOT A HOME UNTIL IT IS FULL OF YOUR OWN THINGS.", "BUY A PIECE AND I SEND IT TO YOUR COTTAGE. AT THE PLANNING DESK BY YOUR DOOR YOU CAN PLACE IT, MOVE IT, OR PUT IT AWAY.", "TALK TO ME AGAIN TO SEE THE CATALOGUE.")
+talk = PackedStringArray("WELCOME TO HEARTH & HOME! I AM JUNIPER, AND I MADE EVERY PIECE IN HERE WITH THESE TWO HANDS.", "CHAIRS, RUGS, PAINTINGS, A FISH TANK... A HOUSE IS NOT A HOME UNTIL IT IS FULL OF YOUR OWN THINGS.", "BUY A PIECE AND I SEND IT TO YOUR COTTAGE. AT THE PLANNING DESK BY YOUR DOOR YOU CAN PLACE IT, MOVE IT, OR PUT IT AWAY.", "AND THE CLOTHES RACK BY THE WEAPON RACK? OUTFITS, DYED BY MY OWN HAND. A HERO SHOULD LOOK THE PART!", "TALK TO ME AGAIN TO SEE THE CATALOGUE.")
 prompt_word = "SHOP"
 sets_flag = &"juniper_met"
 
@@ -137,6 +138,9 @@ piece_id = &"armor_stand"
 [node name="WeaponRack18" parent="Actors" instance=ExtResource("8_furniture")]
 position = Vector2(432, 256)
 piece_id = &"weapon_rack"
+
+[node name="ClothesRack" parent="Actors" instance=ExtResource("9_rack")]
+position = Vector2(480, 264)
 
 [node name="Aloe19" parent="Actors" instance=ExtResource("8_furniture")]
 position = Vector2(528, 320)

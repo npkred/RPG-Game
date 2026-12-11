@@ -128,6 +128,7 @@ func _ready() -> void:
 	_hero.sprite_frames = HERO_FRAMES
 	_hero.offset = Vector2(0, -46)
 	_hero.position = FEET + Vector2(0, 2)
+	_hero.material = Outfits.dyed_material(Outfits.worn)
 	add_child(_hero)
 	_hero.play(FACINGS[0])
 	_hero.animation_finished.connect(_on_hero_animation_finished)

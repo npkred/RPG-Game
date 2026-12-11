@@ -497,6 +497,16 @@ short walkthrough of what is there so far:
    clock; choose one with the arrows or the mouse, turn the page with Q and
    E, and press the sword button (or click) to buy it. What you buy goes
    into your furniture bag, ready at the planning desk in the cottage.
+   The **clothes rack** by the weapon rack sells outfits that dye Hydra's
+   hair, suit and boots: TIDE TEAL, JUNGLE GREEN, BLOSSOM PINK, EMBER
+   ORANGE and NIGHT SHADOW from the start, then CORSAIR RED once Captain
+   Vex is beaten, STORM VIOLET once the storm is calmed and CHAMPION GOLD
+   (free) for the winner of the Champion's Trial. A row shows each
+   outfit's colours and its price; Hydra turns round in the chosen colours
+   on the right. Buying one puts it on at once, and an outfit you own goes
+   back on for free (STARFALL BLUE is Hydra's own colours). Outfits change
+   only the look, never the stats; the one you wear is saved. The outfits
+   are listed in `data/items/outfits.json`.
    At **the Rose and Anchor**, Fenwick's inn, a night costs 10 coins:
    stand by a bed and press the sword button, and you wake with every heart
    full and your journey saved.

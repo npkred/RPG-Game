@@ -430,8 +430,8 @@ game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
 the save slots, OPTIONS, the ITEMS page, Hero Mode, the boss title card, the
 bounty board, portraits, elite creatures and feats in `tests/level_tests.gd`;
-the Lucky Star casino in `tests/casino_tests.gd`; Hearth & Home and decorating
-the cottage in `tests/decor_tests.gd`; Hydra's farm and the storage chest in
+the Lucky Star casino in `tests/casino_tests.gd`; Hearth & Home, its clothes
+rack and decorating the cottage in `tests/decor_tests.gd`; Hydra's farm and the storage chest in
 `tests/home_tests.gd`; the shadows on the ground, the cloud shadows and
 see-through palms in `tests/depth_tests.gd`; the sword's combos, the streak,
 health bars, wind-ups, the sprint, the dash strike, the perfect dodge and
@@ -484,6 +484,7 @@ pressing the same buttons a player would, and checks the result:
 | every feat has its own id and a kind the game knows, and its words fit; beating a first creature on the shore earns FIRST FOE with a banner, once; the FEATS page shows it |
 | the Lucky Star's door leads inside and back out; the slot machines (5 a pull, 25 on the gold ones) pay for three of a kind; blackjack pays a blackjack, a win, a push and a double; the purple table plays High or Low for 25 |
 | Hearth & Home's door leads inside; Juniper's catalogue sells a sofa for 120; Esc leaves |
+| the clothes rack in Hearth & Home opens; later outfits are not out yet; an outfit not owned cannot be worn; TIDE TEAL costs 120 and goes on at once, dyeing the hero in the world and the picture on the rack; Hydra's own colours and owned outfits go on for free; STORM VIOLET comes in after the storm; the outfit worn is saved, and one not owned is never loaded on |
 | the cottage starts furnished; the planning desk opens decorating; a sofa fits, is solid and can be moved or put away; paintings hang on the wall; nothing stands on the sofa, in a wall or in the doorway, nor shuts off a corner; the furniture is saved |
 | the gate north of the cottage leads to the farm; grass is tilled, a seed planted and watered; a watered crop grows in the night, a dry one does not; a ripe crop is picked and the shipping bin pays for it; seeds and sprinklers are bought at the stand; a starmelon grows back; sprinklers water the patches round them; rain waters every patch; the farm is saved |
 | the storage chest in the cottage keeps goods, potions and fish, takes back only what the bag can hold, and is saved |
@@ -590,7 +591,8 @@ banner; the cottage, its bed and the hero asleep, the storehouse, the farm and
 its seed stand; the fishing game on the shore, by the pond and off the piers,
 the golden carp, the starfin and the FISH page; the store, the tavern, the
 inn, Marlow's High or Low, the casino with its slots and blackjack, Hearth &
-Home with the catalogue and decorating; a piece of heart, the bounty board, the
+Home with the catalogue, the clothes rack and Hydra in a new outfit, and
+decorating; a piece of heart, the bounty board, the
 pause menu, OPTIONS, rain, a palm turned see-through, long shadows, dusk and
 night, Vesper and a star shard, the shade panther, the stray dog and the
 hero's dog digging, Hedda with the mail plates and the Starmetal Edge, a

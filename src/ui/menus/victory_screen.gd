@@ -32,6 +32,7 @@ var _icons: Array[Texture2D] = []
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.06, 0.05, 0.1))
+	($Hero as CanvasItem).material = Outfits.dyed_material(Outfits.worn)
 	# The quests, secrets and pieces of heart are listed in
 	# data/world/journal.json.
 	var quests := Journal.count_quests()

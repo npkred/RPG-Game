@@ -1,0 +1,86 @@
+{
+  "about": "Hydra's outfits (src/core/outfits.gd), sold on the clothes rack at Hearth & Home (src/ui/home/outfit_rack.gd), in the order the rack shows them. The first one is Hydra's own colours: always owned, never sold. price: coins (0 = free). text: what the rack says about it. shown_if: a flag (a beaten boss's id) or an item id; the outfit is on the rack only once the hero has it. hair, suit and boots: how that part of Hydra is dyed, as [hue, saturation, brightness]: hue 0 to 360 (0 red, 60 yellow, 120 green, 180 cyan, 240 blue, 300 pink), and each colour's own saturation and brightness are multiplied by the other two (1 = as they are). A part that is left out keeps Hydra's own colours. The white of the sword and the suit's brightest light are never dyed.",
+  "outfits": [
+    {
+      "id": "starfall",
+      "name": "STARFALL BLUE",
+      "price": 0,
+      "text": "HYDRA'S OWN COLOURS, BLUE AS THE NIGHT THE STARS FELL."
+    },
+    {
+      "id": "tide",
+      "name": "TIDE TEAL",
+      "price": 120,
+      "text": "THE GREEN-BLUE OF THE LAGOON WHEN THE SUN IS HIGH.",
+      "hair": [180, 0.9, 1.0],
+      "suit": [190, 3.0, 1.0],
+      "boots": [200, 1.1, 0.95]
+    },
+    {
+      "id": "verdant",
+      "name": "JUNGLE GREEN",
+      "price": 120,
+      "text": "LEAF GREEN WITH BARK-BROWN BOOTS. MADE FOR THE VINES OF VERDANT ISLE.",
+      "hair": [125, 0.95, 0.9],
+      "suit": [95, 3.0, 1.0],
+      "boots": [30, 0.9, 0.8]
+    },
+    {
+      "id": "blossom",
+      "name": "BLOSSOM PINK",
+      "price": 150,
+      "text": "AS PINK AS THE FLOWERS ON THE SUNHAVEN HEDGES. BOLD!",
+      "hair": [322, 0.75, 1.08],
+      "suit": [330, 2.8, 1.05],
+      "boots": [300, 0.9, 0.95]
+    },
+    {
+      "id": "ember",
+      "name": "EMBER ORANGE",
+      "price": 180,
+      "text": "FIRE-ORANGE HAIR AND A SUIT OF WARM SAND. IT NEVER FEELS COLD.",
+      "hair": [18, 1.05, 1.0],
+      "suit": [38, 3.2, 1.0],
+      "boots": [14, 1.2, 0.9]
+    },
+    {
+      "id": "shadow",
+      "name": "NIGHT SHADOW",
+      "price": 220,
+      "text": "INK-DARK FROM HEAD TO TOE. GOOD FOR SNEAKING ABOUT AFTER DARK.",
+      "hair": [235, 0.35, 0.6],
+      "suit": [235, 0.8, 0.45],
+      "boots": [230, 0.5, 0.55]
+    },
+    {
+      "id": "corsair",
+      "name": "CORSAIR RED",
+      "price": 250,
+      "shown_if": "captain_vex",
+      "text": "BLOOD-RED AND STORM-GREY, IN THE STYLE OF CAPTAIN VEX'S CREW. NOW THEY ARE GONE, IT IS IN FASHION.",
+      "hair": [355, 1.05, 0.9],
+      "suit": [350, 1.4, 0.55],
+      "boots": [25, 0.7, 0.6]
+    },
+    {
+      "id": "storm",
+      "name": "STORM VIOLET",
+      "price": 300,
+      "shown_if": "thalassor",
+      "text": "SILVER HAIR AND A SUIT THE PURPLE OF THE STORM THAT HYDRA CALMED.",
+      "hair": [270, 0.25, 1.1],
+      "suit": [275, 2.6, 0.85],
+      "boots": [280, 1.2, 0.8]
+    },
+    {
+      "id": "champion",
+      "name": "CHAMPION GOLD",
+      "price": 0,
+      "shown_if": "champion_crest",
+      "text": "SHINING GOLD, FREE FOR THE ONE WHO WON THE CHAMPION'S TRIAL.",
+      "hair": [48, 1.0, 1.1],
+      "suit": [48, 3.0, 1.0],
+      "boots": [40, 1.3, 1.0]
+    }
+  ]
+}

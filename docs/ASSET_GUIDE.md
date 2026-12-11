@@ -488,6 +488,7 @@ the palette from the start is best: then the script finds nothing to change.
 | `sprites/objects/casino.png` (192 x 160), `furniture_shop.png` (176 x 128) | drawn for the game by `raw_assets/sprites/make_market_art.py` | the two newest buildings of Market Row: the Lucky Star casino (purple walls, gold pillars, a sign of light bulbs, red doors and a red carpet) and Hearth & Home, the furniture shop (a timber front, a green awning and a window with a chair, a lamp and a rug; the door is on the left). Each stands on the bottom of its picture |
 | `sprites/objects/furniture.png` (256 x 424, every piece of furniture on one sheet), `ui/menus/furniture_icons.png` (one 24 x 24 picture per piece, 16 to a row, in the order of `data/world/furniture.json`) | drawn for the game by `raw_assets/sprites/make_furniture_art.py`: the pieces that are also interior tiles are cut out of `tilesets/interiors/interior_top.png` (the floor round them taken away), the rest (the sofa, armchair, round table, floor lamp, star globe, grandfather clock, fish tank, the blue and star rugs and two paintings) are drawn by the script | the furniture Juniper sells and Hydra places in the cottage (`src/entities/objects/furniture.tscn`, the catalogue `src/ui/home/furniture_catalog.gd`, the bar of the planning desk `src/ui/home/decorate_mode.gd`). Where each piece lies on the sheet is its `region` in `data/world/furniture.json`; the fish tank and the grandfather clock have a second picture beside the first (the fish swim, the pendulum swings) |
 | `sprites/objects/plan_desk.png` (2 frames of 48 x 48) | the same script | the planning desk by the cottage door: a drawing board with the plan of a little house pinned on it, a pot of pencils and a candle; the second frame flickers the candle |
+| `sprites/objects/clothes_rack.png` (2 frames of 48 x 48) | drawn for the game by `raw_assets/sprites/make_wardrobe_art.py` (with the drawing helpers of `make_furniture_art.py`) | the clothes rack at Hearth & Home (`src/entities/objects/clothes_rack.tscn`): a brass rail on two wooden stands with a blue, a pink, an orange and a green tunic on hangers, a shoe box and a little mirror; in the second frame two tunics sway |
 | `sprites/npcs/carpenter.png` (2 frames of 48 x 80), `ui/portraits/carpenter.png` | `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py` | Juniper the carpenter, who keeps Hearth & Home (a mustard shirt, a leather apron, a hammer, red-brown hair in a bun) |
 | `ui/icons/icon_tab_hero.png`, `icon_tab_items.png`, `icon_tab_upgrades.png`, `icon_tab_fish.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_ui_icons.py` (each icon is a little picture of letters in that file; run it again after changing one) | the four tabs of the HERO screen (Tab): HERO, ITEMS, UPGRADES and FISH |
 | `ui/icons/icon_menu_resume.png`, `icon_menu_map.png`, `icon_menu_quests.png`, `icon_menu_creatures.png`, `icon_menu_feats.png`, `icon_menu_options.png`, `icon_menu_controls.png`, `icon_menu_quit.png` (10 x 10) | the same script | the lines of the pause menu (CHARACTER and ITEMS use the HERO and ITEMS tab icons) and of the title menu (CONTINUE uses `icon_menu_resume.png`, NEW GAME `icon_star.png`) |
@@ -557,7 +558,13 @@ blue gem). The crescent of light that follows a swing is drawn by
 `src/effects/sword_slash.gd` (code, not a picture), whose colours and size can be
 changed in its exported settings. The light blue water line over
 their legs while they wade is a shader (`assets/shaders/wading.gdshader`), not
-part of the pictures. The hero is 64 pixels tall; the Sprite node in
+part of the pictures. The same shader dyes Hydra for the outfits of the
+clothes rack (`data/items/outfits.json`, `src/core/outfits.gd`): it swaps the
+exact colours of the hair, the suit and the boots (listed as HAIR, SUIT and
+BOOTS in `src/core/outfits.gd`) for dyed ones. If you redraw the hero with
+other colours for those parts, change those three lists to match, or the
+outfits will dye nothing. Keep the sword's white and the suit's brightest
+light out of them, so the blade never changes colour. The hero is 64 pixels tall; the Sprite node in
 `src/entities/player/player.tscn` has the Offset `(0, -46)`.
 
 **The tile sheets.** Each tile is 32 x 32 real pixels (no doubled pixels).

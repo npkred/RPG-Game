@@ -175,6 +175,8 @@ func _ready() -> void:
 	_camera.make_current()
 	_grapple.caught.connect(_on_grapple_caught)
 	_grapple.landed.connect(_on_grapple_landed)
+	_dye_outfit()
+	GameState.outfit_changed.connect(_dye_outfit)
 
 
 func _exit_tree() -> void:
@@ -866,6 +868,11 @@ func _spawn_effect(effect: Node2D, at: Vector2) -> void:
 		return
 	parent.add_child(effect)
 	effect.global_position = at
+
+
+# Draws Hydra in the outfit worn (src/core/outfits.gd).
+func _dye_outfit() -> void:
+	Outfits.dye(_sprite.material as ShaderMaterial, Outfits.worn)
 
 
 func _leave_after_image() -> void:
