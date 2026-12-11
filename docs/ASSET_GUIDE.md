@@ -375,25 +375,26 @@ any of them at full detail when you like. Your first five creatures (the
 walker, the wisp, the ghost mage, the blood bat and the horned brute) have
 been drawn again at full detail from your designs, with animation frames.
 
-**One shared palette.** All the art of the world (tiles, buildings,
-creatures, the hero, objects, effects and icons) uses one palette of about a
-hundred colours: `raw_assets/palette/starfall_palette.gpl` (it opens in GIMP,
-Aseprite and Krita; `starfall_palette.png` beside it shows every colour). The
-script `raw_assets/palette/apply_palette.py` keeps it that way. It moves
-every pixel to the nearest colour of the palette, and it calms the textures
-of the tile sheets first (grass, stone and planks read as one quiet surface,
-so the hero and the creatures stand out). It never changes transparency, and
-it leaves alone the font, the faces in the dialogue box, the story pictures
-and plain grey or white pictures (the game colours those itself). **After
-drawing or changing any picture, by hand or with a `make_*.py` script, run**
+**One shared palette.** The art of the Starfall Isles uses one bright,
+cheerful palette of 84 colours: `raw_assets/palette/starfall_palette.gpl` (it
+opens in GIMP, Aseprite and Krita; `starfall_palette.png` beside it shows
+every colour). It is made by hand in ramps from dark to light (ink, greys,
+sand, wood, grass, jungle, sea, shallows, red, orange, yellow, coral, purple
+and basalt), plus Hydra's own colours. To change a colour, edit its line in
+the `.gpl` file. The script `raw_assets/palette/apply_palette.py` moves every
+pixel of a picture to the nearest colour of the palette, and it calms the
+textures of the tile sheets first (grass, stone and planks read as one quiet
+surface, so the hero and the creatures stand out). It never changes
+transparency, and it leaves alone the font, the faces in the dialogue box,
+the story pictures and plain grey or white pictures (the game colours those
+itself). **After drawing or changing a picture, run it on that picture or
+its folder:**
 
-    python3 raw_assets/palette/apply_palette.py
+    python3 raw_assets/palette/apply_palette.py assets/sprites/enemies
 
-A picture that already uses only palette colours is not touched, so running
-it twice is safe. Drawing with the palette from the start is best: then the
-script finds nothing to change. `--new-palette` builds the palette again from
-the art as it is (the colours the art uses most, the ones it would miss most,
-and the hero's main colours exactly).
+With no folder it does all of `assets/`. A picture that already uses only
+palette colours is not touched, so running it twice is safe. Drawing with
+the palette from the start is best: then the script finds nothing to change.
 
 | Picture | From | Used for |
 |---|---|---|
