@@ -377,7 +377,7 @@ been drawn again at full detail from your designs, with animation frames.
 
 | Picture | From | Used for |
 |---|---|---|
-| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet and your Hydra sketch, drawn again by `raw_assets/sprites/make_hero.py`: spiky blue hair over a face you can see, a white armoured suit, a dark gunmetal plate over the shoulders with its lower edge a V, two vents on the chest, small diamonds on the upper arms, dark bracers and gloves, steel-blue boots with gold bands, dark eyes with a slash mark on each cheek, and the steel sword with a blue gem. Each frame is posed on one skeleton, so the proportions never change, and the walks have 8 frames each | the hero's animations (see below) |
+| `sprites/player/hero_*.png` (15 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping, falling and the downward plunge) | your updated sheet and your Hydra sketch, drawn again by `raw_assets/sprites/make_hero.py`: spiky blue hair over a face you can see, a white armoured suit, a dark gunmetal plate over the shoulders with its lower edge a V, two vents on the chest, small diamonds on the upper arms, dark bracers and gloves, steel-blue boots with gold bands, dark eyes with a slash mark on each cheek, and the steel sword with a blue gem. Each frame is posed on one skeleton, so the proportions never change, and the walks have 8 frames each | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png` (4 frames of 48 x 64: a walk cycle, frame 0 standing, 1 and 3 a step with one leg lifted) | your crystal alien sketch (a diamond head with a glowing core, wide V-shaped shoulders, a chest narrowing to a point, arms and legs of crystal shards with diamond joints), drawn in the pink of the aliens' crystals by `raw_assets/sprites/make_crystal_walker_art.py` | the crystal walker (the game still calls its scene `alien_walker`). It faces left; the game mirrors it. It breaks into pink shards |
 | `sprites/enemies/wisp.png` (4 frames of 28 x 40: the flame flickering), `ghost_mage.png` (5 frames of 48 x 64: 4 of the robe waving, then casting with a hand raised), `blood_bat.png` (4 frames of 58 x 40: the wings flapping) | your designs from your sheets (the flame wisp, the hatted mage, the red bat), drawn again at full detail with shading and animation by `raw_assets/sprites/make_original_enemies_art.py` (which also keeps the drawing of your first, green one-eyed walker) | the three enemies. The mage faces left; the game mirrors it |
 | `sprites/bosses/horned_brute.png` (4 frames of 80 x 96: two of walking, head down to charge, dizzy) | your design from your first sheet, drawn again at full detail by `raw_assets/sprites/make_original_enemies_art.py` | the boss of the lair. It faces right; the game mirrors it |
@@ -530,7 +530,8 @@ the grid button (*Add frames from sprite sheet*: set Horizontal to the number
 of frames and Vertical to 1). The game asks for these animation names, so keep
 them: `idle_down`, `idle_up`, `idle_side`, `walk_down`, `walk_up`,
 `walk_side`, `attack_down`, `attack_up`, `attack_side`, `shoot_down`,
-`shoot_up`, `shoot_side`, `jump_side`, `fall_side`. `_down` shows the hero's
+`shoot_up`, `shoot_side`, `jump_side`, `fall_side`, `plunge_side` (the
+sword pointed down for the plunge in side-view rooms). `_down` shows the hero's
 front (walking towards the screen), `_up` their back, `_side` their right side.
 Swings and shots play once; the others loop. The sword in the swing frames is
 Hydra's sword from your sketch (a steel blade with a gold crossguard and a

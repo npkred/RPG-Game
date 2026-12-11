@@ -40,10 +40,10 @@ func _move(delta: float) -> void:
 		return
 	if _warn_timer > 0.0:
 		_warn_timer -= delta
-		# Shakes a little while it charges.
-		_sprite.position.x = roundf(sin(_warn_timer * 60.0))
+		# Shakes and glows red while it charges.
+		wind_up = 1.0 - maxf(_warn_timer, 0.0) / warn_time
 		if _warn_timer <= 0.0:
-			_sprite.position.x = 0.0
+			wind_up = 0.0
 			_start_burst()
 		return
 	_sprite.frame = 0

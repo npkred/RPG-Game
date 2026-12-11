@@ -21,6 +21,8 @@ const SHIELD_RADIUS := 30.0
 @export var bash_range: float = 70.0
 @export var bash_speed: float = 240.0
 @export var bash_time: float = 0.2
+## Seconds it rears back (glowing red) before a bash.
+@export var wind_time: float = 0.4
 ## Seconds between bashes.
 @export var bash_rest: float = 1.6
 
@@ -30,6 +32,7 @@ var facing: Vector2 = Vector2.DOWN
 var blocked_hits: int = 0
 
 var _bash_timer: float = 0.0
+var _wind_timer: float = 0.0
 var _rest_timer: float = 1.0
 var _block_flash: float = 0.0
 var _step_time: float = 0.0
@@ -59,7 +62,15 @@ func _move(delta: float) -> void:
 	_rest_timer = maxf(_rest_timer - delta, 0.0)
 	_block_flash = maxf(_block_flash - delta, 0.0)
 	var hero := find_player()
-	if _bash_timer > 0.0:
+	if _wind_timer > 0.0:
+		_wind_timer -= delta
+		wind_up = 1.0 - maxf(_wind_timer, 0.0) / wind_time
+		velocity = Vector2.ZERO
+		if _wind_timer <= 0.0:
+			wind_up = 0.0
+			_bash_timer = bash_time
+			Sound.play(&"boss_charge", 0.1)
+	elif _bash_timer > 0.0:
 		_bash_timer -= delta
 		velocity = facing * bash_speed
 	elif hero == null or global_position.distance_to(hero.global_position) > sight_range:
@@ -72,9 +83,8 @@ func _move(delta: float) -> void:
 		facing = facing.rotated(turn).normalized()
 		var close := global_position.distance_to(hero.global_position) < bash_range
 		if close and _rest_timer <= 0.0 and facing.dot(towards) > 0.9:
-			_bash_timer = bash_time
+			_wind_timer = wind_time
 			_rest_timer = bash_rest
-			Sound.play(&"boss_charge", 0.1)
 		velocity = facing * walk_speed if not close else Vector2.ZERO
 	if side_view:
 		velocity.y = minf(get_real_velocity().y + GRAVITY * delta, MAX_FALL_SPEED)

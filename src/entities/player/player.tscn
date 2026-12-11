@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://src/entities/player/hero_bow.gd" id="6_bow"]
 [ext_resource type="Script" path="res://src/entities/player/hero_walk.gd" id="7_walk"]
 [ext_resource type="Script" path="res://src/entities/player/hero_combo.gd" id="8_combo"]
+[ext_resource type="Script" path="res://src/entities/player/hero_plunge.gd" id="9_plunge"]
+[ext_resource type="Script" path="res://src/entities/player/hero_sprint.gd" id="10_sprint"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top"]
 size = Vector2(20, 10)
@@ -43,6 +45,12 @@ script = ExtResource("7_walk")
 
 [node name="Combo" type="Node" parent="."]
 script = ExtResource("8_combo")
+
+[node name="Plunge" type="Area2D" parent="."]
+script = ExtResource("9_plunge")
+
+[node name="Sprint" type="Node" parent="."]
+script = ExtResource("10_sprint")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 material = ExtResource("3_wading")

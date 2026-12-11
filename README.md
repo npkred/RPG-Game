@@ -50,6 +50,8 @@ never does. [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) explains why.
 | Dash (a quick dodge that uses stamina; nothing can hurt you while dashing) | Shift or L | Right shoulder (R1/RB) |
 | Swing the sword (three quick swings are a combo; the third is a heavy finisher) | Left click, J or X | X |
 | Dash strike: the sword button during a dash, or right after it | Shift, then Left click | R1/RB, then X |
+| Sprint: keep holding the direction when a dash ends | Shift while moving, keep holding | R1/RB while moving, keep holding |
+| Plunge (side-view rooms): down and the sword button in the air | S or Down + Left click | Down + X |
 | Spin attack (uses stamina): after a swing keep holding the sword button; let go once the hero flashes | hold Left click, J or X | hold X |
 | Shoot an arrow | Right click, K or C | B |
 | Set down a bomb (once you have some) | E or I | Y |
@@ -84,6 +86,16 @@ back. A creature thrown into a wall loses one more heart (SLAM!). Press the
 sword button during a dash, or right after it, for a **dash strike**: a
 lunging blow as heavy as a finisher.
 
+**Dash and sprint:** every dash starts with a burst of wind. Keep holding
+the direction when the dash ends and the hero **sprints** on, almost half as
+fast again as walking, legs flying, with a faint blue trail. Let go, swing,
+shoot or get hurt and the sprint ends.
+
+**Plunge:** in a side-view room, hold down and press the sword button in the
+air. Hydra turns the sword down and drops like a stone. A creature under the
+blade is hit twice as hard and Hydra bounces off it, high enough to plunge
+again; landing on the ground shakes it, hitting creatures standing close.
+
 **Perfect dodge:** dash straight through a creature or a shot that would
 have hurt you. The world slows for a moment, the dash costs no stamina and
 your next blow is a **counter** that hits twice as hard.
@@ -94,7 +106,17 @@ left to land the next one (three seconds). Each hit of a streak gives a
 little stamina back and rings a little higher. From 8 hits on the sword
 burns: **FURY**, one more damage with every blow until the streak ends. A
 long streak gets a word of praise when it ends. When the last creature of a
-fight falls in a streak, it falls in slow motion.
+fight falls in a streak, it falls in slow motion. Arrows count too: every
+creature an arrow hits adds to the streak, so you can mix sword and bow. From
+5 hits on, every arrow is a **power shot**: it glows gold, trails light,
+hits one harder and flies on through every creature in its way.
+
+**Creatures fight back, and you can see it coming:** a creature gets a small
+health bar over its head once it is hurt; the pale part shows what your last
+blows took before it drains away. Before a creature attacks it **winds up**:
+it crouches, shakes and glows red for a moment. Crystal walkers then ram you,
+bats swoop, crystal guards bash, hatchlings pounce and sentries fire. Hit a
+walker while it winds up and the attack is broken off.
 
 **Loot:** coins and hearts hop out of a beaten creature or a broken pot and
 fly to you when you come near, faster and faster. Coins picked up one after
@@ -728,6 +750,11 @@ The music and sound volumes are saved on your computer (`settings.cfg`).
 | The escape from the falling ship (time, how often the ceiling falls, the shakes) | `src/main/ship_escape.gd`: Escape Time, Wreck Gap, Wreck Spread and Shake Gap at the top; the wreckage heaps are the ShipWreck nodes in `src/world/dungeons/dungeon_02_mothership_top.tscn` (move them, or change their Size) |
 | The final boss (shield and eye times, attacks, wisps, health, the Kingstones breaking its shield) | `src/entities/bosses/overmind.tscn`: select the Overmind node, the values are in the Inspector. Which boss ends the game: `FINAL_BOSS` in `src/main/game.gd` |
 | The boss health bar | `src/ui/hud/boss_bar.gd`. Any enemy with a **Boss Name** in the Inspector gets the bar while it is in the room |
+| The small health bar over a creature (its size, colours, how fast the pale part drains) | the constants at the top of `src/entities/enemies/foe_health_bar.gd` |
+| How creatures wind up before an attack (how much they crouch, shake and glow) | `_show_wind_up()` in `src/entities/enemies/enemy.gd`. The crystal walker's ram (how close the hero must be, how long the wind-up, how fast and how long the ram, the rest after it): `src/entities/enemies/foe_lunge.gd`. The bat's, the guard's and the sentry's wind-up: **Wind Time** / **Warn Time** in the Inspector of their scenes |
+| The sprint after a dash and the burst of wind (how much faster, the trail) | the constants at the top of `src/entities/player/hero_sprint.gd` and `src/effects/dash_burst.gd` |
+| The plunge in side-view rooms (how fast Hydra drops, the bounce, the damage, how far the landing shakes) | the constants at the top of `src/entities/player/hero_plunge.gd`. Its picture is the `plunge_side` pose in `raw_assets/sprites/make_hero.py` |
+| Arrows in the streak and the power shot (from how many hits, how much harder) | `POWER_STREAK` and `POWER_DAMAGE` in `src/entities/player/hero_combo.gd`; the gold arrow: `src/entities/projectiles/arrow.gd` |
 | The title card when a boss fight starts | `src/ui/hud/boss_intro.gd` (how long it stays, its colours). The words under the name are each boss's **Boss Title** in the Inspector |
 | Sealing a boss room's exits (the red seal, its colour and message) | `src/world/room.gd` (`SEAL_COLOR`, `SEAL_MESSAGE`): every exit of a room with a living boss (a **Boss Name** and a **Boss Id**) gets a seal by itself |
 | Portals and energy gates | Select the Portal or EnergyGate in its room. See "Portals and energy gates" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#16-portals-and-energy-gates) |

@@ -1,10 +1,8 @@
 extends IsleTests
 ## Plays the real game without a window and checks the main features: moving,
-## dashing, sliding around corners, mouse aiming, chests and their items, the
-## shop, potions, the sword, the bow, room exits, house doors and locks, lava,
-## spikes, water, cave platforming, both bosses, the portal and the energy
-## gate, game over, pausing, the Controls menu, and that every room is wired up
-## correctly.
+## dashing, chests, the shop, the sword, the bow, room exits, doors and locks,
+## lava, spikes, water, caves, the bosses, the portal, game over, pausing, the
+## Controls menu, and that every room is wired up correctly.
 ##
 ## Run it with tools/godot_tests.sh (GitHub runs it after every push).
 ## Each test prints PASS or FAIL. The last line sums up; the exit code is 0
@@ -62,6 +60,7 @@ func _run_all() -> void:
 		test_chests_give_items,
 		test_sword_and_mouse_aiming,
 		test_sword_combos,
+		test_fighting_moves,
 		test_depth,
 		test_creatures_animate,
 		test_levels_and_character_screen,

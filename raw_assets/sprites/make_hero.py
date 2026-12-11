@@ -824,6 +824,23 @@ def build():
         1.0,
         False,
     )
+    # The plunge: knees drawn up, both hands on the hilt, the blade straight down.
+    ANIMATIONS["plunge_side"] = (
+        [
+            draw_side(
+                pose(
+                    bob=-6,
+                    legs=(55, 35),
+                    knees=(95, 85),
+                    hands=((CX + 12, FEET - 31), (CX + 9, FEET - 32)),
+                    sword=90,
+                    hair=-3,
+                )
+            )
+        ],
+        1.0,
+        False,
+    )
     ANIMATIONS["fall_side"] = (
         [
             draw_side(
@@ -852,6 +869,7 @@ ORDER = [
     "idle_side",
     "idle_up",
     "jump_side",
+    "plunge_side",
     "shoot_down",
     "shoot_side",
     "shoot_up",
@@ -874,6 +892,7 @@ RES_IDS = {
     "shoot_down": "12_shoot_down",
     "shoot_up": "13_shoot_up",
     "shoot_side": "14_shoot_side",
+    "plunge_side": "15_plunge_side",
 }
 
 

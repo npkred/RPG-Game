@@ -628,6 +628,7 @@ func test_boss_title_card() -> void:
 	shown = await _wait_until(func() -> bool: return card.shown_name() != "", 60)
 	_check(shown, "the card comes once the screen clears")
 	var brute := _find_actor("HornedBrute") as Enemy
+	_check(brute != null and _health_bar(brute) == null, "a boss has no small health bar")
 	if brute != null:
 		brute.queue_free()
 	await _frames(3)

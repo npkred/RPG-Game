@@ -88,6 +88,10 @@ var health: int = 0
 var side_view: bool = false
 ## True for an elite (see make_elite()).
 var elite: bool = false
+## How far into an attack's wind-up it is, from 0 (none) to 1 (about to
+## strike). A creature's script sets it while getting ready to strike; the
+## creature then crouches, shakes and glows red, so the hero sees it coming.
+var wind_up: float = 0.0
 
 var _knockback: Vector2 = Vector2.ZERO
 var _knockback_timer: float = 0.0
@@ -96,6 +100,8 @@ var _dead: bool = false
 var _elite_xp: int = 0
 var _launched: bool = false
 var _launch_time: float = 0.0
+var _sprite_scale: Vector2 = Vector2.ONE
+var _winding: bool = false
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -111,6 +117,9 @@ func _ready() -> void:
 	if room != null:
 		side_view = room.side_view
 		room.track_enemy(self)
+	_sprite_scale = _sprite.scale
+	if boss_name == "":
+		add_child(FoeHealthBar.new())
 	# Walkers in side-view rooms need floors; everything else floats freely.
 	if side_view and not flying:
 		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
@@ -124,6 +133,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_flash_timer = maxf(_flash_timer - delta, 0.0)
 	_sprite.modulate = Color(2.5, 2.5, 2.5) if _flash_timer > 0.0 else Color.WHITE
+	_show_wind_up()
 	if _knockback_timer > 0.0:
 		_knockback_timer -= delta
 		velocity.x = _knockback.x
@@ -272,6 +282,14 @@ func make_elite() -> void:
 	FloatText.spawn(self, body_centre() + Vector2(0, -30), "ELITE!", ELITE_COLOR, true)
 
 
+## The top middle of its picture, in its own coordinates: where its health
+## bar goes.
+func head_top() -> Vector2:
+	var rect := _sprite.get_rect()
+	var top := _sprite.to_global(Vector2(rect.get_center().x, rect.position.y))
+	return to_local(top)
+
+
 ## The middle of its picture, in the room: where blood spurts from.
 func body_centre() -> Vector2:
 	return _sprite.to_global(_sprite.get_rect().get_center())
@@ -317,6 +335,26 @@ func _hit_something() -> bool:
 	if health <= 0:
 		die()
 	return true
+
+
+# Getting ready to strike (wind_up above 0): squashed down, shaking and
+# glowing red, more and more until the blow.
+func _show_wind_up() -> void:
+	if wind_up <= 0.0:
+		if _winding:
+			_winding = false
+			_sprite.scale = _sprite_scale
+			_sprite.position.x = 0.0
+		return
+	_winding = true
+	var amount := clampf(wind_up, 0.0, 1.0)
+	_sprite.scale = _sprite_scale * Vector2(1.0 + 0.14 * amount, 1.0 - 0.14 * amount)
+	_sprite.position.x = roundf(sin(Time.get_ticks_msec() * 0.06) * amount * 1.5)
+	if _flash_timer <= 0.0:
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03)
+		_sprite.modulate = Color(
+			1.0 + amount * (0.6 + 0.6 * pulse), 1.0 - 0.4 * amount, 1.0 - 0.4 * amount
+		)
 
 
 # Bursts in blood and gore, torn into pieces of its picture.

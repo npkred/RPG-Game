@@ -2,7 +2,8 @@ class_name AlienHatchling
 extends Enemy
 ## A small crystal creature fresh out of an egg in the hatchery. It scuttles at
 ## the hero in quick bursts with short stops between them, and one hit is
-## enough to beat it.
+## enough to beat it. It tenses up and glows red during each stop, just
+## before it darts.
 
 ## Speed of a burst (pixels per second).
 @export var scuttle_speed: float = 120.0
@@ -31,6 +32,7 @@ func _move(delta: float) -> void:
 		if not _resting:
 			_direction = _aim()
 	velocity = Vector2.ZERO if _resting else _direction * scuttle_speed
+	wind_up = (1.0 - _timer / rest_time) * 0.7 if _resting else 0.0
 	move_and_slide()
 	# The legs patter while it runs.
 	if not _resting:

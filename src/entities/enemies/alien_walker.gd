@@ -4,6 +4,9 @@ extends Enemy
 ## old name, alien_walker, so saves and bounties still count it).
 ## Top-down rooms: wanders, and chases the hero who comes close.
 ## Side-view rooms: walks back and forth and turns at walls and ledges.
+## Close to the hero it attacks: it stops, crouches and glows red for a
+## moment, then rams the hero (see foe_lunge.gd). A hit stops the wind-up.
+## A walker whose speeds are set to 0 stands still and never attacks.
 ## Its picture has 4 frames: a walk cycle, frame 0 standing.
 
 ## Pixels walked per frame of the walk cycle.
@@ -19,6 +22,7 @@ var _wander_timer: float = 0.0
 var _patrol_direction: float = -1.0
 var _turn_cooldown: float = 0.0
 var _walked: float = 0.0
+var _lunge: FoeLunge = FoeLunge.new()
 
 
 func _move(delta: float) -> void:
@@ -27,6 +31,9 @@ func _move(delta: float) -> void:
 	else:
 		_roam(delta)
 	move_and_slide()
+	if _lunge.phase == FoeLunge.Phase.WIND:
+		_sprite.frame = 0
+		return
 	if velocity.x != 0.0:
 		_sprite.flip_h = velocity.x > 0.0
 	_walk_cycle(delta)
@@ -41,7 +48,13 @@ func _walk_cycle(delta: float) -> void:
 	_sprite.frame = int(_walked / STRIDE) % 4
 
 
+func _on_hit(_kind: StringName) -> void:
+	_lunge.interrupt(self)
+
+
 func _roam(delta: float) -> void:
+	if chase_speed > 0.0 and _lunge.update(self, delta):
+		return
 	var player := find_player()
 	if player != null and global_position.distance_to(player.global_position) < chase_distance:
 		velocity = global_position.direction_to(player.global_position) * chase_speed
@@ -59,6 +72,8 @@ func _roam(delta: float) -> void:
 func _patrol(delta: float) -> void:
 	_turn_cooldown = maxf(_turn_cooldown - delta, 0.0)
 	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
+	if is_on_floor() and wander_speed > 0.0 and _lunge.update(self, delta):
+		return
 	if is_on_floor() and _turn_cooldown <= 0.0:
 		var room := Room.find_room(self)
 		var ahead := global_position + Vector2(_patrol_direction * 18.0, 6.0)

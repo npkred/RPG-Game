@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player/hero_shoot_down.png" id="12_shoot_down"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/hero_shoot_up.png" id="13_shoot_up"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/hero_shoot_side.png" id="14_shoot_side"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hero_plunge_side.png" id="15_plunge_side"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_down_0"]
 atlas = ExtResource("1_idle_down")
@@ -231,6 +232,10 @@ region = Rect2(0, 0, 120, 96)
 atlas = ExtResource("14_shoot_side")
 region = Rect2(0, 0, 120, 96)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_plunge_side_0"]
+atlas = ExtResource("15_plunge_side")
+region = Rect2(0, 0, 120, 96)
+
 [resource]
 animations = [{
 "frames": [{
@@ -352,6 +357,14 @@ animations = [{
 }],
 "loop": false,
 "name": &"jump_side",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_plunge_side_0")
+}],
+"loop": false,
+"name": &"plunge_side",
 "speed": 1.0
 }, {
 "frames": [{

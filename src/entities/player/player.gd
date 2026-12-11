@@ -179,6 +179,8 @@ var _aim_with_mouse: bool = false
 @onready var _bow: HeroBow = $Bow
 @onready var _walk: HeroWalk = $Walk
 @onready var _combo: HeroCombo = $Combo
+@onready var _plunge: HeroPlunge = $Plunge
+@onready var _sprint: HeroSprint = $Sprint
 
 
 func _ready() -> void:
@@ -294,7 +296,7 @@ func spin_attack() -> void:
 			continue
 		hit.append(thing)
 		var damage := HeroStats.strike(
-			spin_damage * _damage_factor() + DayNight.moon_bonus(self), thing
+			spin_damage * Items.sword_factor() + DayNight.moon_bonus(self), thing
 		)
 		thing.call(&"take_hit", damage, global_position, &"sword")
 		if thing is Node2D:
@@ -342,6 +344,8 @@ func shake_camera(strength: float, duration: float) -> void:
 
 ## Swings the sword in the facing direction (needs the sword item).
 func start_attack() -> void:
+	if _plunge.start():
+		return
 	_attack_timer = attack_time
 	_attack_queued = false
 	_hit_this_swing.clear()
@@ -569,14 +573,6 @@ func _update_spin(delta: float) -> void:
 	_charge_timer = -1.0
 
 
-# 2 with the Golden Edge (bought in the cottage), 3 once Hedda the smith has
-# tempered it into the Starmetal Edge, otherwise 1.
-func _damage_factor() -> int:
-	if not GameState.has_item(Items.SWORD_UPGRADE):
-		return 1
-	return 3 if GameState.has_flag(Items.SWORD_TEMPERED_FLAG) else 2
-
-
 # Cuts tall grass and bushes around centre (see Room.cut_plants).
 func _cut_plants(centre: Vector2, radius: float) -> void:
 	var room := Room.find_room(self)
@@ -587,10 +583,10 @@ func _cut_plants(centre: Vector2, radius: float) -> void:
 # With the Golden Edge, the sword's trail of light is gold instead of cyan;
 # with the Starmetal Edge, pale violet.
 func _gild(slash: SwordSlash) -> void:
-	if _damage_factor() > 2:
+	if Items.sword_factor() > 2:
 		slash.glow_color = Color(0.6, 0.36, 1.0, 0.62)
 		slash.core_color = Color(0.82, 0.72, 1.0, 0.95)
-	elif _damage_factor() > 1:
+	elif Items.sword_factor() > 1:
 		slash.glow_color = Color(1.0, 0.72, 0.2, 0.5)
 		slash.core_color = Color(1.0, 0.94, 0.6, 0.9)
 
@@ -603,7 +599,7 @@ func _input_vector() -> Vector2:
 
 func _speed_factor() -> float:
 	var boots := Items.WIND_BOOTS_SPEED if GameState.has_item(Items.WIND_BOOTS) else 1.0
-	return (water_speed_factor if _wading else 1.0) * boots
+	return (water_speed_factor if _wading else 1.0) * boots * _sprint.factor()
 
 
 func _top_down_movement(delta: float) -> void:
@@ -779,7 +775,7 @@ func _hit_with_sword() -> void:
 		if body in _hit_this_swing or not body.has_method(&"take_hit"):
 			continue
 		_hit_this_swing.append(body)
-		var base := _combo.damage(sword_damage * _damage_factor())
+		var base := _combo.damage(sword_damage * Items.sword_factor())
 		var damage := HeroStats.strike(base + DayNight.moon_bonus(self), body)
 		body.call(&"take_hit", damage, global_position, &"sword")
 		_on_sword_hit(body)

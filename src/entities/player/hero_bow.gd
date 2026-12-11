@@ -31,6 +31,7 @@ const START_GAP := 14.0
 var _grace_timer: float = 0.0
 
 @onready var _hero: Player = get_parent() as Player
+@onready var _combo: HeroCombo = get_node(^"../Combo") as HeroCombo
 
 
 ## Turns the walking direction (top-down rooms) into the hero's aim, one of
@@ -112,6 +113,8 @@ func _nearest_eighth(direction: Vector2) -> Vector2:
 func _spawn_arrow(aim: Vector2) -> void:
 	var arrow := ARROW_SCENE.instantiate() as Arrow
 	arrow.direction = aim
+	arrow.combo = _combo
+	arrow.power = _combo.is_power_shot()
 	if GameState.has_item(Items.BOW_UPGRADE):
 		arrow.damage *= 2
 	if _hero.side_view:

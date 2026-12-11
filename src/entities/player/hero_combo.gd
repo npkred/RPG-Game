@@ -16,7 +16,10 @@ extends Node
 ## - STREAK: hits in a row without being hurt are counted (the HUD shows
 ##   them, see src/ui/hud/combo_meter.gd). Every hit gives a little stamina
 ##   back and rings a little higher. From Fury Hits on, the sword burns
-##   (FURY): one more damage with every blow until the streak ends.
+##   (FURY): one more damage with every blow until the streak ends. Arrows
+##   that hit a creature count in the streak too.
+## - POWER SHOT: from Power Streak hits on, arrows glow gold, fly through
+##   every creature in their way and hit one harder.
 
 ## The streak ended at this many hits (0: the hero was hurt).
 signal streak_ended(hits: int)
@@ -44,6 +47,9 @@ const STREAK_TIME := 3.0
 ## The streak at which FURY starts, and its extra damage.
 const FURY_HITS := 8
 const FURY_DAMAGE := 1
+## The streak from which arrows are power shots, and their extra damage.
+const POWER_STREAK := 5
+const POWER_DAMAGE := 1
 ## Stamina a hit gives back.
 const STAMINA_PER_HIT := 5.0
 ## How much higher each hit of a streak rings, and the highest it gets.
@@ -205,6 +211,22 @@ func on_hit(body: Node2D) -> float:
 	if foe == null:
 		# A pot, a gong, a pod: no streak.
 		return weight
+	_count_hit(foe)
+	return weight
+
+
+## An arrow hit foe: it counts in the streak like a sword blow (no throw and
+## no freeze).
+func on_arrow_hit(foe: Enemy) -> void:
+	_count_hit(foe)
+
+
+## True when the next arrow is a power shot.
+func is_power_shot() -> bool:
+	return streak >= POWER_STREAK
+
+
+func _count_hit(foe: Enemy) -> void:
 	var was_fury := is_fury()
 	streak += 1
 	best_streak = maxi(best_streak, streak)
@@ -217,7 +239,6 @@ func on_hit(body: Node2D) -> float:
 		_add_ring(FURY_COLOR)
 	if not foe.is_alive() and streak >= LAST_BLOW_STREAK and _is_last(foe):
 		slow_world(LAST_BLOW_SLOW_TIME)
-	return weight
 
 
 ## How much higher than normal the sound of a hit plays (1: as it is).

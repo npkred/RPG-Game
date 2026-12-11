@@ -8,10 +8,12 @@ extends Sprite2D
 
 ## Seconds until the copy is gone.
 @export var duration: float = 0.2
+## Its colour and how see-through it starts.
+@export var tint: Color = Color(0.55, 0.8, 1.0, 0.55)
 
 
 func _ready() -> void:
-	modulate = Color(0.55, 0.8, 1.0, 0.55)
+	modulate = tint
 	var tween := create_tween()
 	tween.tween_property(self, ^"modulate:a", 0.0, duration)
 	tween.tween_callback(queue_free)

@@ -155,6 +155,15 @@ static func is_counted(item_id: StringName) -> bool:
 
 
 ## How many of the three Kingstones the hero carries.
+## How many times as hard the hero's sword hits: 2 with the Golden Edge
+## (bought in the cottage), 3 once Hedda the smith has tempered it into the
+## Starmetal Edge, otherwise 1.
+static func sword_factor() -> int:
+	if not GameState.has_item(SWORD_UPGRADE):
+		return 1
+	return 3 if GameState.has_flag(SWORD_TEMPERED_FLAG) else 2
+
+
 static func kingstones_found() -> int:
 	return KINGSTONES.filter(func(id: StringName) -> bool: return GameState.has_item(id)).size()
 
