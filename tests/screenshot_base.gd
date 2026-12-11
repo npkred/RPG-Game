@@ -22,6 +22,10 @@ const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
 const CASINO := "res://src/world/interiors/house_07_casino_top.tscn"
 const FURNITURE_SHOP := "res://src/world/interiors/house_08_furniture_top.tscn"
+const VERDANT := "res://src/world/overworld/verdant_isle_top.tscn"
+const JUNGLE_HALL := "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"
+const JUNGLE_BOW := "res://src/world/dungeons/jungle_temple_02_bow_top.tscn"
+const JUNGLE_LAIR := "res://src/world/dungeons/jungle_temple_03_lair_top.tscn"
 # Open grass in Sunhaven, west of the town square: room to swing a sword,
 # throw a bomb and line creatures up.
 const MEADOW := Vector2(560, 512)
@@ -222,6 +226,39 @@ func _show_elite() -> void:
 	var banner := _game.get_hud().get_node(^"FeatBanner") as FeatBanner
 	banner.set_process(false)
 	banner.visible = false
+
+
+# Verdant Isle and its Jungle Temple: the boat waiting at the end of the
+# first pier in Sunhaven, the island's beach and the temple steps, the hall
+# with its power crystals, the push block in the bow chamber, and Thornmaw
+# buried, then out of the ground with its jaws wide open.
+func _show_verdant() -> void:
+	GameState.set_flag(&"tamsin_sword")
+	await _show_room(SUNHAVEN, &"Pier1", Vector2(13.25, 30.5) * 32.0, "09d_pier_boat")
+	await _show_room(VERDANT, &"Boat", Vector2(23.5, 25) * 32.0, "09e_verdant_beach")
+	await _show_room(VERDANT, &"Boat", Vector2(23.5, 8) * 32.0, "09f_temple_steps")
+	await _show_calm_room(JUNGLE_HALL, &"South", Vector2(4, 7) * 32.0)
+	await _save("09g_jungle_hall")
+	await _show_calm_room(JUNGLE_BOW, &"West", Vector2(3.5, 7) * 32.0)
+	await _save("09h_bow_chamber")
+	# Thornmaw stays where it is: only the storm seal's message and the
+	# room's name go.
+	await _show_room(JUNGLE_LAIR, &"South", Vector2(6, 8.5) * 32.0, "")
+	var boss := _game.room.get_node_or_null(^"Actors/Thornmaw") as Thornmaw
+	if boss == null:
+		return
+	boss.set_physics_process(false)
+	_game.get_hud().hide_message()
+	_game.get_hud().show_room_name("")
+	await _frames(2)
+	await _save("09i_thornmaw_buried")
+	boss.set_physics_process(true)
+	boss.surface()
+	await _frames(50)
+	boss.set_physics_process(false)
+	(boss.get_node(^"Sprite") as Sprite2D).frame = 3
+	await _frames(2)
+	await _save("09j_thornmaw_up")
 
 
 # Hydra's farm up the path north of Sunhaven: a few rows of crops, some

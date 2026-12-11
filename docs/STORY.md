@@ -90,7 +90,8 @@ into the sea. Hydra wakes in the cottage to rain and a dark lighthouse.
 
 **Chapter 1: Palm Shore.** Keeper Tamsin gives Hydra the old harbor guard's
 sword and asks for the shards. Hydra clears the crabs and gulls off Palm
-Shore, and Captain Corwin opens the boats.
+Shore; Captain Corwin's boat at the end of the first pier is ready to row
+out.
 
 **Chapter 2: Verdant Isle.** Through the jungle to the Jungle Temple; the
 bow is found inside. Thornmaw guards the first shard.
@@ -131,8 +132,9 @@ Done steps are marked (done).
    side-view creatures. (done)
 4. Sunhaven and the farm, with every building, the docks and the lighthouse.
    (done)
-5. Palm Shore with its creatures (done); the boats between the islands.
-6. Verdant Isle and the Jungle Temple with Thornmaw.
+5. Palm Shore with its creatures (done); the boats between the islands
+   (done for Verdant Isle; one more boat for each new island).
+6. Verdant Isle and the Jungle Temple with Thornmaw. (done)
 7. Coral Isle and the Tide Temple with King Pincer.
 8. Ember Isle and the Ember Temple with Cinderhulk.
 9. The lighthouse relit, Blackgale Fort and Captain Vex.

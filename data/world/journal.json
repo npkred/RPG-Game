@@ -12,7 +12,7 @@
 					"text": "THE LIGHTHOUSE WENT DARK. TALK TO KEEPER TAMSIN AT THE LIGHTHOUSE ON THE POINT."
 				},
 				{
-					"where": "sunhaven",
+					"where": "verdant",
 					"until": "shard_jungle",
 					"text": "FIND THE JUNGLE SUN SHARD ON VERDANT ISLE. THE BOATS WAIT AT THE ENDS OF THE PIERS."
 				},
@@ -172,7 +172,9 @@
 			"done": "HEDDA FORGED YOU STARMETAL MAIL: TWO STEEL PLATES GUARD YOUR HEARTS."
 		}
 	],
-	"secrets": [],
+	"secrets": [
+		"verdant_glade"
+	],
 	"heart_pieces": [
 		"sunhaven_piece",
 		"storehouse_piece",
@@ -199,6 +201,11 @@
 			"id": "shore_piece",
 			"where": "shore",
 			"text": "OUT IN THE SHALLOWS OFF PALM SHORE, A LITTLE SANDBAR HIDES A PIECE OF HEART. WADE OUT!"
+		},
+		{
+			"id": "verdant_glade",
+			"where": "verdant",
+			"text": "ON VERDANT ISLE A WALL OF BUSHES HIDES A GLADE IN THE WEST. CUT YOUR WAY IN."
 		}
 	]
 }

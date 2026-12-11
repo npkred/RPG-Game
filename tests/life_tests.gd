@@ -5,7 +5,7 @@ extends LevelTests
 ## fish, Captain Corwin's sturdy line and Tobin's shiny lure, the bag of fish
 ## (Tab), selling the catch and the catch of the day, Sunhaven's store, tavern
 ## and inn, and saved games brought over from the game's old name.
-## tests/run_tests.gd extends this script; this one extends
+## tests/isle_tests.gd extends this script; this one extends
 ## tests/level_tests.gd.
 
 ## Size of one tile in pixels. Positions in the tests are written in tiles.

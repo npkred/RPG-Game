@@ -20,7 +20,7 @@ extends Node2D
 ## A room with a living boss (an enemy in the group "bosses" with a Boss Id)
 ## seals every exit with an energy gate until the boss falls, so the hero
 ## cannot walk out of the fight. An exit that already has a gate waiting for
-## the boss next to it (like the Hopper Den's) keeps just that one.
+## the boss next to it keeps just that one.
 ## The tile (atlas cell) a cut plant turns into: plain grass.
 const CUT_PLANT_TILE := Vector2i(0, 0)
 ## Chances that a cut plant leaves a heart (only while a heart is missing)
@@ -198,8 +198,8 @@ func living_bosses() -> Array[StringName]:
 
 
 ## Seals every exit while a boss lives here (see the notes at the top). The
-## room does this when it opens; a boss that wakes later (the Crypt Warden)
-## calls it then. announce: off when the boss says so itself.
+## room does this when it opens; a boss that wakes later calls it then.
+## announce: off when the boss says so itself.
 func seal_exits_for_boss(announce: bool = true) -> void:
 	var bosses := living_bosses()
 	var exits := get_node_or_null(^"Exits")

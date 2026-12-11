@@ -559,17 +559,38 @@ short walkthrough of what is there so far:
    night: they bite more than twice as often after dark. Esc puts the rod
    away.
 
-**Still to come:** boats from the ends of the Sunhaven piers will row Hydra
-to **Verdant Isle**, **Coral Isle** and **Ember Isle**. Each has a temple
-with one Sun Shard and the boss that guards it: Thornmaw, a giant snapjaw, in
-the Jungle Temple; King Pincer, a giant crab, in the Tide Temple; and
+3. **Verdant Isle**, the jungle island. Once Keeper Tamsin has given you
+   the sword, a **rowing boat** waits at the far end of the first pier in
+   Sunhaven: stand next to it and press the sword button to row across
+   (the boat on the island rows you back). A path winds north from the
+   little pier through the jungle, over a stream, to the steps of the
+   **Jungle Temple**. Snapjaw plants spit seeds (bat them back with the
+   sword), burrowing vines pop out of the ground, and **jungle toads**
+   crouch with their throats glowing red, then leap at you: step aside, or
+   hit one while it crouches. A wall of bushes in the west hides a glade
+   with a chest: cut your way in. The waystone by the beach wakes when you
+   walk past it.
+   Inside the temple: the door on the east side of the hall leads to a room
+   where a **push block** has to go onto the socket in the floor; that
+   opens the rune gate in front of the chest with the **bow**. Back in the
+   hall, shoot both pink **power crystals** in their alcoves: the gate in
+   the north wall opens. Behind it, **Thornmaw** waits, a giant snapjaw
+   whose roots tunnel under the floor. While it is a mound of earth nothing
+   hurts it; near you it bursts out of the ground and stays up for a while:
+   strike then. It spits fans of seeds and calls burrowing vines. A storm
+   seal shuts the door until it falls. It leaves a heart container and the
+   **Jungle Sun Shard**.
+
+**Still to come:** boats from the second and third piers will row Hydra to
+**Coral Isle** and **Ember Isle**. Each has a temple with one Sun Shard and
+the boss that guards it: King Pincer, a giant crab, in the Tide Temple; and
 Cinderhulk, a magma giant, in the Ember Temple. With all three shards
 Keeper Tamsin relights the lamp, and its beam shows the way to **Blackgale
 Fort**, where Captain Vex waits, and on to the **Eye of the Storm**, where
 Thalassor the Tidewyrm rises from the whirlpool. Several of their creatures
-are already made (snapjaws, burrowing vines, glow jellies, shellbacks,
-cinder bats, ember slimes, corsairs and corsair gunners), and so are the
-pictures of the five bosses; the islands and the bosses' fights are next.
+are already made (glow jellies, shellbacks, cinder bats, ember slimes,
+corsairs and corsair gunners), and so are the pictures of the bosses; the
+islands and the bosses' fights are next.
 The whole plan is in [docs/STORY.md](docs/STORY.md).
 
 **The end:** when Thalassor falls, the storm breaks: the ending is told in
@@ -675,6 +696,10 @@ interiors are not built that way: change them in the editor.
 | What floats over a room (fireflies, spores, dust, embers, sparks, leaves) | Select the room's top node: **Ambience** in the Inspector. The specks themselves: `src/effects/ambience.gd` |
 | Birds (how many in a room, how close the hero can come, how long they stay away) | How many: **Birds** on a room's top node. How they behave: the values at the top of `src/effects/birds.gd`. Their pictures: `assets/sprites/effects/birds.png`, drawn by `raw_assets/sprites/make_bird_art.py`; their sounds: `chirp.wav` and `flap.wav` in `assets/audio/sfx/environment/` |
 | The shade panther (the night hunter of Palm Shore) | Where it is: ShadePanther in `src/world/overworld/palm_shore_top.tscn` (placed by `raw_assets/maps/palm_shore.py`). How fast it stalks and pounces, how close it keeps: select it for **Stalk Speed**, **Stalk Distance**, **Notice Distance** and **Pounce Speed**; how long it crouches and rests: the values at the top of `src/entities/enemies/prowler.gd`. Health and scrap: `src/entities/enemies/shade_panther.tscn`. The picture: `raw_assets/sprites/make_isle_creatures_art.py`; the growl: `growl.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
+| Thornmaw, the Jungle Temple's boss (how fast it tunnels, how long it stays up, its seed fans and vines, its health) | `src/entities/bosses/thornmaw.gd` (the numbers are in the Inspector when you select Thornmaw in `src/entities/bosses/thornmaw.tscn`); where it waits: `src/world/dungeons/jungle_temple_03_lair_top.tscn` |
+| The jungle toad (how far and how high it leaps, how long it crouches) | `src/entities/enemies/hopper.gd`, used by `src/entities/enemies/jungle_toad.tscn` |
+| The Sun Shard a temple boss leaves behind | `src/entities/pickups/sun_shard.tscn`; which shard each boss leaves: its **Shard Id** in the Inspector |
+| The rowing boats between the islands (where they go, when they wait) | Select the boat in its room (`BoatVerdant` at the end of the first pier in `src/world/overworld/sunhaven_top.tscn`, `BoatHome` on Verdant Isle): **Target Room**, **Target Entry** and **Shown If**. The script is `src/entities/objects/row_boat.gd` |
 | The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/palm_shore_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in Sunhaven and on Palm Shore (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Hedda the smith, scrap and the mail (the prices, how many plates, how fast they mend, which foes leave scrap) | Hedda: HeddaSmith in `src/world/overworld/sunhaven_top.tscn`; what Hedda says: `data/dialogue/hedda.json`. The forge: Forge in the same room (`src/entities/objects/forge.tscn`; its glow, light and anvil: the values at the top of `forge.gd`). The prices: IronMail, StarmetalMail, StarmetalEdge and ScrapTrade (the coins Hedda gives for scrap: **Amount**) in the same room, **Price** and **Scrap Price** (when one appears: **Shown If** and **Also Shown If**); they are set in `_forge()` of `raw_assets/maps/sunhaven.py`. How hard the Starmetal Edge hits: `_damage_factor()` in `src/entities/player/player.gd`; its violet swing: `_gild()` in the same script. How many plates and how fast they mend: `IRON_PLATES`, `STARMETAL_PLATES` and `MEND_TIME` in `src/core/armor.gd`. Which foes leave scrap: select the enemy's top node in its scene, **Scrap Chance** in the Inspector (an elite leaves `ELITE_SCRAP`, in `src/entities/enemies/enemy.gd`). The quest: `smith` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_smithy_art.py` (Hedda: `make_villagers.py`; portrait: `raw_assets/ui/make_portraits.py`); the anvil, the clang, the scrap and the mending: `anvil.wav`, `armor_clang.wav`, `scrap_pickup.wav` and `plate_mend.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |
@@ -685,7 +710,7 @@ interiors are not built that way: change them in the editor.
 | Day and night (how long a day is, when dusk and dawn come, how dark the night is) | How long and when: `DAY_LENGTH`, `START_HOUR`, `DUSK` and `DAWN` in `src/core/day_night.gd`. How it looks (how dark, its colours, how far the hero sees, the fireflies): the values at the top of `src/effects/night.gd`. The lamps by the house doors: `light_radius` in `src/entities/objects/house.gd`. The night tune: `NIGHT_MUSIC` and `NIGHT_MUSIC_FADE` in `src/effects/night.gd` (the tune is `night_theme` in `raw_assets/audio/synth/make_music.py`). The crickets and the owl: how loud and how often at the top of `src/effects/night.gd`; the sounds are `crickets.wav` and `owl.wav` in `assets/audio/sfx/environment/`, made by `raw_assets/audio/synth/make_sfx.py`. Where it gets dark: tick **Outdoors** on a room's top node. Elites at night: `ELITE_NIGHT_CHANCE` in `src/entities/enemies/enemy.gd`; fish at night: `night` and `night_chance` in `data/items/fish.json` |
 | Rain showers (how often, how long, how heavy, the lightning) | How often and how long: `CHECK_TIME`, `RAIN_CHANCE` and `RAIN_TIME` in `src/core/weather.gd`. The rain itself (how many streaks, how dark the sky gets, how often lightning strikes, how loud it is): the values at the top of `src/effects/rain.gd`. Where it rains: tick **Outdoors** on a room's top node |
 | Rooms (tiles, enemies, chests, exits) | `src/world/`; see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
-| The island rooms (their maps, and who and what stands where) | the room plans in `raw_assets/maps/` (one `.py` file per room: `sunhaven.py`, `palm_shore.py`); then run `python3 raw_assets/maps/build_rooms.py <room>` (or without a room name for all of them), which writes the room scene again. The letters of the maps are explained at the top of `build_rooms.py`; the tiles they stand for are named in `raw_assets/maps/island_tiles.json`. The tiles themselves: `raw_assets/sprites/make_island_tiles.py` (section 11 of `docs/ASSET_GUIDE.md`) |
+| The island rooms (their maps, and who and what stands where) | the room plans in `raw_assets/maps/` (one `.py` file per room: `sunhaven.py`, `palm_shore.py`, `verdant_isle.py`, `jungle_temple_01_hall.py` ...); then run `python3 raw_assets/maps/build_rooms.py <room>` (or without a room name for all of them), which writes the room scene again. The letters of the maps are explained at the top of `build_rooms.py`; the tiles they stand for are named in `raw_assets/maps/island_tiles.json`. The tiles themselves: `raw_assets/sprites/make_island_tiles.py` (section 11 of `docs/ASSET_GUIDE.md`) |
 | How the outdoor ground is shaded (the wavy borders between grounds, the wall faces, the shadows, the little details over plain ground) | What each tile is: **terrain** and **raised** in the Custom Data of `assets/tilesets/overworld/islands_top.tres` (the farm still uses the older `overworld_top.tres`); which ground runs onto which and how often a detail shows: the metadata of that tile set and `src/world/tile_shading.gd`; the pictures: `islands_edges.png`, drawn by `raw_assets/sprites/make_island_tiles.py`. See the tile sheets in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) |
 | The shadows things cast on the ground, the cloud shadows, see-through palms and houses | They come by themselves in every room. How dark, how long and where they point through the day: the constants at the top of `src/effects/sun_shadows.gd` (`DAY_STRENGTH`, `LONG`, `SHORT`, `MORNING_ANGLE`, `EVENING_ANGLE` ...). One thing's own shadow: select its top node and use the group `no_shadow` or the Metadata `shadow_height` / `shadow_lift` (see "How a room is built" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built)). Clouds (how dark, how fast): `src/effects/cloud_shadows.gd`; their picture: `raw_assets/sprites/make_cloud_shadow_art.py`. How tall a thing must be to turn see-through and how see-through it gets: `MIN_HEIGHT` and `FADED` in `src/effects/see_through.gd`. How high a thrown creature flies: `THROW_HEIGHT` in `src/entities/enemies/enemy.gd` |
 | House interiors | `src/world/interiors/`. A house's door: select the house in Sunhaven and set Interior Room, Locked and Door Id in the Inspector (for Sunhaven, set them in `_buildings()` of `raw_assets/maps/sunhaven.py`) |

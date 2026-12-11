@@ -6,11 +6,13 @@
 		{"id": "shade_panther", "name": "SHADE PANTHER", "scene": "res://src/entities/enemies/shade_panther.tscn", "frame": 0, "text": "A DARK CAT THAT HUNTS ONLY AT NIGHT. ONLY ITS EYES SHOW. STRIKE AFTER IT POUNCES."},
 		{"id": "snapjaw", "name": "SNAPJAW", "scene": "res://src/entities/enemies/snapjaw.tscn", "frame": 0, "text": "A HUNGRY JUNGLE PLANT. IT SPITS HARD SEEDS. SWING YOUR SWORD TO BAT THEM BACK."},
 		{"id": "burrowing_vine", "name": "BURROWING VINE", "scene": "res://src/entities/enemies/burrowing_vine.tscn", "frame": 2, "text": "A THORNY VINE THAT TUNNELS UNDERGROUND. HIT IT WHILE IT IS UP AND SPITTING."},
+		{"id": "jungle_toad", "name": "JUNGLE TOAD", "scene": "res://src/entities/enemies/jungle_toad.tscn", "frame": 0, "text": "ITS THROAT GLOWS RED, THEN IT LEAPS AT YOU. STEP ASIDE, OR HIT IT WHILE IT CROUCHES."},
 		{"id": "jellyfish", "name": "GLOW JELLY", "scene": "res://src/entities/enemies/jellyfish.tscn", "frame": 0, "text": "A JELLYFISH OF CORAL ISLE. IT DRIFTS AFTER YOU AND LIGHTS THE DARK."},
 		{"id": "shellback", "name": "SHELLBACK", "scene": "res://src/entities/enemies/shellback.tscn", "frame": 0, "text": "A TURTLE BEHIND A SPIKED SHELL. DASH ROUND IT AND STRIKE FROM THE SIDE."},
 		{"id": "cinder_bat", "name": "CINDER BAT", "scene": "res://src/entities/enemies/cinder_bat.tscn", "frame": 0, "text": "A BAT OF EMBER ISLE. IT HANGS STILL, THEN SWOOPS WITH A TRAIL OF SPARKS."},
 		{"id": "ember_slime", "name": "EMBER SLIME", "scene": "res://src/entities/enemies/ember_slime.tscn", "frame": 0, "text": "A BLOB OF LIVING LAVA. SLOW, BUT IT HITS HARD. KEEP MOVING."},
 		{"id": "corsair", "name": "CORSAIR", "scene": "res://src/entities/enemies/corsair.tscn", "frame": 0, "text": "ONE OF CAPTAIN VEX'S CREW, WITH A CUTLASS AND A BUCKLER. STRIKE FROM BEHIND."},
-		{"id": "corsair_gunner", "name": "CORSAIR GUNNER", "scene": "res://src/entities/enemies/corsair_gunner.tscn", "frame": 0, "text": "A CORSAIR WITH A BLUNDERBUSS. IT FIRES FROM AFAR. DASH IN CLOSE."}
+		{"id": "corsair_gunner", "name": "CORSAIR GUNNER", "scene": "res://src/entities/enemies/corsair_gunner.tscn", "frame": 0, "text": "A CORSAIR WITH A BLUNDERBUSS. IT FIRES FROM AFAR. DASH IN CLOSE."},
+		{"id": "thornmaw", "name": "THORNMAW", "scene": "res://src/entities/bosses/thornmaw.tscn", "frame": 2, "text": "THE JUNGLE TEMPLE'S BOSS. IT TUNNELS, SPITS SEEDS AND CALLS VINES. STRIKE WHEN IT IS UP."}
 	]
 }

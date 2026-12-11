@@ -2,7 +2,9 @@
 	"_help": "The map in the pause menu. Each place is a box at grid position x (to the right) and y (down), with a short name. paths join two places by id; a portal path is drawn in purple and only once both places were visited. A secret place gets no ? on the map before it is found. Rooms under inside are shown as the place they are in. Every room of the game must be here (the game tests check). waystone names the Stone Id of the waystone in the place's room: once it is awake, the map can send the hero there.",
 	"places": [
 		{"id": "sunhaven", "name": "SUNHAVEN", "x": 0, "y": 0, "room": "res://src/world/overworld/sunhaven_top.tscn", "waystone": "sunhaven"},
-		{"id": "shore", "name": "PALM SHORE", "x": 1, "y": 0, "room": "res://src/world/overworld/palm_shore_top.tscn", "waystone": "palm_shore"}
+		{"id": "shore", "name": "PALM SHORE", "x": 1, "y": 0, "room": "res://src/world/overworld/palm_shore_top.tscn", "waystone": "palm_shore"},
+		{"id": "verdant", "name": "VERDANT ISLE", "x": -1, "y": 0, "room": "res://src/world/overworld/verdant_isle_top.tscn", "waystone": "verdant_isle"},
+		{"id": "jungle_temple", "name": "JUNGLE TEMPLE", "x": -1, "y": -1, "room": "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"}
 	],
 	"inside": {
 		"res://src/world/overworld/farm_top.tscn": "sunhaven",
@@ -12,9 +14,13 @@
 		"res://src/world/interiors/house_04_tavern_top.tscn": "sunhaven",
 		"res://src/world/interiors/house_05_inn_top.tscn": "sunhaven",
 		"res://src/world/interiors/house_07_casino_top.tscn": "sunhaven",
-		"res://src/world/interiors/house_08_furniture_top.tscn": "sunhaven"
+		"res://src/world/interiors/house_08_furniture_top.tscn": "sunhaven",
+		"res://src/world/dungeons/jungle_temple_02_bow_top.tscn": "jungle_temple",
+		"res://src/world/dungeons/jungle_temple_03_lair_top.tscn": "jungle_temple"
 	},
 	"paths": [
-		{"a": "sunhaven", "b": "shore"}
+		{"a": "sunhaven", "b": "shore"},
+		{"a": "sunhaven", "b": "verdant"},
+		{"a": "verdant", "b": "jungle_temple"}
 	]
 }

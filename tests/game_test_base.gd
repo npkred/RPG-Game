@@ -3,7 +3,8 @@ extends Node
 ## What the game tests in tests/run_tests.gd share: starting and stopping the
 ## game, waiting, made-up key presses, recording what went wrong, and a few
 ## longer checks. The chain of test scripts: run_tests.gd extends
-## life_tests.gd, which extends level_tests.gd, which extends
+## isle_tests.gd, which extends life_tests.gd, which extends
+## level_tests.gd, which extends
 ## casino_tests.gd, which extends decor_tests.gd, which extends
 ## home_tests.gd, which extends depth_tests.gd, which extends
 ## combat_tests.gd, which extends night_tests.gd, which extends
@@ -31,6 +32,10 @@ const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
 const CASINO := "res://src/world/interiors/house_07_casino_top.tscn"
 const FURNITURE_SHOP := "res://src/world/interiors/house_08_furniture_top.tscn"
+const VERDANT := "res://src/world/overworld/verdant_isle_top.tscn"
+const JUNGLE_HALL := "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"
+const JUNGLE_BOW := "res://src/world/dungeons/jungle_temple_02_bow_top.tscn"
+const JUNGLE_LAIR := "res://src/world/dungeons/jungle_temple_03_lair_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	SUNHAVEN,
@@ -43,6 +48,10 @@ const ROOMS := [
 	INN,
 	CASINO,
 	FURNITURE_SHOP,
+	VERDANT,
+	JUNGLE_HALL,
+	JUNGLE_BOW,
+	JUNGLE_LAIR,
 ]
 
 var game: Game = null

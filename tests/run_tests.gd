@@ -1,4 +1,4 @@
-extends LifeTests
+extends IsleTests
 ## Plays the real game without a window and checks the main features: moving,
 ## fighting, items, shops, rooms, doors, menus and games of chance, and that
 ## every room is wired up correctly.
@@ -92,6 +92,9 @@ func _run_all() -> void:
 		test_fishing_anywhere,
 		test_bag_screen,
 		test_sunhaven_shops,
+		test_boats_to_verdant_isle,
+		test_jungle_temple,
+		test_thornmaw,
 		test_fishing_off_the_docks,
 		test_deep_sea_fish,
 		test_catch_of_the_day,

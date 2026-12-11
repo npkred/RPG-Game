@@ -415,9 +415,11 @@ The engine test proves that every file loads. The game tests go further: they
 `tools/godot_tests.sh` starts `tests/run_tests.tscn`, whose script
 `tests/run_tests.gd` holds the tests. They are spread over several files
 that build on each other: the checks of every room in `tests/room_checks.gd`;
-wading, fishing (on the shore, by the farm pond and off the piers), the bag of
-fish, Sunhaven's store, tavern and inn, the card game and saves brought over
-from the game's old name in `tests/life_tests.gd`; levels, stats and text,
+the rowing boats, Verdant Isle, the Jungle Temple and Thornmaw in
+`tests/isle_tests.gd`; wading, fishing (on the shore, by the farm pond and
+off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
+game and saves brought over from the game's old name in
+`tests/life_tests.gd`; levels, stats and text,
 the save slots, OPTIONS, the ITEMS page, Hero Mode, the boss title card, the
 bounty board, portraits, elite creatures and feats in `tests/level_tests.gd`;
 the Lucky Star casino in `tests/casino_tests.gd`; Hearth & Home and decorating
@@ -493,6 +495,9 @@ pressing the same buttons a player would, and checks the result:
 | Hedda works at the forge in Sunhaven, which glows at night; a beaten corsair leaves scrap iron, counted in the HUD; the iron mail (50 coins and 5 scrap) gives a steel plate, the starmetal mail (120 and 15) two; Hedda buys scrap; the Starmetal Edge (150 and 20) takes three hearts a swing; a plate takes a blow and mends after a while; scrap and plates are saved |
 | every creature shows frames of the right size: the crab scuttles, the slime oozes, the jellyfish pulses, the bat flaps, the gunner raises its blunderbuss to fire |
 | a swing or a spin bats a creature's shot back, faster and golden, hurting the creature it hits twice as hard and never the hero; a shockwave along the ground cannot be batted |
+| the boat at the end of the first pier in Sunhaven waits until Tamsin has handed over the sword, then rows the hero to Verdant Isle; the boat there rows back to the first pier |
+| in the Jungle Temple the rune gate is shut until the push block slides onto the socket; the chest behind it holds the bow; the hall's north gate stays shut until both power crystals are shattered (a sword bounces off them, an arrow breaks them) |
+| Thornmaw waits in its lair and a storm seal shuts the door; nothing hits it under the ground; it bursts out, a sword hurts it, it spits a fan of seeds; when it falls the seal breaks and the Jungle Sun Shard lies there; walking over it picks it up (one shard of three) |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

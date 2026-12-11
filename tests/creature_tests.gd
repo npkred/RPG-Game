@@ -26,6 +26,7 @@ const FRAME_SIZES := {
 	BAT_PATH: Vector2(58, 40),
 	GUNNER_PATH: Vector2(48, 64),
 	ENEMIES + "shade_panther.tscn": Vector2(56, 36),
+	ENEMIES + "jungle_toad.tscn": Vector2(40, 32),
 }
 
 

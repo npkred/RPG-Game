@@ -22,21 +22,23 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/dig_spot.tscn" id="20_dig_spot"]
 [ext_resource type="PackedScene" path="res://src/entities/pickups/heart_piece.tscn" id="21_heart_piece"]
 [ext_resource type="PackedScene" path="res://src/entities/pickups/star_shard.tscn" id="22_star_shard"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/keeper.png" id="23_keeper"]
-[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="24_villager"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/sailor.png" id="25_sailor"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/smith.png" id="26_smith"]
-[ext_resource type="PackedScene" path="res://src/entities/npcs/fortune_teller.tscn" id="27_fortune_teller"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer.png" id="28_stargazer"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/baker.png" id="29_baker"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/child.png" id="30_child"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/guard.png" id="31_guard"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/farmer.png" id="32_farmer"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/island_palm.png" id="33_island_palm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/island_palm_2.png" id="34_island_palm_2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/jungle_tree.png" id="35_jungle_tree"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/forest_tree.tscn" id="36_forest_tree"]
-[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="37_pot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/row_boat.png" id="23_row_boat"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/row_boat.tscn" id="24_row_boat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/keeper.png" id="25_keeper"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/villager.tscn" id="26_villager"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/sailor.png" id="27_sailor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/smith.png" id="28_smith"]
+[ext_resource type="PackedScene" path="res://src/entities/npcs/fortune_teller.tscn" id="29_fortune_teller"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/stargazer.png" id="30_stargazer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/baker.png" id="31_baker"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/child.png" id="32_child"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/guard.png" id="33_guard"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/farmer.png" id="34_farmer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/island_palm.png" id="35_island_palm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/island_palm_2.png" id="36_island_palm_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/jungle_tree.png" id="37_jungle_tree"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/forest_tree.tscn" id="38_forest_tree"]
+[ext_resource type="PackedScene" path="res://src/entities/objects/pot.tscn" id="39_pot"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ToFarm"]
 size = Vector2(64, 32)
@@ -74,6 +76,9 @@ position = Vector2(1200, 576)
 
 [node name="Docks" type="Marker2D" parent="Entries"]
 position = Vector2(1152, 752)
+
+[node name="Pier1" type="Marker2D" parent="Entries"]
+position = Vector2(424, 976)
 
 [node name="Cottage" type="Marker2D" parent="Entries"]
 position = Vector2(300, 362)
@@ -259,201 +264,208 @@ pickup_id = &"sunhaven_piece"
 position = Vector2(1856, 1040)
 pickup_id = &"star_shard_town"
 
-[node name="KeeperTamsin" parent="Actors" instance=ExtResource("24_villager")]
+[node name="BoatVerdant" parent="Actors" instance=ExtResource("24_row_boat")]
+position = Vector2(464, 976)
+picture = ExtResource("23_row_boat")
+shown_if = &"tamsin_sword"
+target_room = "res://src/world/overworld/verdant_isle_top.tscn"
+target_entry = &"Boat"
+
+[node name="KeeperTamsin" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(2000, 976)
 speaker_name = "KEEPER TAMSIN"
-picture = ExtResource("23_keeper")
+picture = ExtResource("25_keeper")
 dialogue_file = "res://data/dialogue/keeper_tamsin.json"
 sets_flag = &"tamsin_met"
 gift_if = &"tamsin_met"
 gift_item = &"sword"
 gift_id = &"tamsin_sword"
 
-[node name="CaptainCorwin" parent="Actors" instance=ExtResource("24_villager")]
+[node name="CaptainCorwin" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(480, 768)
 speaker_name = "CAPTAIN CORWIN"
-picture = ExtResource("25_sailor")
+picture = ExtResource("27_sailor")
 dialogue_file = "res://data/dialogue/corwin.json"
 gift_if = &"seasoned_angler"
 gift_item = &"sturdy_line"
 gift_id = &"corwin_line"
 
-[node name="HeddaSmith" parent="Actors" instance=ExtResource("24_villager")]
+[node name="HeddaSmith" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(2112, 240)
 speaker_name = "HEDDA THE SMITH"
-picture = ExtResource("26_smith")
+picture = ExtResource("28_smith")
 dialogue_file = "res://data/dialogue/hedda.json"
 
-[node name="OrlaSeer" parent="Actors" instance=ExtResource("27_fortune_teller")]
+[node name="OrlaSeer" parent="Actors" instance=ExtResource("29_fortune_teller")]
 position = Vector2(880, 600)
 dialogue_file = "res://data/dialogue/orla_seer.json"
 
-[node name="VesperStargazer" parent="Actors" instance=ExtResource("24_villager")]
+[node name="VesperStargazer" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(2208, 800)
 speaker_name = "VESPER"
-picture = ExtResource("28_stargazer")
+picture = ExtResource("30_stargazer")
 dialogue_file = "res://data/dialogue/vesper.json"
 night_only = true
 gift_if = &"star_shards_all"
 gift_item = &"moon_pendant"
 gift_id = &"stargazer_reward"
 
-[node name="BakerMira" parent="Actors" instance=ExtResource("24_villager")]
+[node name="BakerMira" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(736, 424)
 speaker_name = "MIRA THE BAKER"
-picture = ExtResource("29_baker")
+picture = ExtResource("31_baker")
 talk = PackedStringArray("MORNING, HYDRA! WELL, IT WOULD BE MORNING IF THE SKY WERE NOT SO GREY.", "THE LIGHTHOUSE WENT DARK LAST NIGHT, AND THE STORM CLOUDS ARE ALREADY CREEPING BACK OVER THE SEA.", "A TIP FROM A BAKER: A HUNGRY HERO FIGHTS BADLY. THE RED HEARTS THAT BEATEN CREATURES DROP FIX THAT.")
 later_if = &"lighthouse_lit"
 later_talk = PackedStringArray("THE LIGHT IS BACK! I BAKED A SUN-SHAPED LOAF IN ITS HONOUR.", "IT CAME OUT A LITTLE FLAT. LIKE A PANCAKE. A SUNNY PANCAKE.")
 
-[node name="Pip" parent="Actors" instance=ExtResource("24_villager")]
+[node name="Pip" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(1504, 600)
 speaker_name = "PIP"
-picture = ExtResource("30_child")
+picture = ExtResource("32_child")
 talk = PackedStringArray("ARE YOU GOING AFTER THE CORSAIRS? I SAW THEIR BLACK SAILS! THEIR FLAG HAS A LIGHTNING BOLT ON IT.", "WHEN I GROW UP I'M GOING TO HAVE A SWORD TOO. AND A BOAT. AND A PARROT.")
 later_if = &"tamsin_sword"
 later_talk = PackedStringArray("THAT'S A REAL SWORD! CAN I HOLD IT? NO? OKAY.", "HIT A CRAB FOR ME, THEN! A BIG ONE!")
 
-[node name="GuardOswin" parent="Actors" instance=ExtResource("24_villager")]
+[node name="GuardOswin" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(2112, 560)
 speaker_name = "GUARD OSWIN"
-picture = ExtResource("31_guard")
+picture = ExtResource("33_guard")
 talk = PackedStringArray("HALT! ...OH, HYDRA. THE ROAD EAST GOES TO PALM SHORE. THE CRABS THERE HAVE GONE WILD SINCE THE LIGHT WENT OUT.", "IF THEY CORNER YOU, DASH WITH {dash}. NOTHING CAN TOUCH YOU WHILE YOU DASH.", "HOLD {attack} TO CHARGE A SPIN, THEN LET GO. GOOD FOR A CROWD.")
 later_if = &"bow"
 later_talk = PackedStringArray("A BOW! SHOOT WITH {shoot}.", "THOSE SNAPJAW PLANTS SPIT SEEDS. SWING AT ONE JUST AS IT REACHES YOU AND IT FLIES STRAIGHT BACK.")
 
-[node name="FarmerBram" parent="Actors" instance=ExtResource("24_villager")]
+[node name="FarmerBram" parent="Actors" instance=ExtResource("26_villager")]
 position = Vector2(224, 432)
 speaker_name = "FARMER BRAM"
-picture = ExtResource("32_farmer")
+picture = ExtResource("34_farmer")
 talk = PackedStringArray("MORNING, NEIGHBOUR! YOUR FARM UP THE PATH IS READY FOR SEEDS.", "TILL THE SOIL, PLANT, WATER IT EVERY DAY AND PICK WHAT GROWS. THE BIN BY THE FIELD SHIPS YOUR CROPS FOR COINS.", "RAIN WATERS EVERYTHING FOR YOU. ONE GOOD THING ABOUT A STORM!")
 
-[node name="Tree1" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree1" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(170, 112)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree2" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree2" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(420, 104)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree3" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree3" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(690, 120)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree4" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree4" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(900, 96)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree5" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree5" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1140, 112)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree6" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree6" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1360, 100)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree7" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree7" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1580, 116)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree8" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree8" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1800, 104)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree9" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree9" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(96, 480)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree10" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree10" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(240, 616)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree11" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree11" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(120, 704)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree12" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree12" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(400, 560)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree13" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree13" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(700, 440)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree14" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree14" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1630, 440)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree15" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree15" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(700, 664)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree16" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree16" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1630, 664)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree17" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree17" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1760, 470)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree18" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree18" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1900, 470)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree19" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree19" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(2150, 456)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree20" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree20" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1720, 696)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree21" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree21" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(2210, 664)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree22" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree22" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(560, 708)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Tree23" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree23" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1500, 712)
-picture = ExtResource("34_island_palm_2")
+picture = ExtResource("36_island_palm_2")
 
-[node name="Tree24" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree24" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(880, 512)
-picture = ExtResource("35_jungle_tree")
+picture = ExtResource("37_jungle_tree")
 
-[node name="Tree25" parent="Actors" instance=ExtResource("36_forest_tree")]
+[node name="Tree25" parent="Actors" instance=ExtResource("38_forest_tree")]
 position = Vector2(1424, 512)
-picture = ExtResource("33_island_palm")
+picture = ExtResource("35_island_palm")
 
-[node name="Pot1" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot1" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(424, 300)
 
-[node name="Pot2" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot2" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(446, 306)
 
-[node name="Pot3" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot3" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(900, 304)
 
-[node name="Pot4" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot4" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(924, 300)
 
-[node name="Pot5" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot5" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(1128, 304)
 
-[node name="Pot6" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot6" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(1356, 300)
 
-[node name="Pot7" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot7" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(1380, 306)
 
-[node name="Pot8" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot8" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(1580, 304)
 
-[node name="Pot9" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot9" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(1800, 300)
 
-[node name="Pot10" parent="Actors" instance=ExtResource("37_pot")]
+[node name="Pot10" parent="Actors" instance=ExtResource("39_pot")]
 position = Vector2(1920, 252)
