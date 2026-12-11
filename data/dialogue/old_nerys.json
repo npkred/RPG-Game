@@ -1,5 +1,5 @@
 {
-	"_help": "What Old Nerys, the hermit of Coral Isle, says (by the pier on the north beach, src/world/overworld/coral_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Nerys sets nerys_met (the villager's Sets Flag). shard_tide is set when Hydra picks up the Tide Sun Shard. The game tests check every id.",
+	"_help": "What Old Nerys, the hermit of Coral Isle, says (by the pier on the north beach, src/world/overworld/coral_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Nerys sets nerys_met (the villager's Sets Flag). shard_tide is set when Hydra picks up the Tide Sun Shard. storm_broken is set when Thalassor is beaten (the end of the story). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -22,6 +22,13 @@
 			"lines": [
 				"YOU BEAT THE OLD KING? AND YOU FOUND THE SHINY THING! THE CRABS HAVE CALMED DOWN ALREADY.",
 				"TAKE IT HOME TO YOUR LIGHTHOUSE KEEPER. AND COME BACK TO FISH SOME TIME: THE REEF IS FULL OF BRIGHT FISH."
+			]
+		},
+		{
+			"if": "storm_broken",
+			"lines": [
+				"THE STORM IS GONE! THE REEF HAS NEVER BEEN SO CLEAR. I CAN SEE THE FISH DOWN TO THE SAND.",
+				"COME AND FISH WITH ME SOME DAY, HERO. THE CRABS PROMISE TO BEHAVE."
 			]
 		}
 	]

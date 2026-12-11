@@ -1,5 +1,5 @@
 {
-	"_help": "What Captain Corwin, the harbor master, says. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn (on the docks) points here. The LAST stage whose if has happened is said, so keep them in order. seasoned_angler is set once the fish log holds 8 kinds (Items.FISH_LOG_FOR_LINE); the villager then hands over his sturdy line (Gift If / Gift Item in the scene). lighthouse_lit is set when Keeper Tamsin lights the Great Lighthouse; the boat at the end of the fourth pier then rows to Blackgale Rock. captain_vex is set when Captain Vex is beaten. caught_<fish id> is set when that fish is first landed. sets: the flag said once that stage is told (the QUESTS page uses corwin_asked and starfin_told). The game tests check every id.",
+	"_help": "What Captain Corwin, the harbor master, says. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn (on the docks) points here. The LAST stage whose if has happened is said, so keep them in order. seasoned_angler is set once the fish log holds 8 kinds (Items.FISH_LOG_FOR_LINE); the villager then hands over his sturdy line (Gift If / Gift Item in the scene). lighthouse_lit is set when Keeper Tamsin lights the Great Lighthouse; the boat at the end of the fourth pier then rows to Blackgale Rock. captain_vex is set when Captain Vex is beaten. caught_<fish id> is set when that fish is first landed. sets: the flag said once that stage is told (the QUESTS page uses corwin_asked and starfin_told). storm_broken is set when Thalassor is beaten (the end of the story). The story stages come before the starfin stages, so that the fishing quest is told first. The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -36,6 +36,20 @@
 			]
 		},
 		{
+			"if": "captain_vex",
+			"lines": [
+				"WREN ROWED IN AN HOUR AGO, GRINNING LIKE A GULL. VEX BEATEN! THE SEA ROADS ARE OURS AGAIN.",
+				"BUT LOOK EAST, HYDRA. THAT STORM STILL SPINS OUT THERE, AND IT HAS AN EYE. WHATEVER STIRS THE SEA LIVES IN IT."
+			]
+		},
+		{
+			"if": "storm_broken",
+			"lines": [
+				"LOOK AT THAT SEA, HYDRA. FLAT AS A PLATE, BLUE AS A BOTTLE. FORTY YEARS AND I NEVER SAW IT SO KIND.",
+				"THE FISH ARE BITING EVERYWHERE NOW. GO ON, CAST A LINE. YOU'VE EARNED A QUIET DAY."
+			]
+		},
+		{
 			"if": "sturdy_line",
 			"sets": "starfin_told",
 			"lines": [
@@ -49,13 +63,6 @@
 			"lines": [
 				"YOU LANDED THE STARFIN?! FORTY YEARS I WAITED TO SEE ONE, AND YOU JUST WALK IN WITH IT.",
 				"THE WHOLE HARBOR WILL BE TALKING ABOUT THIS FOR YEARS. YOU ARE THE BEST ANGLER ON THE ISLANDS, HYDRA."
-			]
-		},
-		{
-			"if": "captain_vex",
-			"lines": [
-				"WREN ROWED IN AN HOUR AGO, GRINNING LIKE A GULL. VEX BEATEN! THE SEA ROADS ARE OURS AGAIN.",
-				"BUT LOOK EAST, HYDRA. THAT STORM STILL SPINS OUT THERE, AND IT HAS AN EYE. WHATEVER STIRS THE SEA LIVES IN IT."
 			]
 		}
 	]

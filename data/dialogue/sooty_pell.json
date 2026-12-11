@@ -1,5 +1,5 @@
 {
-	"_help": "What Sooty Pell, the old prospector of Ember Isle, says (at the camp on the north beach, src/world/overworld/ember_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Pell sets pell_met (the villager's Sets Flag). wind_boots is the item from the Ember Temple's forge; shard_ember is set when Hydra picks up the Ember Sun Shard. The game tests check every id.",
+	"_help": "What Sooty Pell, the old prospector of Ember Isle, says (at the camp on the north beach, src/world/overworld/ember_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Pell sets pell_met (the villager's Sets Flag). wind_boots is the item from the Ember Temple's forge; shard_ember is set when Hydra picks up the Ember Sun Shard. storm_broken is set when Thalassor is beaten (the end of the story). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -28,6 +28,13 @@
 			"lines": [
 				"THE MOUNTAIN HAS GONE QUIET. YOU BEAT THE BIG ONE, DIDN'T YOU? AND THAT GLOW IN YOUR POCKET IS WHAT THE CORSAIRS BROUGHT!",
 				"TAKE IT HOME TO YOUR LIGHTHOUSE. I'LL KEEP DIGGING. THESE OPALS WON'T FIND THEMSELVES."
+			]
+		},
+		{
+			"if": "storm_broken",
+			"lines": [
+				"NO MORE STORM! THE RAIN USED TO HISS ON THE HOT ROCKS ALL NIGHT. NOW I CAN HEAR MYSELF DIG.",
+				"FOUND A FIRE OPAL THE SIZE OF AN EGG THIS MORNING. SUN'S BRINGING ME LUCK, OR YOU ARE."
 			]
 		}
 	]

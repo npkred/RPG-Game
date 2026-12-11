@@ -400,7 +400,7 @@ the palette from the start is best: then the script finds nothing to change.
 | Picture | From | Used for |
 |---|---|---|
 | `sprites/player/hero_*.png` (15 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus a fall shown when the hero is beaten; `hero_jump_side.png` and `hero_plunge_side.png` are left from the old side-view rooms and no longer used) | your updated sheet and your Hydra sketch, drawn again by `raw_assets/sprites/make_hero.py`: spiky blue hair over a face you can see, a white armoured suit, a dark gunmetal plate over the shoulders with its lower edge a V, two vents on the chest, small diamonds on the upper arms, dark bracers and gloves, steel-blue boots with gold bands, dark eyes with a slash mark on each cheek, and the steel sword with a blue gem. Each frame is posed on one skeleton, so the proportions never change, and the walks have 8 frames each | the hero's animations (see below) |
-| `sprites/bosses/thornmaw.png` (4 frames of 96 x 104: buried, bursting out, up with the jaws shut, jaws wide open), `king_pincer.png` (4 frames of 80 x 96: two of walking, lowered for the charge, dizzy), `cinderhulk.png` (6 frames of 80 x 96: two of walking, the fist raised, the fist smashing down, charging, down on one knee), `captain_vex.png` (6 frames of 80 x 96, the same order: two of walking, the cutlass raised, the slash, the lunge, down on one knee), `thalassor.png` (2 frames of 128 x 128: guarded with the eye shut, open with the eye open) | drawn for the game by `raw_assets/sprites/make_island_bosses_art.py` with the bright palette | the five bosses of the story: Thornmaw in the Jungle Temple, King Pincer in the Tide Temple, Cinderhulk in the Ember Temple, Captain Vex in Blackgale Fort and Thalassor the Tidewyrm, the last boss. Thornmaw, King Pincer, Cinderhulk and Captain Vex fight already (`src/entities/bosses/`); Thalassor is still to come. Each faces left with its feet at the bottom middle; the game will mirror it |
+| `sprites/bosses/thornmaw.png` (4 frames of 96 x 104: buried, bursting out, up with the jaws shut, jaws wide open), `king_pincer.png` (4 frames of 80 x 96: two of walking, lowered for the charge, dizzy), `cinderhulk.png` (6 frames of 80 x 96: two of walking, the fist raised, the fist smashing down, charging, down on one knee), `captain_vex.png` (6 frames of 80 x 96, the same order: two of walking, the cutlass raised, the slash, the lunge, down on one knee), `thalassor.png` (2 frames of 128 x 128: guarded with the eye shut, open with the eye open) | drawn for the game by `raw_assets/sprites/make_island_bosses_art.py` with the bright palette | the five bosses of the story: Thornmaw in the Jungle Temple, King Pincer in the Tide Temple, Cinderhulk in the Ember Temple, Captain Vex in Blackgale Fort and Thalassor the Tidewyrm, the last boss. All five fight (`src/entities/bosses/`). Each faces left with its feet at the bottom middle; the game will mirror it |
 | `sprites/enemies/sand_crab.png` (4 frames of 48 x 36: a sideways scuttle), `gull.png` (3 frames of 40 x 28: wings up, wings down, the dive), `snapjaw.png` (2 frames of 40 x 44: jaws shut, jaws open to spit), `jungle_toad.png` (3 frames of 40 x 32: sitting, crouched, leaping), `burrowing_vine.png` (4 frames of 52 x 60: buried, half out, up, up and spitting), `jellyfish.png` (4 frames of 28 x 40: a gentle pulse) | drawn for the game by `raw_assets/sprites/make_shore_creatures_art.py` with the bright palette | the sand crabs and storm gulls of Palm Shore; the snapjaws, burrowing vines and jungle toads of Verdant Isle (the toad's scene is `src/entities/enemies/jungle_toad.tscn`); the glow jellies of Coral Isle and the Tide Temple. The gull and the toad face left; the game mirrors them |
 | `sprites/enemies/shellback.png` (2 frames of 58 x 64: a two-step walk), `cinder_bat.png` (4 frames of 58 x 40: a flap), `ember_slime.png` (4 frames of 48 x 40: a creeping cycle), `corsair.png` (2 frames of 58 x 64: a two-step walk), `corsair_gunner.png` (5 frames of 48 x 64: four of an idle sway, then firing), `shade_panther.png` (4 frames of 56 x 36: two steps of walking, crouched to pounce, pouncing) | drawn for the game by `raw_assets/sprites/make_isle_creatures_art.py` with the bright palette | the shade panther that hunts Palm Shore at night; the shellbacks of Coral Isle, the cinder bats and ember slimes of Ember Isle, and the corsairs and corsair gunners of Blackgale Rock and its fort. They face left; the game mirrors them. The shields of the shellback and the corsair are drawn by the game, not the picture. The game draws the panther's eyes once more over the dark of the night (`EYE_SPOTS` in `src/entities/enemies/prowler.gd`, `PANTHER_EYES` in the script): if you move its head in the picture, move those too |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the source of the arrow pictures below. `sword.png` (the old crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show the sword and bow |
@@ -441,6 +441,7 @@ the palette from the start is best: then the script finds nothing to change.
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | the picture a lost thing for a side quest shows unless you pick another (`src/entities/pickups/quest_item.tscn`); no quest uses one yet |
 | `sprites/objects/fort_gate.png` (64 x 32), `cannon.png` (2 frames of 32 x 32: ready, kicked back after a shot), `sprites/weapons/cannonball.png` (12 x 12) | drawn for the game by `raw_assets/sprites/make_fort_art.py` with the bright palette | the locked iron gates of Blackgale Fort (two fort-wall tiles with bars and a brass padlock), the corsairs' cannons (seen from above, the muzzle pointing down: the game turns it to its **Aim**) and their cannonballs |
 | `sprites/objects/cracked_fort_wall.png` (32 x 64) | `raw_assets/sprites/make_bomb_art.py`, cut out of the fort wall tile (F) with cracks drawn on | the cracked wall in front of the corsairs' stash in the fort's armory |
+| `sprites/weapons/water_orb.png` (14 x 14) | drawn for the game by `raw_assets/sprites/make_storm_art.py` with the bright palette | the ball of sea water Thalassor spits (`src/entities/projectiles/water_orb.tscn`); batted back with the sword it turns into the golden orb |
 | `sprites/npcs/bosun.png` (2 frames of 48 x 80) and `ui/portraits/bosun.png` | `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py` | Bosun Wren, in a red cap and a white shirt, with a black beard |
 | `sprites/npcs/miner.png` (2 frames of 48 x 80) and `ui/portraits/miner.png` | `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py` | Sooty Pell, the old prospector of Ember Isle, with a lamp on the helmet and soot on the cheeks |
 | `sprites/npcs/seer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Orla the seer in Sunhaven, in a starry robe with a crystal ball |
@@ -1132,7 +1133,7 @@ wakes.
 
 **The bosses.** Their pictures are in `assets/sprites/bosses/`
 (section 11) and their scenes in `src/entities/bosses/`: Thornmaw, King
-Pincer, Cinderhulk and Captain Vex so far; Thalassor is still to come. Any enemy with a **Boss Name** in the Inspector gets the health bar
+Pincer, Cinderhulk, Captain Vex and Thalassor. Any enemy with a **Boss Name** in the Inspector gets the health bar
 at the top of the screen while it is in the room, and **Boss Title** is the
 line of words under the name on the title card that comes up across the
 middle of the screen when its fight starts (`src/ui/hud/boss_intro.gd`; keep
@@ -1169,8 +1170,15 @@ fort's yard and armory have them.
 
 **Stormy rooms.** Tick **Stormy** on a room's top node (with **Outdoors**)
 and rain falls there always, whatever the weather, until the flag
-`storm_broken` is set at the end of the story. Blackgale Rock and the roof
-of the keep are stormy.
+`storm_broken` is set at the end of the story. Blackgale Rock, the roof of
+the keep and the Eye of the Storm are stormy.
+
+**A boss asleep in plain sight.** A boss script can have a function
+`is_asleep()`; while it returns true, the boss bar and the title card wait
+(Thalassor sleeps under its whirlpool until the hero comes near). And in
+every boss fight the camera leans towards the boss, so that a big one stays
+on the screen with the hero (`BOSS_LEAN` and the values next to it at the
+top of `src/entities/player/player.gd`).
 
 ## 17. Push-block puzzles
 

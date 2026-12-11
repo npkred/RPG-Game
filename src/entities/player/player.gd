@@ -40,6 +40,13 @@ const NO_WATER_LINE := 100000.0
 const WADING_DEPTH := 10.0
 ## The middle of the hero's body, from his feet. Aiming starts here.
 const BODY_CENTRE := Vector2(0, -30)
+## Where the camera sits on the hero (the Camera2D node's place in the scene).
+const CAMERA_SPOT := Vector2(0, -36)
+## While a boss is this near (pixels), the camera leans this share of the
+## way towards it, at most BOSS_LEAN_MAX pixels, so both stay on the screen.
+const BOSS_LEAN_REACH := 480.0
+const BOSS_LEAN := 0.5
+const BOSS_LEAN_MAX := 150.0
 ## Seconds the spin attack takes to go once round.
 const SPIN_TIME := 0.24
 ## What the spin attack hits: objects (layer 1) and enemies (layer 3), like
@@ -136,6 +143,8 @@ var _ripple_timer: float = 0.0
 var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
 var _shake_timer: float = 0.0
+# How far the camera leans towards a boss now.
+var _lean: Vector2 = Vector2.ZERO
 var _squash_tween: Tween = null
 # True when the last sword or bow press came from a mouse button.
 var _aim_with_mouse: bool = false
@@ -201,6 +210,8 @@ func set_camera_limits(bounds: Rect2) -> void:
 	_camera.limit_top = floori(bounds.position.y)
 	_camera.limit_right = floori(bounds.end.x)
 	_camera.limit_bottom = floori(bounds.end.y)
+	_lean = Vector2.ZERO
+	_camera.position = CAMERA_SPOT
 	_camera.reset_smoothing()
 
 
@@ -750,6 +761,7 @@ func _update_effects(delta: float) -> void:
 	if running and _dust_timer <= 0.0:
 		_dust_timer = 0.28
 		_spawn_effect(_make_dust(2, 6.0), global_position)
+	_lean_towards_boss(delta)
 	# Screen shake.
 	if _shake_timer > 0.0:
 		_shake_timer = maxf(_shake_timer - delta, 0.0)
@@ -758,6 +770,24 @@ func _update_effects(delta: float) -> void:
 		_camera.offset = jolt.round()
 	else:
 		_camera.offset = Vector2.ZERO
+
+
+# While a boss is awake nearby, the camera slides part of the way towards
+# it, so a big boss stays on the screen with the hero; it slides back once
+# the boss falls.
+func _lean_towards_boss(delta: float) -> void:
+	var target := Vector2.ZERO
+	var nearest := BOSS_LEAN_REACH
+	for node: Node in get_tree().get_nodes_in_group(&"bosses"):
+		var boss := node as Enemy
+		if boss == null or not boss.is_alive() or not boss.is_visible_in_tree():
+			continue
+		var gap := boss.body_centre() - (global_position + CAMERA_SPOT)
+		if gap.length() < nearest:
+			nearest = gap.length()
+			target = (gap * BOSS_LEAN).limit_length(BOSS_LEAN_MAX)
+	_lean = _lean.lerp(target, 1.0 - exp(-3.0 * delta))
+	_camera.position = CAMERA_SPOT + _lean.round()
 
 
 func _make_dust(puffs: int, spread: float) -> Dust:

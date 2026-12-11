@@ -58,6 +58,24 @@
 			"done": "CAPTAIN VEX IS BEATEN AND THE CORSAIRS FLEE. BUT THE STORM IN THE EAST STILL HOWLS."
 		},
 		{
+			"id": "storm",
+			"title": "THE EYE OF THE STORM",
+			"known_if": "captain_vex",
+			"steps": [
+				{
+					"where": "blackgale",
+					"until": "visited_eye_of_the_storm_top",
+					"text": "A NEW BOAT WAITS AT THE END OF THE BLACKGALE JETTY. ROW IT INTO THE EYE OF THE STORM."
+				},
+				{
+					"where": "eye",
+					"until": "thalassor",
+					"text": "BEAT THALASSOR IN THE WHIRLPOOL. ITS SCALES TURN BLOWS WHILE ITS EYE IS SHUT."
+				}
+			],
+			"done": "THALASSOR SANK INTO THE DEEP AND THE STORM IS BROKEN. THE SEA IS CALM AT LAST."
+		},
+		{
 			"id": "storehouse",
 			"title": "THE LOCKED STOREHOUSE",
 			"known_if": "tamsin_sword",

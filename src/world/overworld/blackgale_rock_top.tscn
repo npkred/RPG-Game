@@ -42,6 +42,9 @@ position = Vector2(768, 304)
 [node name="Waystone" type="Marker2D" parent="Entries"]
 position = Vector2(880, 912)
 
+[node name="Storm" type="Marker2D" parent="Entries"]
+position = Vector2(768, 1104)
+
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="ToFort" type="Area2D" parent="Exits"]
@@ -63,6 +66,13 @@ position = Vector2(808, 1072)
 picture = ExtResource("5_row_boat")
 target_room = "res://src/world/overworld/sunhaven_top.tscn"
 target_entry = &"Pier4"
+
+[node name="BoatStorm" parent="Actors" instance=ExtResource("6_row_boat")]
+position = Vector2(768, 1136)
+picture = ExtResource("5_row_boat")
+shown_if = &"captain_vex"
+target_room = "res://src/world/overworld/eye_of_the_storm_top.tscn"
+target_entry = &"Boat"
 
 [node name="Waystone" parent="Actors" instance=ExtResource("7_waystone")]
 position = Vector2(880, 880)

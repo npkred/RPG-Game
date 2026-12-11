@@ -1,5 +1,5 @@
 {
-	"_help": "What Bosun Wren says: one of Captain Corwin's old crew, locked in the cell of the armory of Blackgale Fort (src/world/dungeons/blackgale_fort_02_armory_top.tscn). Wren stands just behind the cell gate, so Hydra can talk through the bars. The LAST stage whose if has happened is said, so keep them in order. fort_cell_gate is set when the cell gate is opened with a key (its Gate Id); the villager then hands over two potions (Gift If / Gift Item in the scene). sets: captains_key is the flag that opens the keep gate in the yard (its Opened By). captain_vex is set when Captain Vex is beaten. The game tests check every id.",
+	"_help": "What Bosun Wren says: one of Captain Corwin's old crew, locked in the cell of the armory of Blackgale Fort (src/world/dungeons/blackgale_fort_02_armory_top.tscn). Wren stands just behind the cell gate, so Hydra can talk through the bars. The LAST stage whose if has happened is said, so keep them in order. fort_cell_gate is set when the cell gate is opened with a key (its Gate Id); the villager then hands over two potions (Gift If / Gift Item in the scene). sets: captains_key is the flag that opens the keep gate in the yard (its Opened By). captain_vex is set when Captain Vex is beaten. After captain_vex Wren speaks of the boat to the Eye of the Storm at the end of the Blackgale jetty. The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -23,7 +23,8 @@
 			"if": "captain_vex",
 			"lines": [
 				"VEX IS BEATEN?! HA! THE CORSAIRS ARE RUNNING FOR THEIR SHIPS.",
-				"I'LL ROW HOME AND TELL CORWIN THE NEWS. BUT THAT STORM IN THE EAST STILL HOWLS. SOMETHING BIG LIVES IN THE MIDDLE OF IT."
+				"I'LL ROW HOME AND TELL CORWIN THE NEWS. BUT THAT STORM IN THE EAST STILL HOWLS. SOMETHING BIG LIVES IN THE MIDDLE OF IT.",
+				"IF YOU MEAN TO GO, I'VE TIED A SECOND BOAT AT THE END OF THE JETTY. ROW STRAIGHT INTO THE EYE, AND MAY THE TIDES KEEP YOU."
 			]
 		}
 	]

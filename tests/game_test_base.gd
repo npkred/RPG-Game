@@ -48,6 +48,7 @@ const BLACKGALE := "res://src/world/overworld/blackgale_rock_top.tscn"
 const FORT_YARD := "res://src/world/dungeons/blackgale_fort_01_yard_top.tscn"
 const FORT_ARMORY := "res://src/world/dungeons/blackgale_fort_02_armory_top.tscn"
 const FORT_DECK := "res://src/world/dungeons/blackgale_fort_03_deck_top.tscn"
+const EYE := "res://src/world/overworld/eye_of_the_storm_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	SUNHAVEN,
@@ -76,6 +77,7 @@ const ROOMS := [
 	FORT_YARD,
 	FORT_ARMORY,
 	FORT_DECK,
+	EYE,
 ]
 
 var game: Game = null

@@ -130,8 +130,16 @@ cutlass, parrying every blow from the front and whistling up the crew when
 hurt. Beaten, Vex flees with the corsairs, but the storm in the east still
 howls: the corsairs only woke what lives in it.
 
-**Chapter 7: the Eye of the Storm.** Thalassor rises from the whirlpool.
-When it falls, the storm breaks and the sun comes out over the isles.
+**Chapter 7: the Eye of the Storm.** Bosun Wren ties a second boat at the
+end of the Blackgale jetty, and Keeper Tamsin sees the lighthouse beam swing
+east, into the heart of the storm. The boat rows out to a ring of sand and
+rock round a whirlpool, where Thalassor sleeps. It rises when Hydra comes
+near. Its scales turn every blade while its eye is shut; it opens its eye to
+spit orbs of sea water, and an orb batted back leaves it reeling. It crashes
+its head down on the sand and lies dazed, and it calls down lightning. Each
+time it is badly hurt it dives under the whirlpool and storm gulls come
+screeching. When it falls, the storm breaks and the sun comes out over the
+isles: the Eye is calm, and the people of the isles talk of nothing else.
 
 **The ending.** Story pages, then home to Sunhaven: the people talk about
 what Hydra did, and the islands stay open to explore, fish and farm.
@@ -161,5 +169,6 @@ Done steps are marked (done).
 8. Ember Isle and the Ember Temple with Cinderhulk. (done)
 9. The lighthouse relit, Blackgale Fort and Captain Vex. (done)
 10. The Eye of the Storm and Thalassor; the story pages and the ending.
+    (done)
 11. The old world goes: Meadow Village, the fields, the caves, the alien
     mothership and their creatures, with the tests and docs updated. (done)

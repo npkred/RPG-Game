@@ -418,7 +418,9 @@ that build on each other: the checks of every room in `tests/room_checks.gd`;
 the rowing boats, Verdant Isle, the Jungle Temple, Thornmaw, Coral Isle,
 the Tide Temple, King Pincer, Ember Isle, the Ember Temple and Cinderhulk
 in `tests/isle_tests.gd`; Blackgale Rock, its cannons, the fort's locked
-gates, Bosun Wren and Captain Vex in `tests/fort_tests.gd`; wading, fishing (on the shore, by the farm pond and
+gates, Bosun Wren and Captain Vex in `tests/fort_tests.gd`; the boat to the
+Eye of the Storm, Thalassor, the end of the story and the calm sea after it
+in `tests/storm_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -511,6 +513,12 @@ pressing the same buttons a player would, and checks the result:
 | a cannon in the armory fires while the hero is in reach; a cannonball batted back flies home and wrecks its cannon; a bomb wrecks one too |
 | a common key does not open the keep gate; the chest in the armory holds a key that opens the cell; Bosun Wren can be talked to through the bars and, freed, gives the captain's key and two potions; the captain's key opens the keep gate |
 | Captain Vex waits behind a storm seal; a blow from the front is parried, but Vex is slow to turn and a blow from behind lands; a slash hurts a hero in front, then Vex stands open and a blow lands; a third of Vex's health gone, Vex kneels and two corsairs come running; when Vex falls the seal breaks and a heart container is left |
+| the boat to the Eye of the Storm waits at the end of the Blackgale jetty until Captain Vex is beaten, then rows the hero into the storm, and a boat there rows back |
+| Thalassor sleeps under the whirlpool (no boss bar, nothing reaches it) and rises when the hero comes near; its scales turn the sword while its eye is shut, but a bomb hurts; it opens its eye to spit a fan of water orbs, and one batted back leaves it reeling and hurt, open to the sword |
+| Thalassor aims and its head crashes down on the hero, which hurts; then it lies dazed, a blow lands, and it swims back to the whirlpool |
+| Thalassor calls lightning: rings warn first, then the bolts strike and hurt a hero who stayed in the ring |
+| a third of Thalassor's health gone, it dives under the whirlpool where nothing reaches it, two storm gulls come, and it rises again; when it falls the storm breaks (`storm_broken`) and the adventure is won |
+| after the end the Eye is calm: no Thalassor, a new name, no storm |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

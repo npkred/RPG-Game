@@ -1,5 +1,5 @@
 {
-	"_help": "What Keeper Tamsin of the Great Lighthouse in Sunhaven says over the story. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn points here (built from raw_assets/maps/sunhaven.py). The LAST stage whose if has happened is said, so keep them in order. Talking to Tamsin sets tamsin_met, and the first talk hands over the sword (Gift If / Gift Item in the scene; the gift is remembered as tamsin_sword). shard_jungle, shard_tide and shard_ember are set when Hydra picks up a Sun Shard in a temple. sets: lighthouse_lit is set when Tamsin puts the three shards back in the lamp (the stage that waits for all three), which lights the Great Lighthouse (src/entities/objects/lighthouse.gd). The game tests check every id.",
+	"_help": "What Keeper Tamsin of the Great Lighthouse in Sunhaven says over the story. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn points here (built from raw_assets/maps/sunhaven.py). The LAST stage whose if has happened is said, so keep them in order. Talking to Tamsin sets tamsin_met, and the first talk hands over the sword (Gift If / Gift Item in the scene; the gift is remembered as tamsin_sword). shard_jungle, shard_tide and shard_ember are set when Hydra picks up a Sun Shard in a temple. sets: lighthouse_lit is set when Tamsin puts the three shards back in the lamp (the stage that waits for all three), which lights the Great Lighthouse (src/entities/objects/lighthouse.gd). captain_vex is set when Captain Vex is beaten. storm_broken is set when Thalassor is beaten (the end of the story). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
@@ -43,6 +43,21 @@
 				"ALL THREE! STAND BACK, HYDRA...",
 				"(TAMSIN SETS THE SHARDS IN THE LAMP. THE SUNSTONE BLAZES, AND ITS BEAM CUTS A PATH THROUGH THE STORM.)",
 				"LOOK WHERE THE BEAM POINTS: BLACKGALE FORT, THE CORSAIRS' ROCK. CORWIN CAN SAIL YOU THERE NOW. END THIS!"
+			]
+		},
+		{
+			"if": "captain_vex",
+			"lines": [
+				"CAPTAIN VEX, BEATEN! I WATCHED THE CORSAIR SHIPS RUN PAST THE POINT WITH THEIR SAILS TORN.",
+				"BUT SEE THE BEAM? IT HAS SWUNG EAST, INTO THE HEART OF THE STORM. WHATEVER THE CORSAIRS WOKE IS OUT THERE.",
+				"THEY CALLED IT THALASSOR, THE TIDEWYRM. BREAK THE STORM, HYDRA, AND COME HOME SAFE."
+			]
+		},
+		{
+			"if": "storm_broken",
+			"lines": [
+				"LIGHTWARDEN HYDRA! I STILL CAN'T SAY IT WITHOUT GRINNING.",
+				"THE SUNSTONE HAS NEVER BURNED SO CALM. THE SEA ROADS ARE OPEN, AND THE ISLANDS ARE OURS TO EXPLORE AGAIN."
 			]
 		}
 	]

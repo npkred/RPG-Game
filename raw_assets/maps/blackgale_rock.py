@@ -7,7 +7,8 @@ stone road runs north to the gate of Blackgale Fort; cannons beside the road
 fire across it. The corsairs camp behind a palisade in the west, and the
 cliff in the east has a cracked wall with a cove behind it. Corsairs and
 their gunners keep watch. It always rains here (Stormy), until the storm
-breaks at the end of the story.
+breaks at the end of the story. Once Captain Vex is beaten, a second boat
+at the end of the jetty rows out to the Eye of the Storm (eye_of_the_storm.py).
 """
 
 FILE = "src/world/overworld/blackgale_rock_top.tscn"
@@ -17,6 +18,7 @@ FOE = "res://src/entities/enemies/"
 NPC = "res://src/entities/npcs/villager.tscn"
 TOWN = "res://src/world/overworld/sunhaven_top.tscn"
 YARD = "res://src/world/dungeons/blackgale_fort_01_yard_top.tscn"
+EYE = "res://src/world/overworld/eye_of_the_storm_top.tscn"
 
 MAP = """
 ~~~~~~~~~~~~FFFFFFFFFFFffFFFFFFFFFFF~~~~~~~~~~~~
@@ -71,6 +73,7 @@ def build(room):
     room.entry("Boat", 23.5, 33)
     room.entry("Fort", 23.5, 9)
     room.entry("Waystone", 27, 28)
+    room.entry("Storm", 23.5, 34)
     room.exit("ToFort", 23, 0, 2, 1, YARD, "South")
     _finds(room)
     _creatures(room)
@@ -81,6 +84,9 @@ def _finds(room):
     room.add(OBJ + "row_boat.tscn", "BoatHome", 0, 0, position=(808, 1072),
              picture=room.res("res://assets/sprites/objects/row_boat.png"),
              target_room=TOWN, target_entry=n("Pier4"))
+    room.add(OBJ + "row_boat.tscn", "BoatStorm", 0, 0, position=(768, 1136),
+             picture=room.res("res://assets/sprites/objects/row_boat.png"),
+             shown_if=n("captain_vex"), target_room=EYE, target_entry=n("Boat"))
     room.add(OBJ + "waystone.tscn", "Waystone", 27, 27, stone_id=n("blackgale_rock"))
     room.add(OBJ + "hint_sign.tscn", "Sign", 21, 29,
              message="BLACKGALE ROCK. KEEP OUT!\n(SIGNED: THE STORM CORSAIRS)")

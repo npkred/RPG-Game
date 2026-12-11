@@ -59,7 +59,10 @@ func _find_boss() -> Enemy:
 	for node: Node in get_tree().get_nodes_in_group(&"bosses"):
 		var boss := node as Enemy
 		# A boss still asleep in a trial's wave is hidden: no bar for it yet.
-		if boss != null and boss.health > 0 and boss.is_visible_in_tree():
+		# Nor for one asleep in plain sight (it says so with is_asleep).
+		if boss == null or boss.health <= 0 or not boss.is_visible_in_tree():
+			continue
+		if not (boss.has_method(&"is_asleep") and bool(boss.call(&"is_asleep"))):
 			return boss
 	return null
 

@@ -158,6 +158,7 @@ func _take_all() -> void:
 	await _show_coral()
 	await _show_ember()
 	await _show_fort()
+	await _show_storm()
 	await _show_elite()
 	await _show_map("11_map_early")
 	# Two quests heard of, and a bounty up on the board in Sunhaven: they
@@ -386,3 +387,44 @@ func _show_fort() -> void:
 		await _frames(int((boss.raise_time + boss.slash_time * 0.5) * 60.0))
 		await _save("09zk_vex_slash")
 	GameState.flags.erase(&"lighthouse_lit")
+
+
+# The boat into the Eye of the Storm, Thalassor rising, spitting, striking
+# and calling lightning, and the calm Eye after the end.
+func _show_storm() -> void:
+	GameState.set_flag(&"captain_vex")
+	await _show_room(BLACKGALE, &"Storm", Vector2(23.5, 33) * 32.0, "09zl_blackgale_storm_boat")
+	await _show_room(EYE, &"Boat", Vector2(14.5, 16) * 32.0, "09zm_eye_of_the_storm")
+	var boss := _game.room.get_node_or_null(^"Actors/Thalassor") as Thalassor
+	if boss != null:
+		_game.player.position = Vector2(11, 12) * 32.0
+		_game.player.facing = Vector2.UP
+		boss.wake()
+		boss.guard_time = 99.0
+		await _frames(int(boss.rise_time * 60.0) + 30)
+		_game.get_hud().hide_message()
+		await _save("09zn_thalassor")
+		boss.start_attack(Thalassor.State.SPIT)
+		await _frames(int((boss.spit_wind + 0.25) * 60.0))
+		await _save("09zo_thalassor_spit")
+		await _frames(90)
+		GameState.restore_full_health()
+		_game.player.position = Vector2(8, 11.5) * 32.0
+		boss.start_attack(Thalassor.State.AIM)
+		await _frames(int(boss.aim_time * 45.0))
+		await _save("09zp_thalassor_aim")
+		await _frames(50)
+		await _save("09zq_thalassor_dazed")
+		await _frames(int((boss.dazed_time + 1.5) * 60.0))
+		GameState.restore_full_health()
+		_game.player.position = Vector2(19, 12) * 32.0
+		boss.start_attack(Thalassor.State.STORM)
+		await _frames(int(StormBolt.WARN_TIME * 50.0))
+		await _save("09zr_thalassor_storm")
+		await _frames(int(StormBolt.WARN_TIME * 10.0) + 4)
+		await _save("09zs_thalassor_lightning")
+	GameState.set_flag(&"thalassor")
+	GameState.set_flag(Game.WON_FLAG)
+	await _show_room(EYE, &"Boat", Vector2(14.5, 12) * 32.0, "09zt_calm_eye")
+	for flag: StringName in [&"captain_vex", &"thalassor", Game.WON_FLAG]:
+		GameState.flags.erase(flag)

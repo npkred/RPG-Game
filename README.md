@@ -10,11 +10,13 @@ Captain Vex sail in under black sails, smash the lamp and break the Sunstone
 into three Sun Shards. You play Hydra, a young harbor guard of Sunhaven, who
 sets out to bring the shards home before the storms come back for good.
 
-The project now holds the first island of the game, Hearth Isle: the harbor
-town of Sunhaven with its shops, inn, tavern, casino and docks, Hydra's
-cottage and farm, and Palm Shore with the first creatures to fight. Fishing,
-farming, decorating the cottage, cards, bounties and much more are all there
-already. The other islands, their temples and their bosses come next.
+The whole story can be played, from the first screen to the ending. Hearth
+Isle holds the harbor town of Sunhaven with its shops, inn, tavern, casino
+and docks, Hydra's cottage and farm, and Palm Shore with the first
+creatures to fight. Rowing boats go out to Verdant Isle, Coral Isle and
+Ember Isle, each with a temple and its boss, then to the corsairs' fort on
+Blackgale Rock, and last into the Eye of the Storm. Fishing, farming,
+decorating the cottage, cards, bounties and much more are there on the way.
 Every kind of game file has a folder made for it, and automatic checks catch
 the mistakes that usually break a Godot project.
 
@@ -652,10 +654,22 @@ short walkthrough of what is there so far:
    whistle up two corsairs of the crew. Badly hurt, Vex follows every slash
    with a lunge. Vex leaves a heart container.
 
-**Still to come:** with Vex beaten, the corsairs flee, and the storm in the
-east still howls: the **Eye of the Storm**, where Thalassor the Tidewyrm
-rises from the whirlpool. Its picture is already made; the storm and the
-fight are next.
+7. **The Eye of the Storm.** With Vex beaten, the corsairs flee, but the
+   storm in the east still howls. Bosun Wren ties a second boat at the end
+   of the Blackgale jetty; it rows into the heart of the storm, to a ring of
+   sand and rock round a shallow **whirlpool**. **Thalassor the Tidewyrm**
+   sleeps under it and rises when you come near. While its eye is shut its
+   scales turn every blow (CLANG!); a bomb still hurts. It opens its eye to
+   spit a fan of **water orbs**: strike then, or **bat an orb back** with
+   the sword, which always hurts it and leaves it reeling, eye open. It
+   raises its head (a shadow grows where it aims) and crashes down on the
+   sand, then lies **dazed**, eye open: strike hard. It calls **lightning**
+   too: pale rings on the ground show where each bolt will fall, the first
+   under your feet, so keep moving. Each third of its health lost sends it
+   under the whirlpool, where nothing reaches it, and two storm gulls come.
+   Rocks give cover from the orbs; pots hide hearts. In every boss fight the
+   camera leans towards the boss, so a big one stays on the screen.
+
 The whole plan is in [docs/STORY.md](docs/STORY.md).
 
 **The end:** when Thalassor falls, the storm breaks: the ending is told in
@@ -769,11 +783,14 @@ interiors are not built that way: change them in the editor.
 | Captain Vex, Blackgale Fort's boss (how fast Vex circles and lunges, how long Vex raises the cutlass, slashes, crouches, stands open and kneels, what a slash costs, how far Vex keeps from the hero, Vex's health) | `src/entities/bosses/captain_vex.gd` (the numbers are in the Inspector when you select Captain Vex in `src/entities/bosses/captain_vex.tscn`); how long the hero must be behind Vex before Vex turns round: `TURN_TIME` in the script; where Vex waits: `src/world/dungeons/blackgale_fort_03_deck_top.tscn` |
 | The cannons (which way they aim, how often they fire, how fast the ball flies, how near the hero must be) | Select the cannon in its room: **Aim**, **Interval**, **Delay**, **Shot Speed** and **Reach**. The script is `src/entities/objects/cannon.gd`; the cannonball (what it costs, how long it flies) is `src/entities/projectiles/cannonball.tscn`. Their pictures are drawn by `raw_assets/sprites/make_fort_art.py` |
 | A locked iron gate (what opens it, what it says) | Select the gate in its room (`KeepGate` in the fort's yard, `CellGate` in the armory): **Gate Id**, **Opened By** (an item or flag that opens it instead of a common key; empty: any key), **Locked Message** and **Open Message**. The script is `src/entities/objects/locked_gate.gd` |
-| Where it storms | Select the room's top node: **Stormy** (it rains there always until the story breaks the storm). Blackgale Rock and the roof of the keep storm |
+| Thalassor, the last boss (how near the hero must come to wake it, how long it guards, spits, aims, lies dazed, reels and stays under; how many orbs and lightning bolts, and how many once badly hurt; how far and fast its head strikes, what the strike costs, its health) | `src/entities/bosses/thalassor.gd` (the numbers are in the Inspector when you select Thalassor in `src/entities/bosses/thalassor.tscn`); the order of its attacks: `ATTACKS` in the script; where it sleeps: `src/world/overworld/eye_of_the_storm_top.tscn` (placed by `raw_assets/maps/eye_of_the_storm.py`) |
+| Thalassor's lightning (how long the warning ring shows, how wide a bolt hurts, what it costs) | `WARN_TIME`, `RADIUS` and `damage` in `src/entities/projectiles/storm_bolt.gd` |
+| How far the camera leans towards a boss in a fight | `BOSS_LEAN`, `BOSS_LEAN_MAX` and `BOSS_LEAN_REACH` at the top of `src/entities/player/player.gd` |
+| Where it storms | Select the room's top node: **Stormy** (it rains there always until the story breaks the storm). Blackgale Rock, the roof of the keep and the Eye of the Storm storm |
 | Lava (where it burns, how much) | Lava is a tile in the island tile sheet (`L` in the room plans in `raw_assets/maps/`); every tile marked as a hazard burns the hero for one heart and knocks them back the way they came (`_check_hazards` in `src/entities/player/player.gd`). A dash, or the moment of safety after a hit, carries the hero over it unhurt |
 | The jungle toad (how far and how high it leaps, how long it crouches) | `src/entities/enemies/hopper.gd`, used by `src/entities/enemies/jungle_toad.tscn` |
 | The Sun Shard a temple boss leaves behind | `src/entities/pickups/sun_shard.tscn`; which shard each boss leaves: its **Shard Id** in the Inspector |
-| The rowing boats between the islands (where they go, when they wait) | Select the boat in its room (`BoatVerdant`, `BoatCoral`, `BoatEmber` and `BoatFort` at the ends of the four piers in `src/world/overworld/sunhaven_top.tscn`, `BoatHome` on each island): **Target Room**, **Target Entry** and **Shown If**. The script is `src/entities/objects/row_boat.gd` |
+| The rowing boats between the islands (where they go, when they wait) | Select the boat in its room (`BoatVerdant`, `BoatCoral`, `BoatEmber` and `BoatFort` at the ends of the four piers in `src/world/overworld/sunhaven_top.tscn`, `BoatHome` on each island, `BoatStorm` at the end of the Blackgale jetty): **Target Room**, **Target Entry** and **Shown If**. The script is `src/entities/objects/row_boat.gd` |
 | The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/palm_shore_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in Sunhaven and on Palm Shore (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Hedda the smith, scrap and the mail (the prices, how many plates, how fast they mend, which foes leave scrap) | Hedda: HeddaSmith in `src/world/overworld/sunhaven_top.tscn`; what Hedda says: `data/dialogue/hedda.json`. The forge: Forge in the same room (`src/entities/objects/forge.tscn`; its glow, light and anvil: the values at the top of `forge.gd`). The prices: IronMail, StarmetalMail, StarmetalEdge and ScrapTrade (the coins Hedda gives for scrap: **Amount**) in the same room, **Price** and **Scrap Price** (when one appears: **Shown If** and **Also Shown If**); they are set in `_forge()` of `raw_assets/maps/sunhaven.py`. How hard the Starmetal Edge hits: `_damage_factor()` in `src/entities/player/player.gd`; its violet swing: `_gild()` in the same script. How many plates and how fast they mend: `IRON_PLATES`, `STARMETAL_PLATES` and `MEND_TIME` in `src/core/armor.gd`. Which foes leave scrap: select the enemy's top node in its scene, **Scrap Chance** in the Inspector (an elite leaves `ELITE_SCRAP`, in `src/entities/enemies/enemy.gd`). The quest: `smith` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_smithy_art.py` (Hedda: `make_villagers.py`; portrait: `raw_assets/ui/make_portraits.py`); the anvil, the clang, the scrap and the mending: `anvil.wav`, `armor_clang.wav`, `scrap_pickup.wav` and `plate_mend.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |

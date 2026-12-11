@@ -34,6 +34,13 @@
 			"scene": "res://src/entities/bosses/captain_vex.tscn",
 			"frame": 0,
 			"text": "LEADER OF THE STORM CORSAIRS. PARRIES FROM THE FRONT: STRIKE AFTER A MISSED ATTACK."
+		},
+		{
+			"id": "thalassor",
+			"name": "THALASSOR",
+			"scene": "res://src/entities/bosses/thalassor.tscn",
+			"frame": 1,
+			"text": "THE TIDEWYRM. ITS SCALES TURN BLOWS WHILE ITS EYE IS SHUT: BAT ITS ORBS BACK."
 		}
 	]
 }
