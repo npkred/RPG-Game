@@ -155,7 +155,7 @@ func _total_tip(total: StringName) -> Dictionary:
 			return {
 				"icon": COINS_ICON,
 				"title": "COINS   %d" % GameState.coins,
-				"text": "SELL YOUR FISH TO TOBIN IN MEADOW HARBOR FOR COINS.",
+				"text": "SELL YOUR FISH TO TOBIN ON MARKET ROW FOR COINS.",
 				"color": GOLD,
 			}
 		&"worth":

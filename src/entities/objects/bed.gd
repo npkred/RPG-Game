@@ -1,7 +1,7 @@
 class_name Bed
 extends Villager
-## A bed to sleep in (the one in the Cozy Cottage, the beds of the inn in
-## Meadow Harbor). The sword button next to it puts the hero to sleep: the
+## A bed to sleep in (the one in the Cozy Cottage, the beds of the inn on
+## Market Row). The sword button next to it puts the hero to sleep: the
 ## screen goes dark, the clock of the day moves on (src/core/day_night.gd) and
 ## every heart is full again. Sleeping by day wakes the hero after dark (Night
 ## Hour), sleeping at dusk or at night wakes them in the morning (Morning

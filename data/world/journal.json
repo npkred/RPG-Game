@@ -222,7 +222,7 @@
 			"title": "THE DARK LIGHTHOUSE",
 			"known_if": "tamsin_met",
 			"steps": [
-				{"where": "village", "until": "lantern", "text": "THE LIGHTHOUSE LAMP IS COLD. TOBIN'S STORE IN MEADOW HARBOR SELLS A LANTERN."},
+				{"where": "village", "until": "lantern", "text": "THE LIGHTHOUSE LAMP IS COLD. TOBIN'S STORE ON MARKET ROW SELLS A LANTERN."},
 				{"where": "village", "until": "lighthouse_lit", "text": "CLIMB THE DARK LIGHTHOUSE ON THE ISLE AND LIGHT THE GREAT LAMP AT THE TOP."},
 				{"where": "village", "until": "tamsin_hook", "text": "THE LAMP BURNS AGAIN! TELL KEEPER TAMSIN AT THE FOOT OF THE TOWER."}
 			],

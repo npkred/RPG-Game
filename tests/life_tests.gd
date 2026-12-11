@@ -396,9 +396,9 @@ func test_bag_screen() -> void:
 	await _stop_game()
 
 
-# Meadow Harbor, west of the village: the path at the village's west edge
-# leads there, and the doors of its general store, tavern and inn lead in
-# and out again. Tobin buys the catch, Greta's fish stew fills every heart
+# Market Row, the village's west street: the doors of its general store,
+# tavern and inn lead in and out again, and the road at its west end leads on
+# to Meadow Harbor. Tobin buys the catch, Greta's fish stew fills every heart
 # and a night in one of Fenwick's beds saves the journey.
 func test_meadow_harbor() -> void:
 	await _start_game(VILLAGE, &"Harbor")
@@ -406,19 +406,19 @@ func test_meadow_harbor() -> void:
 	Input.action_press(&"move_left")
 	var arrived := await _wait_until(_arrived_in.bind(HARBOR), 200)
 	Input.action_release(&"move_left")
-	_check(arrived, "the path west of the village leads to Meadow Harbor")
+	_check(arrived, "the road west of Market Row leads to Meadow Harbor")
 	var doors := {&"Store": STORE, &"Tavern": TAVERN, &"Inn": INN}
 	for entry: StringName in doors:
-		game.load_room(HARBOR, entry)
+		game.load_room(VILLAGE, entry)
 		await _frames(2)
 		Input.action_press(&"move_up")
 		var inside := await _wait_until(_arrived_in.bind(str(doors[entry])), 200)
 		Input.action_release(&"move_up")
 		_check(inside, "the door by the %s entry leads inside" % entry)
 	Input.action_press(&"move_down")
-	var out := await _wait_until(_arrived_in.bind(HARBOR), 200)
+	var out := await _wait_until(_arrived_in.bind(VILLAGE), 200)
 	Input.action_release(&"move_down")
-	_check(out, "the inn's door leads back out to the harbor")
+	_check(out, "the inn's door leads back out to Market Row")
 	if out:
 		var by_door := game.room.get_entry_position(&"Inn")
 		_check(game.player.position.distance_to(by_door) < 24.0, "the hero comes out by the inn")

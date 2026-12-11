@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/objects/shop_item.tscn" id="7_shop_item"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/hint_sign.tscn" id="8_hint_sign"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToHarbor"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 24)
 
 [node name="House03StoreTop" type="Node2D"]
@@ -29,16 +29,16 @@ position = Vector2(208, 264)
 
 [node name="Exits" type="Node2D" parent="."]
 
-[node name="ToHarbor" type="Area2D" parent="Exits"]
+[node name="ToVillage" type="Area2D" parent="Exits"]
 position = Vector2(208, 308)
 collision_layer = 64
 collision_mask = 2
 script = ExtResource("3_room_exit")
-target_room = "res://src/world/overworld/harbor_top.tscn"
+target_room = "res://src/world/overworld/village_top.tscn"
 target_entry = &"Store"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToHarbor"]
-shape = SubResource("RectangleShape2D_ToHarbor")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToVillage"]
+shape = SubResource("RectangleShape2D_ToVillage")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -48,7 +48,7 @@ position = Vector2(176, 120)
 speaker_name = "TOBIN"
 picture = ExtResource("5_shopkeeper")
 buys_catch = true
-talk = PackedStringArray("WELCOME TO TOBIN'S GOODS! IF IT IS FOR SALE IN MEADOW HARBOR, I SELL IT.", "AND IF IT SWIMS, I BUY IT. BRING ME YOUR CATCH AND I PAY FAIR COIN FOR EVERY FISH.", "A LANTERN, POTIONS AND BOMBS ON THE FLOOR THERE. WALK INTO ONE TO BUY IT.", "AND THAT SHINY LURE? FISH BITE SOONER, AND THE RARE ONES TWICE AS OFTEN. CAPTAIN CORWIN SWEARS BY IT.")
+talk = PackedStringArray("WELCOME TO TOBIN'S GOODS! IF IT IS FOR SALE IN MEADOW VILLAGE, I SELL IT.", "AND IF IT SWIMS, I BUY IT. BRING ME YOUR CATCH AND I PAY FAIR COIN FOR EVERY FISH.", "A LANTERN, POTIONS AND BOMBS ON THE FLOOR THERE. WALK INTO ONE TO BUY IT.", "AND THAT SHINY LURE? FISH BITE SOONER, AND THE RARE ONES TWICE AS OFTEN. CAPTAIN CORWIN SWEARS BY IT.")
 
 [node name="Lantern" parent="Actors" instance=ExtResource("7_shop_item")]
 position = Vector2(192, 212)

@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/npcs/card_dealer.tscn" id="8_card_dealer"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/shop_item.tscn" id="9_shop_item"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToHarbor"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
 size = Vector2(32, 24)
 
 [node name="House04TavernTop" type="Node2D"]
@@ -30,16 +30,16 @@ position = Vector2(240, 296)
 
 [node name="Exits" type="Node2D" parent="."]
 
-[node name="ToHarbor" type="Area2D" parent="Exits"]
+[node name="ToVillage" type="Area2D" parent="Exits"]
 position = Vector2(240, 340)
 collision_layer = 64
 collision_mask = 2
 script = ExtResource("3_room_exit")
-target_room = "res://src/world/overworld/harbor_top.tscn"
+target_room = "res://src/world/overworld/village_top.tscn"
 target_entry = &"Tavern"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToHarbor"]
-shape = SubResource("RectangleShape2D_ToHarbor")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToVillage"]
+shape = SubResource("RectangleShape2D_ToVillage")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true

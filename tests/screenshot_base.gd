@@ -530,12 +530,15 @@ func _show_farm() -> void:
 	Farm.reset()
 
 
-# Meadow Harbor: the street with the general store, the tavern and the inn,
-# the docks and Captain Corwin, a line cast into deep water off a dock, and
-# inside Tobin's store, the Salty Gull (talking to Greta) and the inn (next to
-# a bed).
+# Market Row, the village's west street with the inn, the tavern, the casino,
+# the general store and the furniture shop; Meadow Harbor with the docks and
+# Captain Corwin, a line cast into deep water off a dock, and inside Tobin's
+# store, the Salty Gull (talking to Greta) and the inn (next to a bed).
 func _show_harbor() -> void:
 	GameState.give_item(Items.FISHING_ROD, 1, false)
+	await _show_room(VILLAGE, &"Harbor", Vector2(-940, 384), "56c_market_row_west")
+	await _show_room(VILLAGE, &"Harbor", Vector2(-380, 384), "56d_market_row_east")
+	await _show_room(VILLAGE, &"Harbor", Vector2(-620, 560), "56e_market_square")
 	await _show_room(HARBOR, &"East", Vector2(19 * 32, 12 * 32), "57_harbor")
 	await _show_room(HARBOR, &"East", Vector2(25 * 32 + 16, 17 * 32), "57b_harbor_docks")
 	await _show_room(HARBOR, &"East", Vector2(8 * 32 + 16, 20 * 32 + 16), "")

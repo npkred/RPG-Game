@@ -57,13 +57,13 @@ extends RefCounted
 ##   holds FISH_LOG_FOR_LINE kinds): in the fishing game the catch bar
 ##   drains more slowly while the fish is out of the green
 ##   (src/ui/fishing/fishing_game.gd).
-## - Shiny lure (sold by Tobin in Meadow Harbor): fish bite sooner, and the
+## - Shiny lure (sold by Tobin on Market Row): fish bite sooner, and the
 ##   rarest fish bite twice as often.
 ## - Golden hook (from Tamsin, the keeper of Lighthouse Isle, once the lamp of
 ##   the lighthouse burns again): in the fishing game the catch bar fills
 ##   faster.
-## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern in Meadow
-##   Harbor): every heart is full again at once. Eaten on the spot, not kept,
+## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern on Market
+##   Row): every heart is full again at once. Eaten on the spot, not kept,
 ##   so it is not on the ITEMS page.
 
 const SWORD := &"sword"

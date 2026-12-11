@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/objects/house.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/casino.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/padlock.png" id="3_lock"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(176, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(28, 8)
+
+[node name="Casino" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_script")
+metadata/shadow_height = 0.7
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -80)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="Door" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Door"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Padlock" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -18)
+texture = ExtResource("3_lock")

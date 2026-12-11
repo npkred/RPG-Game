@@ -357,7 +357,7 @@ throws you out. The screen opens on the page you looked at last.
 **Saving:** the game saves by itself each time you enter a room and whenever
 you find something, so CONTINUE puts you back at the last room entrance with
 everything you had, including the time played and the foes defeated. A night
-at the inn in Meadow Harbor saves too.
+at the inn on Market Row saves too.
 There are three **save slots**, so up to three adventures can be kept side by
 side. Each slot line shows the hero's level, the time played and the place,
 and a star once that adventure has been won. CONTINUE lists the slots that
@@ -423,7 +423,7 @@ there so far:
    forge in the village sells the Golden Edge (50 coins: your sword hits
    twice as hard, and its swing turns gold) and a shield (40 coins: enemy
    shots that fly at your front glance off it, except while you swing the
-   sword); Tobin's store in Meadow Harbor sells potions, bombs and a lantern
+   sword); Tobin's store on Market Row sells potions, bombs and a lantern
    (walk into one to buy it). In every shop, stand near a thing
    for sale or point at it with the mouse and a tip shows its picture, what
    it does and its price, and in red how many more coins you need when you
@@ -508,8 +508,12 @@ there so far:
    old boots less, and the golden carp more often too. Silver eels feed at
    night: they bite more than twice as often after dark. Esc puts the rod
    away.
-   A path off the village's west edge leads to **Meadow Harbor** (top-down):
-   a cobbled street by the sea with three buildings to walk into. **Tobin's
+   West of the village square runs **Market Row**, a cobbled street lined
+   with the village's shops: the inn, the tavern, the **Lucky Star casino**,
+   the general store and **Hearth & Home**, the furniture shop (the casino
+   and the furniture shop are still shut). A small square with a well and a
+   pond lies across the street. At the end of the street the road goes on to
+   **Meadow Harbor** (top-down), with the docks and the sea. **Tobin's
    Goods**, the general store, sells potions and bombs, and Tobin buys any
    fish you catch (talk to him to sell your bag: while you carry fish, the hint
 over his head says SELL FISH). Your purse holds up to 99,999 coins. **The Salty Gull** is the

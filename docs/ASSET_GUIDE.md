@@ -479,8 +479,9 @@ been drawn again at full detail from your designs, with animation frames.
 | `sprites/objects/cracked_alien_wall.png` (64 x 32) | the same script, cut out of the alien brick tile with glowing cracks drawn on | cracked walls on the alien mothership |
 | `sprites/effects/birds.png` (frames of 8 x 8, five across: standing, hopping, pecking, flying with the wings up and down; one row each for a sparrow, a robin and a bluebird) | drawn for the game by `raw_assets/sprites/make_bird_art.py` | the birds that peck about in the outdoor areas (`src/effects/birds.gd`, set by a room's **Birds**) |
 | `sprites/effects/cloud_shadows.png` (320 x 240, white blobs on nothing; repeats without a seam) | drawn for the game by `raw_assets/sprites/make_cloud_shadow_art.py` | the shadows of clouds drifting over outdoor rooms by day (`src/effects/cloud_shadows.gd` draws it dark, faint and twice as large) |
-| `sprites/objects/general_store.png` (160 x 120), `tavern.png` (176 x 128), `inn.png` (176 x 152) | drawn for the game by `raw_assets/sprites/make_harbor_art.py` | the three buildings of Meadow Harbor: Tobin's Goods (blue slate roof, an awning and a window of goods, a sack sign), the Salty Gull tavern (red tiles, lit windows, a double door, a mug sign) and the Rose and Anchor inn (green slate roof with dormers, flower boxes, an INN sign). Each stands on the bottom of its picture |
+| `sprites/objects/general_store.png` (160 x 120), `tavern.png` (176 x 128), `inn.png` (176 x 152) | drawn for the game by `raw_assets/sprites/make_harbor_art.py` | three buildings of Market Row, the village's west street: Tobin's Goods (blue slate roof, an awning and a window of goods, a sack sign), the Salty Gull tavern (red tiles, lit windows, a double door, a mug sign) and the Rose and Anchor inn (green slate roof with dormers, flower boxes, an INN sign). Each stands on the bottom of its picture |
 | `ui/icons/icon_meal.png` (10 x 10) | the same script | Greta's bowl of fish stew, on the tavern floor |
+| `sprites/objects/casino.png` (192 x 160), `furniture_shop.png` (176 x 128) | drawn for the game by `raw_assets/sprites/make_market_art.py` | the two newest buildings of Market Row: the Lucky Star casino (purple walls, gold pillars, a sign of light bulbs, red doors and a red carpet) and Hearth & Home, the furniture shop (a timber front, a green awning and a window with a chair, a lamp and a rug; the door is on the left). Each stands on the bottom of its picture |
 | `ui/icons/icon_tab_hero.png`, `icon_tab_items.png`, `icon_tab_upgrades.png`, `icon_tab_fish.png` (10 x 10) | drawn for the game by `raw_assets/ui/make_ui_icons.py` (each icon is a little picture of letters in that file; run it again after changing one) | the four tabs of the HERO screen (Tab): HERO, ITEMS, UPGRADES and FISH |
 | `ui/icons/icon_menu_resume.png`, `icon_menu_map.png`, `icon_menu_quests.png`, `icon_menu_creatures.png`, `icon_menu_feats.png`, `icon_menu_options.png`, `icon_menu_controls.png`, `icon_menu_quit.png` (10 x 10) | the same script | the lines of the pause menu (CHARACTER and ITEMS use the HERO and ITEMS tab icons) and of the title menu (CONTINUE uses `icon_menu_resume.png`, NEW GAME `icon_star.png`) |
 | `ui/icons/icon_opt_music.png`, `icon_opt_sounds.png`, `icon_opt_screen.png`, `icon_opt_shake.png`, `icon_opt_blood.png`, `icon_opt_numbers.png`, `icon_opt_flash.png`, `icon_opt_shadow.png`, `icon_opt_text.png`, `icon_menu_back.png` (10 x 10) | the same script | the lines of the OPTIONS page: MUSIC, SOUNDS, FULL SCREEN, SCREEN SHAKE, BLOOD, DAMAGE NUMBERS, FLASHING, SHADOWS, TEXT SPEED and BACK |
@@ -867,11 +868,12 @@ own room in `src/world/interiors/`. Select the house and set **Interior Room**
 key. The door is the arched door in the house picture, 20 pixels left of the
 house's middle. Put an entry point in the outside room just below the door,
 and an exit in the gap of the interior's bottom wall that leads back to it.
-The harbor's buildings (`general_store.tscn`, `tavern.tscn`, `inn.tscn` in
-`src/entities/objects/`) are houses too, with their own pictures: their
-**Door** node sits on the door of the picture (48 pixels left of the middle
-for the store, in the middle for the tavern and the inn), and the lamp by the
-door follows it.
+The buildings of Market Row (`general_store.tscn`, `tavern.tscn`, `inn.tscn`,
+`casino.tscn`, `furniture_shop.tscn` in `src/entities/objects/`) are houses
+too, with their own pictures: their **Door** node sits on the door of the
+picture (48 pixels left of the middle for the store, 55 for the furniture
+shop, in the middle for the tavern, the inn and the casino), and the lamp by
+the door follows it.
 Interiors use `tilesets/interiors/interior_top.tres`; a room smaller than the
 screen is shown in the middle with the Background Color around it.
 

@@ -27,8 +27,8 @@ fields turn green again, and Hydra is knighted.
 
 | Place | What it is in the story |
 |---|---|
-| Meadow Village | The hero's home and the hub: people, the shop, the well |
-| Meadow Harbor | West of the village, by the sea: Tobin's store, the Salty Gull tavern, the Rose and Anchor inn (rest and save) and docks out to the deep water |
+| Meadow Village | The hero's home and the hub: people, the well, and Market Row, its west street with Tobin's store, the Salty Gull tavern, the Rose and Anchor inn (rest and save), the Lucky Star casino and Hearth & Home, the furniture shop |
+| Meadow Harbor | West of Market Row, by the sea: the docks out to the deep water and Captain Corwin |
 | Lighthouse Isle | An island off the harbor, reached by rowing boat: a reef full of fish and a lighthouse whose lamp went cold when aliens nested in its tower (side quest) |
 | Corrupted Fields | The first purple land; the road east is blocked by pink crystals |
 | Crystal Cave | The bow lies deep inside |
