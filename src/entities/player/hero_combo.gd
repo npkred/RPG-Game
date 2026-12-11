@@ -51,18 +51,18 @@ const PITCH_STEP := 0.035
 const PITCH_STEPS := 12
 ## How slow the world gets for a moment (a perfect dodge, the last creature
 ## of a fight), and the seconds before it may slow again.
-const SLOW := 0.3
+const SLOW := 0.45
 const SLOW_REST := 1.2
 ## A perfect dodge: the (real) seconds the world is slow, how long the
 ## counter waits for a blow, and how hard it hits.
-const DODGE_SLOW_TIME := 0.32
+const DODGE_SLOW_TIME := 0.2
 const DODGE_SAFE_TIME := 0.45
 const COUNTER_TIME := 2.0
 const COUNTER_DAMAGE := 2
 ## The last creature of a fight (no other one within Last Blow Range of the
 ## hero, in pixels), beaten in a streak of at least Last Blow Streak hits:
 ## the (real) seconds the world is slow.
-const LAST_BLOW_SLOW_TIME := 0.4
+const LAST_BLOW_SLOW_TIME := 0.3
 const LAST_BLOW_STREAK := 3
 const LAST_BLOW_RANGE := 240.0
 const DODGE_COLOR := Color(0.55, 0.95, 1.0)

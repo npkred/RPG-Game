@@ -12,8 +12,9 @@ const STAMINA_ICON := "res://assets/ui/icons/icon_stamina.png"
 const LEVEL_ICON := "res://assets/ui/icons/icon_star.png"
 const CLOCK_ICON := "res://assets/ui/icons/icon_clock.png"
 ## How wide each counter's box is (its picture and its number), from its
-## picture.
+## picture. The coins have room for five numbers.
 const COUNTER_WIDTH := 22.0
+const COIN_WIDTH := 40.0
 const SCRAP_TEXT := (
 	"BEATEN ALIENS DROP IT. HEDDA THE SMITH IN MEADOW VILLAGE FORGES IT INTO MAIL"
 	+ " AND BLADES, AND BUYS WHAT YOU DO NOT NEED."
@@ -107,7 +108,8 @@ static func _counter_spots(hud: Hud) -> Array[Dictionary]:
 			"text": Controls.fill_in(str(entry.get("text", ""))),
 			"color": GOLD,
 		}
-		list.append({"area": _counter_box(counters, icon), "tip": tip})
+		var width := COIN_WIDTH if row[1] == Items.COINS else COUNTER_WIDTH
+		list.append({"area": _counter_box(counters, icon, width), "tip": tip})
 	var scrap := counters.get_node(^"ScrapIcon") as Sprite2D
 	if scrap.visible:
 		var scrap_tip := {
@@ -116,7 +118,7 @@ static func _counter_spots(hud: Hud) -> Array[Dictionary]:
 			"text": SCRAP_TEXT,
 			"color": GOLD,
 		}
-		list.append({"area": _counter_box(counters, scrap), "tip": scrap_tip})
+		list.append({"area": _counter_box(counters, scrap, COUNTER_WIDTH), "tip": scrap_tip})
 	var clock := counters.get_node_or_null(^"DayClock") as Node2D
 	if clock != null and clock.visible:
 		var clock_tip := {
@@ -130,8 +132,8 @@ static func _counter_spots(hud: Hud) -> Array[Dictionary]:
 	return list
 
 
-static func _counter_box(counters: Node2D, icon: Sprite2D) -> Rect2:
-	return Rect2(counters.position + icon.position + Vector2(0, -1), Vector2(COUNTER_WIDTH, 10))
+static func _counter_box(counters: Node2D, icon: Sprite2D, width: float) -> Rect2:
+	return Rect2(counters.position + icon.position + Vector2(0, -1), Vector2(width, 10))
 
 
 static func _stat_spots(hud: Hud) -> Array[Dictionary]:

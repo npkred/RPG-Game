@@ -102,7 +102,7 @@ const CUT_RADIUS := 20.0
 @export_range(0.0, 1.0) var attack_move_factor: float = 0.55
 ## Seconds the whole game freezes when the sword hits something. Makes hits
 ## feel solid. 0 = off.
-@export var hit_stop_time: float = 0.035
+@export var hit_stop_time: float = 0.03
 ## Keep holding the sword button after a swing for this many seconds, then
 ## let go: the hero spins the sword once round, hitting everything near him.
 @export var spin_charge_time: float = 0.6
@@ -796,10 +796,12 @@ func _on_sword_hit(body: Node2D) -> void:
 	_hit_stop(weight)
 
 
-# Freezes the whole game for a moment (it still counts real time). weight:
-# how many times as long as Hit Stop Time.
+# Freezes the whole game for a moment (it still counts real time), but only
+# for a heavy blow: a finisher, a counter or the blow that beats a creature.
+# A plain hit never stops the game, so a fight keeps flowing. weight: how
+# many times as long as Hit Stop Time; 1 or less is a plain hit.
 func _hit_stop(weight: float = 1.0) -> void:
-	if hit_stop_time <= 0.0:
+	if hit_stop_time <= 0.0 or weight <= 1.0:
 		return
 	Engine.time_scale = 0.05
 	# A method, not await: if the hero is gone before the timer ends (a room

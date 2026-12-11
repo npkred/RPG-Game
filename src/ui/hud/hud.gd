@@ -27,7 +27,7 @@ const HERO_HIGH_Y := 126.0
 const COUNTERS_Y := 14.0
 const STATS_BELOW_COUNTERS := 11.0
 ## Where the sun or moon of the time of day sits, from the counters.
-const DAY_CLOCK_SPOT := Vector2(102, -4)
+const DAY_CLOCK_SPOT := Vector2(112, -4)
 ## How far the number of coins jumps when coins are added, in HUD pixels, and
 ## the colour it flashes.
 const COIN_JUMP := 3.0

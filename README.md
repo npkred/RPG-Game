@@ -109,6 +109,13 @@ drift over the land by day. A tree or a house you walk behind turns
 see-through so you never lose sight of yourself, and a creature thrown by
 the finisher flies in an arc over its own shadow.
 
+**Smooth movement:** the game works out where everything is 60 times a
+second, but draws it smoothly in between (physics interpolation, switched on
+in `project.godot` under Physics > Common), so walking and scrolling look
+even on any monitor, also one that shows 120 or 144 pictures a second. A
+plain sword hit never stops the game; only a heavy blow (a finisher, a
+counter, the blow that beats a creature) freezes it for a split second.
+
 **Blood and gore:** every hit makes blood spurt out of a creature, the way
 the blow pushes it, and the hero bleeds when hurt. A beaten creature bursts
 in a mist and a spray of blood with a wet splat, is torn into pieces of
@@ -259,7 +266,8 @@ bothers you), BLOOD (switch it off for no blood or gore), DAMAGE NUMBERS,
 FLASHING (switch it off for no bright flashes or quick blinking: lightning
 only glows softly, a beaten boss glows instead of flashing white, the hero
 turns see-through instead of blinking after a hit, and a charged spin glows
-steadily) and TEXT SPEED (how fast the words of a conversation or of the
+steadily), SHADOWS (switch it off on a slow computer: no shadows on the
+ground and no cloud shadows) and TEXT SPEED (how fast the words of a conversation or of the
 opening story appear: SLOW, NORMAL, FAST or INSTANT). Every line has a
 picture and the line at the bottom tells what it does; left, right or Enter
 change a line. The map shows every
@@ -466,7 +474,8 @@ there so far:
    A path off the village's west edge leads to **Meadow Harbor** (top-down):
    a cobbled street by the sea with three buildings to walk into. **Tobin's
    Goods**, the general store, sells potions and bombs, and Tobin buys any
-   fish you catch (talk to him to sell your bag). **The Salty Gull** is the
+   fish you catch (talk to him to sell your bag: while you carry fish, the hint
+over his head says SELL FISH). Your purse holds up to 99,999 coins. **The Salty Gull** is the
    tavern: a bowl of Greta's fish stew fills every heart for 10 coins (walk
    into the bowl by the bar), and Lyra the bard sings of glowing fish in the
    deep. Marlow deals **High or Low** at a card table there: 5 coins a game.

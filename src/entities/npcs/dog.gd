@@ -113,6 +113,7 @@ func _physics_process(delta: float) -> void:
 ## wall), then it walks out of the way.
 func hop_to(hero: Node2D) -> void:
 	global_position = hero.global_position
+	reset_physics_interpolation()
 	velocity = Vector2.ZERO
 	_stuck_time = 0.0
 	_best_distance = INF

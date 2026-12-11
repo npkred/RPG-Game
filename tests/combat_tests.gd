@@ -29,15 +29,20 @@ func test_sword_combos() -> void:
 	_check(meter.shown_text() == "", "no streak is shown before the first hit")
 	var taken: Array[int] = []
 	var steps: Array[int] = []
+	var plain_speed := 1.0
 	for _i: int in HeroCombo.STEPS:
 		var before := foe.health
 		foe.global_position = hero.global_position + FOE_SPOT
 		hero.facing = Vector2.RIGHT
 		hero.start_attack()
 		steps.append(combo.step)
-		await _frames(int(hero.attack_time * 60.0) + 2)
+		for _f: int in int(hero.attack_time * 60.0) + 2:
+			await _frames(1)
+			if not combo.heavy:
+				plain_speed = minf(plain_speed, Engine.time_scale)
 		taken.append(before - foe.health)
 	_check(steps == [0, 1, 2], "three quick swings are the three steps of a combo: %s" % [steps])
+	_check(plain_speed == 1.0, "a plain hit never freezes the game (%.2f)" % plain_speed)
 	var doubled := taken == [1, 1, HeroCombo.HEAVY_DAMAGE]
 	_check(doubled, "the third swing, the finisher, hits twice as hard: %s" % [taken])
 	_check(combo.streak == 3, "three hits in a row are a streak of 3 (%d)" % combo.streak)
@@ -145,6 +150,7 @@ func _thrown(foe: Enemy) -> float:
 func _check_dash_strike_and_dodge() -> void:
 	var hero := game.player
 	var combo := hero.get_node(^"Combo") as HeroCombo
+	await _clear_foes()
 	await _frames(int(HeroCombo.COMBO_WINDOW * 60.0) + 30)
 	hero.facing = Vector2.RIGHT
 	hero.start_dash()
@@ -201,6 +207,7 @@ func _check_last_blow() -> void:
 	var hero := game.player
 	var combo := hero.get_node(^"Combo") as HeroCombo
 	await _frames(int(HeroCombo.SLOW_REST * 60.0) + 10)
+	await _clear_foes()
 	# With another creature near, a beaten one is not the last.
 	var other := _combo_foe(Vector2(-80, 0), 5)
 	var foe := _combo_foe(FOE_SPOT, 1)
@@ -252,6 +259,14 @@ func _check_loot_flies() -> void:
 
 # A creature that stands still at offset from the hero. harmless: the hero's
 # body does not feel it (it is on the walls' layer, which the sword hits too).
+# Takes away every creature left from the checks before (or living in the
+# room), so only the ones a check makes are near the hero.
+func _clear_foes() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		node.queue_free()
+	await _frames(2)
+
+
 func _combo_foe(offset: Vector2, hearts: int, harmless: bool = true) -> Enemy:
 	var foe := COMBO_FOE_SCENE.instantiate() as Enemy
 	foe.max_health = hearts

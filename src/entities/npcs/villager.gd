@@ -36,6 +36,8 @@ extends StaticBody2D
 
 ## How close (pixels, feet to feet) the hero must be to talk.
 const TALK_RANGE := 46.0
+## The word in the hint above a fish buyer's head while the hero has fish.
+const SELL_WORD := "SELL FISH"
 ## Seconds per picture of the breathing animation.
 const BREATH_TIME := 0.7
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
@@ -135,7 +137,8 @@ func _process(delta: float) -> void:
 	var near := hero != null and can_talk_with(hero)
 	_prompt.visible = near
 	if near:
-		_prompt.text = "%s: %s" % [Controls.describe_short(&"attack"), prompt_word]
+		var word := SELL_WORD if buys_catch and FishBag.total() > 0 else prompt_word
+		_prompt.text = "%s: %s" % [Controls.describe_short(&"attack"), word]
 		# Look towards the hero.
 		if faces_hero:
 			_sprite.flip_h = hero.global_position.x < global_position.x - 4.0

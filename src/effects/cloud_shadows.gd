@@ -29,6 +29,8 @@ var _strength: float = 0.0
 
 
 func _ready() -> void:
+	# Put over the screen in every frame, so never smoothed between steps.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# Over the things in the room; under the fireflies, the rain and the night.
 	z_index = 3
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -54,7 +56,7 @@ func _update() -> void:
 	var light := 1.0 - DayNight.darkness()
 	if rain != null:
 		light *= 1.0 - rain.amount()
-	_strength = STRENGTH * light
+	_strength = STRENGTH * light if Settings.shadows else 0.0
 	visible = _strength > 0.005
 	if visible:
 		# Kept over the screen, on whole pixels.

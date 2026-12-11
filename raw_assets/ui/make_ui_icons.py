@@ -31,6 +31,7 @@ pixel, "." is see-through).
     icon_opt_numbers.png    a 12 (DAMAGE NUMBERS)
     icon_opt_text.png       a speech bubble (TEXT SPEED)
     icon_opt_flash.png      a bolt of lightning (FLASHING)
+    icon_opt_shadow.png     a post in the sun with its shadow (SHADOWS)
   The QUESTS page of the HERO screen (src/ui/menus/quests_page.gd):
     icon_quest_main.png    a golden crown (the main quest)
     icon_quest_side.png    a note with a red "!" (a side quest)
@@ -353,6 +354,18 @@ ICONS = {
         "...OYO....",
         "..OYO.....",
         "..OO......",
+    ],
+    "icon_opt_shadow": [
+        ".Y........",
+        "YYY.......",
+        ".Y..OO....",
+        "...OBbO...",
+        "...OBbO...",
+        "...OBbO...",
+        "GGGOBbOGGG",
+        "GGGOOOccGG",
+        "GGGGGcccGG",
+        "GGGGGGcccG",
     ],
     "icon_quest_main": [
         "....OO....",

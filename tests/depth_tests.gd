@@ -127,6 +127,18 @@ func _check_light(shadows: SunShadows, clouds: CloudShadows) -> void:
 	Weather.stop_rain()
 	DayNight.enabled = false
 	await _frames(2)
+	# SHADOWS: OFF in OPTIONS (for slow computers) takes them all away.
+	Settings.shadows = false
+	await _frames(2)
+	var none := shadows.strength() == 0.0 and not shadows.visible and clouds.strength() == 0.0
+	_check(none, "with SHADOWS off there are no shadows and no cloud shadows")
+	Settings.shadows = true
+	await _frames(2)
+	_check(shadows.strength() > 0.0, "and with it on again they come back")
+	# Movement is drawn smoothly between the game's steps, so the screen
+	# scrolls evenly on any monitor.
+	var smooth: bool = ProjectSettings.get_setting("physics/common/physics_interpolation", false)
+	_check(smooth and get_tree().physics_interpolation, "movement is drawn smoothly")
 
 
 # A willow turns see-through while the hero stands behind it, and solid

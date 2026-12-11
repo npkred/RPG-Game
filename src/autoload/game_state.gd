@@ -36,7 +36,7 @@ signal boss_defeated(boss_id: StringName)
 ## Hearts at the start of a new game.
 const START_MAX_HEALTH := 3
 ## The most coins the hero can carry.
-const MAX_COINS := 999
+const MAX_COINS := 99999
 ## The most bombs the hero can carry, and with the big bomb bag.
 const MAX_BOMBS := 20
 const BAG_BOMBS := 40

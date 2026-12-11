@@ -86,6 +86,14 @@ var _feat_check: float = 0.0
 @onready var _hud: Hud = $Hud
 
 
+func _enter_tree() -> void:
+	get_tree().node_added.connect(_on_node_added)
+
+
+func _exit_tree() -> void:
+	get_tree().node_added.disconnect(_on_node_added)
+
+
 func _ready() -> void:
 	# The weather is not saved: every adventure starts under a dry sky.
 	Weather.stop_rain()
@@ -407,3 +415,12 @@ func _on_leveled_up(new_level: int) -> void:
 
 func _on_potion_used() -> void:
 	Sound.play(&"potion", 0.0)
+
+
+# Movement is drawn smoothly between the game's steps (physics interpolation,
+# project.godot). Something that appears (a spark, a coin, the hero in a new
+# room) is shown where it was put at once instead of sliding in from where it
+# was made.
+func _on_node_added(node: Node) -> void:
+	if node is CanvasItem:
+		node.reset_physics_interpolation.call_deferred()

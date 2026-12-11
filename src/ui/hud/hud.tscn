@@ -32,44 +32,44 @@ script = ExtResource("3_text")
 text = "0"
 
 [node name="KeyIcon" type="Sprite2D" parent="Counters"]
-position = Vector2(32, 0)
+position = Vector2(42, 0)
 texture = ExtResource("5_key")
 centered = false
 
 [node name="KeyCount" type="Node2D" parent="Counters"]
-position = Vector2(41, 0)
+position = Vector2(51, 0)
 script = ExtResource("3_text")
 text = "0"
 
 [node name="PotionIcon" type="Sprite2D" parent="Counters"]
-position = Vector2(54, 0)
+position = Vector2(64, 0)
 texture = ExtResource("6_potion")
 centered = false
 
 [node name="PotionCount" type="Node2D" parent="Counters"]
-position = Vector2(63, 0)
+position = Vector2(73, 0)
 script = ExtResource("3_text")
 text = "0"
 
 [node name="BombIcon" type="Sprite2D" parent="Counters"]
-position = Vector2(76, 0)
+position = Vector2(86, 0)
 texture = ExtResource("7_bomb")
 centered = false
 
 [node name="BombCount" type="Node2D" parent="Counters"]
-position = Vector2(85, 0)
+position = Vector2(95, 0)
 script = ExtResource("3_text")
 text = "0"
 
 [node name="ScrapIcon" type="Sprite2D" parent="Counters"]
 visible = false
-position = Vector2(118, 0)
+position = Vector2(128, 0)
 texture = ExtResource("11_scrap")
 centered = false
 
 [node name="ScrapCount" type="Node2D" parent="Counters"]
 visible = false
-position = Vector2(127, 0)
+position = Vector2(137, 0)
 script = ExtResource("3_text")
 text = "0"
 

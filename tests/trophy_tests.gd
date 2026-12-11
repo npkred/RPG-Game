@@ -97,8 +97,9 @@ func _check_hud_tips() -> void:
 	GameState.potions = 2
 	var hearts := _hud_tip_title(hud, HudBar.heart_spot(0) + Vector2(3, 3))
 	_check(hearts.begins_with("HEARTS"), "the mouse on a heart finds its tip: " + hearts)
-	var counters := (hud.get_node(^"Counters") as Node2D).position
-	var potions := _hud_tip_title(hud, counters + Vector2(58, 3))
+	var counters := hud.get_node(^"Counters") as Node2D
+	var spot := counters.position + (counters.get_node(^"PotionIcon") as Node2D).position
+	var potions := _hud_tip_title(hud, spot + Vector2(4, 3))
 	_check(potions == "POTIONS 2", "on the potions, how many: " + potions)
 	var level := _hud_tip_title(hud, (hud.get_node(^"Stats") as Node2D).position + Vector2(4, 3))
 	_check(level == "LEVEL %d" % HeroStats.level, "on the level: " + level)

@@ -41,6 +41,8 @@ var _lifting: bool = false
 
 
 func _ready() -> void:
+	# Put over the screen in every frame, so never smoothed between steps.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# Over everything in the room but what glows; the HUD and menus are drawn
 	# above it.
 	z_index = GLOW_Z - 1

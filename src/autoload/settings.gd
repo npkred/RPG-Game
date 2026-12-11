@@ -37,6 +37,10 @@ var damage_numbers: bool = true
 ## False: no bright flashes or quick flicker (lightning lighting up the
 ## screen, a beaten boss flashing white). The OPTIONS page switches it.
 var flashing: bool = true
+## False: no shadows on the ground and no cloud shadows (src/effects/
+## sun_shadows.gd, cloud_shadows.gd), for slow computers. The OPTIONS page
+## switches it.
+var shadows: bool = true
 ## Which of TEXT_SPEED_NAMES is chosen. The OPTIONS page changes it.
 var text_speed: int = NORMAL_TEXT_SPEED
 
@@ -56,6 +60,7 @@ func _ready() -> void:
 		blood = file.get_value("display", "blood", true) == true
 		damage_numbers = file.get_value("display", "damage_numbers", true) == true
 		flashing = file.get_value("display", "flashing", true) == true
+		shadows = file.get_value("display", "shadows", true) == true
 		var speed: Variant = file.get_value("display", "text_speed", NORMAL_TEXT_SPEED)
 		if speed is int:
 			text_speed = clampi(speed, 0, TEXT_SPEED_NAMES.size() - 1)
@@ -110,6 +115,13 @@ func set_damage_numbers(on: bool) -> void:
 func set_flashing(on: bool) -> void:
 	flashing = on
 	_save_value("flashing", flashing)
+
+
+## Switches the shadows on the ground and the cloud shadows on or off, and
+## saves the choice.
+func set_shadows(on: bool) -> void:
+	shadows = on
+	_save_value("shadows", shadows)
 
 
 ## Chooses how fast words appear (an index into TEXT_SPEED_NAMES; past the

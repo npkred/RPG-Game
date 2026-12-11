@@ -385,6 +385,18 @@ func _test_store_and_tavern() -> void:
 	if tobin != null:
 		for _i: int in 2:
 			FishBag.add(&"perch")
+		# Next to Tobin with fish in the bag, the hint says the hero can sell.
+		game.player.global_position = tobin.global_position + Vector2(0, 30)
+		await _frames(3)
+		var hint := (tobin.get_node(^"Prompt") as PixelText).text
+		_check(hint.ends_with(Villager.SELL_WORD), "Tobin's hint offers to buy the fish: " + hint)
+		# A purse far past the old limit of 999 coins still takes the money.
+		GameState.coins = 990
+		tobin.start_talking()
+		await _close_dialogue()
+		_check(GameState.coins == 996, "a nearly full old purse still sells (%d)" % GameState.coins)
+		for _i: int in 2:
+			FishBag.add(&"perch")
 		GameState.coins = 0
 		tobin.start_talking()
 		await _close_dialogue()

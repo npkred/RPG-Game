@@ -1,7 +1,7 @@
 class_name OptionsMenu
 extends CanvasLayer
 ## The OPTIONS page: the MUSIC and SOUNDS volumes, FULL SCREEN, SCREEN SHAKE,
-## BLOOD, DAMAGE NUMBERS, FLASHING and TEXT SPEED. The title screen and the
+## BLOOD, DAMAGE NUMBERS, FLASHING, SHADOWS and TEXT SPEED. The title screen and the
 ## pause menu open it. Each change is saved at once (the volumes by
 ## src/autoload/sound.gd, the rest by src/autoload/settings.gd), so it lasts
 ## into the next game.
@@ -26,6 +26,7 @@ const LINES: Array[Array] = [
 	[&"blood", "BLOOD", "icon_opt_blood", "BLOOD AND GORE WHEN A CREATURE IS HIT."],
 	[&"numbers", "DAMAGE NUMBERS", "icon_opt_numbers", "NUMBERS RISE OVER WHOEVER IS HIT."],
 	[&"flashing", "FLASHING", "icon_opt_flash", "OFF: NO BRIGHT FLASHES OR QUICK BLINKING."],
+	[&"shadows", "SHADOWS", "icon_opt_shadow", "SHADOWS ON THE GROUND. OFF: FASTER ON SLOW PCS."],
 	[&"text", "TEXT SPEED", "icon_opt_text", "HOW FAST THE WORDS OF A TALK APPEAR."],
 	[&"back", "BACK", "icon_menu_back", "BACK TO THE MENU."],
 ]
@@ -121,6 +122,8 @@ func _switch(id: StringName) -> void:
 			Settings.set_damage_numbers(not Settings.damage_numbers)
 		&"flashing":
 			Settings.set_flashing(not Settings.flashing)
+		&"shadows":
+			Settings.set_shadows(not Settings.shadows)
 
 
 # One step up or down. wrap: going up from full gives silent.
@@ -139,6 +142,7 @@ func _refresh_values() -> void:
 	_choices.set_value(&"blood", _on_off(Settings.blood))
 	_choices.set_value(&"numbers", _on_off(Settings.damage_numbers))
 	_choices.set_value(&"flashing", _on_off(Settings.flashing))
+	_choices.set_value(&"shadows", _on_off(Settings.shadows))
 	_choices.set_value(&"text", Settings.text_speed_name())
 
 

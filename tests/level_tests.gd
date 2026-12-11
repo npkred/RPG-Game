@@ -434,6 +434,10 @@ func _check_options_page(options: OptionsMenu) -> void:
 	var calm := not Settings.flashing and choices.item_text(&"flashing").contains("OFF")
 	_check(calm, "Enter switches FLASHING off")
 	Settings.set_flashing(true)
+	_press_key(KEY_DOWN)
+	_press_key(KEY_ENTER)
+	_check(not Settings.shadows, "Enter switches SHADOWS off")
+	Settings.set_shadows(true)
 	var speed := Settings.text_speed
 	Settings.set_text_speed(Settings.NORMAL_TEXT_SPEED)
 	_press_key(KEY_DOWN)

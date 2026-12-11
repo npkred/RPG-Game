@@ -57,6 +57,8 @@ var _next_player: int = 0
 
 
 func _ready() -> void:
+	# Put over the screen in every frame, so never smoothed between steps.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# Over the room and everything in it; the HUD and menus are drawn above.
 	z_index = 7
 	# The rain goes on falling while the world waits (a talk, the pause menu,
