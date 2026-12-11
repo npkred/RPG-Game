@@ -82,7 +82,7 @@
     { "path": "assets/tilesets/overworld", "purpose": "Outdoor areas (fields, forests, villages, mountains).", "examples": ["overworld_grass_top.png", "overworld_top.tres"] },
     { "path": "assets/tilesets/dungeons", "purpose": "Dungeons and temples.", "examples": ["dungeon_stone_top.png"] },
     { "path": "assets/tilesets/interiors", "purpose": "Houses, shops and other building interiors.", "examples": ["house_wood_top.png"] },
-    { "path": "assets/tilesets/caves", "purpose": "Caves, tunnels and underground zones.", "examples": ["cave_rock_side.png"] },
+    { "path": "assets/tilesets/caves", "purpose": "Caves, tunnels and underground zones.", "examples": ["cave_rock.png"] },
 
     {
       "path": "assets/backgrounds",

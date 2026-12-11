@@ -18,7 +18,8 @@ const DAY_BONUS := 3
 const WATER_NAMES: Dictionary[String, String] = {
 	"fresh": "PONDS AND RIVERS",
 	"sea": "THE SEA",
-	"alien": "ALIEN POOLS",
+	"lagoon": "WARM LAGOONS",
+	"reef": "CORAL REEFS",
 	"deep": "DEEP WATER OFF A DOCK",
 }
 

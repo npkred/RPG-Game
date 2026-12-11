@@ -1,0 +1,49 @@
+{
+	"_help": "What Keeper Tamsin of the Great Lighthouse in Sunhaven says over the story. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn points here (built from raw_assets/maps/sunhaven.py). The LAST stage whose if has happened is said, so keep them in order. Talking to Tamsin sets tamsin_met, and the first talk hands over the sword (Gift If / Gift Item in the scene; the gift is remembered as tamsin_sword). shard_jungle, shard_tide and shard_ember are set when Hydra picks up a Sun Shard in a temple. sets: lighthouse_lit is set when Tamsin puts the three shards back in the lamp (the stage that waits for all three), which lights the Great Lighthouse (src/entities/objects/lighthouse.gd). The game tests check every id.",
+	"stages": [
+		{
+			"if": "",
+			"lines": [
+				"HYDRA! THANK THE TIDES YOU'RE SAFE. LAST NIGHT THE STORM CORSAIRS SAILED IN UNDER BLACK SAILS.",
+				"THEY SMASHED MY LAMP AND BROKE THE SUNSTONE INTO THREE SUN SHARDS, THEN THREW EACH SHARD INTO AN OLD ISLAND TEMPLE.",
+				"WITHOUT ITS LIGHT THE STORMS WILL COME BACK, AND THE SEA CREATURES ARE ALREADY TURNING WILD.",
+				"TAKE THIS: THE OLD HARBOR GUARD'S SWORD. SWING IT WITH {attack}. TRY IT ON THE CRABS OF PALM SHORE, EAST OF TOWN.",
+				"THEN GO TO CAPTAIN CORWIN ON THE DOCKS. HE WILL ROW YOU TO VERDANT ISLE. THE FIRST SHARD IS IN ITS JUNGLE TEMPLE."
+			]
+		},
+		{
+			"if": "tamsin_sword",
+			"lines": [
+				"THE FIRST SHARD WAITS IN THE JUNGLE TEMPLE ON VERDANT ISLE. THE BOAT AT THE END OF THE FIRST PIER WILL TAKE YOU.",
+				"DASH WITH {dash} WHEN THE CREATURES CROWD YOU. NOTHING CAN TOUCH YOU WHILE YOU DASH."
+			]
+		},
+		{
+			"if": "shard_jungle",
+			"lines": [
+				"THE FIRST SHARD! FEEL HOW WARM IT IS. TWO MORE, AND THE LAMP WILL SHINE AGAIN.",
+				"THE SECOND LIES IN THE TIDE TEMPLE OF CORAL ISLE, UNDER THE REEF. A BOAT IS READY AT THE SECOND PIER."
+			]
+		},
+		{
+			"if": "shard_tide",
+			"lines": [
+				"TWO SHARDS! THE STORM CLOUDS ALREADY PULL BACK A LITTLE WHEN I HOLD THEM UP.",
+				"THE LAST ONE IS IN THE EMBER TEMPLE, UP THE VOLCANO OF EMBER ISLE. MIND THE LAVA: IT BURNS."
+			]
+		},
+		{
+			"if": [
+				"shard_jungle",
+				"shard_tide",
+				"shard_ember"
+			],
+			"sets": "lighthouse_lit",
+			"lines": [
+				"ALL THREE! STAND BACK, HYDRA...",
+				"(TAMSIN SETS THE SHARDS IN THE LAMP. THE SUNSTONE BLAZES, AND ITS BEAM CUTS A PATH THROUGH THE STORM.)",
+				"LOOK WHERE THE BEAM POINTS: BLACKGALE FORT, THE CORSAIRS' ROCK. CORWIN CAN SAIL YOU THERE NOW. END THIS!"
+			]
+		}
+	]
+}

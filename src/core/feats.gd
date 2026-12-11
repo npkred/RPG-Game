@@ -18,7 +18,7 @@ const KINDS: Array[String] = [
 	"heart_pieces",
 	"secrets",
 	"creatures",
-	"kingstones",
+	"shards",
 	"flag",
 	"item",
 	"hero_win",
@@ -87,11 +87,8 @@ static func progress(feat: Dictionary) -> Vector2i:
 			return Journal.count("secrets")
 		"creatures":
 			return Bestiary.count()
-		"kingstones":
-			var stones := Items.KINGSTONES.filter(
-				func(id: StringName) -> bool: return GameState.has_item(id)
-			)
-			return Vector2i(stones.size(), Items.KINGSTONES.size())
+		"shards":
+			return Vector2i(Items.shards_found(), Items.SUN_SHARDS.size())
 	return Vector2i.ZERO
 
 

@@ -2,7 +2,7 @@ class_name Loot
 extends RefCounted
 ## Hearts and coins left behind: by a defeated enemy, a cut plant or a broken
 ## pot. Every one of them uses drop() so they all behave the same. Beaten
-## aliens can also leave alien scrap (drop_scrap()).
+## corsairs can also leave scrap iron (drop_scrap()).
 
 const HEART_SCENE: PackedScene = preload("res://src/entities/pickups/heart_pickup.tscn")
 const COIN_SCENE: PackedScene = preload("res://src/entities/pickups/coin_pickup.tscn")
@@ -11,7 +11,7 @@ const SCRAP_SCENE: PackedScene = preload("res://src/entities/pickups/scrap_picku
 const HEART_LIFETIME := 8.0
 const COIN_LIFETIME := 10.0
 const SCRAP_LIFETIME := 12.0
-## With Doran's lucky charm, hearts are left this many times as often...
+## With the lucky charm, hearts are left this many times as often...
 const CHARM_FACTOR := 2.0
 ## ...but never with a chance above this.
 const CHARM_MAX_CHANCE := 0.8
@@ -41,7 +41,7 @@ static func drop(
 	return dropped
 
 
-## Leaves count pieces of alien scrap round position in parent (added a
+## Leaves count pieces of scrap iron round position in parent (added a
 ## moment later, like drop()).
 static func drop_scrap(parent: Node, position: Vector2, count: int) -> void:
 	for i: int in count:
@@ -53,7 +53,7 @@ static func drop_scrap(parent: Node, position: Vector2, count: int) -> void:
 
 
 ## The chance of a heart for a drop whose own chance is base: higher once the
-## hero has Doran's lucky charm, half as high in Hero Mode.
+## hero has the lucky charm, half as high in Hero Mode.
 static func heart_chance_for(base: float) -> float:
 	var chance := base
 	if base > 0.0 and GameState.has_item(Items.LUCKY_CHARM):

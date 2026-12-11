@@ -32,7 +32,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"move_down": "MOVE DOWN",
 	&"move_left": "MOVE LEFT",
 	&"move_right": "MOVE RIGHT",
-	&"jump": "JUMP",
+	&"jump": "OK / DASH",
 	&"dash": "DASH",
 	&"attack": "SWORD",
 	&"shoot": "BOW",

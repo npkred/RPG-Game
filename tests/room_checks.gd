@@ -1,11 +1,12 @@
 class_name RoomChecks
 extends RefCounted
 ## Checks that a room scene is wired up correctly, without playing it: the
-## room script, music, entry points clear of walls, exits, portals and house
-## doors that lead to rooms and entry points that exist, villagers, cracked
-## walls, energy gates, pieces of heart, waystones, braziers, trial gongs,
-## archery ranges, alien pods and push-block puzzles set up, and that every id
-## data/world/journal.json names can happen. Used by tests/run_tests.gd.
+## room script, music, entry points clear of walls, a closed edge (solid tiles
+## all round except where an exit is), exits and house doors that lead to
+## rooms and entry points that exist, villagers, cracked walls, energy gates,
+## pieces of heart, waystones, braziers, archery ranges and push-block puzzles
+## set up, and that every id data/world/journal.json names can happen. Used
+## by tests/run_tests.gd.
 
 ## The properties that name a flag the game sets once something happened.
 const FLAG_PROPERTIES: Array[StringName] = [
@@ -23,9 +24,7 @@ const FLAG_PROPERTIES: Array[StringName] = [
 	&"gift_id",
 	&"boss_id",
 	&"brazier_id",
-	&"trial_id",
-	&"range_id",
-	&"pod_id"
+	&"range_id"
 ]
 
 ## What is wrong, one line each. Empty when every room checked is fine.
@@ -42,10 +41,7 @@ var flags: Dictionary[StringName, bool] = {}
 var waystones: Dictionary[StringName, String] = {}
 ## The Brazier Id of every brazier in the rooms checked so far.
 var braziers: Dictionary[StringName, bool] = {}
-## The room of every Kingstone in the rooms checked so far, by stone (lying
-## there, or a villager's gift).
-var kingstones: Dictionary[StringName, String] = {}
-## Ids that dialogue files, villagers, Kingstones and bosses wait for, and
+## Ids that dialogue files, villagers, signs and room changes wait for, and
 ## who waits for them.
 var awaited: Dictionary[StringName, String] = {}
 
@@ -63,18 +59,15 @@ func check_room(path: String) -> void:
 	for marker: Node in entries:
 		var spot := (marker as Node2D).position + Vector2(0, -3)
 		_check(not is_solid(tiles, spot), "%s: entry %s is inside a wall" % [path, marker.name])
-		if room.side_view:
-			var has_floor := is_solid(tiles, spot + Vector2(0, 8))
-			_check(has_floor, "%s: entry %s has no floor under it" % [path, marker.name])
 	for node: Node in room.get_node(^"Exits").get_children():
 		var room_exit := node as RoomExit
 		_check(room_exit != null, "%s: %s under Exits must use room_exit.gd" % [path, node.name])
 		if room_exit != null:
 			_check_exit(path, room_exit, entries)
+	_check_edges(path, room, tiles)
 	flags[WorldMap.visited_flag(path)] = true
 	var actors := room.get_node(^"Actors").get_children()
-	# Plain Node2D holders (the waves of a trial) and archery ranges hold
-	# actors too.
+	# Plain Node2D holders and archery ranges hold actors too.
 	for holder: Node in actors.duplicate():
 		var plain := holder.get_class() == "Node2D" and holder.get_script() == null
 		if plain or holder is ArcheryRange:
@@ -89,12 +82,10 @@ func check_room(path: String) -> void:
 		_check_puzzle_piece(path, node, tiles)
 		_check_quest_item(path, node, tiles)
 		_check_star_shard(path, node, tiles)
-		_check_dig_spot(path, node, tiles, room.side_view)
+		_check_dig_spot(path, node, tiles)
 		_check_waystone(path, node, tiles, entries)
 		_check_brazier(path, node, tiles)
-		_check_gong(path, node, tiles)
 		_check_range(path, node, tiles)
-		_check_side_view_object(path, node, tiles, room.side_view)
 	var blocks := actors.filter(func(n: Node) -> bool: return n is PushBlock).size()
 	var sockets := actors.filter(func(n: Node) -> bool: return n is BlockSocket).size()
 	_check(blocks >= sockets, "%s: fewer stones (%d) than sockets (%d)" % [path, blocks, sockets])
@@ -102,6 +93,38 @@ func check_room(path: String) -> void:
 		if node is RoomChange:
 			_check_room_change(path, node as RoomChange, tiles)
 	room.free()
+
+
+# Nothing keeps the hero inside a room but its tiles: every cell on the edge
+# of the map must be solid (a wall, a cliff, deep water) or lie in an exit.
+func _check_edges(path: String, room: Room, tiles: TileMapLayer) -> void:
+	var used := tiles.get_used_rect()
+	var zones: Array[Rect2] = []
+	for node: Node in room.get_node(^"Exits").get_children():
+		var shape_node := node.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+		var box := shape_node.shape as RectangleShape2D if shape_node != null else null
+		if box != null:
+			var middle := (node as Node2D).position
+			zones.append(Rect2(middle - box.size / 2.0, box.size).grow(2.0))
+	var open: Array[String] = []
+	for x: int in range(used.position.x, used.end.x):
+		for y: int in range(used.position.y, used.end.y):
+			var edge := (
+				x == used.position.x
+				or y == used.position.y
+				or x == used.end.x - 1
+				or y == used.end.y - 1
+			)
+			if not edge:
+				continue
+			var middle := tiles.map_to_local(Vector2i(x, y))
+			if (
+				is_solid(tiles, middle)
+				or zones.any(func(z: Rect2) -> bool: return z.has_point(middle))
+			):
+				continue
+			open.append("(%d, %d)" % [x, y])
+	_check(open.is_empty(), "%s: the edge is open at %s" % [path, ", ".join(open.slice(0, 8))])
 
 
 # A room change waits for something that can happen, and swaps every tile for
@@ -138,9 +161,9 @@ func _check_room_change(path: String, change: RoomChange, tiles: TileMapLayer) -
 ## every piece of heart there is.
 func check_journal() -> void:
 	var known := flags.duplicate()
-	# Saved by the game itself once the hero escapes the falling ship.
-	known[ShipEscape.ESCAPED_FLAG] = true
-	# Saved by the game itself when the first piece of alien scrap is picked up.
+	# Saved by the game itself once the final boss falls.
+	known[Game.WON_FLAG] = true
+	# Saved by the game itself when the first piece of scrap is picked up.
 	known[ScrapPickup.FOUND_FLAG] = true
 	var items := (load("res://src/core/items.gd") as Script).get_script_constant_map()
 	for value: Variant in items.values():
@@ -177,8 +200,6 @@ func check_journal() -> void:
 	_check_hints(data)
 	for id: StringName in awaited:
 		_check(known.has(id), "%s: waits for %s, which nothing sets" % [awaited[id], id])
-	for stone: StringName in Items.KINGSTONES:
-		_check(kingstones.has(stone), "no room has the Kingstone %s" % stone)
 	var listed: Array[StringName] = []
 	for id: Variant in data.get("heart_pieces", []):
 		listed.append(StringName(str(id)))
@@ -219,34 +240,6 @@ func _check_hints(data: Dictionary) -> void:
 	_check(hinted == wanted, "journal.json: one hint for every secret and piece of heart")
 
 
-# A trial gong has a Trial Id, waves that hold enemies, and doors that open
-# once the trial is won.
-func _check_gong(path: String, node: Node, tiles: TileMapLayer) -> void:
-	var gong := node as TrialGong
-	if gong == null:
-		return
-	var what := "%s: gong %s" % [path, gong.name]
-	_check(gong.trial_id != &"", what + " has a Trial Id")
-	_check(not is_solid(tiles, gong.position + Vector2(0, -3)), what + " stands inside a wall")
-	_check(not gong.waves.is_empty(), what + " has waves")
-	if gong.appears_after != &"":
-		awaited[gong.appears_after] = what
-	if gong.prize_item != &"":
-		_check(Items.icon(gong.prize_item) != null, what + "'s Prize Item is an item with an icon")
-	for wave_path: NodePath in gong.waves:
-		var wave := gong.get_node_or_null(wave_path)
-		var foes := 0
-		if wave != null:
-			foes = wave.get_children().filter(func(n: Node) -> bool: return n is Enemy).size()
-		_check(foes > 0, "%s: wave %s holds enemies" % [what, wave_path])
-	for door_path: NodePath in gong.doors:
-		var door := gong.get_node_or_null(door_path) as EnergyGate
-		_check(door != null, "%s: door %s is an energy gate" % [what, door_path])
-		if door != null:
-			var opens := gong.trial_id in door.opened_by
-			_check(opens, "%s: door %s lists the Trial Id in Opened By" % [what, door_path])
-
-
 # An archery range has a Range Id, a reward the game knows and targets that
 # stand clear of walls.
 func _check_range(path: String, node: Node, tiles: TileMapLayer) -> void:
@@ -282,12 +275,6 @@ func _check_dialogue_file(who: String, path: String) -> void:
 			flags[StringName(flag)] = true
 	var first: Dictionary = stages[0] if not stages.is_empty() else {}
 	_check(Villager.stage_ids(first).is_empty(), who + ": the first stage is said from the start")
-
-
-# A Kingstone lies in one room only, or one villager gives it.
-func _note_kingstone(what: String, stone: StringName, path: String) -> void:
-	_check(not kingstones.has(stone), "%s: the stone %s is in another room too" % [what, stone])
-	kingstones[stone] = path
 
 
 func _note_flags(node: Node) -> void:
@@ -374,15 +361,14 @@ func _check_star_shard(path: String, node: Node, tiles: TileMapLayer) -> void:
 
 
 # A buried thing has one of the ids in DigSpot.SPOTS, used once, and lies in
-# a top-down room on open ground, where the dog can walk round it.
-func _check_dig_spot(path: String, node: Node, tiles: TileMapLayer, side_view: bool) -> void:
+# open ground, where the dog can walk round it.
+func _check_dig_spot(path: String, node: Node, tiles: TileMapLayer) -> void:
 	var spot := node as DigSpot
 	if spot == null:
 		return
 	var what := "%s: buried thing %s" % [path, spot.name]
 	_check(DigSpot.SPOTS.has(spot.pickup_id), what + " has a Pickup Id from SPOTS")
 	_check(not dig_spots.has(spot.pickup_id), what + ": its Pickup Id is used twice")
-	_check(not side_view, what + " is in a side-view room, where the dog never comes")
 	_check(spot.amount > 0 and spot.item_id != &"", what + " has something in it")
 	for offset: Vector2 in [Vector2.ZERO, Vector2(-16, 0), Vector2(16, 0), Vector2(0, -16)]:
 		_check(not is_solid(tiles, spot.position + offset), what + " is not on open ground")
@@ -449,24 +435,6 @@ func _check_brazier(path: String, node: Node, tiles: TileMapLayer) -> void:
 	_check(not is_solid(tiles, brazier.position + Vector2(0, -3)), what + " stands inside a wall")
 
 
-# A springboard or an updraft is for side-view rooms, and its foot (the
-# updraft's vent) stands on a floor or a plank, with room above it.
-func _check_side_view_object(
-	path: String, node: Node, tiles: TileMapLayer, side_view: bool
-) -> void:
-	if node is AlienProwler:
-		var where := "%s: prowler %s" % [path, node.name]
-		_check(not side_view, where + " is in a side-view room (it is for top-down rooms)")
-		_check(not is_solid(tiles, (node as Node2D).position), where + " is inside a wall")
-	if not (node is Springboard or node is Updraft):
-		return
-	var spot := (node as Node2D).position
-	var what := "%s: %s" % [path, node.name]
-	_check(side_view, what + " is in a top-down room (it is for side view)")
-	_check(is_solid(tiles, spot + Vector2(0, 8)), what + " has no floor under it")
-	_check(not is_solid(tiles, spot + Vector2(0, -8)), what + " is inside a wall")
-
-
 ## True when the tile under point (in room pixels) has a collision shape.
 static func is_solid(tiles: TileMapLayer, point: Vector2) -> bool:
 	var data := tiles.get_cell_tile_data(tiles.local_to_map(point))
@@ -484,8 +452,6 @@ static func is_hazard(tiles: TileMapLayer, point: Vector2) -> bool:
 func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[Node]) -> void:
 	if node is House:
 		_check_door(path, node as House)
-	if node is Portal:
-		_check_exit(path, node as Portal, entries)
 	if node is FishingSpot:
 		# Its fishing game remembers every kind of fish caught.
 		for fish: Dictionary in FishingGame.load_fish():
@@ -525,16 +491,6 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 		for id: StringName in [villager.shown_if, villager.hidden_if, villager.gift_if]:
 			if id != &"":
 				awaited[id] = who
-		if villager.gift_item in Items.KINGSTONES:
-			_note_kingstone(who, villager.gift_item, path)
-	var stone := node as Kingstone
-	if stone != null:
-		var what := "%s: Kingstone %s" % [path, stone.name]
-		_check(stone.item_id in Items.KINGSTONES, what + " is the Earth, Sea or Sun stone")
-		_check(not is_solid(tiles, stone.position + Vector2(0, -12)), what + " is inside a wall")
-		_note_kingstone(what, stone.item_id, path)
-		if stone.appears_after != &"":
-			awaited[stone.appears_after] = what
 	var wall := node as CrackedWall
 	if wall != null:
 		var what := "%s: cracked wall %s" % [path, wall.name]
@@ -548,31 +504,10 @@ func _check_actor(path: String, node: Node, tiles: TileMapLayer, entries: Array[
 	var sign := node as HintSign
 	if sign != null and sign.later_if != &"":
 		awaited[sign.later_if] = "%s: sign %s" % [path, sign.name]
-	var portal := node as Portal
-	if portal != null and portal.gone_after != &"":
-		awaited[portal.gone_after] = "%s: portal %s" % [path, portal.name]
-	var warden := node as CryptWarden
-	if warden != null:
-		for id: StringName in warden.wakes_after:
-			awaited[id] = "%s: %s" % [path, warden.name]
 	var enemy := node as Enemy
 	if enemy != null:
 		var spot := enemy.position + Vector2(0, -3)
-		if enemy is CaveSpider:
-			# A spider sits at the underside of the tile it hangs from.
-			var hangs := is_solid(tiles, spot)
-			_check(hangs, "%s: spider %s hangs from nothing" % [path, enemy.name])
-			spot = enemy.position + Vector2(0, 3)
 		_check(not is_solid(tiles, spot), "%s: enemy %s is inside a wall" % [path, enemy.name])
-	var pod := node as AlienPod
-	if pod != null:
-		var what := "%s: alien pod %s" % [path, pod.name]
-		_check(pod.pod_id != &"", what + " has a Pod Id")
-		_check(pod.gift_item != &"" and pod.freed_message != "", what + " has a gift and a message")
-		for dx: float in [-22.0, 22.0]:
-			var spot := pod.position + Vector2(dx, -3)
-			_check(not is_solid(tiles, spot), what + " stands inside a wall")
-			_check(not is_hazard(tiles, spot), what + " stands on lava")
 	var pot := node as Pot
 	if pot != null:
 		var spot := pot.position + Vector2(0, -3)

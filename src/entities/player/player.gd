@@ -1,26 +1,24 @@
 class_name Player
 extends CharacterBody2D
-## The hero. Works in both kinds of rooms:
-## - top-down rooms: walks and shoots arrows in eight directions and swings
-##   the sword in four (a diagonal faces left or right);
-## - side-view rooms: runs, jumps and falls, and swings left or right.
-## In both he can dash (a quick dodge that cannot be hurt) and wades slowly
-## through water. Hearts and items are kept in GameState, so they survive room
-## changes. Dashing and the spin attack use stamina; the level stats (see
+## The hero, seen from above: walks and shoots arrows in eight directions and
+## swings the sword in four (a diagonal faces left or right). The hero can
+## dash (a quick dodge that cannot be hurt) and wades slowly through water.
+## Hearts and items are kept in GameState, so they survive room changes.
+## Dashing and the spin attack use stamina; the level stats (see
 ## src/autoload/hero_stats.gd) add critical hits and blocked blows.
 ##
 ## Mouse: a click on the sword or bow button aims at the mouse pointer (the
 ## sword in the nearest of four directions, arrows exactly at it, at any
 ## angle). Keys and gamepad buttons swing the way the hero faces and shoot the
-## way he aims (see hero_bow.gd: diagonals too). In top-down rooms the jump
-## button dashes. Walking into the corner of a wall slides the hero around it,
-## and diagonal steps stay smooth (see hero_walk.gd).
+## way he aims (see hero_bow.gd: diagonals too). The jump button dashes too.
+## Walking into the corner of a wall slides the hero around it, and diagonal
+## steps stay smooth (see hero_walk.gd).
 ##
 ## The pictures are animations in assets/sprites/player/hero_frames.tres, one
 ## set per direction: idle_down, idle_up, idle_side, walk_down, walk_up,
 ## walk_side, attack_down, attack_up, attack_side, shoot_down, shoot_up,
-## shoot_side, plus jump_side and fall_side. Side pictures face right; the hero
-## mirrors them to face left.
+## shoot_side, plus fall_side (falling over). Side pictures face right; the
+## hero mirrors them to face left.
 
 ## The sword was swung.
 signal attacked
@@ -59,27 +57,6 @@ const CUT_RADIUS := 20.0
 ## second, per second). Lower = more slippery.
 @export var acceleration: float = 2600.0
 @export var friction: float = 3200.0
-
-@export_group("Side-view rooms")
-@export var run_speed: float = 160.0
-@export var ground_acceleration: float = 2800.0
-@export var ground_friction: float = 3400.0
-@export var air_acceleration: float = 1800.0
-@export var air_friction: float = 1000.0
-## Starting speed of a jump. Higher = higher jumps.
-@export var jump_speed: float = 480.0
-@export var gravity: float = 1100.0
-## Gravity is this many times stronger while falling: snappier jumps.
-@export var fall_gravity_multiplier: float = 1.35
-## Near the top of a jump (slower than this) gravity is weaker while jump is
-## held, so the hero hangs in the air for a moment.
-@export var apex_speed: float = 70.0
-@export var apex_gravity_multiplier: float = 0.55
-@export var max_fall_speed: float = 600.0
-## A jump still works this many seconds after walking off a ledge.
-@export var coyote_time: float = 0.1
-## A jump pressed this many seconds before landing still happens on landing.
-@export var jump_buffer_time: float = 0.12
 
 @export_group("Dash")
 @export var dash_speed: float = 400.0
@@ -120,8 +97,6 @@ const CUT_RADIUS := 20.0
 @export var knockback_speed: float = 200.0
 @export var knockback_time: float = 0.15
 
-## True in side-view rooms. The Game sets it before the hero enters a room.
-var side_view: bool = false
 ## When false the hero ignores the controls (room changes, game over).
 var input_enabled: bool = true
 ## The direction the hero looks at, one of four. Swings go this way.
@@ -141,9 +116,6 @@ var _bomb_timer: float = 0.0
 var _invincible_timer: float = 0.0
 var _knockback_timer: float = 0.0
 var _knockback: Vector2 = Vector2.ZERO
-var _coyote_timer: float = 0.0
-var _jump_buffer_timer: float = 0.0
-var _jumping: bool = false
 var _shoot_pose_timer: float = 0.0
 var _dead: bool = false
 var _hit_this_swing: Array[Node2D] = []
@@ -157,7 +129,6 @@ var _lunge: Vector2 = Vector2.ZERO
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
 var _dash_direction: Vector2 = Vector2.RIGHT
-var _air_dash_used: bool = false
 var _trail_timer: float = 0.0
 var _dust_timer: float = 0.0
 var _wading: bool = false
@@ -171,7 +142,6 @@ var _aim_with_mouse: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _top_down_shape: CollisionShape2D = $TopDownShape
-@onready var _side_view_shape: CollisionShape2D = $SideViewShape
 @onready var _hurtbox: Area2D = $Hurtbox
 @onready var _sword_pivot: Node2D = $SwordPivot
 @onready var _sword_hitbox: Area2D = $SwordPivot/SwordHitbox
@@ -179,19 +149,12 @@ var _aim_with_mouse: bool = false
 @onready var _bow: HeroBow = $Bow
 @onready var _walk: HeroWalk = $Walk
 @onready var _combo: HeroCombo = $Combo
-@onready var _plunge: HeroPlunge = $Plunge
 @onready var _sprint: HeroSprint = $Sprint
 
 
 func _ready() -> void:
 	add_to_group(&"player")
-	_top_down_shape.disabled = side_view
-	_side_view_shape.disabled = not side_view
-	if side_view:
-		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
-		facing = Vector2.RIGHT
-	else:
-		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_sword_hitbox.monitoring = false
 	_play(_animation_name(&"idle"))
 	_camera.make_current()
@@ -214,15 +177,9 @@ func _physics_process(delta: float) -> void:
 	_update_wading()
 	if _dash_timer > 0.0:
 		_dash_movement(delta)
-	elif side_view:
-		_side_view_movement(delta)
 	else:
 		_top_down_movement(delta)
-	var was_on_floor := is_on_floor()
-	var fall_speed := velocity.y
 	move_and_slide()
-	if side_view and is_on_floor() and not was_on_floor:
-		_on_landed(fall_speed)
 	if _knockback_timer <= 0.0:
 		_walk.after_move(_input_vector(), delta)
 	_handle_buttons()
@@ -344,8 +301,6 @@ func shake_camera(strength: float, duration: float) -> void:
 
 ## Swings the sword in the facing direction (needs the sword item).
 func start_attack() -> void:
-	if _plunge.start():
-		return
 	_attack_timer = attack_time
 	_attack_queued = false
 	_hit_this_swing.clear()
@@ -353,13 +308,12 @@ func start_attack() -> void:
 	_sword_hitbox.set_deferred(&"monitoring", true)
 	_shoot_pose_timer = 0.0
 	var slash := SwordSlash.new()
-	slash.position = Vector2(0, -44) if side_view else Vector2(0, -26)
+	slash.position = Vector2(0, -26)
 	slash.rotation = facing.angle()
 	_gild(slash)
 	# The combo (hero_combo.gd) shapes the slash and says how far to lunge.
 	var push := _combo.begin_swing(slash)
-	if not side_view:
-		_lunge = facing * attack_lunge_speed * push
+	_lunge = facing * attack_lunge_speed * push
 	add_child(slash)
 	# stop() first, so a swing right after another one starts at frame 0.
 	_sprite.stop()
@@ -388,7 +342,6 @@ func place_bomb() -> Bomb:
 		GameState.show_message("YOU HAVE NO BOMBS.\nTOBIN'S STORE ON MARKET ROW SELLS THEM.")
 		return null
 	var bomb := BOMB_SCENE.instantiate() as Bomb
-	bomb.side_view = side_view
 	var spot := _bomb_spot()
 	get_parent().add_child(bomb)
 	bomb.global_position = spot
@@ -396,22 +349,19 @@ func place_bomb() -> Bomb:
 	return bomb
 
 
-## Swings the sword towards a point in the room (mouse aiming): in top-down
-## rooms in the nearest of the four directions, in side-view rooms left or
-## right.
+## Swings the sword towards a point in the room (mouse aiming), in the
+## nearest of the four directions.
 func attack_towards(target: Vector2) -> void:
 	_face_towards(target)
 	start_attack()
 
 
 ## Shoots an arrow towards a point in the room (mouse aiming): exactly
-## there, at any angle. The hero turns the nearest of the four ways (left or
-## right in side-view rooms).
+## there, at any angle. The hero turns the nearest of the four ways.
 func shoot_towards(target: Vector2) -> void:
 	var exact := _bow.direction_to(target)
 	_face_towards(target)
-	if not side_view:
-		aim = HeroBow.eighth_of(exact)
+	aim = HeroBow.eighth_of(exact)
 	shoot_arrow(exact)
 
 
@@ -419,12 +369,7 @@ func shoot_towards(target: Vector2) -> void:
 ## The hero cannot be hurt while dashing.
 func start_dash() -> void:
 	var direction := _input_vector()
-	if side_view:
-		var side := signf(direction.x) if direction.x != 0.0 else facing.x
-		direction = Vector2(side, 0.0)
-		if not is_on_floor():
-			_air_dash_used = true
-	elif direction == Vector2.ZERO:
+	if direction == Vector2.ZERO:
 		direction = facing
 	_dash_direction = direction.normalized()
 	_dash_timer = dash_time
@@ -456,15 +401,7 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	var away := from_position.direction_to(global_position)
 	if away == Vector2.ZERO:
 		away = -facing
-	if side_view:
-		var side := signf(away.x)
-		if side == 0.0:
-			side = -facing.x
-		_knockback = Vector2(side * knockback_speed, 0.0)
-		velocity.y = -jump_speed * 0.6
-		_jumping = false
-	else:
-		_knockback = away * knockback_speed
+	_knockback = away * knockback_speed
 	_knockback_timer = knockback_time
 	_walk_velocity = Vector2.ZERO
 	_lunge = Vector2.ZERO
@@ -515,8 +452,6 @@ func _update_timers(delta: float) -> void:
 	_bomb_timer = maxf(_bomb_timer - delta, 0.0)
 	_invincible_timer = maxf(_invincible_timer - delta, 0.0)
 	_knockback_timer = maxf(_knockback_timer - delta, 0.0)
-	_coyote_timer = maxf(_coyote_timer - delta, 0.0)
-	_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
 	_shoot_pose_timer = maxf(_shoot_pose_timer - delta, 0.0)
 	_dash_cooldown_timer = maxf(_dash_cooldown_timer - delta, 0.0)
 	_lunge = _lunge.move_toward(Vector2.ZERO, 900.0 * delta)
@@ -545,8 +480,6 @@ func _update_spin(delta: float) -> void:
 			return
 		var quarter := mini(floori((1.0 - _spin_timer / SPIN_TIME) * 4.0), 3)
 		var turns: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.LEFT]
-		if side_view:
-			turns = [Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]
 		var start := maxi(turns.find(_facing_before_spin), 0)
 		var new_facing := turns[(start + quarter) % 4]
 		if new_facing != facing:
@@ -576,7 +509,7 @@ func _update_spin(delta: float) -> void:
 # Cuts tall grass and bushes around centre (see Room.cut_plants).
 func _cut_plants(centre: Vector2, radius: float) -> void:
 	var room := Room.find_room(self)
-	if room != null and not side_view:
+	if room != null:
 		room.cut_plants(centre, radius)
 
 
@@ -617,51 +550,6 @@ func _top_down_movement(delta: float) -> void:
 	velocity = _walk_velocity + _lunge
 
 
-func _side_view_movement(delta: float) -> void:
-	var direction := _input_vector()
-	var on_floor := is_on_floor()
-	if on_floor:
-		_coyote_timer = coyote_time
-		_jumping = false
-		_air_dash_used = false
-	if input_enabled and Input.is_action_just_pressed(&"jump"):
-		_jump_buffer_timer = jump_buffer_time
-	if _knockback_timer > 0.0:
-		velocity.x = _knockback.x
-	else:
-		var rate: float
-		if direction.x != 0.0:
-			rate = ground_acceleration if on_floor else air_acceleration
-			# Turning around is quicker than speeding up.
-			if signf(direction.x) != signf(velocity.x):
-				rate *= 1.5
-		else:
-			rate = ground_friction if on_floor else air_friction
-		var target := direction.x * run_speed * _speed_factor()
-		velocity.x = move_toward(velocity.x, target, rate * delta)
-		if direction.x != 0.0 and _attack_timer <= 0.0 and not is_charging():
-			facing = Vector2(signf(direction.x), 0.0)
-	var holding_jump := input_enabled and Input.is_action_pressed(&"jump")
-	var pull := gravity
-	if velocity.y > 0.0:
-		pull *= fall_gravity_multiplier
-	elif _jumping and holding_jump and absf(velocity.y) < apex_speed:
-		pull *= apex_gravity_multiplier
-	velocity.y = minf(velocity.y + pull * delta, max_fall_speed)
-	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
-		velocity.y = -jump_speed
-		_jump_buffer_timer = 0.0
-		_coyote_timer = 0.0
-		_jumping = true
-		_squash(Vector2(0.85, 1.15))
-		_spawn_effect(_make_dust(3, 8.0), global_position)
-		Sound.play(&"jump")
-	# Letting go of the jump button early makes a smaller jump.
-	if _jumping and velocity.y < 0.0 and not holding_jump:
-		velocity.y = maxf(velocity.y, -jump_speed * 0.35)
-		_jumping = false
-
-
 func _dash_movement(delta: float) -> void:
 	velocity = _dash_direction * dash_speed * _speed_factor()
 	_trail_timer -= delta
@@ -672,26 +560,15 @@ func _dash_movement(delta: float) -> void:
 
 func _end_dash() -> void:
 	_dash_timer = 0.0
-	if side_view:
-		velocity.x = _dash_direction.x * run_speed
-		velocity.y = 0.0
-	else:
-		_walk_velocity = _dash_direction * walk_speed * _speed_factor()
-
-
-func _on_landed(fall_speed: float) -> void:
-	if fall_speed > 250.0:
-		_squash(Vector2(1.2, 0.82))
-		_spawn_effect(_make_dust(4, 12.0), global_position)
-		Sound.play(&"land")
+	_walk_velocity = _dash_direction * walk_speed * _speed_factor()
 
 
 func _handle_buttons() -> void:
 	if not input_enabled or _knockback_timer > 0.0:
 		return
-	# In top-down rooms there is nothing to jump on, so jump dashes too.
+	# There is nothing to jump on, so the jump button dashes too.
 	var dash_pressed := Input.is_action_just_pressed(&"dash")
-	if not side_view and Input.is_action_just_pressed(&"jump"):
+	if Input.is_action_just_pressed(&"jump"):
 		dash_pressed = true
 	if dash_pressed and _can_dash() and HeroStats.use_stamina(HeroStats.DASH_COST):
 		start_dash()
@@ -736,25 +613,19 @@ func _talk_or_fish() -> bool:
 
 # In front of the hero's feet, but never inside a wall.
 func _bomb_spot() -> Vector2:
-	var start := global_position + (Vector2(0, -10) if side_view else Vector2(0, -2))
-	var reach := Vector2(signf(facing.x) if facing.x != 0.0 else 1.0, 0.0) if side_view else facing
-	reach *= 18.0
+	var start := global_position + Vector2(0, -2)
+	var reach := facing * 18.0
 	var query := PhysicsRayQueryParameters2D.create(start, start + reach, 1)
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	var spot := start + reach
 	if not hit.is_empty():
 		spot = (hit["position"] as Vector2) - reach.normalized() * 8.0
-	if side_view:
-		spot.y = global_position.y - 2.0
 	return spot
 
 
 func _face_towards(target: Vector2) -> void:
 	var aim := target - (global_position + BODY_CENTRE)
-	if side_view:
-		if absf(aim.x) > 0.5:
-			facing = Vector2(signf(aim.x), 0.0)
-	elif aim.length() > 0.5:
+	if aim.length() > 0.5:
 		if absf(aim.x) >= absf(aim.y):
 			facing = Vector2(signf(aim.x), 0.0)
 		else:
@@ -764,7 +635,7 @@ func _face_towards(target: Vector2) -> void:
 func _can_dash() -> bool:
 	if _dash_cooldown_timer > 0.0 or _dash_timer > 0.0:
 		return false
-	return not side_view or is_on_floor() or not _air_dash_used
+	return true
 
 
 func _hit_with_sword() -> void:
@@ -824,16 +695,8 @@ func _check_hazards() -> void:
 	if room == null:
 		return
 	var feet := global_position + Vector2(0, -3)
-	var points: Array[Vector2] = [feet]
-	if side_view:
-		points.append(global_position + Vector2(0, -24))
-	for point: Vector2 in points:
-		if room.is_hazard_at(point):
-			var source := point + Vector2(0, 8)
-			if not side_view:
-				source = point + velocity.normalized() * 8.0
-			take_damage(1, source)
-			return
+	if room.is_hazard_at(feet):
+		take_damage(1, feet + velocity.normalized() * 8.0)
 
 
 func _check_hurtbox() -> void:
@@ -858,12 +721,7 @@ func _update_wading() -> void:
 	var line := NO_WATER_LINE
 	var surface_spot := global_position
 	if room != null:
-		if side_view:
-			var surface := room.water_surface_y(global_position + Vector2(0, -4))
-			if surface != INF:
-				line = surface - global_position.y
-				surface_spot = Vector2(global_position.x, surface)
-		elif room.is_water_at(global_position + Vector2(0, -3)):
+		if room.is_water_at(global_position + Vector2(0, -3)):
 			line = -WADING_DEPTH
 	var now_wading := line != NO_WATER_LINE
 	if now_wading and not _wading:
@@ -877,7 +735,7 @@ func _update_wading() -> void:
 	if _wading:
 		_ripple_timer -= get_physics_process_delta_time()
 		if _ripple_timer <= 0.0:
-			var moving := absf(velocity.x) > 20.0 or (not side_view and velocity.length() > 20.0)
+			var moving := velocity.length() > 20.0
 			_ripple_timer = 0.22 if moving else 0.7
 			# A little above the feet, so the hero is drawn over the ring.
 			_spawn_effect(Ripple.new(), surface_spot + Vector2(0, -1))
@@ -887,8 +745,6 @@ func _update_effects(delta: float) -> void:
 	# Dust from the hero's feet while running on solid ground.
 	_dust_timer -= delta
 	var running := not _wading and velocity.length() > 120.0 and _dash_timer <= 0.0
-	if side_view:
-		running = running and is_on_floor()
 	if running and _dust_timer <= 0.0:
 		_dust_timer = 0.28
 		_spawn_effect(_make_dust(2, 6.0), global_position)
@@ -941,7 +797,7 @@ func _squash(amount: Vector2) -> void:
 func _update_looks(_delta: float) -> void:
 	if facing.x != 0.0:
 		_sprite.flip_h = facing.x < 0.0
-	elif not side_view:
+	else:
 		# Front and back pictures are never mirrored.
 		_sprite.flip_h = false
 	_sprite.speed_scale = 2.0 if _dash_timer > 0.0 else 1.0
@@ -966,7 +822,7 @@ func _update_looks(_delta: float) -> void:
 
 # "attack" -> "attack_up", "attack_down" or "attack_side" for the facing.
 func _animation_name(action: StringName) -> StringName:
-	if side_view or facing.x != 0.0:
+	if facing.x != 0.0:
 		return StringName(String(action) + "_side")
 	return StringName(String(action) + ("_up" if facing.y < 0.0 else "_down"))
 
@@ -974,9 +830,7 @@ func _animation_name(action: StringName) -> StringName:
 func _movement_animation() -> StringName:
 	if _shoot_pose_timer > 0.0:
 		return _animation_name(&"shoot")
-	if side_view and not is_on_floor() and _dash_timer <= 0.0:
-		return &"jump_side" if velocity.y < 0.0 else &"fall_side"
-	var moving := velocity.length() > 10.0 if not side_view else absf(velocity.x) > 10.0
+	var moving := velocity.length() > 10.0
 	if _dash_timer > 0.0 or (moving and _knockback_timer <= 0.0):
 		return _animation_name(&"walk")
 	return _animation_name(&"idle")

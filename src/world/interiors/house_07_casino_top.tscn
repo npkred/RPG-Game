@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/cards/card_game.tscn" id="12_high_low"]
 [ext_resource type="Texture2D" path="res://assets/sprites/objects/casino_sign.png" id="13_sign"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToTown"]
 size = Vector2(64, 24)
 
 [node name="House07CasinoTop" type="Node2D"]
@@ -38,16 +38,16 @@ position = Vector2(320, 328)
 
 [node name="Exits" type="Node2D" parent="."]
 
-[node name="ToVillage" type="Area2D" parent="Exits"]
+[node name="ToTown" type="Area2D" parent="Exits"]
 position = Vector2(320, 372)
 collision_layer = 64
 collision_mask = 2
 script = ExtResource("3_room_exit")
-target_room = "res://src/world/overworld/village_top.tscn"
+target_room = "res://src/world/overworld/sunhaven_top.tscn"
 target_entry = &"Casino"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToVillage"]
-shape = SubResource("RectangleShape2D_ToVillage")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToTown"]
+shape = SubResource("RectangleShape2D_ToTown")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -57,8 +57,8 @@ position = Vector2(400, 312)
 speaker_name = "VIOLA"
 picture = ExtResource("6_host")
 talk = PackedStringArray("WELCOME TO THE LUCKY STAR, DARLING! I AM VIOLA, AND EVERY COIN IN HERE IS ONE I HOPE TO SEE AGAIN.", "THE RED MACHINES ON THE LEFT TAKE 5 COINS A PULL. THE GOLD ONES ON THE RIGHT TAKE 25, AND PAY FIVE TIMES AS MUCH.", "PULL THE LEVER, THEN STOP EACH REEL WITH {attack}. THREE CRYSTALS ON THE RED LINE IS THE JACKPOT: 150 TIMES THE BET!", "SILAS DEALS BLACKJACK AT THE GREEN TABLE, AND THE PURPLE TABLE PLAYS HIGH OR LOW FOR 25 COINS A GAME.", "AND REMEMBER: THE HOUSE ALWAYS WINS... EVENTUALLY.")
-later_if = &"ship_escaped"
-later_talk = PackedStringArray("THE HERO OF STARFALL KINGDOM! THE FIRST PULL IS... STILL 5 COINS. A LEGEND CAN AFFORD IT.", "THREE CRYSTALS ON THE RED LINE IS THE JACKPOT. THEY SAY THE STARS SMILE ON HEROES.")
+later_if = &"storm_broken"
+later_talk = PackedStringArray("THE HERO OF THE STARFALL ISLES! THE FIRST PULL IS... STILL 5 COINS. A LEGEND CAN AFFORD IT.", "THREE CRYSTALS ON THE RED LINE IS THE JACKPOT. THEY SAY THE STARS SMILE ON HEROES.")
 
 [node name="SilasCroupier" parent="Actors" instance=ExtResource("5_villager")]
 position = Vector2(96, 240)

@@ -152,7 +152,7 @@ come from other people and must keep the names they were shipped with.
 | `assets/tilesets/overworld/` | Outdoor areas (fields, forests, villages, mountains). | `.png .svg .webp .jpg .jpeg .tres` | `overworld_grass_top.png`, `overworld_top.tres` |
 | `assets/tilesets/dungeons/` | Dungeons and temples. | `.png .svg .webp .jpg .jpeg .tres` | `dungeon_stone_top.png` |
 | `assets/tilesets/interiors/` | Houses, shops and other building interiors. | `.png .svg .webp .jpg .jpeg .tres` | `house_wood_top.png` |
-| `assets/tilesets/caves/` | Caves, tunnels and underground zones. | `.png .svg .webp .jpg .jpeg .tres` | `cave_rock_side.png` |
+| `assets/tilesets/caves/` | Caves, tunnels and underground zones. | `.png .svg .webp .jpg .jpeg .tres` | `cave_rock.png` |
 | `assets/backgrounds/` | Parallax layers, skies and static backdrops. | `.png .svg .webp .jpg .jpeg .tres` | `cave_parallax_far.png`, `sky_dusk.png` |
 | `assets/ui/` | User-interface art, plus Theme / StyleBox resources (.tres). | `.png .svg .webp .jpg .jpeg .tres` | - |
 | `assets/ui/hud/` | In-game HUD art (hearts, energy tanks, item slots, meters). | `.png .svg .webp .jpg .jpeg .tres` | `heart_full.png`, `energy_tank.png` |

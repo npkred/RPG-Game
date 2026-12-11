@@ -20,7 +20,7 @@ func test_home() -> void:
 ## night; seeds come from the stand, the bin pays for crops, sprinklers water
 ## round them, and the farm stays in a saved game.
 func test_farm() -> void:
-	await _start_game(VILLAGE, &"Farm")
+	await _start_game(SUNHAVEN, &"Farm")
 	_hold(&"move_up", true)
 	var arrived := await _wait_until(func() -> bool: return game.room.scene_file_path == FARM, 200)
 	_hold(&"move_up", false)

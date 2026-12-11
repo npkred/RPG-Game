@@ -1,54 +1,60 @@
 class_name CreatureTests
 extends GameTestBase
-## Game checks of the creatures themselves: the five first creatures, drawn
-## again in detail (raw_assets/sprites/make_original_enemies_art.py), have
-## frames of the right size and show them as they move; and their glowing
-## orbs, which the hero's sword can bat back at them.
-## tests/story_tests.gd extends this script; this one extends
+## Game checks of the creatures themselves: the island creatures
+## (raw_assets/sprites/make_shore_creatures_art.py and
+## make_isle_creatures_art.py) have frames of the right size and show them as
+## they move; and their shots, which the hero's sword can bat back at them.
+## tests/smithy_tests.gd extends this script; this one extends
 ## tests/game_test_base.gd.
 
-const WALKER_PATH := "res://src/entities/enemies/alien_walker.tscn"
-const WISP_PATH := "res://src/entities/enemies/wisp.tscn"
-const MAGE_PATH := "res://src/entities/enemies/ghost_mage.tscn"
-const BAT_PATH := "res://src/entities/enemies/blood_bat.tscn"
-const BRUTE_PATH := "res://src/entities/bosses/horned_brute.tscn"
-## The size of one frame of each of the five pictures.
+const ENEMIES := "res://src/entities/enemies/"
+const CRAB_PATH := ENEMIES + "sand_crab.tscn"
+const JELLY_PATH := ENEMIES + "jellyfish.tscn"
+const GUNNER_PATH := ENEMIES + "corsair_gunner.tscn"
+const BAT_PATH := ENEMIES + "cinder_bat.tscn"
+const SLIME_PATH := ENEMIES + "ember_slime.tscn"
+## The size of one frame of each creature's picture.
 const FRAME_SIZES := {
-	WALKER_PATH: Vector2(48, 64),
-	WISP_PATH: Vector2(28, 40),
-	MAGE_PATH: Vector2(48, 64),
+	CRAB_PATH: Vector2(48, 36),
+	SLIME_PATH: Vector2(48, 40),
+	ENEMIES + "gull.tscn": Vector2(40, 28),
+	ENEMIES + "snapjaw.tscn": Vector2(40, 44),
+	ENEMIES + "burrowing_vine.tscn": Vector2(52, 60),
+	JELLY_PATH: Vector2(28, 40),
+	ENEMIES + "shellback.tscn": Vector2(58, 64),
+	ENEMIES + "corsair.tscn": Vector2(58, 64),
 	BAT_PATH: Vector2(58, 40),
-	BRUTE_PATH: Vector2(80, 96),
+	GUNNER_PATH: Vector2(48, 64),
+	ENEMIES + "shade_panther.tscn": Vector2(56, 36),
 }
 
 
 func test_creatures_animate() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	for path: String in FRAME_SIZES:
 		var foe := (load(path) as PackedScene).instantiate() as Enemy
 		var size: Vector2 = FRAME_SIZES[path]
 		var shown := (foe.get_node(^"Sprite") as Sprite2D).get_rect().size
 		_check(shown == size, "%s shows frames of %s (%s)" % [path.get_file(), size, shown])
 		foe.free()
-	var seen := await _frames_seen(WALKER_PATH, Vector2(140, 0), 90)
-	_check(seen.size() >= 3, "the walker steps through its walk cycle (%s)" % [seen.keys()])
-	seen = await _frames_seen(WISP_PATH, Vector2(-160, -40), 60)
-	_check(seen.size() >= 3, "the wisp's flame flickers (%s)" % [seen.keys()])
+	var seen := await _frames_seen(CRAB_PATH, Vector2(140, 0), 90)
+	_check(seen.size() >= 3, "the crab scuttles through its walk cycle (%s)" % [seen.keys()])
+	seen = await _frames_seen(SLIME_PATH, Vector2(-140, 0), 90)
+	_check(seen.size() >= 3, "the slime oozes along (%s)" % [seen.keys()])
+	seen = await _frames_seen(JELLY_PATH, Vector2(-160, -40), 60)
+	_check(seen.size() >= 3, "the jellyfish pulses (%s)" % [seen.keys()])
 	seen = await _frames_seen(BAT_PATH, Vector2(0, -150), 60)
 	_check(seen.size() >= 3, "the bat flaps its wings (%s)" % [seen.keys()])
-	seen = await _frames_seen(MAGE_PATH, Vector2(150, -20), 150)
-	_check(seen.has(GhostMage.CAST_FRAME), "the ghost mage raises its hand to cast")
-	seen = await _frames_seen(BRUTE_PATH, Vector2(-250, 0), 170)
-	var walks := seen.has(0) and seen.has(1)
-	_check(walks and seen.has(HornedBrute.HEAD_DOWN_FRAME), "the brute walks, then lowers its head")
+	seen = await _frames_seen(GUNNER_PATH, Vector2(150, -20), 150)
+	_check(seen.has(Gunner.CAST_FRAME), "the gunner raises its blunderbuss to fire")
 
 
-# A swing of the sword bats an alien orb back (src/entities/projectiles/
+# A swing of the sword bats a shot back (src/entities/projectiles/
 # enemy_shot.gd): it turns gold, flies back faster, passes the hero by and
-# hurts the creature it hits. A spin bats one back too; the Great Hopper's
-# shockwaves cannot be batted back.
+# hurts the creature it hits. A spin bats one back too; a shockwave along
+# the ground cannot be batted back.
 func test_batting_orbs_back() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	await _frames(2)
 	_remove_enemies()
 	GameState.give_item(Items.SWORD)
@@ -56,20 +62,21 @@ func test_batting_orbs_back() -> void:
 	var hero := game.player
 	hero.global_position = Vector2(560, 400)
 	hero.facing = Vector2.RIGHT
-	var walker := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
-	walker.max_health = 10
-	walker.position = hero.global_position + Vector2(200, 0)
-	game.room.add_actor(walker)
+	var crab := (load(CRAB_PATH) as PackedScene).instantiate() as Enemy
+	crab.max_health = 10
+	crab.position = hero.global_position + Vector2(200, 0)
+	game.room.add_actor(crab)
 	# It stands still, so only the orb can reach it.
-	walker.set_physics_process(false)
+	crab.set_physics_process(false)
 	await _frames(2)
 	var health := GameState.health
-	var shot := _orb_at(hero.global_position + Vector2(100, -30), Vector2.LEFT)
+	# Low, at the height of the crab's shell.
+	var shot := _orb_at(hero.global_position + Vector2(100, -16), Vector2.LEFT)
 	var near := func() -> bool: return shot.global_position.x - hero.global_position.x < 64.0
 	await _wait_until(near, 60)
 	hero.start_attack()
 	var batted := func() -> bool: return is_instance_valid(shot) and shot.batted
-	_check(await _wait_until(batted, 30), "a swing of the sword bats an orb back")
+	_check(await _wait_until(batted, 30), "a swing of the sword bats a shot back")
 	if not is_instance_valid(shot):
 		await _stop_game()
 		return
@@ -77,18 +84,18 @@ func test_batting_orbs_back() -> void:
 	var sprite := shot.get_node(^"Sprite") as Sprite2D
 	var gold := sprite.texture == EnemyShot.BATTED_TEXTURE
 	_check(shot.speed > 130.0 and gold, "faster, and golden")
-	var hurt := func() -> bool: return walker.health < 10
+	var hurt := func() -> bool: return crab.health < 10
 	_check(await _wait_until(hurt, 90), "it hurts the creature it hits")
-	_check(walker.health <= 10 - EnemyShot.BATTED_DAMAGE, "twice as hard as a plain hit")
+	_check(crab.health <= 10 - EnemyShot.BATTED_DAMAGE, "twice as hard as a plain hit")
 	await _frames(1)
 	_check(not is_instance_valid(shot), "and is gone")
-	_check(GameState.health == health, "the batted orb never hurts the hero")
-	walker.queue_free()
+	_check(GameState.health == health, "the batted shot never hurts the hero")
+	crab.queue_free()
 	await _frames(int(hero.attack_time * 60.0) + 10)
 	shot = _orb_at(hero.global_position + Vector2(-40, -30), Vector2.RIGHT)
 	await _frames(2)
 	hero.spin_attack()
-	_check(is_instance_valid(shot) and shot.batted, "a spin attack bats an orb back too")
+	_check(is_instance_valid(shot) and shot.batted, "a spin attack bats a shot back too")
 	var wave := (
 		(load("res://src/entities/projectiles/ground_wave.tscn") as PackedScene).instantiate()
 	)

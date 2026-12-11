@@ -4,18 +4,18 @@ extends RefCounted
 ## blow pushes it; a beaten creature bursts in a red mist and a spray of
 ## blood, is torn into pieces (cut from its own picture) and bits of flesh,
 ## and leaves a pool of blood behind. The hero bleeds too. Drops that
-## land stay on the floor (and on walls in side-view rooms) as stains while
+## land stay on the floor as stains while
 ## the hero is in the room (src/effects/blood_stains.gd); the flying drops
 ## and bits are src/effects/blood_spray.gd.
 ##
-## Each enemy has a Blood Color in the Inspector: red for the kingdom's
-## creatures, green for the aliens. A colour with Alpha 0 means no blood (a
+## Each enemy has a Blood Color in the Inspector: red for most
+## creatures, green or orange for others. A colour with Alpha 0 means no blood (a
 ## machine). The pause menu's BLOOD switch (Settings.blood) turns it all off.
 
-## The blood of the hero and of the kingdom's creatures.
+## The blood of the hero and of most creatures.
 const RED := Color(0.6, 0.02, 0.05)
-## The blood of the aliens.
-const ALIEN_GREEN := Color(0.45, 0.92, 0.12)
+## The sap of plants and slimes.
+const SAP_GREEN := Color(0.45, 0.92, 0.12)
 ## How far a hit's drops fly, in pixels per second at most.
 const SPURT_SPEED := 160.0
 ## Torn pieces of one creature at most.
@@ -95,29 +95,12 @@ static func torn_pieces(picture: Texture2D, frame: Rect2) -> Array[Rect2]:
 	return found
 
 
-## A pool of blood spreading out at feet (in side-view rooms, on the floor
-## below them, if there is one near).
+## A pool of blood spreading out at feet.
 static func pool(node: Node, feet: Vector2, color: Color, radius: float) -> void:
 	var room := Room.find_room(node)
 	if not shows(color) or room == null:
 		return
-	var ground := feet
-	if room.side_view:
-		ground = floor_below(room, feet)
-	if ground.is_finite():
-		BloodStains.of_room(room).add_pool(ground, color, radius, room.side_view)
-
-
-## Side-view rooms: the top of the floor below a spot (up to 8 tiles down),
-## or Vector2.INF when there is none.
-static func floor_below(room: Room, spot: Vector2) -> Vector2:
-	for step: int in 128:
-		var point := spot + Vector2(0.0, step * 2.0)
-		if room.is_solid_at(point):
-			while room.is_solid_at(point + Vector2.UP):
-				point.y -= 1.0
-			return point
-	return Vector2.INF
+	BloodStains.of_room(room).add_pool(feet, color, radius)
 
 
 # How much of a square of the image is not see-through (0 to 1).
@@ -138,6 +121,5 @@ static func _new_spray(node: Node, color: Color) -> BloodSpray:
 		return null
 	var spray := BloodSpray.new()
 	spray.color = color
-	spray.side_view = room.side_view
 	room.add_child(spray)
 	return spray

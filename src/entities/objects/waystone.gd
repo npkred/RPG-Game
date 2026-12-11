@@ -18,7 +18,7 @@ const MESSAGE := (
 	+ "ANY WAYSTONE YOU HAVE WOKEN."
 )
 
-## A name no other waystone uses, such as &"village".
+## A name no other waystone uses, such as &"sunhaven".
 @export var stone_id: StringName = &""
 
 ## The light of a woken stone at night (src/effects/night.gd), in pixels.
@@ -91,10 +91,8 @@ static func flag_of(id: StringName) -> StringName:
 
 
 ## Whether the hero may travel by waystone now: not while a boss is still
-## fighting in the room, nor during the escape from the falling ship.
+## fighting in the room.
 static func can_travel(tree: SceneTree) -> bool:
-	if ShipEscape.find(tree) != null:
-		return false
 	for node: Node in tree.get_nodes_in_group(&"enemies"):
 		var enemy := node as Enemy
 		if enemy != null and enemy.boss_name != "" and enemy.is_alive():

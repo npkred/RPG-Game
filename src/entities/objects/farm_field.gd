@@ -101,8 +101,6 @@ func _process(delta: float) -> void:
 ## Works the patch in front of the hero (or, aim given, towards the mouse):
 ## tills, plants, waters or picks. True if the press was used for that.
 static func try_work(who: Player, aim: Vector2 = Vector2.INF) -> bool:
-	if who.side_view:
-		return false
 	var field := who.get_tree().get_first_node_in_group(GROUP) as FarmField
 	if field == null:
 		return false
@@ -214,7 +212,7 @@ func _draw_frame(box: Rect2) -> void:
 func _follow_hero() -> void:
 	var hero := get_tree().get_first_node_in_group(&"player") as Player
 	var cell := NO_CELL
-	if hero != null and hero.input_enabled and not hero.side_view:
+	if hero != null and hero.input_enabled:
 		cell = cell_for(hero, get_global_mouse_position() if _mouse else Vector2.INF)
 	var next := Farm.action_at(cell) if cell != NO_CELL else &""
 	if cell != target or next != action:

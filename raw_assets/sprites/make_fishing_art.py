@@ -9,7 +9,7 @@ Needs Pillow. Writes into assets/ (overwriting the old pictures):
                                            front of it. The post's foot (the
                                            node's position) is at (24, 40).
   assets/ui/menus/fishing_fish.png         20 frames of 32 x 16: minnow,
-                                           perch, silver eel, alien guppy, old
+                                           perch, silver eel, glow guppy, old
                                            boot, golden carp, brook trout, mud
                                            catfish, flounder, red crab, goo
                                            leech, star squid, then the fish of

@@ -6,10 +6,10 @@ extends StaticBody2D
 ## (src/effects/night.gd).
 ##
 ## house.tscn is the hero's cottage and storehouse.tscn the storehouse next to
-## it, both in Meadow Village; general_store.tscn, tavern.tscn, inn.tscn,
-## casino.tscn and furniture_shop.tscn are the buildings of Market Row, the
-## village's west street, each with its own picture, walls and door (the
-## Door node, at the bottom edge of the walls).
+## it, both in Sunhaven; general_store.tscn, tavern.tscn, inn.tscn,
+## casino.tscn and furniture_shop.tscn are the other buildings on the town's
+## main street, each with its own picture, walls and door (the Door node, at
+## the bottom edge of the walls).
 
 ## The room inside the house, a scene in src/world/interiors/. Empty = the
 ## door stays shut.

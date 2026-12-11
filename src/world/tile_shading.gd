@@ -10,7 +10,7 @@ extends Node2D
 ## - a wall gets a front face where open ground lies below it, a lit top and
 ##   left edge and a dark right edge;
 ## - walls, hedges and cliffs cast a shadow down and to the right;
-## - plain grass, dirt, sand and alien ground get small details here and there
+## - plain grass, dirt, sand and jungle ground get small details here and there
 ##   (patches, tufts, pebbles, ripples, cracks), so a wide field does not look
 ##   like the same square over and over.
 ## The room adds this by itself (room.gd) when its tile set says what each

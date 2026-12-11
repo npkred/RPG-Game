@@ -32,8 +32,8 @@ extends CanvasLayer
 ## Items.FISH_LOG_FOR_LINE kinds, Items.FISH_LOG_FLAG is set (Captain Corwin
 ## then gives the sturdy line). With the shiny lure
 ## fish bite sooner and the rarest ones more often. A fish with an "if" bites
-## only once that flag is set (the moonray: once the lamp of Lighthouse Isle
-## burns again).
+## only once that flag is set (the moonray: once the Sunstone lamp of the
+## lighthouse burns again).
 ## Laid out on a 320 x 180 grid and drawn twice as big, like the HUD.
 
 ## The rod was put away: the game goes on.
@@ -122,7 +122,7 @@ const METER := Rect2(205, -33, 5, 48)
 const WATER_COLORS: Dictionary[String, Array] = {
 	"fresh": [Color(0.12, 0.3, 0.32), Color(0.2, 0.46, 0.44), Color(0.56, 0.82, 0.74)],
 	"sea": [Color(0.1, 0.27, 0.45), Color(0.16, 0.42, 0.62), Color(0.5, 0.78, 0.9)],
-	"alien": [Color(0.24, 0.08, 0.32), Color(0.42, 0.14, 0.5), Color(0.5, 1.0, 0.82)],
+	"lagoon": [Color(0.08, 0.36, 0.4), Color(0.14, 0.6, 0.6), Color(0.7, 1.0, 0.86)],
 	"deep": [Color(0.04, 0.12, 0.28), Color(0.08, 0.22, 0.44), Color(0.4, 0.62, 0.9)],
 	"reef": [Color(0.04, 0.32, 0.38), Color(0.1, 0.56, 0.58), Color(0.62, 0.95, 0.88)],
 }
@@ -130,7 +130,7 @@ const WATER_COLORS: Dictionary[String, Array] = {
 const WATER_TITLES: Dictionary[String, String] = {
 	"fresh": "POND FISHING",
 	"sea": "SEA FISHING",
-	"alien": "ALIEN POOL",
+	"lagoon": "LAGOON FISHING",
 	"deep": "DEEP SEA",
 	"reef": "REEF FISHING",
 }

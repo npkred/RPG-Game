@@ -1,14 +1,14 @@
 class_name StarShard
 extends Area2D
-## A shard of a fallen star, for Vesper the stargazer's quest. Three lie in
-## the kingdom (SHARDS): in the fields, in the Whispering Woods and on the
-## Sunny Shore. A shard shows, glows and can be picked up only at night
+## A shard of a fallen star, for Vesper the stargazer's quest. Three lie on
+## Hearth Isle (SHARDS): in Sunhaven, on the farm and on Palm Shore. A
+## shard shows, glows and can be picked up only at night
 ## (src/core/day_night.gd); by day there is nothing to see. Each is saved by
 ## its Pickup Id, and once all three are found the flag ALL_FOUND is set, so
 ## Vesper hands over the Moon Pendant (data/dialogue/vesper.json).
 
 ## The Pickup Id of every shard, and the flag set once all of them are found.
-const SHARDS: Array[StringName] = [&"star_shard_fields", &"star_shard_woods", &"star_shard_shore"]
+const SHARDS: Array[StringName] = [&"star_shard_town", &"star_shard_farm", &"star_shard_shore"]
 const ALL_FOUND := &"star_shards_all"
 const CORE_COLOR := Color(1.0, 0.97, 0.8)
 const RAY_COLOR := Color(0.75, 0.88, 1.0)

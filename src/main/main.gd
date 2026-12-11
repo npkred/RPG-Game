@@ -65,7 +65,7 @@ var _main_bar_width: float = 90.0
 
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Color(0.09, 0.06, 0.14))
+	RenderingServer.set_default_clear_color(Color(0.1, 0.12, 0.26))
 	_title.text = str(ProjectSettings.get_setting("application/config/name", "Starfall Kingdom"))
 	_main_bar_width = _choices.bar_width
 	_choices.chosen.connect(choose)
@@ -122,7 +122,7 @@ func choose(id: StringName) -> void:
 func show_controls() -> void:
 	var lines := PackedStringArray(
 		[
-			"MOVE: %s  JUMP: %s  DASH: %s",
+			"MOVE: %s  OK: %s  DASH: %s",
 			"SWORD: %s  BOW: %s  BOMB: %s  BAG: %s",
 			"PAUSE: %s   C: CONTROLS   F11: FULL SCREEN",
 		]

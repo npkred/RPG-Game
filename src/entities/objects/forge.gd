@@ -1,6 +1,6 @@
 class_name Forge
 extends StaticBody2D
-## Hedda the smith's forge in Meadow Village: a stone hearth with glowing
+## Hedda the smith's forge in Sunhaven: a stone hearth with glowing
 ## coals and an anvil on a stump (three pictures in
 ## assets/sprites/objects/forge.png, drawn by
 ## raw_assets/sprites/make_smithy_art.py). The coals flicker and light up the

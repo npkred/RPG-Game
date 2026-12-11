@@ -7,13 +7,11 @@ extends Node
 ## The adventure is saved by itself (GameState.save_game()) each time a room
 ## is entered and whenever the hero finds something.
 ##
-## When the final boss falls, the escape from the falling ship begins
-## (src/main/ship_escape.gd); reaching the portal home then opens the ending.
+## When the final boss falls the storm breaks, and the ending opens.
 
 ## A room finished loading and the hero is in it.
 signal room_loaded(room: Room)
-## The hero escaped the falling ship: the ending (then the victory screen)
-## is next.
+## The final boss fell: the ending (then the victory screen) is next.
 signal victory_reached
 
 const PLAYER_SCENE: PackedScene = preload("res://src/entities/player/player.tscn")
@@ -22,7 +20,7 @@ const PAUSE_MENU: PackedScene = preload("res://src/ui/menus/pause_menu.tscn")
 const HERO_SCREEN: PackedScene = preload("res://src/ui/menus/hero_screen.tscn")
 const DIALOGUE_BOX: PackedScene = preload("res://src/ui/dialogue/dialogue_box.tscn")
 ## A hero lower than this on the screen (pixels) gets the dialogue box at the
-## top, so it does not hide him.
+## top, so it does not hide the hero.
 const DIALOGUE_TOP_FROM_Y := 236.0
 ## The ending pages, shown after the final boss. They open the victory
 ## screen (src/ui/menus/victory_screen.tscn) when they end.
@@ -33,28 +31,27 @@ const VICTORY_MUSIC: AudioStream = preload("res://assets/audio/music/victory_fan
 const FADE_TIME := 0.15
 ## Seconds GAME OVER stays on screen before the hero tries again.
 const GAME_OVER_TIME := 2.0
-## Seconds between escaping the falling ship and the ending.
+## Seconds between the final boss falling and the ending.
 const VICTORY_DELAY := 3.0
-## The boss whose defeat ends the adventure. Other bosses only open the way
-## on (the Horned Brute opens the portal to the mothership) or leave a
-## heart container (the Burrower Queen).
-const FINAL_BOSS := &"overmind"
+## The boss whose defeat ends the adventure (the storm wyrm in the Eye of the
+## Storm). Each other boss guards one of the Sun Shards.
+const FINAL_BOSS := &"thalassor"
+## Saved once the final boss has fallen: the adventure is won.
+const WON_FLAG := &"storm_broken"
+## Where a saved game goes on after the end: home in Sunhaven.
+const HOME_ROOM := "res://src/world/overworld/sunhaven_top.tscn"
+const HOME_ENTRY := &"Start"
+const WON_TEXT := "THE STORM BREAKS!"
 const LEVEL_UP_COLOR := Color(1.0, 0.85, 0.3)
 ## Seconds between two looks at the feats (src/core/feats.gd).
 const FEAT_CHECK_TIME := 0.5
 ## What the screen says when one of the other bosses falls, by boss id.
 const BOSS_MESSAGES: Dictionary[StringName, String] = {
-	&"horned_brute":
-	(
-		"THE BRUTE FALLS... AND A PORTAL\nTEARS OPEN! WHATEVER SENT THE\n"
-		+ "INVADERS WAITS ON THE OTHER SIDE."
-	),
-	&"burrower_queen": "THE BURROWER QUEEN FALLS!\nHER SEAL ON THE OLD MINE\nCRUMBLES AWAY.",
-	&"crypt_warden":
-	(
-		"THE PARASITE SHRIVELS AWAY, AND\nTHE CRYPT SEAL BREAKS. THE KNIGHT\n"
-		+ "INSIDE THE ARMOUR IS WAKING UP!"
-	),
+	&"thornmaw": "THORNMAW WITHERS AWAY!\nTHE JUNGLE SUN SHARD\nIS YOURS TO TAKE.",
+	&"king_pincer": "KING PINCER CRACKS OPEN!\nTHE TIDE SUN SHARD\nGLEAMS IN ITS SHELL.",
+	&"cinderhulk": "CINDERHULK CRUMBLES TO ASH!\nTHE EMBER SUN SHARD\nGLOWS IN THE RUBBLE.",
+	&"captain_vex":
+	"CAPTAIN VEX IS BEATEN!\nTHE CORSAIRS FLEE, AND THE\nSTORM CALLS FROM THE EAST.",
 }
 
 ## Off: keep hearts, items and the current room from GameState and
@@ -76,7 +73,6 @@ var player: Player = null
 var _changing_room: bool = false
 var _game_over_running: bool = false
 var _victory_running: bool = false
-var _escape: ShipEscape = null
 var _pause_menu: PauseMenu = null
 var _hero_screen: HeroScreen = null
 var _dialogue: DialogueBox = null
@@ -208,7 +204,6 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	RoomManager.current_room_path = room_path
 	RoomManager.current_entry = entry_name
 	player = PLAYER_SCENE.instantiate() as Player
-	player.side_view = room.side_view
 	player.position = room.get_entry_position(entry_name)
 	room.add_actor(player)
 	# The hero's dog comes along into top-down rooms.
@@ -225,8 +220,6 @@ func load_room(room_path: String, entry_name: StringName) -> void:
 	if room.music != null:
 		# Outdoors at night, the night tune instead (src/effects/night.gd).
 		Sound.play_music(Night.music_for(room))
-	if ShipEscape.is_due() and ShipEscape.SHIP_ROOMS.has(room_path):
-		_start_escape()
 	_save()
 	room_loaded.emit(room)
 
@@ -249,11 +242,6 @@ func get_hud() -> Hud:
 ## True while a room change, game over or victory is still playing out.
 func is_busy() -> bool:
 	return _changing_room or _game_over_running or _victory_running
-
-
-## The escape from the falling ship while it is on, or null.
-func get_escape() -> ShipEscape:
-	return _escape
 
 
 func _save() -> void:
@@ -307,9 +295,6 @@ func _on_pause_menu_resumed() -> void:
 func _on_room_change_requested(room_path: String, entry_name: StringName) -> void:
 	if _changing_room or _victory_running:
 		return
-	if _escape != null and not ShipEscape.SHIP_ROOMS.has(room_path):
-		_escaped()
-		return
 	_changing_room = true
 	# Deferred: exits ask for a room change in the middle of a physics step,
 	# when collision objects must not be removed.
@@ -329,8 +314,8 @@ func _on_player_died() -> void:
 	_game_over("GAME OVER", RoomManager.current_room_path, RoomManager.current_entry)
 
 
-# The hero falls (or the falling ship takes them): text on the screen, then
-# they try again in room_path at entry_name with full hearts.
+# The hero falls: text on the screen, then they try again in room_path at
+# entry_name with full hearts.
 func _game_over(text: String, room_path: String, entry_name: StringName) -> void:
 	_game_over_running = true
 	if player != null:
@@ -341,8 +326,6 @@ func _game_over(text: String, room_path: String, entry_name: StringName) -> void
 	await get_tree().create_timer(GAME_OVER_TIME).timeout
 	_hud.hide_big_text()
 	GameState.restore_full_health()
-	if _escape != null:
-		_escape.restart()
 	_changing_room = true
 	await _change_room(room_path, entry_name)
 	_game_over_running = false
@@ -356,38 +339,20 @@ func _on_boss_defeated(boss_id: StringName) -> void:
 		_save()
 		return
 	Sound.play(&"boss_roar", 0.0)
-	_save()
-	_start_escape()
-	_hud.show_message(ShipEscape.START_MESSAGE)
+	_won()
 
 
-# The escape from the falling ship starts (or goes on in a new room of it).
-func _start_escape() -> void:
-	if _escape == null:
-		_escape = ShipEscape.new()
-		_escape.time_up.connect(_on_escape_time_up)
-		add_child(_escape)
-	_escape.enter_room(room)
-
-
-func _on_escape_time_up() -> void:
-	if not is_busy():
-		_game_over(ShipEscape.TIME_UP_TEXT, ShipEscape.RETRY_ROOM, ShipEscape.RETRY_ENTRY)
-
-
-# Through the portal home from the falling ship: the adventure is won.
-func _escaped() -> void:
+# The final boss falls: the adventure is won.
+func _won() -> void:
 	_victory_running = true
-	_escape.queue_free()
-	_escape = null
-	GameState.set_flag(ShipEscape.ESCAPED_FLAG)
+	GameState.set_flag(WON_FLAG)
 	if player != null:
 		player.input_enabled = false
-	_hud.show_big_text(ShipEscape.ESCAPED_TEXT)
+	_hud.show_big_text(WON_TEXT)
 	Sound.play_music(VICTORY_MUSIC, false)
-	# CONTINUE after the end goes on at home: the ship is gone.
-	RoomManager.current_room_path = ShipEscape.HOME_ROOM
-	RoomManager.current_entry = ShipEscape.HOME_ENTRY
+	# CONTINUE after the end goes on at home.
+	RoomManager.current_room_path = HOME_ROOM
+	RoomManager.current_entry = HOME_ENTRY
 	_save()
 	await get_tree().create_timer(VICTORY_DELAY).timeout
 	await _hud.fade(1.0, 0.5).finished

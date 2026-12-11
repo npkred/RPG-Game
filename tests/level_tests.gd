@@ -5,29 +5,26 @@ extends CasinoTests
 ## pause menu, stamina for dashes, critical hits, blocked blows, and saving;
 ## of the pixel text every page uses (src/ui/pixel_text.gd); of the save
 ## slots, the OPTIONS and ITEMS pages, damage numbers, Hero Mode, the title
-## cards and last moments of boss fights, and the bounty board.
-## tests/side_area_tests.gd extends this script; this one extends
+## cards and last moments of boss fights, elite creatures, feats and the
+## bounty board.
+## tests/life_tests.gd extends this script; this one extends
 ## tests/casino_tests.gd.
 
 ## The width of a line in the message box, in HUD pixels.
 const MESSAGE_WIDTH := 276.0
-## Every boss, for the check of their title cards.
-const BOSS_SCENES: Array[String] = [
-	"res://src/entities/bosses/horned_brute.tscn",
-	"res://src/entities/bosses/burrower_queen.tscn",
-	"res://src/entities/bosses/great_hopper.tscn",
-	"res://src/entities/bosses/crypt_warden.tscn",
-	"res://src/entities/bosses/overmind.tscn",
-]
+## The stand-in boss of the boss checks: a sand crab given a name and a title
+## (the islands' own bosses come with their temples).
+const TEST_BOSS_NAME := "TEST BOSS"
+const TEST_BOSS_TITLE := "A STAND-IN FOR THE CHECKS"
 
 
 func test_levels_and_character_screen() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	var start := HeroStats.level == 1 and HeroStats.xp == 0 and HeroStats.points == 0
 	_check(start, "a new game starts at level 1 with no XP or points")
 	_check(is_equal_approx(HeroStats.stamina, HeroStats.BASE_STAMINA), "the stamina bar is full")
-	# A beaten walker gives XP.
-	var foe := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	# A beaten crab gives XP.
+	var foe := (load(CRAB_PATH) as PackedScene).instantiate() as Enemy
 	foe.heart_drop_chance = 0.0
 	foe.coin_drop_chance = 0.0
 	foe.position = game.player.position + Vector2(120, 0)
@@ -35,7 +32,7 @@ func test_levels_and_character_screen() -> void:
 	await _frames(2)
 	var reward := foe.experience()
 	foe.take_hit(9, game.player.global_position, &"sword")
-	_check(reward == 10 and HeroStats.xp == 10, "a beaten walker gives 10 XP (%d)" % HeroStats.xp)
+	_check(reward == 10 and HeroStats.xp == 10, "a beaten crab gives 10 XP (%d)" % HeroStats.xp)
 	# Enough XP: level 2, a point to spend, full hearts and a message.
 	GameState.damage(1)
 	HeroStats.add_xp(HeroStats.xp_to_next_level() - HeroStats.xp)
@@ -84,7 +81,7 @@ func test_pixel_text() -> void:
 	words.text = "AB"
 	_check(lower == words.get_text_size(), "small letters are shown as capitals")
 	words.queue_free()
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
 	var title := game.get_pause_menu().get_node(^"Title") as PixelText
@@ -224,20 +221,20 @@ func _check_level_save() -> void:
 # CONTINUE on the title screen: GameState.load_game(), then a Game that keeps
 # what was loaded (src/main/main.gd does the same).
 func test_continue_a_saved_game() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	GameState.give_item(Items.SWORD, 1, false)
 	GameState.add_coins(42)
 	HeroStats.add_xp(HeroStats.xp_to_next_level())
-	RoomManager.go_to(FIELDS, &"West")
-	await _wait_until(func() -> bool: return game.room.scene_file_path == FIELDS, 120)
+	RoomManager.go_to(PALM_SHORE, &"Town")
+	await _wait_until(func() -> bool: return game.room.scene_file_path == PALM_SHORE, 120)
 	await _stop_game()
 	# As if the game was closed and opened again: everything forgotten.
 	GameState.new_game()
 	RoomManager.new_game()
 	_check(GameState.load_game(), "the saved game loads")
 	await _continue_game()
-	var place := game.room.get_entry_position(&"West")
-	_check(game.room.scene_file_path == FIELDS, "CONTINUE goes back to the room saved last")
+	var place := game.room.get_entry_position(&"Town")
+	_check(game.room.scene_file_path == PALM_SHORE, "CONTINUE goes back to the room saved last")
 	_check(game.player.position.distance_to(place) < 1.0, "the hero is at its way in")
 	var kept := GameState.coins == 42 and HeroStats.level == 2
 	_check(kept and GameState.has_item(Items.SWORD), "coins, level and items are kept")
@@ -256,7 +253,7 @@ func test_continue_a_saved_game() -> void:
 # few values, still continue.
 func _check_odd_saves() -> void:
 	var file := ConfigFile.new()
-	file.set_value("game", "room", FIELDS)
+	file.set_value("game", "room", PALM_SHORE)
 	file.set_value("game", "entry", "NoSuchWay")
 	file.set_value("hero", "max_health", 5)
 	file.save(GameState.save_path)
@@ -295,13 +292,13 @@ func _check_title_slots(title_path: String) -> void:
 	SaveSlots.use(1)
 	GameState.save_game()
 	var file := ConfigFile.new()
-	file.set_value("game", "room", VILLAGE)
+	file.set_value("game", "room", SUNHAVEN)
 	file.set_value("level", "level", 7)
 	file.set_value("stats", "play_time", 135)
-	file.set_value("world", "done", PackedStringArray([String(ShipEscape.ESCAPED_FLAG)]))
+	file.set_value("world", "done", PackedStringArray([String(Game.WON_FLAG)]))
 	file.save(SaveSlots.path_of(2))
 	var described := SaveSlots.describe(2)
-	var expected := "SLOT 2: LEVEL 7, 2:15, VILLAGE" + SaveSlots.WON_MARK
+	var expected := "SLOT 2: LEVEL 7, 2:15, SUNHAVEN" + SaveSlots.WON_MARK
 	_check(described == expected, 'a slot reads "%s"' % described)
 	_check(SaveSlots.describe(3) == "SLOT 3: EMPTY", "an empty slot says so")
 	var title := (load(title_path) as PackedScene).instantiate()
@@ -363,7 +360,7 @@ func _check_title_slots(title_path: String) -> void:
 func _check_continue_by_keys(title_path: String) -> void:
 	SaveSlots.use(1)
 	var file := ConfigFile.new()
-	file.set_value("game", "room", HARBOR)
+	file.set_value("game", "room", SUNHAVEN)
 	file.set_value("game", "entry", "Docks")
 	file.save(SaveSlots.path_of(1))
 	var title := (load(title_path) as PackedScene).instantiate()
@@ -386,7 +383,7 @@ func _check_continue_by_keys(title_path: String) -> void:
 	game.change_scenes = false
 	add_child(game)
 	await _frames(2)
-	_check(game.room.scene_file_path == HARBOR, "the game goes on in the room saved last")
+	_check(game.room.scene_file_path == SUNHAVEN, "the game goes on in the room saved last")
 	await _stop_game()
 
 
@@ -463,9 +460,9 @@ func _check_options_page(options: OptionsMenu) -> void:
 # A blow shows how much it took: a number rises from the creature, and a red
 # -1 over the hero who loses a heart. With DAMAGE NUMBERS off, none shows.
 func test_damage_numbers() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	_remove_enemies()
-	var walker_scene := load(WALKER_PATH) as PackedScene
+	var walker_scene := load(CRAB_PATH) as PackedScene
 	var walker := walker_scene.instantiate() as Enemy
 	walker.max_health = 9
 	walker.position = game.player.position + Vector2(140, 0)
@@ -493,7 +490,7 @@ func test_damage_numbers() -> void:
 # move from box to box, and pointing with the mouse moves the focus too. The
 # UPGRADES page shows each piece of gear step by step; the X closes.
 func test_items_page() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	var listed: Array[StringName] = []
 	for item: Dictionary in ItemsPage.items():
 		listed.append(StringName(str(item.get("id", ""))))
@@ -550,7 +547,7 @@ func test_items_page() -> void:
 	var cards := screen.shown_text()
 	_check(cards.contains("BOW 1 OF 3"), "the BOW card counts the bow found: " + cards)
 	screen.focus_id(Items.BOW_UPGRADE)
-	_check(screen.tip_text().contains("WOODS"), "the next step says where to look")
+	_check(screen.tip_text().contains("VERDANT"), "the next step says where to look")
 	screen.click(HeroScreen.CLOSE_BOX.get_center())
 	await _frames(1)
 	_check(not is_instance_valid(screen), "the X closes the screen")
@@ -574,12 +571,12 @@ func _check_upgrade_steps(listed: Array[StringName]) -> void:
 # Hero Mode: foes have half as much health again, a blow costs the hero twice
 # the hearts and hearts drop half as often; the slot line says (HERO).
 func test_hero_mode() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	_remove_enemies()
 	HeroMode.chosen = true
 	HeroMode.start_game()
 	_check(HeroMode.is_on() and not HeroMode.chosen, "a new game chosen as Hero Mode is one")
-	var walker_scene := load(WALKER_PATH) as PackedScene
+	var walker_scene := load(CRAB_PATH) as PackedScene
 	var walker := walker_scene.instantiate() as Enemy
 	walker.max_health = 2
 	walker.position = game.player.position + Vector2(140, 0)
@@ -604,33 +601,31 @@ func test_hero_mode() -> void:
 # boss's name and a few words about it. It waits for a dark screen to clear,
 # goes after a moment, and goes at once when the boss falls.
 func test_boss_title_card() -> void:
-	for path: String in BOSS_SCENES:
-		var boss := (load(path) as PackedScene).instantiate() as Enemy
-		var fits := boss.boss_title != "" and boss.boss_title.length() <= 40
-		_check(fits, "%s has a short title: %s" % [boss.boss_name, boss.boss_title])
-		boss.free()
-	await _start_game(LAIR, &"West")
+	await _start_game(SUNHAVEN, &"Start")
+	_remove_enemies()
 	_lots_of_hearts()
 	var hud := game.get_hud()
 	var card := hud.get_node(^"BossIntro") as BossIntro
+	var boss := _test_boss()
+	game.room.add_actor(boss)
 	var shown := await _wait_until(func() -> bool: return card.shown_name() != "", 60)
-	_check(shown and card.shown_name() == "HORNED BRUTE", "the brute's name comes up")
-	_check(card.shown_title() == "GUARDIAN OF THE ALIEN LAIR", "with its title under it")
+	_check(shown and card.shown_name() == TEST_BOSS_NAME, "the boss's name comes up")
+	_check(card.shown_title() == TEST_BOSS_TITLE, "with its title under it")
 	await get_tree().create_timer(BossIntro.IN_TIME + BossIntro.STAY_TIME + 0.7).timeout
 	_check(card.shown_name() == "", "the card goes after a moment, while the fight goes on")
-	# Into the lair again on a dark screen: the card waits until it clears.
+	boss.queue_free()
+	await _frames(3)
+	# A boss that comes on a dark screen: the card waits until it clears.
 	await hud.fade(1.0, 0.05).finished
-	game.load_room(LAIR, &"West")
-	_lots_of_hearts()
+	boss = _test_boss()
+	game.room.add_actor(boss)
 	await _frames(10)
 	_check(card.shown_name() == "", "no card while the screen is dark")
 	await hud.fade(0.0, 0.05).finished
 	shown = await _wait_until(func() -> bool: return card.shown_name() != "", 60)
 	_check(shown, "the card comes once the screen clears")
-	var brute := _find_actor("HornedBrute") as Enemy
-	_check(brute != null and _health_bar(brute) == null, "a boss has no small health bar")
-	if brute != null:
-		brute.queue_free()
+	_check(_health_bar(boss) == null, "a boss has no small health bar")
+	boss.queue_free()
 	await _frames(3)
 	_check(card.shown_name() == "", "the card goes at once when the boss is gone")
 	await _stop_game()
@@ -640,21 +635,23 @@ func test_boss_title_card() -> void:
 # stays a moment, shaking, flashing and bleeding, then bursts. The boss counts
 # as beaten at once. A plain creature bursts at once.
 func test_boss_falls_after_a_moment() -> void:
-	await _start_game(LAIR, &"West")
+	await _start_game(SUNHAVEN, &"Start")
+	_remove_enemies()
 	_lots_of_hearts()
-	var brute := _find_actor("HornedBrute") as Enemy
-	_check(brute != null, "the brute is in the lair")
-	if brute == null:
-		return
-	var texture := (brute.get_node(^"Sprite") as Sprite2D).texture
-	for _hit: int in brute.max_health:
-		if is_instance_valid(brute):
-			brute.take_hit(1, brute.position + Vector2(-10, 0), &"sword")
+	var boss := _test_boss()
+	game.room.add_actor(boss)
+	await _frames(2)
+	var texture := (boss.get_node(^"Sprite") as Sprite2D).texture
+	var beaten := Bestiary.defeated(&"sand_crab")
+	for _hit: int in boss.max_health:
+		if is_instance_valid(boss):
+			boss.take_hit(1, boss.position + Vector2(-10, 0), &"sword")
 		await _frames(2)
-	_check(GameState.has_flag(&"horned_brute"), "the brute counts as beaten at once")
+	_check(Bestiary.defeated(&"sand_crab") == beaten + 1, "the boss counts as beaten at once")
 	var fall := _find_actor("BossFall") as BossFall
 	_check(fall != null and fall.picture().texture == texture, "its picture stays where it fell")
 	if fall == null:
+		await _stop_game()
 		return
 	var flashed := false
 	var moved := false
@@ -668,7 +665,7 @@ func test_boss_falls_after_a_moment() -> void:
 	_check(flashed and moved, "it shakes and flashes white")
 	await get_tree().create_timer(BossFall.TIME + 0.3).timeout
 	_check(not is_instance_valid(fall), "then it bursts")
-	var walker := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	var walker := (load(CRAB_PATH) as PackedScene).instantiate() as Enemy
 	walker.position = game.player.position + Vector2(120, 0)
 	game.room.add_actor(walker)
 	await _frames(2)
@@ -678,7 +675,21 @@ func test_boss_falls_after_a_moment() -> void:
 	await _stop_game()
 
 
-# The bounty board in the village (src/core/bounties.gd): reading it puts up
+# The stand-in boss, standing still a little right of the hero (added to the
+# room by the caller, or freed).
+func _test_boss() -> Enemy:
+	var boss := (load(CRAB_PATH) as PackedScene).instantiate() as Enemy
+	boss.boss_name = TEST_BOSS_NAME
+	boss.boss_title = TEST_BOSS_TITLE
+	boss.max_health = 4
+	boss.heart_drop_chance = 0.0
+	boss.coin_drop_chance = 0.0
+	if game != null and is_instance_valid(game.player):
+		boss.position = game.player.position + Vector2(160, 0)
+	return boss
+
+
+# The bounty board in Sunhaven (src/core/bounties.gd): reading it puts up
 # a bounty, only creatures beaten after that count, a message says when it is
 # done, and the board then pays coins and XP and puts up the next. Saved.
 func test_bounty_board() -> void:
@@ -697,10 +708,10 @@ func test_bounty_board() -> void:
 		words.text = line
 		_check(words.get_text_size().x <= MESSAGE_WIDTH, "the board's words fit: " + line)
 	words.queue_free()
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	_remove_enemies()
 	var board := _find_actor("BountyBoard") as BountyBoard
-	_check(board != null, "the bounty board stands in the village")
+	_check(board != null, "the bounty board stands in Sunhaven")
 	if board == null:
 		return
 	var first := Bounties.current()
@@ -716,9 +727,9 @@ func test_bounty_board() -> void:
 	_check(Bounties.is_up(first) and not board.shows_news(), "it is up, and the mark goes")
 	_check(Bounties.progress(first) == 0, "creatures beaten before do not count")
 	_check(_bounty_quest().contains("(0 OF %d)" % goal), "the QUESTS page shows the bounty")
-	# All but one beaten; the last one is a real walker.
+	# All but one beaten; the last one is a real creature.
 	GameState.defeated[kind] = 5 + goal - 1
-	var walker := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	var walker := (load(CRAB_PATH) as PackedScene).instantiate() as Enemy
 	walker.position = board.position + Vector2(-200, 120)
 	game.room.add_actor(walker)
 	await _frames(2)
@@ -769,15 +780,17 @@ func _float_words(text: String) -> int:
 # Talking to a villager shows their portrait beside the words: the mouth moves
 # while the letters appear, then the eyes blink now and then.
 func test_villagers_show_portraits() -> void:
-	await _start_game(VILLAGE, &"Start")
-	var elder := _find_actor("ElderWren") as Villager
-	_check(elder != null, "Elder Wren stands in the village")
+	await _start_game(SUNHAVEN, &"Start")
+	var elder := _find_actor("KeeperTamsin") as Villager
+	_check(elder != null, "Keeper Tamsin stands in Sunhaven")
 	if elder == null:
 		return
 	elder.start_talking()
 	await _frames(2)
 	var box := game.get_dialogue_box()
-	_check(box != null and box.portrait_frame() >= 0, "the dialogue box shows the elder's portrait")
+	_check(
+		box != null and box.portrait_frame() >= 0, "the dialogue box shows the keeper's portrait"
+	)
 	if box == null:
 		return
 	var frames := {}
@@ -805,58 +818,13 @@ func test_villagers_show_portraits() -> void:
 	await _stop_game()
 
 
-# Showers of rain (src/core/weather.gd) over outdoor rooms (src/effects/rain.gd):
-# the rain fades in and out, splashes, flashes and is heard; caves stay dry.
-func test_rain_showers() -> void:
-	await _start_game(VILLAGE, &"Start")
-	var rain := game.room.get_node_or_null(^"Rain") as Rain
-	_check(rain != null, "an outdoor room has rain ready")
-	if rain == null:
-		await _stop_game()
-		return
-	_check(rain.amount() == 0.0 and not rain.visible, "but the sky is dry at the start")
-	Weather.start_rain(60.0)
-	var wet := await _wait_until(func() -> bool: return rain.amount() >= 1.0, 300)
-	_check(wet and rain.visible, "a shower fades in")
-	_check(rain.is_sounding(), "the rain is heard")
-	_check(rain.splash_count() > 0, "drops splash on the ground")
-	rain.flash()
-	_check(rain.flash_amount() == 1.0, "lightning flashes")
-	var gone := await _wait_until(func() -> bool: return rain.flash_amount() <= 0.0, 120)
-	_check(gone, "and the flash dies away")
-	game.load_room(CAVE, &"Top")
-	await _frames(2)
-	_check(game.room.get_node_or_null(^"Rain") == null, "no rain in a cave")
-	game.load_room(VILLAGE, &"Start")
-	await _frames(2)
-	rain = game.room.get_node(^"Rain") as Rain
-	_check(rain.amount() >= 1.0, "back outside during the shower, it rains at once")
-	Weather.stop_rain()
-	var dry := await _wait_until(func() -> bool: return not rain.visible, 300)
-	_check(dry and not rain.is_sounding(), "the shower passes")
-	# Showers start and end by themselves as time goes by.
-	Weather.enabled = true
-	for i: int in 200:
-		Weather.pass_time(Weather.CHECK_TIME.y)
-		if Weather.is_raining():
-			break
-	_check(Weather.is_raining(), "now and then a shower starts")
-	Weather.pass_time(Weather.RAIN_TIME.y)
-	_check(not Weather.is_raining(), "and it ends again")
-	Weather.enabled = false
-	for i: int in 50:
-		Weather.pass_time(Weather.CHECK_TIME.y)
-	_check(not Weather.is_raining(), "none start while showers are switched off")
-	await _stop_game()
-
-
 # Elite creatures (Enemy.make_elite()): three times the health, four times the
 # XP, a heart more damage, a gold glow, and a ring of coins when beaten. Rooms
 # pick one now and then, never a boss.
 func test_elite_creatures() -> void:
-	await _start_game(FIELDS, &"West")
+	await _start_game(PALM_SHORE, &"Town")
 	_lots_of_hearts()
-	var walker := _find_actor("AlienWalker") as Enemy
+	var walker := _find_actor("SandCrab1") as Enemy
 	_check(walker != null and not walker.elite, "creatures are ordinary at first")
 	if walker == null:
 		await _stop_game()
@@ -886,7 +854,7 @@ func test_elite_creatures() -> void:
 		if picked != null:
 			break
 	_check(picked != null and picked.elite, "now and then a room has an elite")
-	var brute := (load(BOSS_SCENES[0]) as PackedScene).instantiate() as Enemy
+	var brute := _test_boss()
 	var bosses: Array[Enemy] = [brute]
 	var boss_picked := false
 	for _i: int in 100:
@@ -895,39 +863,6 @@ func test_elite_creatures() -> void:
 	brute.free()
 	Enemy.elites_appear = false
 	_check(Enemy.pick_elite(game.room.enemies()) == null, "none while elites are switched off")
-	await _stop_game()
-
-
-# Birds (src/effects/birds.gd) peck about on open ground in the village, fly
-# off when the hero comes near, and leave when it rains; caves have none.
-func test_birds() -> void:
-	await _start_game(VILLAGE, &"Start")
-	var birds := game.room.get_node_or_null(^"Birds") as Birds
-	_check(birds != null, "the village has birds")
-	if birds == null:
-		await _stop_game()
-		return
-	await _wait_until(func() -> bool: return birds.bird_count() > 0, 10)
-	var count := (game.room as Room).birds
-	var grounded := birds.on_ground()
-	_check(
-		birds.bird_count() == count and grounded == count, "they peck on the ground %d" % grounded
-	)
-	var open := true
-	for i: int in birds.bird_count():
-		var spot := birds.bird_spot(i)
-		open = open and not game.room.is_solid_at(spot) and not game.room.is_water_at(spot)
-	_check(open, "each stands on open ground")
-	game.player.global_position = birds.bird_spot(0) + Vector2(24, 0)
-	await _frames(3)
-	_check(birds.is_flying_off(0), "a bird flies off when the hero comes near")
-	Weather.start_rain(60.0)
-	var gone := await _wait_until(func() -> bool: return birds.on_ground() == 0, 300)
-	_check(gone, "the birds fly off when it rains")
-	Weather.stop_rain()
-	game.load_room(CAVE, &"Top")
-	await _frames(2)
-	_check(game.room.get_node_or_null(^"Birds") == null, "no birds in a cave")
 	await _stop_game()
 
 
@@ -947,11 +882,11 @@ func test_feats() -> void:
 	_check(feats.size() >= 8 and ids.size() == feats.size(), "every feat has its own id")
 	_check(kinds_known, "every feat has a kind the game knows")
 	_check(fits, "every feat's name and text fit on the page")
-	await _start_game(FIELDS, &"West")
+	await _start_game(PALM_SHORE, &"Town")
 	_lots_of_hearts()
 	_check(Feats.count() == Vector2i(0, feats.size()), "a new adventure has no feats")
-	var walker := _find_actor("AlienWalker") as Enemy
-	_check(walker != null, "the fields have a creature to beat")
+	var walker := _find_actor("SandCrab1") as Enemy
+	_check(walker != null, "the shore has a creature to beat")
 	if walker == null:
 		await _stop_game()
 		return

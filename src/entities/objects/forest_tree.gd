@@ -1,7 +1,7 @@
 @tool
 class_name ForestTree
 extends StaticBody2D
-## A tree of the Whispering Woods. Its trunk blocks the way; the hero walks
+## A big tree (a jungle tree, a palm, an oak). Its trunk blocks the way; the hero walks
 ## behind its crown. Picture: forest_oak.png, forest_pine.png or any other
 ## picture of a tree, whose bottom middle stands on the tree's position.
 

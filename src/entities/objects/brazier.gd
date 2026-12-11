@@ -11,7 +11,7 @@ const COLD_MESSAGE := "AN OLD BRAZIER, COLD FOR AGES.\nA FLAME COULD LIGHT IT."
 ## Frames per second of the flame.
 const FLAME_SPEED := 8.0
 
-## A name no other brazier, chest or door uses, such as &"crypt_brazier_west".
+## A name no other brazier, chest or door uses, such as &"temple_brazier_west".
 @export var brazier_id: StringName = &""
 ## How far its light reaches in a dark room (pixels).
 @export var light_radius: float = 100.0

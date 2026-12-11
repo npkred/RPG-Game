@@ -1,14 +1,14 @@
 class_name Armor
 extends RefCounted
-## The mail Hedda the smith forges at her forge in Meadow Village (two shop
-## items there sell it, src/world/overworld/village_top.tscn): steel plates,
+## The mail Hedda the smith forges at her forge in Sunhaven (two shop
+## items there sell it, src/world/overworld/sunhaven_top.tscn): steel plates,
 ## drawn after the hearts in the HUD (src/ui/hud/hud_bar.gd). A plate takes a
 ## heart's worth of a blow for the hero before any heart is lost, with a
 ## clang instead of blood. A plate knocked away mends by itself after
 ## MEND_TIME seconds in which nothing hurt the hero, one plate at a time.
 ##
 ## Iron mail (Items.MAIL) has IRON_PLATES plates; once Hedda has tempered it
-## with alien scrap (TEMPERED_FLAG), STARMETAL_PLATES. GameState.armor_plates
+## with scrap iron (TEMPERED_FLAG), STARMETAL_PLATES. GameState.armor_plates
 ## holds the plates in place now. It is not saved: every plate is back in
 ## place when a saved game is loaded, and when the hero gets up after GAME
 ## OVER.

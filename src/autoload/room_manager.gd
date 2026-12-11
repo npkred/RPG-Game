@@ -8,7 +8,7 @@ extends Node
 signal room_change_requested(room_path: String, entry_name: StringName)
 
 ## The room and entry point where a new game starts.
-const FIRST_ROOM := "res://src/world/overworld/village_top.tscn"
+const FIRST_ROOM := "res://src/world/overworld/sunhaven_top.tscn"
 const FIRST_ENTRY := &"Start"
 
 ## The room the hero is in, and the entry point used to get there.

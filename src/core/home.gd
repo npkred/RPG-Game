@@ -1,10 +1,10 @@
 class_name Home
 extends RefCounted
-## The hero's home, the Cozy Cottage in Meadow Village: what lies in its
+## The hero's home, the Cozy Cottage in Sunhaven: what lies in its
 ## storage chest (src/entities/objects/storage_chest.gd). Kept in the saved
 ## game: GameState calls reset(), save_into() and load_from().
 ##
-## The chest keeps the counted things the hero carries: potions, bombs, alien
+## The chest keeps the counted things the hero carries: potions, bombs,
 ## scrap and fish of every kind. Storing moves them out of the bag into the
 ## chest; taking moves them back, up to what the bag can hold.
 
@@ -125,7 +125,7 @@ static func name_of(kind: StringName) -> String:
 		BOMBS:
 			return "BOMBS"
 		SCRAP:
-			return "ALIEN SCRAP"
+			return "SCRAP IRON"
 	return str(FishBag.fish_data(kind).get("name", kind)).to_upper()
 
 

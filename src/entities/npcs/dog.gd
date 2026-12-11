@@ -1,9 +1,8 @@
 class_name Dog
 extends CharacterBody2D
-## The hero's dog. Once the stray in the Whispering Woods is adopted
+## The hero's dog. Once the stray on Palm Shore is adopted
 ## (src/entities/npcs/stray_dog.gd sets ADOPTED_FLAG), the game puts the dog
-## next to the hero in every top-down room (src/main/game.gd); side-view
-## rooms are too steep for it.
+## next to the hero in every room (src/main/game.gd).
 ##
 ## It trots after the hero and sits down when the hero stands still. When the
 ## hero comes near something hidden, its nose finds it: it runs to a buried
@@ -76,7 +75,7 @@ var _ignored: Dictionary[int, float] = {}
 
 ## True when the hero has a dog and it can come into this room.
 static func comes_along(room: Room) -> bool:
-	return GameState.has_flag(ADOPTED_FLAG) and room != null and not room.side_view
+	return GameState.has_flag(ADOPTED_FLAG) and room != null
 
 
 func _ready() -> void:

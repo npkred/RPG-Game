@@ -3,9 +3,8 @@ extends Node2D
 ## Drops of blood, bits of flesh and pieces of a beaten creature flying
 ## through the air (made by Gore). A drop that lands becomes a stain
 ## (BloodStains), smeared the way it flew. Bits and pieces leave a trail of
-## drops, bounce and stay where they stop. In top-down rooms everything flies
-## up and falls back to the ground; in side-view rooms it falls until it hits
-## a floor or a wall. Frees itself once all has landed.
+## drops, bounce and stay where they stop. Everything flies up and falls back
+## to the ground. Frees itself once all has landed.
 
 ## Pull on the drops, in pixels per second each second.
 const GRAVITY := 900.0
@@ -19,9 +18,6 @@ const BONE := Color(0.93, 0.9, 0.8)
 
 ## The colour of the blood.
 var color: Color = Gore.RED
-## True in side-view rooms.
-var side_view: bool = false
-
 # One dictionary per drop, bit or piece: "kind" (&"drop", &"bit" or
 # &"piece"), "pos" (in top-down rooms the spot on the ground under it),
 # "vel", "height" and "rise" (top-down: how high it is and how fast it goes
@@ -102,15 +98,11 @@ func _new_piece(
 		"height": 0.0,
 		"rise": 0.0,
 	}
-	if side_view:
-		piece["pos"] = to_local(spot)
-		piece["vel"] = push + Vector2(0.0, -randf_range(60.0, 240.0))
-	else:
-		# Seen from above: the drop's spot on the ground, and its height.
-		piece["pos"] = to_local(Vector2(spot.x, feet.y + randf_range(-4.0, 4.0)))
-		piece["vel"] = push * Vector2(1.0, 0.6)
-		piece["height"] = maxf(feet.y - spot.y, 2.0)
-		piece["rise"] = randf_range(40.0, 240.0)
+	# Seen from above: the drop's spot on the ground, and its height.
+	piece["pos"] = to_local(Vector2(spot.x, feet.y + randf_range(-4.0, 4.0)))
+	piece["vel"] = push * Vector2(1.0, 0.6)
+	piece["height"] = maxf(feet.y - spot.y, 2.0)
+	piece["rise"] = randf_range(40.0, 240.0)
 	return piece
 
 
@@ -121,8 +113,6 @@ func _step(piece: Dictionary, delta: float) -> bool:
 		if float(piece["trail"]) <= 0.0:
 			piece["trail"] = TRAIL_TIME
 			_pieces.append(_trail_drop(piece))
-	if side_view:
-		return _fall_side_view(piece, delta)
 	return _fall_top_down(piece, delta)
 
 
@@ -139,37 +129,13 @@ func _fall_top_down(piece: Dictionary, delta: float) -> bool:
 		piece["rise"] = -rise * 0.3
 		piece["vel"] = vel * 0.45
 		piece["bounces"] = int(piece["bounces"]) + 1
-		_stains().add_drop(to_global(piece["pos"] as Vector2), color, 3, vel * 0.03, false)
+		_stains().add_drop(to_global(piece["pos"] as Vector2), color, 3, vel * 0.03)
 		return false
-	_land(piece, vel * 0.035, false)
+	_land(piece, vel * 0.035)
 	return true
 
 
-func _fall_side_view(piece: Dictionary, delta: float) -> bool:
-	var vel: Vector2 = piece["vel"]
-	vel.y = minf(vel.y + GRAVITY * delta, 600.0)
-	var pos: Vector2 = piece["pos"]
-	var next := pos + vel * delta
-	if _room == null or not _room.is_solid_at(to_global(next)):
-		piece["pos"] = next
-		piece["vel"] = vel
-		return false
-	# Hit something: a wall when moving straight down would have been free.
-	var on_wall := not _room.is_solid_at(to_global(Vector2(pos.x, next.y)))
-	if piece["kind"] != &"drop" and int(piece["bounces"]) < 2:
-		piece["bounces"] = int(piece["bounces"]) + 1
-		if on_wall:
-			piece["vel"] = Vector2(-vel.x * 0.3, vel.y)
-			return false
-		if vel.y > BOUNCE_SPEED:
-			piece["vel"] = Vector2(vel.x * 0.45, -vel.y * 0.3)
-			_stains().add_drop(to_global(pos), color, 3, Vector2(vel.x * 0.02, 0.0), false)
-			return false
-	_land(piece, Vector2(vel.x * 0.025, 0.0), on_wall)
-	return true
-
-
-func _land(piece: Dictionary, slide: Vector2, on_wall: bool) -> void:
+func _land(piece: Dictionary, slide: Vector2) -> void:
 	var spot := to_global(piece["pos"] as Vector2)
 	match piece["kind"]:
 		&"bit":
@@ -181,7 +147,7 @@ func _land(piece: Dictionary, slide: Vector2, on_wall: bool) -> void:
 			_stains().add_piece(spot, piece["picture"] as Texture2D, region, flip, color)
 		_:
 			var shade: Color = piece["shade"]
-			_stains().add_drop(spot, shade, int(piece["size"]), slide, on_wall)
+			_stains().add_drop(spot, shade, int(piece["size"]), slide)
 
 
 func _trail_drop(from: Dictionary) -> Dictionary:

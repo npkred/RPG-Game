@@ -1,8 +1,8 @@
 class_name Pot
 extends StaticBody2D
-## A clay pot (or, on the mothership, an alien canister) that any hit breaks:
-## the sword, an arrow or a bomb blast. Sometimes it leaves a heart or a
-## coin. Broken pots are back the next time the hero enters the room.
+## A clay pot that any hit breaks: the sword, an arrow or a bomb blast.
+## Sometimes it leaves a heart or a coin. Broken pots are back the next
+## time the hero enters the room.
 
 ## The picture. Empty: the clay pot from the scene.
 @export var picture: Texture2D = null

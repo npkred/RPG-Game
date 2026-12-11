@@ -1,6 +1,6 @@
 class_name Ambience
 extends Node2D
-## Small floating specks that make a room feel alive: fireflies, alien spores,
+## Small floating specks that make a room feel alive: fireflies, glowing spores,
 ## cave dust, embers, ship sparks, falling leaves or gusts of sea wind. A Room adds one when its
 ## Ambience setting is not NONE. Drawn over the room; nothing can touch them.
 

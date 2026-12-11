@@ -20,8 +20,8 @@ var _timer: float = 0.0
 var _direction: Vector2 = Vector2.ZERO
 
 
-## While it winds up, lunges or rests: sets foe's velocity (only across in a
-## side-view room) and returns true. Returns false when foe moves its own way.
+## While it winds up, lunges or rests: sets foe's velocity and returns true.
+## Returns false when foe moves its own way.
 func update(foe: Enemy, delta: float) -> bool:
 	_timer -= delta
 	match phase:
@@ -47,10 +47,7 @@ func update(foe: Enemy, delta: float) -> bool:
 			if _timer <= 0.0:
 				phase = Phase.READY
 	var speed := lunge_speed if phase == Phase.LUNGE else 0.0
-	if foe.side_view:
-		foe.velocity.x = _direction.x * speed
-	else:
-		foe.velocity = _direction * speed
+	foe.velocity = _direction * speed
 	return true
 
 
@@ -63,17 +60,11 @@ func interrupt(foe: Enemy) -> void:
 
 
 func _within_reach(foe: Enemy, hero: Player) -> bool:
-	var gap := hero.global_position - foe.global_position
-	if foe.side_view and absf(gap.y) > 40.0:
-		return false
-	return gap.length() < reach
+	return foe.global_position.distance_to(hero.global_position) < reach
 
 
 func _aim(foe: Enemy) -> Vector2:
 	var hero := foe.find_player()
 	if hero == null:
 		return Vector2.ZERO
-	var towards := foe.global_position.direction_to(hero.global_position)
-	if foe.side_view:
-		return Vector2(signf(towards.x), 0.0)
-	return towards
+	return foe.global_position.direction_to(hero.global_position)

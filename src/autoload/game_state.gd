@@ -1,6 +1,6 @@
 extends Node
 ## Remembers the current adventure: hearts, pieces of heart, items, coins, keys,
-## potions, bombs, alien scrap, everything already done (opened chests and doors, broken
+## potions, bombs, scrap, everything already done (opened chests and doors, broken
 ## crystals, defeated bosses), the time played and the number of foes defeated.
 ## What the hero keeps at home (the storage chest) is kept by Home
 ## (src/core/home.gd), its furniture by Decor (src/core/decor.gd); both are
@@ -43,7 +43,7 @@ const MAX_BOMBS := 20
 const BAG_BOMBS := 40
 ## Pieces of heart that make one more heart.
 const PIECES_PER_HEART := 4
-## The most alien scrap the hero can carry.
+## The most scrap the hero can carry.
 const MAX_SCRAP := 99
 const DEFAULT_SAVE_PATH := "user://save_game.cfg"
 ## Written into the save file, so a later version of the game can tell old
@@ -63,7 +63,7 @@ var potions: int = 0
 var bombs: int = 0
 ## Pieces of heart towards the next heart (0 to PIECES_PER_HEART - 1).
 var heart_pieces: int = 0
-## Alien scrap: aliens drop it (src/entities/pickups/scrap_pickup.gd), and
+## Scrap: beaten foes drop it (src/entities/pickups/scrap_pickup.gd), and
 ## Hedda the smith asks for it with her coins (src/entities/objects/
 ## shop_item.gd).
 var scrap: int = 0

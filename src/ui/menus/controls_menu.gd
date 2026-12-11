@@ -26,7 +26,7 @@ const ROWS: Dictionary[StringName, Array] = {
 	&"jump":
 	[
 		"icon_ctl_jump",
-		"JUMP; HOLD IT FOR A HIGHER JUMP. TOP-DOWN: DASH.",
+		"GOES ON IN TALKS AND GAMES. OUT AND ABOUT: DASH.",
 		"A",
 		"A (THE BOTTOM BUTTON)",
 	],

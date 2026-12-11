@@ -1,7 +1,7 @@
 class_name BloodStains
 extends Node2D
 ## Blood left in a room for as long as the hero stays there: drops smeared
-## the way they flew, drips running down walls (side-view rooms), pools that
+## the way they flew, pools that
 ## spread out under beaten creatures, bits of flesh and the torn pieces of the
 ## creatures themselves. One node per room keeps every
 ## stain and draws them all; Gore adds it the first time blood lands. It sits
@@ -53,9 +53,8 @@ func count() -> int:
 
 
 ## A drop of blood that landed at spot (size: 1 to 3 pixels), smeared out
-## along slide (the way it flew, in pixels). on_wall: it hit a wall
-## (side-view rooms) and a drip runs down from it.
-func add_drop(spot: Vector2, color: Color, size: int, slide: Vector2, on_wall: bool) -> void:
+## along slide (the way it flew, in pixels).
+func add_drop(spot: Vector2, color: Color, size: int, slide: Vector2) -> void:
 	var rects: Array[Rect2] = []
 	var colors: Array[Color] = []
 	var steps := mini(roundi(slide.length()), 8)
@@ -67,37 +66,27 @@ func add_drop(spot: Vector2, color: Color, size: int, slide: Vector2, on_wall: b
 	var head := (slide.normalized() * steps).round()
 	rects.append(Rect2(head, Vector2(size + 1, size)))
 	colors.append(color)
-	if on_wall:
-		rects.append(Rect2(head.x + randi_range(0, size), head.y + size, 1, randi_range(2, 8)))
-		colors.append(color.darkened(0.2))
-	elif randf() < 0.5:
+	if randf() < 0.5:
 		# A speck splashed beside it.
 		rects.append(Rect2(head + Vector2(randi_range(-3, 3), randi_range(-2, 2)), Vector2.ONE))
 		colors.append(color)
 	_add(spot, rects, colors, false)
 
 
-## A pool of blood that spreads out from spot (on the floor in side-view
-## rooms, where it is a thin puddle).
-func add_pool(spot: Vector2, color: Color, radius: float, side_view: bool) -> void:
+## A pool of blood that spreads out from spot.
+func add_pool(spot: Vector2, color: Color, radius: float) -> void:
 	var rects: Array[Rect2] = []
 	var colors: Array[Color] = []
 	var dark := color.darkened(0.35)
-	if side_view:
-		for row: int in [-2, -1]:
-			var half := radius * randf_range(0.85, 1.05) * (0.8 if row == -2 else 1.0)
-			rects.append(Rect2(-half, row, half * 2.0, 1))
-			colors.append(dark if row == -2 else color.darkened(0.15))
-	else:
-		_add_blob(rects, colors, Vector2.ZERO, radius, dark, color.darkened(0.15))
-		# Smaller splashes round the edge.
-		for i: int in 5:
-			var out := Vector2.from_angle(randf() * TAU) * radius * randf_range(0.8, 1.3)
-			out.y *= 0.55
-			_add_blob(rects, colors, out, radius * randf_range(0.15, 0.3), dark, dark)
-		# A wet shine.
-		rects.append(Rect2(-radius * 0.35, -radius * 0.2, 2, 1))
-		colors.append(color.lightened(0.3))
+	_add_blob(rects, colors, Vector2.ZERO, radius, dark, color.darkened(0.15))
+	# Smaller splashes round the edge.
+	for i: int in 5:
+		var out := Vector2.from_angle(randf() * TAU) * radius * randf_range(0.8, 1.3)
+		out.y *= 0.55
+		_add_blob(rects, colors, out, radius * randf_range(0.15, 0.3), dark, dark)
+	# A wet shine.
+	rects.append(Rect2(-radius * 0.35, -radius * 0.2, 2, 1))
+	colors.append(color.lightened(0.3))
 	_add(spot, rects, colors, true)
 
 

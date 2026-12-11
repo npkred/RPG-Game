@@ -1,5 +1,5 @@
 {
-  "about": "What bites when the hero fishes (src/ui/fishing/fishing_game.gd). In the order of the pictures in assets/ui/menus/fishing_fish.png. coins: what the catch is worth when sold (0: not worth keeping, it is tossed back). waters: where it bites: fresh (ponds and rivers), sea, alien (the glowing pools of the alien rooms), deep (the deep sea off the docks of Meadow Harbor) or reef (the warm water round Lighthouse Isle); a room's Water Kind (src/world/room.gd) says which water it has, and deep water tiles are always deep. Every fish of the sea bites in deep water and on the reef too, but only a third as often (and not one with needs). weight: how often it bites, against the others' weights. speed: how fast the reel marker runs (bar lengths a second). zone: how much of the bar is green (0 to 1). needs: fish that must be caught first; chance: once they are, how often (0 to 1) this fish bites instead of the others. once: never bites again once caught. if: a flag that must be set before it bites at all (lighthouse_lit: the lamp of Lighthouse Isle burns again). rain: while it rains, the weight is multiplied by this (2 = twice as often); rain_chance: the chance used instead of chance while it rains. night and night_chance: the same at night (src/core/day_night.gd). says: the line shown when it is landed.",
+  "about": "What bites when the hero fishes (src/ui/fishing/fishing_game.gd). In the order of the pictures in assets/ui/menus/fishing_fish.png. coins: what the catch is worth when sold (0: not worth keeping, it is tossed back). waters: where it bites: fresh (ponds and rivers), sea, lagoon (warm glowing pools), deep (the deep sea off the end of the Sunhaven docks) or reef (the coral water round the islands); a room's Water Kind (src/world/room.gd) says which water it has, and deep water tiles are always deep. Every fish of the sea bites in deep water and on the reef too, but only a third as often (and not one with needs). weight: how often it bites, against the others' weights. speed: how fast the reel marker runs (bar lengths a second). zone: how much of the bar is green (0 to 1). needs: fish that must be caught first; chance: once they are, how often (0 to 1) this fish bites instead of the others. once: never bites again once caught. if: a flag that must be set before it bites at all (lighthouse_lit: the Sunstone lamp of the Sunhaven lighthouse burns again). rain: while it rains, the weight is multiplied by this (2 = twice as often); rain_chance: the chance used instead of chance while it rains. night and night_chance: the same at night (src/core/day_night.gd). says: the line shown when it is landed.",
   "fish": [
     {
       "id": "minnow",
@@ -34,15 +34,15 @@
       "says": "IT WRIGGLES LIKE MAD."
     },
     {
-      "id": "alien_guppy",
-      "name": "ALIEN GUPPY",
+      "id": "glow_guppy",
+      "name": "GLOW GUPPY",
       "coins": 15,
-      "waters": ["sea", "alien"],
+      "waters": ["sea", "lagoon"],
       "weight": 10,
       "speed": 1.55,
       "zone": 0.18,
       "rain": 2.5,
-      "says": "IT GLOWS. IT LOOKS BACK."
+      "says": "IT GLOWS LIKE A LITTLE LAMP."
     },
     {
       "id": "old_boot",
@@ -63,7 +63,7 @@
       "weight": 0,
       "speed": 1.9,
       "zone": 0.15,
-      "needs": ["minnow", "perch", "silver_eel", "alien_guppy"],
+      "needs": ["minnow", "perch", "silver_eel", "glow_guppy"],
       "chance": 0.3,
       "once": true,
       "rain_chance": 0.5,
@@ -116,17 +116,17 @@
       "id": "goo_leech",
       "name": "GOO LEECH",
       "coins": 12,
-      "waters": ["alien"],
+      "waters": ["lagoon"],
       "weight": 30,
       "speed": 1.4,
       "zone": 0.2,
-      "says": "IT HUMS. PLEASE DO NOT EAT IT."
+      "says": "IT SQUELCHES. PLEASE DO NOT EAT IT."
     },
     {
       "id": "star_squid",
       "name": "STAR SQUID",
       "coins": 30,
-      "waters": ["alien"],
+      "waters": ["lagoon"],
       "weight": 7,
       "speed": 1.75,
       "zone": 0.16,
@@ -224,7 +224,7 @@
       "chance": 0.0,
       "night_chance": 0.4,
       "once": true,
-      "says": "THE MOONRAY! IT CAME TO THE LIGHTHOUSE'S GLOW."
+      "says": "THE MOONRAY! IT CAME TO THE MOONLIGHT."
     }
   ]
 }

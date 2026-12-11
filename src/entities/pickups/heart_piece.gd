@@ -1,6 +1,6 @@
 class_name HeartPiece
 extends Area2D
-## A piece of heart, hidden somewhere in the kingdom. Every fourth piece the
+## A piece of heart, hidden somewhere on the islands. Every fourth piece the
 ## hero finds gives one more heart (GameState counts them). Each piece can
 ## only be taken once, so every one needs its own pickup_id.
 

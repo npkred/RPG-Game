@@ -10,20 +10,20 @@ extends StaticBody2D
 ## What puts each trophy in the cabinet: the id of a boss (saved when it is
 ## beaten) or of an item. In the order of the pictures in trophies.png.
 const EARNED_BY: Array[StringName] = [
-	&"horned_brute",
-	&"burrower_queen",
-	&"great_hopper",
-	&"crypt_warden",
-	&"overmind",
+	&"thornmaw",
+	&"king_pincer",
+	&"cinderhulk",
+	&"captain_vex",
+	&"thalassor",
 	Items.CHAMPION_CREST,
 ]
 ## What each trophy is called when it is new.
 const NAMES: Array[String] = [
-	"THE HORNED BRUTE'S HORN",
-	"THE BURROWER QUEEN'S FANG",
-	"THE GREAT HOPPER'S CREST",
-	"THE CRYPT WARDEN'S BLADE",
-	"THE OVERMIND'S EYE",
+	"THORNMAW'S THORN",
+	"KING PINCER'S CLAW",
+	"CINDERHULK'S HEART STONE",
+	"CAPTAIN VEX'S HAT",
+	"THALASSOR'S SCALE",
 	"THE CHAMPION'S CUP",
 ]
 ## Where the top left corner of each trophy's picture goes, from the middle
@@ -91,7 +91,7 @@ func current_message() -> String:
 	if earned == 0:
 		return "AN EMPTY TROPHY CABINET.\nBEAT GREAT FOES TO FILL IT."
 	if earned == total:
-		return "ALL %d TROPHIES! EVERY GREAT\nFOE OF THE KINGDOM, BEATEN." % total
+		return "ALL %d TROPHIES! EVERY GREAT\nFOE OF THE ISLANDS, BEATEN." % total
 	return "TROPHIES: %d OF %d.\nGREAT FOES STILL WAIT OUT THERE." % [earned, total]
 
 

@@ -1,6 +1,6 @@
 class_name CasinoTests
 extends DecorTests
-## Game checks of the Lucky Star casino on Market Row
+## Game checks of the Lucky Star casino in Sunhaven
 ## (src/world/interiors/house_07_casino_top.tscn): its door, the slot
 ## machines (src/ui/cards/slot_game.gd), blackjack
 ## (src/ui/cards/blackjack_game.gd) and High or Low for high stakes
@@ -11,11 +11,11 @@ extends DecorTests
 ## The casino's door leads in and out; the slot machines, the blackjack
 ## table and the purple High or Low table take the right stakes and pay.
 func test_casino() -> void:
-	await _start_game(VILLAGE, &"Casino")
+	await _start_game(SUNHAVEN, &"Casino")
 	_hold(&"move_up", true)
 	var inside := await _wait_until(_in_room.bind(CASINO), 200)
 	_hold(&"move_up", false)
-	_check(inside, "the casino's door on Market Row leads inside")
+	_check(inside, "the casino's door in Sunhaven leads inside")
 	if not inside:
 		await _stop_game()
 		return
@@ -26,9 +26,9 @@ func test_casino() -> void:
 	await _check_blackjack()
 	await _check_high_stakes()
 	_hold(&"move_down", true)
-	var out := await _wait_until(_in_room.bind(VILLAGE), 200)
+	var out := await _wait_until(_in_room.bind(SUNHAVEN), 200)
 	_hold(&"move_down", false)
-	_check(out, "the casino's door leads back out to Market Row")
+	_check(out, "the casino's door leads back out to Sunhaven")
 	if out:
 		var by_door := game.room.get_entry_position(&"Casino")
 		_check(game.player.position.distance_to(by_door) < 24.0, "the hero comes out by the casino")

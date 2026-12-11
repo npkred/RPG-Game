@@ -41,7 +41,7 @@ pixel, "." is see-through).
   the sword, bow, bombs and backpack:
     icon_ctl_up.png        a blue arrow up (icon_ctl_down, icon_ctl_left
                            and icon_ctl_right are the same arrow turned)
-    icon_ctl_jump.png      a green arrow going up off the ground
+    icon_ctl_jump.png      a round green A button (OK / DASH)
     icon_ctl_dash.png      two yellow arrowheads, as for "fast"
     icon_ctl_pause.png     two grey bars
   Small pictures on the HERO screen:
@@ -428,16 +428,16 @@ ICONS = {
         "..........",
     ],
     "icon_ctl_jump": [
-        "....OO....",
-        "...OLGO...",
-        "..OLGGgO..",
-        ".OLGGGGgO.",
-        "OOOOGgOOOO",
-        "...OGgO...",
         "...OOOO...",
-        "OOOOOOOOOO",
-        "ODDDDDDDdO",
-        "OOOOOOOOOO",
+        ".OOGGGGOO.",
+        ".OGGWWGgO.",
+        "OGGWGGWGgO",
+        "OGGWWWWGgO",
+        "OGGWGGWGgO",
+        "OGGWGGWggO",
+        ".OGgggggO.",
+        ".OOggggOO.",
+        "...OOOO...",
     ],
     "icon_ctl_dash": [
         "..........",

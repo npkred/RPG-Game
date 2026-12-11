@@ -1,16 +1,17 @@
 class_name LifeTests
-extends SideAreaTests
-## Game checks of everyday life in the kingdom: wading in water, fishing (at
-## Maren's post, by any water and off the docks of Meadow Harbor), the
-## deep-sea fish, Captain Corwin's sturdy line and Tobin's shiny lure, the bag
-## of fish (Tab), selling the catch and the catch of the day, the harbor's
-## store, tavern and inn, and saved games brought over from the game's old
-## name.
-## tests/isle_tests.gd extends this script; this one extends
-## tests/side_area_tests.gd.
+extends LevelTests
+## Game checks of everyday life on the isles: wading in water, fishing (at
+## Maren's post, by any water and off the piers of Sunhaven), the deep-sea
+## fish, Captain Corwin's sturdy line and Tobin's shiny lure, the bag of fish
+## (Tab), selling the catch and the catch of the day, Sunhaven's store, tavern
+## and inn, and saved games brought over from the game's old name.
+## tests/run_tests.gd extends this script; this one extends
+## tests/level_tests.gd.
 
 ## Size of one tile in pixels. Positions in the tests are written in tiles.
 const T := 32
+## The end of a pier in Sunhaven's harbor, with deep water just south of it.
+const PIER_END := Vector2(13 * T, 30.5 * T)
 
 
 # Saves made while the game was still called "RPG Game" sit in another
@@ -46,36 +47,26 @@ func test_old_saves_come_over() -> void:
 
 
 func test_hero_wades_through_water() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	_remove_enemies()
-	# Above the pond (its water fills tile rows 15 to 19).
-	game.player.position = Vector2(17.5 * T, 13.75 * T)
+	# On the sand west of the harbor (the shallows start at tile row 25).
+	game.player.position = Vector2(2.5 * T, 23.75 * T)
 	await _frames(1)
 	Input.action_press(&"move_down")
 	await _frames(50)
 	Input.action_release(&"move_down")
 	var y := game.player.position.y
-	_check(y > 16 * T, "the hero walks into the pond (feet at y = %.1f)" % y)
-	_check(GameState.health == 3, "the pond does not hurt (hearts: %d)" % GameState.health)
+	_check(y > 26 * T, "the hero walks into the shallows (feet at y = %.1f)" % y)
+	_check(GameState.health == 3, "the water does not hurt (hearts: %d)" % GameState.health)
 	await _stop_game()
-	# Side view: the hero drops into the pool of water in the cave floor
-	# (tiles 8 to 10 of row 20) and stands on its bottom, unhurt.
-	await _start_game(CAVE, &"Top")
-	_remove_enemies()
-	game.player.position = Vector2(9.5 * T, 19 * T)
-	await _wait_until(func() -> bool: return game.player.is_on_floor(), 60)
-	await _frames(30)
-	y = game.player.position.y
-	_check(absf(y - 21 * T) < 1.5, "the hero stands on the bottom of the pool (y = %.1f)" % y)
-	_check(GameState.health == 3, "the cave pool does not hurt (hearts: %d)" % GameState.health)
 
 
-# Fishing on the Sunny Shore: the fishing post only says that a rod is needed
+# Fishing on Palm Shore: the fishing post only says that a rod is needed
 # until Maren hands hers over. Then the sword button by the post opens the
 # fishing game for the sea, and the world waits until Esc puts the rod away.
 # Maren buys the catch.
 func test_fishing_on_the_shore() -> void:
-	await _start_game(BEACH, &"North")
+	await _start_game(PALM_SHORE, &"Town")
 	_lots_of_hearts()
 	_remove_enemies()
 	var spot := _find_actor("FishingSpot") as FishingSpot
@@ -164,10 +155,10 @@ func _check_fishing_game(fishing: FishingGame) -> void:
 	_check(fishing.state == FishingGame.State.LOST, "a fish kept out of the green gets away")
 	var guppies := Vector2i.ZERO
 	for _i: int in 2000:
-		guppies.x += int(fishing.pick_fish().get("id", "") == "alien_guppy")
+		guppies.x += int(fishing.pick_fish().get("id", "") == "glow_guppy")
 	Weather.start_rain(60.0)
 	for _i: int in 2000:
-		guppies.y += int(fishing.pick_fish().get("id", "") == "alien_guppy")
+		guppies.y += int(fishing.pick_fish().get("id", "") == "glow_guppy")
 	Weather.stop_rain()
 	_check(
 		guppies.y > guppies.x * 3 / 2, "glowing guppies bite more often in the rain %s" % guppies
@@ -181,7 +172,7 @@ func _check_fishing_game(fishing: FishingGame) -> void:
 	DayNight.enabled = false
 	_check(eels.y > eels.x * 3 / 2, "silver eels bite more often at night %s" % eels)
 	_check(not _bites(fishing, "golden_carp"), "the golden carp does not bite at first")
-	for id: String in ["minnow", "silver_eel", "alien_guppy"]:
+	for id: String in ["minnow", "silver_eel", "glow_guppy"]:
 		GameState.set_flag(StringName(FishingGame.CAUGHT_PREFIX + id))
 	_check(_bites(fishing, "golden_carp"), "once the four fish are caught the golden carp bites")
 	await _hook_fish(fishing, all_fish[5])
@@ -282,16 +273,16 @@ func _bites(fishing: FishingGame, fish_id: String) -> bool:
 	return false
 
 
-# With the rod, the hero can fish by any water: facing the village pond, a
-# hint shows and the sword button casts a line there, for the fish of fresh
-# water. Never with a creature close by. Pools in side-view rooms work too.
+# With the rod, the hero can fish by any water: facing the farm pond, a hint
+# shows and the sword button casts a line there, for the fish of fresh water.
+# Never with a creature close by.
 func test_fishing_anywhere() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(FARM, &"South")
 	_remove_enemies()
 	await _frames(2)
 	var hero := game.player
-	# Just above the pond (its water fills tile rows 15 to 19), facing it.
-	hero.position = Vector2(17.5 * T, 14.5 * T)
+	# Just above the pond (its water fills tile rows 8 to 10), facing it.
+	hero.position = Vector2(28.5 * T, 7.5 * T)
 	hero.facing = Vector2.DOWN
 	await _frames(2)
 	_check(FishingLine.water_spot(hero) != Vector2.INF, "the pond is right in front of the hero")
@@ -313,8 +304,8 @@ func test_fishing_anywhere() -> void:
 	_check(fishing.water_kind == "fresh", "the pond is fresh water")
 	for id: String in ["brook_trout", "mud_catfish", "perch"]:
 		_check(_bites(fishing, id), "pond fish bite: " + id)
-	for id: String in ["flounder", "red_crab", "alien_guppy", "star_squid"]:
-		_check(not _bites(fishing, id), "fish of the sea and alien pools stay away: " + id)
+	for id: String in ["flounder", "red_crab", "glow_guppy", "star_squid"]:
+		_check(not _bites(fishing, id), "fish of the sea and lagoons stay away: " + id)
 	var coins := GameState.coins
 	await _hook_fish(fishing, FishBag.fish_data(&"brook_trout"))
 	await _reel_in(fishing)
@@ -329,22 +320,12 @@ func test_fishing_anywhere() -> void:
 	var gone := get_tree().get_first_node_in_group(&"fishing_lines") == null
 	_check(gone and not get_tree().paused, "Esc reels the line in and the world goes on")
 	var guard := GUARD_SCENE.instantiate() as Node2D
-	guard.position = hero.position + Vector2(80, 0)
+	guard.position = hero.position + Vector2(-80, 0)
 	game.room.add_actor(guard)
 	await _frames(2)
 	_check(not FishingLine.can_fish(hero), "no fishing with a creature close by")
 	_check(not prompt.visible, "and no hint then: the sword button swings the sword")
 	guard.queue_free()
-	await _stop_game()
-	# Side view: the pool in the cave floor (tiles 8 to 10 of row 20).
-	await _start_game(CAVE, &"Top")
-	_remove_enemies()
-	hero = game.player
-	hero.position = Vector2(7.3 * T, 19 * T)
-	await _wait_until(func() -> bool: return game.player.is_on_floor(), 60)
-	hero.facing = Vector2.RIGHT
-	var spot := FishingLine.water_spot(hero)
-	_check(spot != Vector2.INF and spot.x > 8 * T, "the hero can fish the cave pool (%s)" % spot)
 	await _stop_game()
 
 
@@ -353,7 +334,7 @@ func test_fishing_anywhere() -> void:
 # those in the bag counted, with what they are worth and where they bite.
 # The catch is kept in a saved game; a full purse takes no more coins.
 func test_bag_screen() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	_remove_enemies()
 	for _i: int in 3:
 		FishBag.add(&"perch")
@@ -396,29 +377,24 @@ func test_bag_screen() -> void:
 	await _stop_game()
 
 
-# Market Row, the village's west street: the doors of its general store,
-# tavern and inn lead in and out again, and the road at its west end leads on
-# to Meadow Harbor. Tobin buys the catch, Greta's fish stew fills every heart
-# and a night in one of Fenwick's beds saves the journey.
-func test_meadow_harbor() -> void:
-	await _start_game(VILLAGE, &"Harbor")
+# Sunhaven's street: the doors of its general store, tavern and inn lead in
+# and out again. Tobin buys the catch, Greta's fish stew fills every heart and
+# a night in one of Fenwick's beds saves the journey.
+func test_sunhaven_shops() -> void:
+	await _start_game(SUNHAVEN, &"Store")
 	_remove_enemies()
-	Input.action_press(&"move_left")
-	var arrived := await _wait_until(_arrived_in.bind(HARBOR), 200)
-	Input.action_release(&"move_left")
-	_check(arrived, "the road west of Market Row leads to Meadow Harbor")
 	var doors := {&"Store": STORE, &"Tavern": TAVERN, &"Inn": INN}
 	for entry: StringName in doors:
-		game.load_room(VILLAGE, entry)
+		game.load_room(SUNHAVEN, entry)
 		await _frames(2)
 		Input.action_press(&"move_up")
 		var inside := await _wait_until(_arrived_in.bind(str(doors[entry])), 200)
 		Input.action_release(&"move_up")
 		_check(inside, "the door by the %s entry leads inside" % entry)
 	Input.action_press(&"move_down")
-	var out := await _wait_until(_arrived_in.bind(VILLAGE), 200)
+	var out := await _wait_until(_arrived_in.bind(SUNHAVEN), 200)
 	Input.action_release(&"move_down")
-	_check(out, "the inn's door leads back out to Market Row")
+	_check(out, "the inn's door leads back out to the street")
 	if out:
 		var by_door := game.room.get_entry_position(&"Inn")
 		_check(game.player.position.distance_to(by_door) < 24.0, "the hero comes out by the inn")
@@ -513,27 +489,27 @@ func _test_inn_beds() -> void:
 	_check(int(file.get_value("hero", "coins", 0)) == 15, "after paying for the night")
 
 
-# Past the shallows of Meadow Harbor the sea is deep: too deep to wade, but
-# from a dock the hero casts into it, and the fish of the sea bite there.
+# Past the shallows of Sunhaven's harbor the sea is deep: too deep to wade,
+# but from the end of a pier the hero casts into it, and the fish of the sea
+# bite there.
 func test_fishing_off_the_docks() -> void:
-	await _start_game(HARBOR, &"Docks")
+	await _start_game(SUNHAVEN, &"Docks")
 	_remove_enemies()
 	var room := game.room
-	var shallow := Vector2(4.5 * T, 15.5 * T)
-	var deep := Vector2(4.5 * T, 20.5 * T)
-	var dock := Vector2(8.5 * T, 20.5 * T)
+	var shallow := Vector2(5.5 * T, 26.5 * T)
+	var deep := Vector2(5.5 * T, 33.5 * T)
 	var sea := room.is_water_at(shallow) and room.water_kind_at(shallow) == "sea"
 	_check(sea, "the shallows by the harbor are the sea")
 	_check(room.water_kind_at(deep) == "deep", "past them the water is deep")
 	_check(room.is_solid_at(deep), "too deep to wade into")
-	var walkway := not room.is_solid_at(dock) and not room.is_water_at(dock)
-	_check(walkway, "a dock goes out over it")
+	var walkway := not room.is_solid_at(PIER_END) and not room.is_water_at(PIER_END)
+	_check(walkway, "a pier goes out over it")
 	var hero := game.player
-	hero.position = dock
-	hero.facing = Vector2.RIGHT
+	hero.position = PIER_END
+	hero.facing = Vector2.DOWN
 	GameState.give_item(Items.FISHING_ROD, 1, false)
 	await _frames(2)
-	_check(FishingLine.try_cast(hero), "from the dock the hero casts into the deep water")
+	_check(FishingLine.try_cast(hero), "from the pier the hero casts into the deep water")
 	var line := get_tree().get_first_node_in_group(&"fishing_lines") as FishingLine
 	var fishing := line.get_game() if line != null else null
 	_check(fishing != null and fishing.water_kind == "deep", "the float lands in deep water")
@@ -552,14 +528,14 @@ func test_fishing_off_the_docks() -> void:
 # kinds in the fish log earn Captain Corwin's sturdy line (one more miss), and
 # Tobin's shiny lure makes fish bite sooner and the rare ones more often.
 func test_deep_sea_fish() -> void:
-	await _start_game(HARBOR, &"Docks")
+	await _start_game(SUNHAVEN, &"Docks")
 	_remove_enemies()
 	var fishing := await _cast_off_the_dock()
 	if fishing == null:
 		await _stop_game()
 		return
 	for id: String in ["sea_bass", "lanternfish", "giant_tuna"]:
-		_check(_bites(fishing, id), "deep-sea fish bite off the docks: " + id)
+		_check(_bites(fishing, id), "deep-sea fish bite off the piers: " + id)
 	fishing.water_kind = "sea"
 	var flounders := Vector2i(_count_picks(fishing, "flounder"), 0)
 	for water: String in ["sea", "fresh"]:
@@ -604,12 +580,12 @@ func test_deep_sea_fish() -> void:
 	await _test_shiny_lure(tunas)
 
 
-# Puts the hero on the end of a dock at Meadow Harbor with the rod and casts
-# into the deep water. Returns the fishing game, or null.
+# Puts the hero on the end of a pier in Sunhaven with the rod and casts into
+# the deep water. Returns the fishing game, or null.
 func _cast_off_the_dock() -> FishingGame:
 	var hero := game.player
-	hero.position = Vector2(8.5 * T, 20.5 * T)
-	hero.facing = Vector2.RIGHT
+	hero.position = PIER_END
+	hero.facing = Vector2.DOWN
 	GameState.give_item(Items.FISHING_ROD, 1, false)
 	await _frames(2)
 	FishingLine.try_cast(hero)
@@ -636,7 +612,7 @@ func _test_shiny_lure(tunas: int) -> void:
 	_check(bought, "the shiny lure costs 40 coins")
 	await _frames(2)
 	_check(not is_instance_valid(lure), "and there is only one")
-	game.load_room(HARBOR, &"Docks")
+	game.load_room(SUNHAVEN, &"Docks")
 	await _frames(2)
 	var fishing := await _cast_off_the_dock()
 	if fishing == null:

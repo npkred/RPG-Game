@@ -70,7 +70,7 @@ const CHIP_WORDS: Dictionary[StringName, String] = {
 	&"foes": "EVERY FOE YOU HAVE DEFEATED ON THIS ADVENTURE.",
 	&"time": "HOW LONG THIS ADVENTURE HAS LASTED.",
 }
-const NO_MAIL_WORDS := "HEDDA THE SMITH IN MEADOW VILLAGE FORGES MAIL FOR COINS AND ALIEN SCRAP."
+const NO_MAIL_WORDS := "HEDDA THE SMITH IN SUNHAVEN FORGES MAIL FOR COINS AND SCRAP."
 ## The spots before the stats: the experience and the points.
 const XP_SPOT := 0
 const POINTS_SPOT := 1

@@ -1,11 +1,11 @@
 class_name CrystalBarrier
 extends StaticBody2D
-## A pink alien crystal that blocks the way. Swords and bombs bounce off it;
+## A pink temple crystal that blocks the way. Swords and bombs bounce off it;
 ## an arrow shatters it. Give each one its own barrier_id so it stays broken.
 
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 
-## A name no other crystal, chest or pickup uses, for example &"fields_crystal".
+## A name no other crystal, chest or pickup uses, for example &"temple_crystal".
 @export var barrier_id: StringName = &""
 
 var _hint_cooldown: float = 0.0

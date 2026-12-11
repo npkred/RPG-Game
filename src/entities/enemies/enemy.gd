@@ -1,7 +1,7 @@
 class_name Enemy
 extends CharacterBody2D
 ## Shared code for every enemy: health, getting hit, knockback, flashing,
-## bleeding, dropping hearts, coins or alien scrap and dying (in a burst of blood and
+## bleeding, dropping hearts, coins or scrap iron and dying (in a burst of blood and
 ## gore, see src/effects/gore.gd), which gives the hero experience (XP, see
 ## src/autoload/hero_stats.gd).
 ##
@@ -15,9 +15,6 @@ extends CharacterBody2D
 ## Sent when the enemy dies.
 signal died(enemy: Enemy)
 
-## Pull of gravity in side-view rooms (pixels per second, per second).
-const GRAVITY := 1100.0
-const MAX_FALL_SPEED := 520.0
 const POOF_SCENE: PackedScene = preload("res://src/effects/poof.tscn")
 ## XP for each heart of Max Health, for a normal enemy and for a boss.
 const XP_PER_HEART := 5
@@ -33,7 +30,7 @@ const ELITE_HEALTH := 3
 const ELITE_XP := 4
 ## The coins a beaten elite leaves, each worth twice its Coin Value.
 const ELITE_COINS := 4
-## The pieces of alien scrap a beaten elite leaves, if its kind leaves scrap.
+## The pieces of scrap iron a beaten elite leaves, if its kind leaves scrap.
 const ELITE_SCRAP := 3
 const ELITE_COLOR := Color(1.0, 0.82, 0.25)
 ## Hearts a creature loses when the hero's finisher slams it into a wall.
@@ -46,7 +43,7 @@ const ELITE_SHADER: Shader = preload("res://assets/shaders/elite_outline.gdshade
 ## Off: no elites appear by themselves (the tests and the screenshots switch
 ## it off; make_elite() still works).
 static var elites_appear: bool = true
-## Off: beaten aliens leave no alien scrap (the tests and the screenshots
+## Off: beaten foes leave no scrap iron (the tests and the screenshots
 ## switch it off, so no message about it pops up where it is not expected).
 static var scrap_drops: bool = true
 
@@ -61,10 +58,8 @@ static var scrap_drops: bool = true
 @export_range(0.0, 1.0) var coin_drop_chance: float = 0.5
 ## Coins the dropped coin is worth.
 @export var coin_value: int = 1
-## On: ignores gravity in side-view rooms (bats, ghosts).
-@export var flying: bool = false
-## The colour of its blood (red for the kingdom's creatures, green for the
-## aliens). Alpha 0: it does not bleed (a machine), and it vanishes in a puff.
+## The colour of its blood (red for most creatures, green sap for plants
+## and slimes). Alpha 0: it does not bleed (a machine), and it vanishes in a puff.
 @export var blood_color: Color = Gore.RED
 ## Bosses only: the name over the health bar at the top of the screen. An
 ## enemy with a Boss Name gets that bar; leave it empty for normal enemies.
@@ -78,14 +73,12 @@ static var scrap_drops: bool = true
 ## Off: this creature is never picked as an elite (an egg, for example).
 ## Bosses never are.
 @export var can_be_elite: bool = true
-## Chance (0 to 1) of leaving a piece of alien scrap (aliens only; Hedda the
+## Chance (0 to 1) of leaving a piece of scrap iron (corsairs and their kit; Hedda the
 ## smith forges it, src/core/armor.gd). An elite of a kind with a chance
 ## leaves ELITE_SCRAP pieces. 0: never.
 @export_range(0.0, 1.0) var scrap_chance: float = 0.0
 
 var health: int = 0
-## True in side-view rooms. Read from the room when the enemy appears.
-var side_view: bool = false
 ## True for an elite (see make_elite()).
 var elite: bool = false
 ## How far into an attack's wind-up it is, from 0 (none) to 1 (about to
@@ -115,16 +108,11 @@ func _ready() -> void:
 		add_to_group(&"bosses")
 	var room := Room.find_room(self)
 	if room != null:
-		side_view = room.side_view
 		room.track_enemy(self)
 	_sprite_scale = _sprite.scale
 	if boss_name == "":
 		add_child(FoeHealthBar.new())
-	# Walkers in side-view rooms need floors; everything else floats freely.
-	if side_view and not flying:
-		motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED
-	else:
-		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_enemy_ready()
 
 
@@ -136,11 +124,7 @@ func _physics_process(delta: float) -> void:
 	_show_wind_up()
 	if _knockback_timer > 0.0:
 		_knockback_timer -= delta
-		velocity.x = _knockback.x
-		if side_view and not flying:
-			velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
-		else:
-			velocity.y = _knockback.y
+		velocity = _knockback
 		move_and_slide()
 		if _launched:
 			_fly(_knockback_timer <= 0.0 or _hit_something())
@@ -160,8 +144,6 @@ func take_hit(damage: int, from_position: Vector2, kind: StringName) -> void:
 	if away == Vector2.ZERO:
 		away = Vector2.UP
 	_knockback = away * knockback_speed
-	if side_view and not flying:
-		velocity.y = -knockback_speed * 0.4
 	_knockback_timer = 0.12
 	Gore.spurt(
 		self, body_centre(), global_position, away, blood_color, 16 if kind == &"sword" else 12

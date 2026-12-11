@@ -4,6 +4,6 @@
 		{"id": "turnip", "name": "TURNIP", "days": 2, "coins": 4, "regrow": 0, "says": "QUICK AND EASY. READY IN 2 DAYS."},
 		{"id": "carrot", "name": "CARROT", "days": 3, "coins": 7, "regrow": 0, "says": "SWEET AND CRUNCHY. READY IN 3 DAYS."},
 		{"id": "pumpkin", "name": "PUMPKIN", "days": 5, "coins": 16, "regrow": 0, "says": "SLOW, BUT A BIG ONE SELLS WELL."},
-		{"id": "starmelon", "name": "STARMELON", "days": 4, "coins": 10, "regrow": 2, "says": "AN ALIEN MELON. ONCE PICKED IT GROWS BACK IN 2 DAYS."}
+		{"id": "starmelon", "name": "STARMELON", "days": 4, "coins": 10, "regrow": 2, "says": "A MELON AS SWEET AS STARLIGHT. ONCE PICKED IT GROWS BACK IN 2 DAYS."}
 	]
 }

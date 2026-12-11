@@ -3,89 +3,46 @@ extends Node
 ## What the game tests in tests/run_tests.gd share: starting and stopping the
 ## game, waiting, made-up key presses, recording what went wrong, and a few
 ## longer checks. The chain of test scripts: run_tests.gd extends
-## isle_tests.gd, which extends life_tests.gd, which extends
-## side_area_tests.gd, which extends level_tests.gd, which extends
-## night_tests.gd, which extends dog_tests.gd, which extends
-## trophy_tests.gd, which extends smithy_tests.gd, which extends
-## story_tests.gd, which extends creature_tests.gd, which extends this
+## life_tests.gd, which extends level_tests.gd, which extends
+## casino_tests.gd, which extends decor_tests.gd, which extends
+## home_tests.gd, which extends depth_tests.gd, which extends
+## combat_tests.gd, which extends night_tests.gd, which extends
+## dog_tests.gd, which extends trophy_tests.gd, which extends
+## smithy_tests.gd, which extends creature_tests.gd, which extends this
 ## script.
 
 const GAME_SCENE: PackedScene = preload("res://src/main/game.tscn")
-const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/alien_guard.tscn")
-const DRONE_SCENE: PackedScene = preload("res://src/entities/enemies/alien_drone.tscn")
+const GUARD_SCENE: PackedScene = preload("res://src/entities/enemies/corsair.tscn")
+const DIVER_SCENE: PackedScene = preload("res://src/entities/enemies/gull.tscn")
+const CRAB_SCENE: PackedScene = preload("res://src/entities/enemies/sand_crab.tscn")
 const POT_SCENE: PackedScene = preload("res://src/entities/objects/pot.tscn")
-const SPIDER_SCENE: PackedScene = preload("res://src/entities/enemies/cave_spider.tscn")
-const HOPPER_SCENE: PackedScene = preload("res://src/entities/enemies/alien_hopper.tscn")
-const SKIMMER_SCENE: PackedScene = preload("res://src/entities/enemies/alien_skimmer.tscn")
 const SHOT_SCENE: PackedScene = preload("res://src/entities/projectiles/enemy_shot.tscn")
 ## Frames to wait at most for something to happen (60 frames = 1 second).
 const TIMEOUT_FRAMES := 600
 ## Device number of the keyboard, for made-up key presses.
 const KEYBOARD := 16
-const VILLAGE := "res://src/world/overworld/village_top.tscn"
-const FIELDS := "res://src/world/overworld/fields_top.tscn"
-const CAVE := "res://src/world/caves/cave_01_shaft_side.tscn"
-const LAIR := "res://src/world/dungeons/dungeon_01_lair_top.tscn"
+const SUNHAVEN := "res://src/world/overworld/sunhaven_top.tscn"
+const PALM_SHORE := "res://src/world/overworld/palm_shore_top.tscn"
+const FARM := "res://src/world/overworld/farm_top.tscn"
 const COTTAGE := "res://src/world/interiors/house_01_cottage_top.tscn"
 const STOREHOUSE := "res://src/world/interiors/house_02_storehouse_top.tscn"
-const BEACH := "res://src/world/overworld/beach_top.tscn"
-const GROTTO := "res://src/world/caves/cave_02_grotto_side.tscn"
-const SHIP := "res://src/world/dungeons/dungeon_02_mothership_top.tscn"
-const CORE := "res://src/world/dungeons/dungeon_03_core_top.tscn"
-const SHRINE := "res://src/world/overworld/shrine_top.tscn"
-const WOODS := "res://src/world/overworld/woods_top.tscn"
-const HOLLOW := "res://src/world/overworld/hollow_top.tscn"
-const MINE := "res://src/world/caves/cave_03_mine_side.tscn"
-const HATCHERY := "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"
-const CRYPT := "res://src/world/dungeons/dungeon_05_crypt_top.tscn"
-const RING := "res://src/world/overworld/ring_top.tscn"
-const WELL := "res://src/world/caves/cave_04_well_side.tscn"
-const DEN := "res://src/world/caves/cave_05_den_side.tscn"
-const CLIFFS := "res://src/world/overworld/gull_cliffs_side.tscn"
-const FALLEN_SHIP := "res://src/world/overworld/fallen_ship_top.tscn"
-const HARBOR := "res://src/world/overworld/harbor_top.tscn"
 const STORE := "res://src/world/interiors/house_03_store_top.tscn"
 const TAVERN := "res://src/world/interiors/house_04_tavern_top.tscn"
 const INN := "res://src/world/interiors/house_05_inn_top.tscn"
-const ISLE := "res://src/world/overworld/isle_top.tscn"
-const TOWER := "res://src/world/interiors/house_06_lighthouse_side.tscn"
-const FARM := "res://src/world/overworld/farm_top.tscn"
 const CASINO := "res://src/world/interiors/house_07_casino_top.tscn"
 const FURNITURE_SHOP := "res://src/world/interiors/house_08_furniture_top.tscn"
-const PALM_SHORE := "res://src/world/overworld/palm_shore_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
-	VILLAGE,
-	FIELDS,
-	CAVE,
-	LAIR,
+	SUNHAVEN,
+	PALM_SHORE,
+	FARM,
 	COTTAGE,
 	STOREHOUSE,
-	BEACH,
-	GROTTO,
-	SHIP,
-	CORE,
-	SHRINE,
-	WOODS,
-	HOLLOW,
-	MINE,
-	HATCHERY,
-	CRYPT,
-	RING,
-	WELL,
-	DEN,
-	CLIFFS,
-	FALLEN_SHIP,
-	HARBOR,
 	STORE,
 	TAVERN,
 	INN,
-	ISLE,
-	TOWER,
-	FARM,
 	CASINO,
 	FURNITURE_SHOP,
-	PALM_SHORE,
 ]
 
 var game: Game = null
@@ -136,14 +93,13 @@ func _check(ok: bool, what: String) -> void:
 		_failures.append(what)
 
 
-# Diagonals in the village (a running game; free ground up and right of
-# (400, 300)), then in the cave: the hero faces sideways and aims diagonally,
-# keeps the diagonal when the two keys are let go one after the other, shoots
-# that way with an arrow picture turned that way, and steps evenly across and
-# down.
+# Diagonals (a running game; free ground up and right of the hero): the hero
+# faces sideways and aims diagonally, keeps the diagonal when the two keys are
+# let go one after the other, shoots that way with an arrow picture turned
+# that way, and steps evenly across and up.
 func _check_diagonals() -> void:
 	GameState.give_item(Items.BOW)
-	game.player.position = Vector2(400.3, 300.8)
+	game.player.position += Vector2(0.3, 0.8)
 	game.player.facing = Vector2.DOWN
 	await _frames(10)
 	_hold(&"move_up", true)
@@ -171,15 +127,6 @@ func _check_diagonals() -> void:
 	if arrow != null:
 		_check(arrow.direction.is_equal_approx(up_right), "the arrow flies up and right")
 		_check(_arrow_picture_matches(arrow), "the arrow's picture points up and right")
-	await _stop_game()
-	await _start_game(CAVE, &"Top")
-	GameState.give_item(Items.BOW)
-	await _frames(30)
-	_hold(&"move_up", true)
-	arrow = await _arrow_from(&"")
-	_hold(&"move_up", false)
-	var forward := Vector2(game.player.facing.x, -1.0).normalized()
-	_check(arrow != null and arrow.direction.is_equal_approx(forward), "side view: up aims up")
 
 
 # True when an arrow shows the picture turned nearest to the way it flies
@@ -192,15 +139,15 @@ func _arrow_picture_matches(arrow: Arrow) -> bool:
 
 
 # Blood and gore (a running game in a top-down room): a hit makes drops fly
-# that land as stains, a beaten alien bursts into bits of flesh and leaves a
-# spreading pool of green blood; with BLOOD off a hit leaves nothing; a
+# that land as stains, a beaten creature bursts into bits of flesh and leaves
+# a spreading pool of blood; with BLOOD off a hit leaves nothing; a
 # machine does not bleed.
 func _check_gore() -> void:
 	# Earlier checks may have left stains in this room: count from none.
 	var old_stains := game.room.get_node_or_null(BloodStains.NODE_NAME)
 	if old_stains != null:
 		old_stains.free()
-	var walker_scene := load("res://src/entities/enemies/alien_walker.tscn") as PackedScene
+	var walker_scene := CRAB_SCENE
 	var walker := walker_scene.instantiate() as Enemy
 	walker.max_health = 3
 	walker.heart_drop_chance = 0.0
@@ -226,7 +173,7 @@ func _check_gore() -> void:
 	var bits := 0
 	for node: Node in burst:
 		bits += (node as BloodSpray).drops_flying()
-	_check(bits > 20, "a beaten alien bursts in blood and bits (%d)" % bits)
+	_check(bits > 20, "a beaten creature bursts in blood and bits (%d)" % bits)
 	await _frames(150)
 	_check(stains.call() > before + 10, "the burst leaves a pool and stains")
 	var landed := true
@@ -287,10 +234,10 @@ func _newest_arrow() -> Arrow:
 	return newest
 
 
-# The alien guard: its shield stops hits from the front but not from behind
-# or from a bomb, and it turns to face the hero, slowly. Needs a running game.
-func _check_alien_guard() -> void:
-	var guard := GUARD_SCENE.instantiate() as AlienGuard
+# A corsair: its buckler stops hits from the front but not from behind or
+# from a bomb, and it turns to face the hero, slowly. Needs a running game.
+func _check_shield_bearer() -> void:
+	var guard := GUARD_SCENE.instantiate() as ShieldBearer
 	guard.heart_drop_chance = 0.0
 	guard.coin_drop_chance = 0.0
 	guard.max_health = 5
@@ -301,18 +248,18 @@ func _check_alien_guard() -> void:
 	await _frames(1)
 	var hero := game.player.global_position
 	guard.take_hit(1, hero, &"sword")
-	_check(guard.health == 5 and guard.blocked_hits == 1, "the guard's shield stops a hit")
+	_check(guard.health == 5 and guard.blocked_hits == 1, "the corsair's buckler stops a hit")
 	guard.take_hit(1, guard.global_position + Vector2(60, 0), &"sword")
-	_check(guard.health == 4, "a hit from behind gets past the guard's shield")
+	_check(guard.health == 4, "a hit from behind gets past the buckler")
 	guard.take_hit(1, hero, &"bomb")
-	_check(guard.health == 3, "a bomb blast goes round the guard's shield")
+	_check(guard.health == 3, "a bomb blast goes round the buckler")
 	guard.facing = Vector2.RIGHT
 	guard.set_physics_process(true)
 	# 30 frames: the knockback from the last hit first, then turning.
 	await _frames(30)
 	var turned := guard.facing.angle_to(Vector2.LEFT)
-	_check(absf(turned) < PI - 0.1, "the guard turns towards the hero")
-	_check(absf(turned) > PI / 2.0, "the guard turns slowly (%.2f)" % turned)
+	_check(absf(turned) < PI - 0.1, "the corsair turns towards the hero")
+	_check(absf(turned) > PI / 2.0, "the corsair turns slowly (%.2f)" % turned)
 	guard.queue_free()
 	await _frames(1)
 
@@ -363,50 +310,74 @@ func _check_story_pages(pages: Array[Dictionary]) -> void:
 		_check(fits, "a story text fits in %d lines (%s)" % [StoryIntro.MAX_LINES, path])
 
 
-# An alien drone circles the hero once they come close, stops and turns red,
-# then dives fast through where the hero stood. A hit stops a dive, and two
-# hits beat it. Needs a running game.
-func _check_alien_drone() -> void:
-	var drone := DRONE_SCENE.instantiate() as AlienDrone
-	drone.heart_drop_chance = 0.0
-	drone.coin_drop_chance = 0.0
-	drone.contact_damage = 0
-	drone.position = game.player.position + Vector2(-150, 0)
-	game.room.add_actor(drone)
-	var circling := await _wait_until(
-		func() -> bool: return drone.state == AlienDrone.State.CIRCLE, 30
-	)
-	_check(circling, "a drone starts circling the hero")
-	var locked := await _wait_until(
-		func() -> bool: return drone.state == AlienDrone.State.LOCK, 240
-	)
-	_check(locked, "a drone stops and locks on")
-	var diving := await _wait_until(func() -> bool: return drone.state == AlienDrone.State.DIVE, 60)
+# The ending pages the game opens once the storm wyrm falls: five pictures with
+# text that fits, the victory screen next, and the last page ends them.
+func _check_story_ending() -> void:
+	var scene := load(Game.ENDING_SCENE) as PackedScene
+	var ending := scene.instantiate() as StoryIntro if scene != null else null
+	if ending == null:
+		_check(false, "the game has its ending pages")
+		return
+	var next := ending.next_scene
+	_check(next.ends_with("victory_screen.tscn") and ResourceLoader.exists(next), "then victory")
+	# Not on to the victory screen from here: the test only listens for the end.
+	ending.next_scene = ""
+	ending.music = null
+	var ended: Array[bool] = [false]
+	ending.finished.connect(func() -> void: ended[0] = true)
+	add_child(ending)
+	var pages := StoryIntro.pages(ending.data_file)
+	_check(pages.size() == 5 and ending.page_count() == 5, "the ending has five pages")
+	_check_story_pages(pages)
+	await get_tree().create_timer(StoryIntro.START_DELAY + 0.05).timeout
+	_check(ending.page_index() == 0, "the ending starts on its first page")
+	for i: int in pages.size() * 2:
+		ending.advance()
+	await get_tree().create_timer(StoryIntro.FADE_TIME + 0.2).timeout
+	_check(ended[0], "turning its last page ends it")
+
+
+# A storm gull circles the hero once they come close, stops and glares, then
+# dives fast through where the hero stood. A hit stops a dive, and two hits
+# beat it. Needs a running game.
+func _check_diver() -> void:
+	var gull := DIVER_SCENE.instantiate() as Diver
+	gull.heart_drop_chance = 0.0
+	gull.coin_drop_chance = 0.0
+	gull.contact_damage = 0
+	gull.max_health = 2
+	gull.position = game.player.position + Vector2(-150, 0)
+	game.room.add_actor(gull)
+	var circling := await _wait_until(func() -> bool: return gull.state == Diver.State.CIRCLE, 30)
+	_check(circling, "a gull starts circling the hero")
+	var locked := await _wait_until(func() -> bool: return gull.state == Diver.State.LOCK, 240)
+	_check(locked, "a gull stops and glares")
+	var diving := await _wait_until(func() -> bool: return gull.state == Diver.State.DIVE, 60)
 	await _frames(2)
-	var speed := drone.velocity.length()
+	var speed := gull.velocity.length()
 	_check(diving and speed > 200.0, "then it dives fast (%.0f)" % speed)
-	drone.take_hit(1, game.player.global_position, &"sword")
-	_check(drone.state == AlienDrone.State.RECOVER, "a hit stops the dive")
+	gull.take_hit(1, game.player.global_position, &"sword")
+	_check(gull.state == Diver.State.RECOVER, "a hit stops the dive")
 	await _frames(10)
-	drone.take_hit(1, game.player.global_position, &"sword")
+	gull.take_hit(1, game.player.global_position, &"sword")
 	await _frames(2)
-	_check(not is_instance_valid(drone), "two hits beat a drone")
+	_check(not is_instance_valid(gull), "two hits beat a gull")
 
 
 # Orla the seer sells hints: the first talk is free, then each hint costs
 # coins, paid once; a found thing needs no hint, and once everything is found
 # her crystal shows nothing more.
-func _check_seer(village_path: String) -> void:
-	await _start_game(village_path, &"Start")
+func _check_seer() -> void:
+	await _start_game(SUNHAVEN, &"Start")
 	var seer := _find_actor("OrlaSeer") as FortuneTeller
-	_check(seer != null, "Orla the seer lives in the village")
+	_check(seer != null, "Orla the seer lives in Sunhaven")
 	if seer == null:
 		return
 	seer.start_talking()
 	await _close_dialogue()
 	_check(GameState.has_flag(seer.met_flag) and GameState.coins == 0, "the first talk is free")
 	var hint := FortuneTeller.next_hint()
-	_check(str(hint.get("id", "")) == "village_piece", "the seer's first hint is the easiest")
+	_check(str(hint.get("id", "")) == "sunhaven_piece", "the seer's first hint is the easiest")
 	seer.start_talking()
 	await _close_dialogue()
 	_check(not GameState.has_flag(FortuneTeller.paid_flag(hint)), "without coins, no hint")
@@ -420,91 +391,13 @@ func _check_seer(village_path: String) -> void:
 	seer.start_talking()
 	await _close_dialogue()
 	_check(GameState.coins == 25 - seer.price, "asking again repeats the hint for free")
-	GameState.set_flag(&"village_piece")
+	GameState.set_flag(&"sunhaven_piece")
 	var next := str(FortuneTeller.next_hint().get("id", ""))
-	_check(next != "village_piece" and next != "", "a thing found needs no hint")
+	_check(next != "sunhaven_piece" and next != "", "a thing found needs no hint")
 	for found: Variant in Journal.load_data().get("hints", []):
 		GameState.set_flag(StringName(str((found as Dictionary).get("id", ""))))
 	var empty := FortuneTeller.next_hint().is_empty()
 	_check(empty and seer.current_lines() == seer.done_talk, "all found: the crystal shows no more")
-
-
-# Four pieces of heart only a gliding hero reaches (feather cloak): a jump and
-# a glide from the Sea Grotto's high ledge, a step off the Old Well's top
-# plank and a glide, and a ride up a wind, then a glide, at the Gull Cliffs
-# and in the Crystal Cave.
-func _check_glide_pieces() -> void:
-	var tries: Array[Array] = [
-		[GROTTO, &"Beach", Vector2(18 * 32 + 8, 6 * 32 - 2), "", &"grotto_glide_piece"],
-		[WELL, &"Top", Vector2(8 * 32 + 12, 8 * 32 - 2), "", &"well_corner_piece"],
-		[CLIFFS, &"Shore", Vector2.ZERO, "Updraft", &"cliffs_sky_piece"],
-		[CAVE, &"Top", Vector2.ZERO, "CaveVent", &"cave_vent_piece"],
-	]
-	for i: int in tries.size():
-		var room := str(tries[i][0])
-		var piece := tries[i][4] as StringName
-		if i > 0:
-			await _stop_game()
-		await _start_game(room, tries[i][1] as StringName)
-		_lots_of_hearts()
-		_remove_enemies()
-		GameState.give_item(Items.FEATHER_CLOAK, 1, false)
-		var way := &"move_left"
-		var draft_name := str(tries[i][3])
-		var draft := _find_actor(draft_name) as Updraft if draft_name != "" else null
-		if draft != null:
-			await _drop_from(draft.global_position + Vector2(0, -6 * 32), 1, true)
-			await _ride_up(draft)
-			way = &"move_right" if room == CLIFFS else &"move_left"
-		else:
-			game.player.global_position = tries[i][2] as Vector2
-			game.player.velocity = Vector2.ZERO
-			await _frames(20)
-			Input.action_press(way)
-			if room == WELL:
-				# The shaft back up to the village is over the plank: walk off it.
-				await _wait_until(func() -> bool: return not game.player.is_on_floor(), 60)
-			Input.action_press(&"jump")
-		Input.action_press(way)
-		var got := await _wait_until(func() -> bool: return GameState.has_flag(piece), 300)
-		Input.action_release(way)
-		Input.action_release(&"jump")
-		_check(got, "%s: a glide reaches the piece of heart %s" % [room.get_file(), piece])
-
-
-# An alien skimmer flies to and fro, and never dives at a hero above it. Once
-# the hero is below it, it stops and aims (eye red), dives at the hero, climbs
-# back up and flies on. A hit while it aims sends it climbing, and two hits
-# beat it. Needs a running game, with the hero standing on a floor.
-func _check_alien_skimmer() -> void:
-	var skimmer := SKIMMER_SCENE.instantiate() as AlienSkimmer
-	skimmer.heart_drop_chance = 0.0
-	skimmer.coin_drop_chance = 0.0
-	skimmer.contact_damage = 0
-	skimmer.position = game.player.position + Vector2(-60, -200)
-	game.room.add_actor(skimmer)
-	await _frames(2)
-	var above := skimmer.global_position + Vector2(0, -60)
-	_check(not skimmer.can_see(above), "a skimmer does not dive at a hero above it")
-	var is_in := func(state: AlienSkimmer.State) -> bool: return skimmer.state == state
-	var aiming := await _wait_until(is_in.bind(AlienSkimmer.State.AIM), 60)
-	_check(aiming, "a skimmer stops and aims at a hero below it")
-	var diving := await _wait_until(is_in.bind(AlienSkimmer.State.DIVE), 60)
-	await _frames(2)
-	var down := skimmer.velocity.y
-	_check(diving and down > 100.0, "then it dives at the hero (%.0f)" % down)
-	var climbing := await _wait_until(is_in.bind(AlienSkimmer.State.CLIMB), 90)
-	_check(climbing, "after the dive it climbs back up")
-	var back := await _wait_until(is_in.bind(AlienSkimmer.State.PATROL), 240)
-	_check(back, "and flies on at its own height")
-	var again := await _wait_until(is_in.bind(AlienSkimmer.State.AIM), 240)
-	skimmer.take_hit(1, game.player.global_position, &"sword")
-	var sent_up := again and skimmer.state == AlienSkimmer.State.CLIMB
-	_check(sent_up, "a hit while it aims sends it climbing")
-	await _frames(10)
-	skimmer.take_hit(1, game.player.global_position, &"sword")
-	await _frames(2)
-	_check(not is_instance_valid(skimmer), "two hits beat a skimmer")
 
 
 # A pot breaks at one sword hit and, with a sure chance, leaves a coin. Needs
@@ -526,66 +419,6 @@ func _check_pot() -> void:
 func _coins_in_room() -> int:
 	var actors := game.room.get_node(^"Actors")
 	return actors.get_children().filter(func(n: Node) -> bool: return n is CoinPickup).size()
-
-
-# A cave spider hung from the ceiling above the hero drops down, then climbs
-# back up its thread. Needs a running side-view room with ceiling over the hero.
-func _check_cave_spider(anchor: Vector2) -> void:
-	_lots_of_hearts()
-	var spider := SPIDER_SCENE.instantiate() as CaveSpider
-	spider.position = anchor
-	game.room.add_actor(spider)
-	var dropped := await _wait_until(func() -> bool: return spider.position.y > anchor.y + 60.0, 90)
-	_check(dropped, "a cave spider drops when the hero walks under it")
-	var back := await _wait_until(
-		func() -> bool: return spider.state == CaveSpider.State.HANGING, 400
-	)
-	_check(back, "the spider climbs back up its thread")
-	spider.queue_free()
-	await _frames(1)
-
-
-# An alien hopper crouches once the hero is near, then leaps at them (high
-# into the air in a side-view room) and sits after landing. A hit while it
-# crouches spoils the leap, and two hits beat it. Needs a running game;
-# offset: where it starts, from the hero.
-func _check_alien_hopper(offset: Vector2) -> void:
-	var hopper := HOPPER_SCENE.instantiate() as AlienHopper
-	hopper.heart_drop_chance = 0.0
-	hopper.coin_drop_chance = 0.0
-	hopper.contact_damage = 0
-	hopper.position = game.player.position + offset
-	game.room.add_actor(hopper)
-	var crouched := await _wait_until(
-		func() -> bool: return hopper.state == AlienHopper.State.CROUCH, 120
-	)
-	_check(crouched, "a hopper crouches when the hero is near")
-	var start := hopper.global_position
-	var highest: Array[float] = [start.y]
-	var leapt := await _wait_until(
-		func() -> bool: return hopper.state == AlienHopper.State.LEAP, 60
-	)
-	var landed := await _wait_until(
-		func() -> bool:
-			highest[0] = minf(highest[0], hopper.global_position.y)
-			return hopper.state == AlienHopper.State.REST,
-		120
-	)
-	var hero := game.player.global_position
-	var closer := absf(hopper.global_position.x - hero.x) < absf(start.x - hero.x)
-	_check(leapt and landed and closer, "then it leaps at the hero and lands")
-	if hopper.side_view:
-		var rise := start.y - highest[0]
-		_check(rise > 40.0, "in a side-view room it leaps high (%.0f px)" % rise)
-	var again := await _wait_until(
-		func() -> bool: return hopper.state == AlienHopper.State.CROUCH, 200
-	)
-	hopper.take_hit(1, hero, &"sword")
-	_check(again and hopper.state == AlienHopper.State.REST, "a hit spoils its leap")
-	await _frames(10)
-	hopper.take_hit(1, hero, &"sword")
-	await _frames(2)
-	_check(not is_instance_valid(hopper), "two hits beat a hopper")
 
 
 # Walks right for a number of frames and returns how far the hero got.
@@ -625,10 +458,10 @@ func _check_completion(victory: Node, stats: String) -> void:
 # Waystones: walking up to one wakes it; the map then offers every awake
 # waystone, the arrow keys pick one and Enter travels there, to the entry in
 # front of it. No travel while a boss fights.
-func _check_waystones(village_path: String, woods_path: String, hollow_path: String) -> void:
-	await _start_game(village_path, &"Start")
+func _check_waystones() -> void:
+	await _start_game(SUNHAVEN, &"Start")
 	var stone := _find_actor("Waystone") as Waystone
-	_check(stone != null, "a waystone stands in the village")
+	_check(stone != null, "a waystone stands in Sunhaven")
 	if stone == null:
 		return
 	_check(not stone.is_awake(), "a waystone sleeps at first")
@@ -636,40 +469,44 @@ func _check_waystones(village_path: String, woods_path: String, hollow_path: Str
 	_check(await _wait_until(stone.is_awake, 30), "walking up to a waystone wakes it")
 	await _frames(2)
 	_check(game.get_hud().current_message().contains("WAYSTONE"), "a message tells how to travel")
-	# As if the woods stone was woken on an earlier visit.
-	GameState.set_flag(WorldMap.visited_flag(woods_path))
-	GameState.set_flag(Waystone.flag_of(&"woods"))
+	# As if the shore stone was woken on an earlier visit.
+	GameState.set_flag(WorldMap.visited_flag(PALM_SHORE))
+	GameState.set_flag(Waystone.flag_of(&"palm_shore"))
 	game.toggle_pause()
 	var world_map := game.get_pause_menu().open_map()
 	var targets := world_map.travel_targets()
-	var both := targets.size() == 2 and targets.has("village") and targets.has("woods")
+	var both := targets.size() == 2 and targets.has("sunhaven") and targets.has("shore")
 	_check(both, "the map offers the awake waystones (%s)" % [targets])
-	_check(world_map.selected_place() == "village", "the map picks the waystone nearest the hero")
-	_press_key(KEY_UP)
-	_check(world_map.selected_place() == "woods", "up picks the woods, north of the village")
+	_check(world_map.selected_place() == "sunhaven", "the map picks the waystone nearest the hero")
+	_press_key(KEY_RIGHT)
+	_check(world_map.selected_place() == "shore", "right picks Palm Shore, east of Sunhaven")
 	_press_key(KEY_ENTER)
 	var arrived := await _wait_until(
-		func() -> bool: return game.room.scene_file_path == woods_path and not game.is_busy(), 120
+		func() -> bool: return game.room.scene_file_path == PALM_SHORE and not game.is_busy(), 120
 	)
-	_check(arrived, "Enter on the map travels to the woods")
+	_check(arrived, "Enter on the map travels to Palm Shore")
 	_check(not get_tree().paused, "travelling goes back to the game")
-	var woods_stone := _find_actor("Waystone") as Waystone
-	if arrived and woods_stone != null:
-		var gap := game.player.position.distance_to(woods_stone.position)
+	var shore_stone := _find_actor("Waystone") as Waystone
+	if arrived and shore_stone != null:
+		var gap := game.player.position.distance_to(shore_stone.position)
 		_check(gap < 64.0, "the hero arrives in front of the waystone (%.0f px)" % gap)
-	await _stop_game()
-	# In the hollow with the queen still alive, the map offers no travel.
-	GameState.set_flag(Waystone.flag_of(&"hollow"))
-	await _start_game(hollow_path, Waystone.ENTRY, false)
+	# While a boss fights, the map offers no travel.
+	var boss := GUARD_SCENE.instantiate() as Enemy
+	boss.boss_name = "TEST BOSS"
+	boss.position = game.player.position + Vector2(200, 0)
+	game.room.add_actor(boss)
+	boss.set_physics_process(false)
+	await _frames(2)
 	game.toggle_pause()
 	world_map = game.get_pause_menu().open_map()
 	_check(world_map.travel_targets().is_empty(), "no travel while a boss fights")
 	_press_key(KEY_ENTER)
 	await _frames(2)
-	_check(game.room.scene_file_path == hollow_path, "Enter only closes the map then")
+	_check(game.room.scene_file_path == PALM_SHORE, "Enter only closes the map then")
+	boss.queue_free()
 
 
-# The shield: Hedda sells it once at the forge in the village for 40 coins.
+# The shield: Hedda sells it once at the forge in Sunhaven for 40 coins.
 # It stops a shot flying at the hero's front, but not one from behind, and
 # not while the sword swings (tried in the open floor of the cottage).
 func _check_shield(room_path: String, entry: StringName) -> void:
@@ -726,25 +563,28 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	var flags := GameState.flags.duplicate()
 	var items := GameState.items.duplicate()
 	var titles := _journal_texts("title")
-	_check(titles == ["SAVE THE KINGDOM"], "a new journal holds only the main quest")
-	_check(_journal_texts("text")[0].contains("WEAPON"), "the journal first asks for a weapon")
-	_check(Journal.goals() == {"main": "village"}, "the main quest goes on in the village")
-	GameState.set_flag(&"goat_asked")
-	_check(_journal_texts("title").has("BRAM'S LOST GOAT"), "Bram's goat is in the journal")
-	_check(Journal.goals().get("goat", "") == "fields", "Bram's goat is in the fields")
-	GameState.set_flag(&"goat_found")
-	_check(_journal_texts("text")[1].contains("HOME"), "the goat quest moves on")
-	GameState.set_flag(&"farmer_goat_reward")
-	GameState.items[Items.SWORD] = true
-	GameState.items[Items.BOW] = true
-	GameState.set_flag(&"fields_crystal_top")
-	_check(_journal_texts("text")[0].contains("BOTH"), "one crystal is not enough")
-	_check(Journal.goals().get("main", "") == "fields", "the crystals are in the fields")
-	GameState.set_flag(&"shrine_seal")
+	_check(titles == ["LIGHT THE SUNSTONE"], "a new journal holds only the main quest")
+	_check(
+		_journal_texts("text")[0].contains("TAMSIN"), "the journal first sends the hero to Tamsin"
+	)
+	_check(Journal.goals() == {"main": "sunhaven"}, "the main quest goes on in Sunhaven")
+	GameState.set_flag(&"tamsin_sword")
+	_check(_journal_texts("title").has("THE LOCKED STOREHOUSE"), "the storehouse is in the journal")
+	_check(Journal.goals().get("storehouse", "") == "shore", "its key is on Palm Shore")
+	GameState.set_flag(&"shore_key")
+	_check(
+		_journal_texts("text")[1].contains("OPEN THE STOREHOUSE"), "the storehouse quest moves on"
+	)
+	_check(_journal_texts("text")[0].contains("JUNGLE"), "the main quest asks for the first shard")
+	GameState.items[Items.JUNGLE_SHARD] = true
+	_check(_journal_texts("text")[0].contains("TIDE"), "one shard found: on to the next")
+	GameState.set_flag(&"sunhaven_storehouse_door")
 	var last: Dictionary = Journal.entries().back()
 	_check(last["done"] == true, "a finished quest goes to the end of the journal")
-	_check(_journal_texts("title")[1] == "THE FORGOTTEN SHRINE", "a quest begun shows up")
-	_check(Journal.count("secrets") == Vector2i(1, 7), "the journal counts the secrets")
+	GameState.set_flag(&"maren_asked")
+	_check(_journal_texts("title")[1] == "THE GOLDEN CARP", "a quest begun shows up")
+	GameState.set_flag(&"shore_piece")
+	_check(Journal.count("heart_pieces") == Vector2i(1, 4), "the journal counts the pieces")
 	var lines := Journal.wrap("AAA BBB CCC", 7).split("\n")
 	_check(lines == PackedStringArray(["AAA BBB", "CCC"]), "journal text wraps at spaces")
 	var screen := pause_menu.open_journal()
@@ -752,12 +592,12 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	_check(screen.get_tab() == HeroScreen.Tab.QUESTS, "QUESTS opens the QUESTS page")
 	var page := screen.get_page() as QuestsPage
 	_check(page.shown_titles().size() == 3, "the QUESTS page shows the three quests")
-	_check(page.shown_text().contains("SECRETS 1 OF 7"), "the QUESTS page counts the secrets")
+	_check(page.shown_text().contains("PIECES OF HEART 1 OF 4"), "the QUESTS page counts pieces")
 	_check(not page.scroll(1), "nothing to scroll on a short list")
 	screen.focus_spot(0)
-	_check(screen.tip_text().begins_with("SAVE THE KINGDOM"), "the main quest has a tip")
-	_check(screen.tip_text().contains("WHERE: FIELDS."), "the tip names the place")
-	screen.focus_id(&"goat")
+	_check(screen.tip_text().begins_with("LIGHT THE SUNSTONE"), "the main quest has a tip")
+	_check(screen.tip_text().contains("WHERE: SUNHAVEN."), "the tip names the place")
+	screen.focus_id(&"storehouse")
 	_check(screen.tip_text().contains("DONE!"), "a finished quest's tip says it is done")
 	_press_key(KEY_ESCAPE)
 	await _frames(1)
@@ -788,11 +628,11 @@ func _check_bestiary(pause_menu: PauseMenu) -> void:
 	var guard := GUARD_SCENE.instantiate() as Enemy
 	game.room.add_actor(guard)
 	guard.die()
-	_check(Bestiary.defeated(&"alien_guard") == 1, "beating an alien guard counts its kind")
+	_check(Bestiary.defeated(&"corsair") == 1, "beating a corsair counts its kind")
 	GameState.save_game()
 	GameState.defeated.clear()
 	GameState.load_game()
-	_check(Bestiary.defeated(&"alien_guard") == 1, "the kinds beaten are saved")
+	_check(Bestiary.defeated(&"corsair") == 1, "the kinds beaten are saved")
 	var screen := pause_menu.open_bestiary()
 	await _frames(1)
 	_check(screen.get_tab() == HeroScreen.Tab.CREATURES, "CREATURES opens the creature book")
@@ -805,9 +645,9 @@ func _check_bestiary(pause_menu: PauseMenu) -> void:
 		bottom <= words_top and book.spot_count() == Bestiary.creatures().size(),
 		"every creature has a box, above the count of kinds beaten"
 	)
-	_check(screen.focus_id(&"alien_guard"), "the alien guard has a box")
-	_check(screen.tip_text().contains("CRYSTAL GUARD   BEATEN 1"), "its tip shows a beaten kind")
-	screen.focus_id(&"overmind")
+	_check(screen.focus_id(&"corsair"), "the corsair has a box")
+	_check(screen.tip_text().contains("CORSAIR   BEATEN 1"), "its tip shows a beaten kind")
+	screen.focus_id(&"gull")
 	_check(screen.tip_text().begins_with("???"), "an unbeaten kind shows only as ???")
 	_check(book.shown_text().contains("KINDS BEATEN: 1 OF"), "the page counts the kinds beaten")
 	_press_key(KEY_ESCAPE)
@@ -821,20 +661,6 @@ func _journal_texts(key: String) -> Array[String]:
 	for entry: Dictionary in Journal.entries():
 		texts.append(str(entry[key]))
 	return texts
-
-
-# Old Nell's lucky shell lies in the grotto: walking over it picks it up.
-# Needs the grotto running.
-func _check_lucky_shell() -> void:
-	var shell := _find_actor("QuestItem") as QuestItem
-	_check(shell != null, "the lucky shell lies in the grotto")
-	if shell == null:
-		return
-	game.player.position = shell.position
-	var found := await _wait_until(
-		func() -> bool: return GameState.has_flag(&"lucky_shell_found"), 30
-	)
-	_check(found, "walking over the lucky shell picks it up")
 
 
 # Every sound loads, and the volumes work and are saved. The player's own
@@ -892,40 +718,6 @@ func _press_key(code: Key) -> void:
 
 func _find_actor(node_name: String) -> Node:
 	return game.room.get_node(^"Actors").find_child(node_name, false, false)
-
-
-# The hero drops from this spot (a few frames, so a jump press cannot start a
-# jump), then jump is held or not, and the hero falls (or rises) for some
-# frames; returns how far down they went then, in pixels.
-func _drop_from(spot: Vector2, frames: int, hold_jump: bool) -> float:
-	game.player.global_position = spot
-	game.player.velocity = Vector2.ZERO
-	await _frames(8)
-	_hold(&"jump", hold_jump)
-	var start := game.player.global_position.y
-	await _frames(frames)
-	return game.player.global_position.y - start
-
-
-# Keeps a gliding hero in the middle of the wind until they are near its top
-# (or a ceiling stops them); true if they got there. Lets go of left and right.
-func _ride_up(draft: Updraft) -> bool:
-	var top_y := draft.global_position.y - draft.size.y + 32.0
-	var last_y := INF
-	var still := 0
-	for _i: int in 400:
-		var y := game.player.global_position.y
-		if y < top_y or still >= 20:
-			break
-		still = still + 1 if absf(y - last_y) < 0.5 else 0
-		last_y = y
-		var x := game.player.global_position.x - draft.global_position.x
-		_hold(&"move_left", x > 8.0)
-		_hold(&"move_right", x < -8.0)
-		await _frames(1)
-	_hold(&"move_left", false)
-	_hold(&"move_right", false)
-	return game.player.global_position.y < top_y + 32.0
 
 
 # Where the hero is, a little above the feet (the middle of the body).

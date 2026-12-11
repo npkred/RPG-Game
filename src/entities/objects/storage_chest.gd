@@ -2,7 +2,7 @@ class_name StorageChest
 extends Villager
 ## The big storage trunk in the hero's home, the Cozy Cottage. The sword
 ## button next to it opens the trunk and its screen
-## (src/ui/home/storage_screen.tscn), where potions, bombs, alien scrap and
+## (src/ui/home/storage_screen.tscn), where potions, bombs, scrap and
 ## fish move between the hero's bag and the trunk (src/core/home.gd keeps
 ## what lies inside, in the saved game). The world waits while it is open.
 ## Its own picture is Picture (two frames: shut and open); the Sprite the

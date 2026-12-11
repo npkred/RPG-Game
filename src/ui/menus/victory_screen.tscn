@@ -23,12 +23,12 @@ texture = ExtResource("4_heart")
 position = Vector2(320, 270)
 scale = Vector2(2, 2)
 script = ExtResource("2_text")
-text = "THE OVERMIND IS DESTROYED!
-THE SKY CLOSES. THE KINGDOM IS SAVED.
+text = "THALASSOR SINKS INTO THE DEEP!
+THE STORM BREAKS. THE ISLES ARE SAFE.
 
 THANK YOU FOR PLAYING!"
 centered = true
-color = Color(1, 0.82, 0.93, 1)
+color = Color(1, 0.9, 0.55, 1)
 
 [node name="Complete" type="Node2D" parent="."]
 position = Vector2(320, 44)

@@ -1,6 +1,6 @@
 class_name BountyBoard
 extends StaticBody2D
-## The bounty board in Meadow Village. Walking up to it reads it: it puts up
+## The bounty board in Sunhaven. Walking up to it reads it: it puts up
 ## a bounty, says how far along it is, or pays it and puts up the next (see
 ## src/core/bounties.gd, and data/world/bounties.json for the bounties). A
 ## gold "!" bobs over it while it has something new.

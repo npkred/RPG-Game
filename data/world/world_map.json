@@ -1,53 +1,20 @@
 {
 	"_help": "The map in the pause menu. Each place is a box at grid position x (to the right) and y (down), with a short name. paths join two places by id; a portal path is drawn in purple and only once both places were visited. A secret place gets no ? on the map before it is found. Rooms under inside are shown as the place they are in. Every room of the game must be here (the game tests check). waystone names the Stone Id of the waystone in the place's room: once it is awake, the map can send the hero there.",
 	"places": [
-		{"id": "village", "name": "VILLAGE", "x": 0, "y": 0, "room": "res://src/world/overworld/village_top.tscn", "waystone": "village"},
-		{"id": "fields", "name": "FIELDS", "x": 1, "y": 0, "room": "res://src/world/overworld/fields_top.tscn", "waystone": "fields"},
-		{"id": "cave", "name": "CAVE", "x": 1, "y": -1, "room": "res://src/world/caves/cave_01_shaft_side.tscn"},
-		{"id": "lair", "name": "LAIR", "x": 2, "y": 0, "room": "res://src/world/dungeons/dungeon_01_lair_top.tscn"},
-		{"id": "shore", "name": "SHORE", "x": 0, "y": 1, "room": "res://src/world/overworld/beach_top.tscn", "waystone": "shore"},
-		{"id": "grotto", "name": "GROTTO", "x": 0, "y": 2, "room": "res://src/world/caves/cave_02_grotto_side.tscn", "secret": true},
-		{"id": "ship", "name": "MOTHERSHIP", "x": 2, "y": -1, "room": "res://src/world/dungeons/dungeon_02_mothership_top.tscn"},
-		{"id": "core", "name": "CORE", "x": 2, "y": -2, "room": "res://src/world/dungeons/dungeon_03_core_top.tscn"},
-		{"id": "shrine", "name": "SHRINE", "x": 1, "y": 1, "room": "res://src/world/overworld/shrine_top.tscn"},
-		{"id": "woods", "name": "WOODS", "x": 0, "y": -1, "room": "res://src/world/overworld/woods_top.tscn", "waystone": "woods"},
-		{"id": "hollow", "name": "HOLLOW", "x": 0, "y": -2, "room": "res://src/world/overworld/hollow_top.tscn", "waystone": "hollow"},
-		{"id": "mine", "name": "MINE", "x": 1, "y": -2, "room": "res://src/world/caves/cave_03_mine_side.tscn"},
-		{"id": "hatchery", "name": "HATCHERY", "x": 3, "y": 0, "room": "res://src/world/dungeons/dungeon_04_hatchery_top.tscn"},
-		{"id": "crypt", "name": "CRYPT", "x": 1, "y": 2, "room": "res://src/world/dungeons/dungeon_05_crypt_top.tscn"},
-		{"id": "ring", "name": "RING", "x": 2, "y": 1, "room": "res://src/world/overworld/ring_top.tscn"}
+		{"id": "sunhaven", "name": "SUNHAVEN", "x": 0, "y": 0, "room": "res://src/world/overworld/sunhaven_top.tscn", "waystone": "sunhaven"},
+		{"id": "shore", "name": "PALM SHORE", "x": 1, "y": 0, "room": "res://src/world/overworld/palm_shore_top.tscn", "waystone": "palm_shore"}
 	],
 	"inside": {
-		"res://src/world/overworld/palm_shore_top.tscn": "shore",
-		"res://src/world/interiors/house_01_cottage_top.tscn": "village",
-		"res://src/world/interiors/house_02_storehouse_top.tscn": "village",
-		"res://src/world/caves/cave_04_well_side.tscn": "village",
-		"res://src/world/caves/cave_05_den_side.tscn": "village",
-		"res://src/world/overworld/gull_cliffs_side.tscn": "shore", "res://src/world/overworld/fallen_ship_top.tscn": "shore",
-		"res://src/world/overworld/harbor_top.tscn": "village",
-		"res://src/world/overworld/farm_top.tscn": "village",
-		"res://src/world/interiors/house_03_store_top.tscn": "village",
-		"res://src/world/interiors/house_04_tavern_top.tscn": "village",
-		"res://src/world/interiors/house_05_inn_top.tscn": "village",
-		"res://src/world/interiors/house_07_casino_top.tscn": "village",
-		"res://src/world/interiors/house_08_furniture_top.tscn": "village",
-		"res://src/world/overworld/isle_top.tscn": "village",
-		"res://src/world/interiors/house_06_lighthouse_side.tscn": "village"
+		"res://src/world/overworld/farm_top.tscn": "sunhaven",
+		"res://src/world/interiors/house_01_cottage_top.tscn": "sunhaven",
+		"res://src/world/interiors/house_02_storehouse_top.tscn": "sunhaven",
+		"res://src/world/interiors/house_03_store_top.tscn": "sunhaven",
+		"res://src/world/interiors/house_04_tavern_top.tscn": "sunhaven",
+		"res://src/world/interiors/house_05_inn_top.tscn": "sunhaven",
+		"res://src/world/interiors/house_07_casino_top.tscn": "sunhaven",
+		"res://src/world/interiors/house_08_furniture_top.tscn": "sunhaven"
 	},
 	"paths": [
-		{"a": "village", "b": "fields"},
-		{"a": "fields", "b": "cave"},
-		{"a": "fields", "b": "lair"},
-		{"a": "village", "b": "shore"},
-		{"a": "shore", "b": "grotto"},
-		{"a": "fields", "b": "shrine"},
-		{"a": "village", "b": "woods"},
-		{"a": "woods", "b": "hollow"},
-		{"a": "hollow", "b": "mine"},
-		{"a": "lair", "b": "hatchery"},
-		{"a": "shrine", "b": "crypt"},
-		{"a": "shrine", "b": "ring"},
-		{"a": "lair", "b": "ship", "portal": true},
-		{"a": "ship", "b": "core"}
+		{"a": "sunhaven", "b": "shore"}
 	]
 }

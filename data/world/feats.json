@@ -1,5 +1,5 @@
 {
-  "_help": "The feats on the FEATS page of the pause menu (src/core/feats.gd), in the order they are shown, 8 to a row. Each has an id (never change it once players have saves: a feat done is the saved flag feat_ and its id), a name (short, in capitals), a text (how to earn it, in capitals), a kind and, for some kinds, a goal. Kinds: defeated (creatures beaten, goal how many), elites (elite creatures beaten, goal how many), level (the hero's level, goal which), bounties (every bounty of the bounty board paid), fish (every kind of fish caught), heart_pieces (every piece of heart found), secrets (every secret found), creatures (one of every kind of creature beaten), kingstones (the three Kingstones gathered), flag (a saved flag, goal its name, such as the id of a boss), item (an item kept, goal its id), hero_win (the game won in Hero Mode).",
+  "_help": "The feats on the FEATS page of the pause menu (src/core/feats.gd), in the order they are shown, 8 to a row. Each has an id (never change it once players have saves: a feat done is the saved flag feat_ and its id), a name (short, in capitals), a text (how to earn it, in capitals), a kind and, for some kinds, a goal. Kinds: defeated (creatures beaten, goal how many), elites (elite creatures beaten, goal how many), level (the hero's level, goal which), bounties (every bounty of the bounty board paid), fish (every kind of fish caught), heart_pieces (every piece of heart found), secrets (every secret found), creatures (one of every kind of creature beaten), shards (the three Sun Shards gathered), flag (a saved flag, goal its name, such as the id of a boss), item (an item kept, goal its id), hero_win (the game won in Hero Mode).",
   "feats": [
     {"id": "first_foe", "name": "FIRST FOE", "text": "BEAT YOUR FIRST CREATURE.", "kind": "defeated", "goal": 1},
     {"id": "hunter", "name": "HUNTER", "text": "BEAT 100 CREATURES.", "kind": "defeated", "goal": 100},
@@ -13,9 +13,9 @@
     {"id": "big_heart", "name": "BIG HEART", "text": "FIND EVERY PIECE OF HEART.", "kind": "heart_pieces"},
     {"id": "secret_keeper", "name": "SECRET KEEPER", "text": "FIND EVERY SECRET.", "kind": "secrets"},
     {"id": "scholar", "name": "SCHOLAR", "text": "BEAT ONE OF EVERY KIND OF CREATURE IN THE CREATURE BOOK.", "kind": "creatures"},
-    {"id": "stonebearer", "name": "STONEBEARER", "text": "GATHER THE THREE KINGSTONES.", "kind": "kingstones"},
-    {"id": "saviour", "name": "SAVIOUR", "text": "BEAT THE MIND OF THE SWARM AND SAVE THE KINGDOM.", "kind": "flag", "goal": "overmind"},
-    {"id": "champion", "name": "CHAMPION", "text": "WIN THE CHAMPION'S TRIAL IN THE PROVING RING.", "kind": "item", "goal": "champion_crest"},
+    {"id": "stonebearer", "name": "STONEBEARER", "text": "GATHER THE THREE SUN SHARDS.", "kind": "shards"},
+    {"id": "saviour", "name": "STORMBREAKER", "text": "BEAT THALASSOR IN THE EYE OF THE STORM.", "kind": "flag", "goal": "thalassor"},
+    {"id": "champion", "name": "CHAMPION", "text": "WIN THE CHAMPION'S TRIAL.", "kind": "item", "goal": "champion_crest"},
     {"id": "true_hero", "name": "TRUE HERO", "text": "WIN THE GAME IN HERO MODE.", "kind": "hero_win"}
   ]
 }

@@ -1,6 +1,6 @@
 class_name DecorTests
 extends HomeTests
-## Game checks of furniture: Hearth & Home, the furniture shop on Market Row
+## Game checks of furniture: Hearth & Home, the furniture shop in Sunhaven
 ## (src/world/interiors/house_08_furniture_top.tscn), Juniper's catalogue
 ## (src/ui/home/furniture_catalog.gd), and decorating the hero's home at the
 ## planning desk (src/ui/home/decorate_mode.gd, src/entities/objects/
@@ -11,11 +11,11 @@ extends HomeTests
 ## The door of Hearth & Home leads in and out; Juniper's catalogue sells
 ## furniture into the furniture bag.
 func test_furniture_shop() -> void:
-	await _start_game(VILLAGE, &"FurnitureShop")
+	await _start_game(SUNHAVEN, &"FurnitureShop")
 	_hold(&"move_up", true)
 	var inside := await _wait_until(_in_room.bind(FURNITURE_SHOP), 200)
 	_hold(&"move_up", false)
-	_check(inside, "the door of Hearth & Home on Market Row leads inside")
+	_check(inside, "the door of Hearth & Home in Sunhaven leads inside")
 	if not inside:
 		await _stop_game()
 		return
@@ -42,9 +42,9 @@ func test_furniture_shop() -> void:
 		_check(catalog.page == Decor.RUG and catalog.chosen() != &"", "the next page shows rugs")
 		_check(await _leave(catalog), "Esc leaves the catalogue")
 	_hold(&"move_down", true)
-	var out := await _wait_until(_in_room.bind(VILLAGE), 200)
+	var out := await _wait_until(_in_room.bind(SUNHAVEN), 200)
 	_hold(&"move_down", false)
-	_check(out, "the door of Hearth & Home leads back out to Market Row")
+	_check(out, "the door of Hearth & Home leads back out to Sunhaven")
 	await _stop_game()
 
 

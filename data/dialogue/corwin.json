@@ -1,19 +1,19 @@
 {
-	"_help": "What Captain Corwin, the harbor master, says. The villager's Dialogue File in src/world/overworld/harbor_top.tscn points here. The LAST stage whose if has happened is said, so keep them in order. seasoned_angler is set once the fish log holds 8 kinds (Items.FISH_LOG_FOR_LINE); the villager then hands over his sturdy line (Gift If / Gift Item in the scene). caught_<fish id> is set when that fish is first landed. sets: the flag said once that stage is told (the QUESTS page uses corwin_asked and starfin_told). The game tests check every id.",
+	"_help": "What Captain Corwin, the harbor master, says. The villager's Dialogue File in src/world/overworld/sunhaven_top.tscn (on the docks) points here. The LAST stage whose if has happened is said, so keep them in order. seasoned_angler is set once the fish log holds 8 kinds (Items.FISH_LOG_FOR_LINE); the villager then hands over his sturdy line (Gift If / Gift Item in the scene). caught_<fish id> is set when that fish is first landed. sets: the flag said once that stage is told (the QUESTS page uses corwin_asked and starfin_told). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
 			"lines": [
-				"AHOY THERE! CORWIN, HARBOR MASTER. FORTY YEARS AT SEA BEFORE THESE OLD KNEES SENT ME ASHORE.",
-				"SEE THE DARK WATER ROUND THE DOCKS? THAT IS DEEP WATER. FISH LIVE OUT THERE THAT NEVER COME NEAR THE SHORE.",
-				"FIND YOURSELF A FISHING ROD AND COME BACK. MAREN THE FISHER ON THE SUNNY SHORE CAN HELP YOU THERE."
+				"AHOY THERE! CORWIN, HARBOR MASTER OF SUNHAVEN. FORTY YEARS AT SEA BEFORE THESE OLD KNEES SENT ME ASHORE.",
+				"THE CORSAIRS HAVE THE SEA ROADS NOW, AND THE STORM IS BUILDING. NOBODY ROWS OUT FAR THESE DAYS.",
+				"BUT IF TAMSIN SENDS YOU OUT, MY BOATS ARE TIED AT THE ENDS OF THE PIERS. AND FIND YOURSELF A FISHING ROD: MAREN ON PALM SHORE, EAST OF TOWN, HAS A SPARE."
 			]
 		},
 		{
 			"if": "fishing_rod",
 			"sets": "corwin_asked",
 			"lines": [
-				"A ROD! GOOD. WALK OUT TO THE END OF A DOCK, FACE THE DARK WATER AND CAST.",
+				"A ROD! GOOD. WALK OUT TO THE END OF A PIER, FACE THE DARK WATER AND CAST.",
 				"SEA BASS, LANTERNFISH, EVEN GIANT TUNA BITE OUT THERE. LANTERNFISH LIKE THE NIGHT, TUNA LIKE THE RAIN.",
 				"HERE IS A DEAL: LAND EIGHT KINDS OF FISH, ANY WATER, AND MY OLD STURDY LINE IS YOURS.",
 				"AND TOBIN AT THE STORE SELLS A SHINY LURE. PRICEY, BUT THE RARE ONES CANNOT RESIST IT."
@@ -31,7 +31,7 @@
 			"if": "sturdy_line",
 			"sets": "starfin_told",
 			"lines": [
-				"THE STORY? SINCE THAT SHIP FELL I HAVE SEEN A GOLDEN LIGHT DOWN IN THE DEEP, ON CLEAR NIGHTS.",
+				"THE STORY? ON CLEAR NIGHTS I HAVE SEEN A GOLDEN LIGHT DOWN IN THE DEEP, OFF THE DOCKS.",
 				"A STARFIN, MY GRANDAD CALLED IT. A FISH WITH A STAR INSIDE. NOBODY HAS EVER LANDED ONE.",
 				"THEY SAY IT ONLY COMES TO ONE WHO HAS CAUGHT A SEA BASS, A LANTERNFISH AND A GIANT TUNA. AND IT FIGHTS LIKE A STORM."
 			]
@@ -40,7 +40,7 @@
 			"if": "caught_starfin",
 			"lines": [
 				"YOU LANDED THE STARFIN?! FORTY YEARS I WAITED TO SEE ONE, AND YOU JUST WALK IN WITH IT.",
-				"THE WHOLE HARBOR WILL BE TALKING ABOUT THIS FOR YEARS. YOU ARE THE BEST ANGLER IN THE KINGDOM, HYDRA."
+				"THE WHOLE HARBOR WILL BE TALKING ABOUT THIS FOR YEARS. YOU ARE THE BEST ANGLER ON THE ISLANDS, HYDRA."
 			]
 		}
 	]

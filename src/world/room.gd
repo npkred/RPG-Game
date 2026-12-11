@@ -7,8 +7,7 @@ extends Node2D
 ## - "Entries": Marker2D nodes where the hero appears. Exits name them.
 ## - "Actors": enemies, chests, signs, trees... The hero is added here too.
 ##   It sorts by height (Y Sort), so the hero can walk behind a tree.
-## Set "Side View" for platformer rooms with gravity, leave it off for
-## top-down rooms. Tick "Outdoors" for rooms under the open sky, where it
+## Every room is seen from above. Tick "Outdoors" for rooms under the open sky, where it
 ## rains now and then. "Music" picks the room's music track. "Clear Flag" is set
 ## once every enemy in the room is beaten (for quests).
 ## Tiles with "cuttable" on in the tile set (tall grass, bushes) can be cut
@@ -22,9 +21,6 @@ extends Node2D
 ## seals every exit with an energy gate until the boss falls, so the hero
 ## cannot walk out of the fight. An exit that already has a gate waiting for
 ## the boss next to it (like the Hopper Den's) keeps just that one.
-
-## Pixels from the top of the highest water tile down to the drawn surface.
-const WATER_SURFACE_DROP := 6.0
 ## The tile (atlas cell) a cut plant turns into: plain grass.
 const CUT_PLANT_TILE := Vector2i(0, 0)
 ## Chances that a cut plant leaves a heart (only while a heart is missing)
@@ -36,12 +32,10 @@ const SEAL_SCENE: PackedScene = preload("res://src/entities/objects/energy_gate.
 ## already sealed.
 const SEAL_REACH := 96.0
 const SEAL_COLOR := Color(1.0, 0.35, 0.5)
-const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK IT."
+const SEAL_MESSAGE := "A STORM SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK IT."
 
 ## Shown at the top of the screen when the hero enters.
 @export var display_name: String = ""
-## On: platformer room with gravity and jumping. Off: top-down room.
-@export var side_view: bool = false
 ## The colour behind the tiles.
 @export var background_color: Color = Color(0.09, 0.08, 0.13)
 ## The music played in this room (a track from assets/audio/music/). Empty:
@@ -61,11 +55,11 @@ const SEAL_MESSAGE := "AN ALIEN SEAL SHUTS THE WAY OUT!\nBEAT THE BOSS TO BREAK 
 ## away in the rain. 0: none.
 @export_range(0, 20) var birds: int = 0
 ## What bites when the hero fishes in this room's water (the "waters" of
-## data/items/fish.json): fresh (ponds and rivers), sea, alien (glowing
-## pools), deep or reef (the warm water round Lighthouse Isle). Tiles with
+## data/items/fish.json): fresh (ponds and rivers), sea, lagoon (warm
+## glowing pools), deep or reef (the coral water of the islands). Tiles with
 ## "deep" on in the tile set (the dark water off the end of a dock) are always
 ## deep: see water_kind_at().
-@export_enum("fresh", "sea", "alien", "deep", "reef") var water_kind: String = "fresh"
+@export_enum("fresh", "sea", "lagoon", "deep", "reef") var water_kind: String = "fresh"
 ## Set once every enemy in the room has been beaten in one visit, for a quest
 ## (a villager's Gift If, the journal). Empty: nothing happens.
 @export var clear_flag: StringName = &""
@@ -90,11 +84,10 @@ func _ready() -> void:
 	if outdoors:
 		rain = Rain.new()
 		rain.name = "Rain"
-		rain.side_view = side_view
-	# What stands in a top-down room casts a shadow on the ground
+	# What stands in the room casts a shadow on the ground
 	# (src/effects/sun_shadows.gd).
 	var actors := get_node_or_null(^"Actors")
-	if actors != null and not side_view:
+	if actors != null:
 		var shadows := SunShadows.new()
 		shadows.name = "SunShadows"
 		shadows.actors = actors
@@ -124,7 +117,7 @@ func _ready() -> void:
 		var shade := Darkness.new()
 		shade.name = "Darkness"
 		add_child(shade)
-	if birds > 0 and not side_view:
+	if birds > 0:
 		var flock := Birds.new()
 		flock.name = "Birds"
 		flock.count = birds
@@ -236,7 +229,7 @@ func seal_exits_for_boss(announce: bool = true) -> void:
 		seal.size = box
 		seal.color = SEAL_COLOR
 		seal.announce = false
-		seal.label = "ALIEN SEAL"
+		seal.label = "STORM SEAL"
 		seal.hint = SEAL_MESSAGE
 		seal.position = middle + Vector2(0, box.y / 2.0)
 		add_actor(seal)
@@ -279,21 +272,8 @@ func water_kind_at(world_position: Vector2) -> String:
 	return "deep" if _tile_flag(_tile_data_at(world_position), "deep") else water_kind
 
 
-## The height (y) of the water surface above this point, or INF when the
-## point is not in water. Used in side-view rooms, where water fills tiles
-## from below: the surface is near the top of the highest water tile.
-func water_surface_y(world_position: Vector2) -> float:
-	var cell: Vector2i = tiles.local_to_map(tiles.to_local(world_position))
-	if not _tile_flag(tiles.get_cell_tile_data(cell), "water"):
-		return INF
-	while _tile_flag(tiles.get_cell_tile_data(cell + Vector2i.UP), "water"):
-		cell += Vector2i.UP
-	var tile_top := tiles.map_to_local(cell).y - tiles.tile_set.tile_size.y / 2.0
-	return tiles.to_global(Vector2(0.0, tile_top + WATER_SURFACE_DROP)).y
-
-
-## True when the tile at this point has a collision shape (walls, floors,
-## platforms).
+## True when the tile at this point has a collision shape (walls, rocks,
+## deep water).
 func is_solid_at(world_position: Vector2) -> bool:
 	var data := _tile_data_at(world_position)
 	return data != null and data.get_collision_polygons_count(0) > 0

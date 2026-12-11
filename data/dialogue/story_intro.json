@@ -1,20 +1,20 @@
 {
 	"pages": [
 		{
-			"picture": "res://assets/ui/menus/story_01_kingdom.png",
-			"text": "LONG AGO, THE KINGDOM WAS A QUIET LAND OF GREEN FIELDS, OLD WOODS AND STONE SHRINES, AND ITS PEOPLE LIVED IN PEACE."
+			"picture": "res://assets/ui/menus/isle_story_01_sunstone.png",
+			"text": "LONG AGO A STAR FELL INTO THE SEA. ITS HEART BECAME THE SUNSTONE, THE LIGHT OF THE GREAT LIGHTHOUSE THAT KEPT ALL STORMS AWAY."
 		},
 		{
-			"picture": "res://assets/ui/menus/story_02_star.png",
-			"text": "THEN, ONE NIGHT, A GREEN STAR FELL FROM THE SKY. IT WAS NO STAR: IT WAS A SHIP, AND IT CRASHED ON THE SUNNY SHORE."
+			"picture": "res://assets/ui/menus/isle_story_02_corsairs.png",
+			"text": "THEN ONE NIGHT THE STORM CORSAIRS OF CAPTAIN VEX SAILED INTO SUNHAVEN UNDER BLACK SAILS, AND THUNDER CAME WITH THEM."
 		},
 		{
-			"picture": "res://assets/ui/menus/story_03_invasion.png",
-			"text": "BY MORNING THE FIELDS HAD TURNED PURPLE. STRANGE CREATURES WALKED THE LAND, AND FROM BEYOND THE SKY A GREAT MIND SENT MORE."
+			"picture": "res://assets/ui/menus/isle_story_03_shards.png",
+			"text": "THEY SMASHED THE LAMP. THE SUNSTONE BROKE INTO THREE SUN SHARDS THAT FLEW FAR AWAY, TO THE TEMPLES OF THREE WILD ISLANDS."
 		},
 		{
-			"picture": "res://assets/ui/menus/story_04_hero.png",
-			"text": "THE KNIGHTS ARE GONE. ONLY ONE YOUNG SQUIRE IS LEFT IN MEADOW VILLAGE: HYDRA. ELDER WREN, BY THE OLD RUINS, WILL KNOW WHERE TO BEGIN."
+			"picture": "res://assets/ui/menus/isle_story_04_hero.png",
+			"text": "NOW THE STORMS ARE COMING BACK, AND ONLY ONE YOUNG HARBOR GUARD IS READY TO SAIL: HYDRA. FIRST, FIND KEEPER TAMSIN AT THE LIGHTHOUSE."
 		}
 	]
 }

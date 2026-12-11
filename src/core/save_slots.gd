@@ -61,7 +61,7 @@ static func latest() -> int:
 
 ## True when the slot holds an adventure that has been won.
 static func is_won(slot: int) -> bool:
-	return String(ShipEscape.ESCAPED_FLAG) in _flags_of(slot)
+	return String(Game.WON_FLAG) in _flags_of(slot)
 
 
 ## The line the title shows for a slot: "SLOT 1: LEVEL 7, 2:15, VILLAGE",
@@ -86,7 +86,7 @@ static func describe(slot: int) -> String:
 	)
 	if place != "":
 		text += ", " + _place_name(place)
-	if String(ShipEscape.ESCAPED_FLAG) in flags:
+	if String(Game.WON_FLAG) in flags:
 		text += WON_MARK
 	return text
 

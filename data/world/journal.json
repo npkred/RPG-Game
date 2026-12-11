@@ -1,199 +1,77 @@
 {
-	"_help": "The QUESTS page of the pause menu. Each quest is shown once its known_if has happened (empty: from the start) or any of its steps is done. It shows the text of the first step whose until has not happened yet, and done once every step is done. known_if and until name an item id (sword, bow ...) or a flag: the id of a chest, crystal, gate, cracked wall, boss, socket or gift, a villager's Sets Flag, a quest item's Item Flag, or visited_ and the room's file name. until can also be a list: done once all of them have happened. Keep each text short: it must fit in two lines of 46 letters. where is the id of the place in data/world/world_map.json where that step happens: the map marks it (gold for the main quest, a dot for the others). secrets and heart_pieces are the ids counted at the bottom of the page and on the victory screen. hints are what Orla the seer (src/entities/npcs/fortune_teller.gd) sells, easiest first: one for every secret and piece of heart; write {jump}, {attack} ... to name buttons. Each hint's where is the place on the map it leads to: with the scout eye the map marks every place where something is still hidden. gone_after: once that has happened the thing can no longer be reached (the mothership is gone after the escape), so Orla and the map leave it out. The game tests check every id.",
+	"_help": "The QUESTS page of the pause menu. Each quest is shown once its known_if has happened (empty: from the start) or any of its steps is done. It shows the text of the first step whose until has not happened yet, and done once every step is done. known_if and until name an item id (sword, bow ...) or a flag: the id of a chest, crystal, gate, cracked wall, boss, socket or gift, a villager's Sets Flag, a quest item's Item Flag, or visited_ and the room's file name. until can also be a list: done once all of them have happened. Keep each text short: it must fit in two lines of 46 letters. where is the id of the place in data/world/world_map.json where that step happens: the map marks it (gold for the main quest, a dot for the others). secrets and heart_pieces are the ids counted at the bottom of the page and on the victory screen. hints are what Orla the seer (src/entities/npcs/fortune_teller.gd) sells, easiest first: one for every secret and piece of heart; write {jump}, {attack} ... to name buttons. Each hint's where is the place on the map it leads to: with the scout eye the map marks every place where something is still hidden. gone_after: once that has happened the thing can no longer be reached (something gone once the story has moved on), so Orla and the map leave it out. The game tests check every id.",
 	"quests": [
 		{
 			"id": "main",
-			"title": "SAVE THE KINGDOM",
+			"title": "LIGHT THE SUNSTONE",
 			"known_if": "",
 			"steps": [
-				{"where": "village", "until": "sword", "text": "FIND A WEAPON. ELDER WREN SAYS AN OLD BLADE RESTS IN THE STONE RUINS NORTH OF THE VILLAGE."},
-				{"where": "cave", "until": "bow", "text": "PINK CRYSTALS BLOCK THE ROAD EAST. A BOW LIES DEEP IN THE CAVE NORTH OF THE FIELDS."},
-				{"where": "fields", "until": ["fields_crystal_top", "fields_crystal_bottom"], "text": "SHOOT BOTH PINK CRYSTALS IN THE FIELDS WITH ARROWS TO OPEN THE ROAD EAST."},
-				{"where": "lair", "until": "horned_brute", "text": "SOMETHING BIG GUARDS THE ALIEN LAIR EAST OF THE FIELDS. BEAT IT."},
-				{"where": "village", "until": "kingstones_told", "text": "A PORTAL TORE OPEN IN THE LAIR, BUT IT BURNS WITH ALIEN LIGHT. ASK ELDER WREN ABOUT IT."},
-				{"where": "mine", "until": "earth_stone", "text": "FIND THE THREE KINGSTONES. THE EARTH STONE SLEEPS IN THE OLD MINE, PAST THE HOLLOW."},
-				{"where": "village", "until": "sea_stone", "text": "THE SEA KINGSTONE LIES DOWN THE VILLAGE WELL. SOMETHING BIG CROAKS DOWN THERE."},
-				{"where": "crypt", "until": "sun_stone", "text": "THE SUN KINGSTONE LIES IN THE DARK SUNKEN CRYPT, UNDER THE OLD SHRINE. TAKE A LANTERN."},
-				{"where": "lair", "until": "visited_dungeon_02_mothership_top", "text": "THE KINGSTONES SHIELD YOUR MIND. STEP THROUGH THE PORTAL IN THE ALIEN LAIR."},
-				{"where": "ship", "until": "ship_gate", "text": "AN ENERGY GATE BARS THE WAY NORTH. BREAK THE TWO POWER CRYSTALS THAT FEED IT."},
-				{"where": "core", "until": "overmind", "text": "THE MIND BEHIND THE INVASION WAITS IN THE CORE, PAST THE GATE. DESTROY IT."},
-				{"where": "ship", "until": "ship_escaped", "text": "THE SHIP IS FALLING! RUN BACK TO THE PORTAL IN THE GREAT HALL BEFORE THE CLOCK RUNS OUT."}
-			],
-			"done": "THE OVERMIND IS DESTROYED. THE KINGDOM IS SAFE AGAIN."
-		},
-		{
-			"id": "goat",
-			"title": "BRAM'S LOST GOAT",
-			"known_if": "goat_asked",
-			"steps": [
-				{"where": "fields", "until": "goat_found", "text": "FARMER BRAM'S GOAT BESSIE RAN EAST INTO THE FIELDS. SHE WEARS A RED COLLAR WITH A BELL."},
-				{"where": "village", "until": "farmer_goat_reward", "text": "BESSIE TROTTED HOME TO THE VILLAGE. FARMER BRAM PROMISED A REWARD."}
-			],
-			"done": "BESSIE IS HOME AGAIN, AND BRAM PAID YOU 50 COINS."
-		},
-		{
-			"id": "shell",
-			"title": "NELL'S LUCKY SHELL",
-			"known_if": "shell_asked",
-			"steps": [
-				{"where": "shore", "until": "beach_cliff_wall", "text": "OLD NELL'S PINK SHELL SLIPPED THROUGH A CRACK IN THE CLIFF ON SUNNY SHORE."},
-				{"where": "grotto", "until": "lucky_shell_found", "text": "THE CLIFF IS OPEN. LOOK FOR NELL'S PINK SHELL IN THE GROTTO BEHIND IT."},
-				{"where": "shore", "until": "nell_shell_reward", "text": "YOU FOUND THE LUCKY SHELL. BRING IT BACK TO OLD NELL ON SUNNY SHORE."}
-			],
-			"done": "NELL HAS HER LUCKY SHELL BACK, AND YOU HAVE HER SEAWEED POTION."
-		},
-		{
-			"id": "hunt",
-			"title": "ROWAN'S HUNT",
-			"known_if": "woods_hunt_asked",
-			"steps": [
-				{"where": "woods", "until": "woods_cleared", "text": "BURROWERS INFEST THE WHISPERING WOODS. BEAT EVERY CREATURE THERE IN ONE VISIT."},
-				{"where": "woods", "until": "rowan_reward", "text": "THE WOODS ARE QUIET. TAKE THE NEWS BACK TO ROWAN'S CAMP."}
-			],
-			"done": "ROWAN GAVE YOU STEEL ARROWHEADS: YOUR ARROWS HIT TWICE AS HARD."
-		},
-		{
-			"id": "queen",
-			"title": "THE BURROWER QUEEN",
-			"known_if": "rowan_reward",
-			"steps": [
-				{"where": "hollow", "until": "burrower_queen", "text": "THE DIGGING COMES FROM THE HOLLOW NORTH OF THE WOODS. FIND THEIR QUEEN AND END HER."}
-			],
-			"done": "THE BURROWER QUEEN IS GONE. THE WOODS CAN REST AT LAST."
-		},
-		{
-			"id": "pickaxe",
-			"title": "DORAN'S LUCKY PICKAXE",
-			"known_if": "doran_asked",
-			"steps": [
 				{
-					"where": "hollow",
-					"until": "burrower_queen",
-					"text": "DORAN LEFT HIS PICKAXE IN THE OLD MINE. THE BURROWER QUEEN'S SEAL BARS THE WAY."
+					"where": "sunhaven",
+					"until": "tamsin_sword",
+					"text": "THE LIGHTHOUSE WENT DARK. TALK TO KEEPER TAMSIN AT THE LIGHTHOUSE ON THE POINT."
 				},
 				{
-					"where": "mine",
-					"until": "pickaxe_found",
-					"text": "DORAN, THE OLD MINER IN THE VILLAGE, LEFT HIS PICKAXE IN THE OLD MINE EAST OF THE HOLLOW."
+					"where": "sunhaven",
+					"until": "shard_jungle",
+					"text": "FIND THE JUNGLE SUN SHARD ON VERDANT ISLE. THE BOATS WAIT AT THE ENDS OF THE PIERS."
 				},
 				{
-					"where": "village",
-					"until": "doran_reward",
-					"text": "YOU FOUND THE PICKAXE. BRING IT BACK TO DORAN IN THE VILLAGE."
+					"where": "sunhaven",
+					"until": "shard_tide",
+					"text": "FIND THE TIDE SUN SHARD IN THE TIDE TEMPLE ON CORAL ISLE."
+				},
+				{
+					"where": "sunhaven",
+					"until": "shard_ember",
+					"text": "FIND THE EMBER SUN SHARD IN THE EMBER TEMPLE ON EMBER ISLE."
+				},
+				{
+					"where": "sunhaven",
+					"until": "lighthouse_lit",
+					"text": "BRING THE THREE SUN SHARDS BACK TO KEEPER TAMSIN AT THE LIGHTHOUSE."
 				}
 			],
-			"done": "DORAN HAS HIS PICKAXE BACK, AND YOU WEAR HIS LUCKY CHARM."
+			"done": "THE SUNSTONE BURNS AGAIN! ITS BEAM POINTS TO BLACKGALE FORT."
 		},
 		{
-			"id": "crypt",
-			"title": "THE SUNKEN CRYPT",
-			"known_if": "visited_dungeon_05_crypt_top",
+			"id": "storehouse",
+			"title": "THE LOCKED STOREHOUSE",
+			"known_if": "tamsin_sword",
 			"steps": [
 				{
-					"where": "village",
-					"until": "lantern",
-					"text": "THE CRYPT UNDER THE SHRINE IS PITCH DARK. TOBIN'S STORE SELLS A LANTERN."
+					"where": "shore",
+					"until": "shore_key",
+					"text": "THE STOREHOUSE BY YOUR COTTAGE IS LOCKED. A CHEST ON THE PALM SHORE HEADLAND HOLDS A KEY."
 				},
 				{
-					"where": "crypt",
-					"until": ["crypt_brazier_nw", "crypt_brazier_ne", "crypt_brazier_sw", "crypt_brazier_se"],
-					"text": "LIGHT THE FOUR OLD BRAZIERS IN THE CORNERS OF THE CRYPT. THE KNEELING KNIGHT STIRS..."
-				},
-				{
-					"where": "crypt",
-					"until": "crypt_warden",
-					"text": "THE KNIGHT ROSE, RIDDEN BY AN ALIEN PARASITE. BEAT IT TO FREE THE MAN INSIDE."
-				},
-				{
-					"where": "crypt",
-					"until": "aldric_freed",
-					"text": "THE KNIGHT IS WAKING UP WHERE THE WARDEN FELL. TALK TO HIM."
-				},
-				{
-					"where": "crypt",
-					"until": "crypt_heart",
-					"text": "THE CRYPT SEAL IS BROKEN. OPEN THE CHEST IN THE SANCTUM BEHIND IT."
+					"where": "sunhaven",
+					"until": "sunhaven_storehouse_door",
+					"text": "OPEN THE STOREHOUSE NEXT TO YOUR COTTAGE IN SUNHAVEN WITH THE KEY."
 				}
 			],
-			"done": "THE CRYPT BURNS BRIGHT, CAPTAIN ALDRIC IS FREE, AND ITS HEART CONTAINER IS YOURS."
-		},
-		{
-			"id": "hatchery",
-			"title": "THE ALIEN HATCHERY",
-			"known_if": "visited_dungeon_04_hatchery_top",
-			"steps": [
-				{
-					"where": "hatchery",
-					"until": "hatchery_cleared",
-					"text": "EGGS FILL THE HATCHERY EAST OF THE LAIR. SMASH EVERY EGG AND BEAT ITS BROOD."
-				},
-				{
-					"where": "hatchery",
-					"until": "hatchery_boots",
-					"text": "THE HATCHERY IS SILENT. OPEN THE CHEST IN ITS BACK CHAMBER."
-				}
-			],
-			"done": "THE HATCHERY IS DEAD, AND THE WIND BOOTS ARE YOURS."
-		},
-		{
-			"id": "knights",
-			"title": "THE CAPTURED KNIGHTS",
-			"known_if": "visited_dungeon_02_mothership_top",
-			"steps": [
-				{
-					"where": "ship",
-					"until": ["pod_cedric", "pod_isolde", "pod_gareth", "pod_brenna", "pod_osric"],
-					"text": "FIVE KNIGHTS HANG ASLEEP IN ALIEN PODS ALL OVER THE MOTHERSHIP. BREAK THE GLASS!"
-				}
-			],
-			"done": "ALL FIVE KNIGHTS ARE FREE. THEY STAND GUARD BY THE PORTAL HOME."
-		},
-		{
-			"id": "shrine",
-			"title": "THE FORGOTTEN SHRINE",
-			"known_if": "visited_shrine_top",
-			"steps": [
-				{"where": "shrine", "until": "shrine_seal", "text": "AN OLD SEAL GUARDS THE SHRINE. PUSH EACH SANDSTONE BLOCK INTO A SOCKET IN THE FLOOR."},
-				{"where": "shrine", "until": "shrine_heart", "text": "THE SEAL IS BROKEN. OPEN THE CHEST BEHIND IT."}
-			],
-			"done": "THE SHRINE'S TREASURE, A HEART CONTAINER, IS YOURS."
-		},
-		{
-			"id": "ring",
-			"title": "THE PROVING RING",
-			"known_if": "visited_ring_top",
-			"steps": [
-				{"where": "ring", "until": "ring_trial", "text": "STRIKE THE GONG IN THE PROVING RING, THEN BEAT ALL THREE WAVES OF FOES."},
-				{"where": "ring", "until": "ring_piece", "text": "THE TRIAL IS WON! TAKE THE PRIZE BEHIND THE GATE IN THE NORTH WALL."}
-			],
-			"done": "YOU WON THE TRIAL OF THE PROVING RING AND ITS PRIZE."
-		},
-		{
-			"id": "range",
-			"title": "ROWAN'S ARCHERY RANGE",
-			"known_if": "woods_hunt_asked",
-			"steps": [
-				{"where": "woods", "until": "woods_range", "text": "HIT ALL EIGHT TARGETS BY ROWAN'S CAMP WITH ARROWS WITHIN 40 SECONDS."}
-			],
-			"done": "ROWAN'S QUIVER IS YOURS: THREE ARROWS AT ONCE."
-		},
-		{
-			"id": "den",
-			"title": "THE CROAKING WELL",
-			"known_if": "visited_cave_04_well_side",
-			"steps": [
-				{"where": "village", "until": "den_wall", "text": "A DEEP CROAKING COMES FROM BEHIND A CRACKED WALL AT THE FOOT OF THE OLD WELL."},
-				{"where": "village", "until": "great_hopper", "text": "A GREAT HOPPER LAIRS IN THE DEN BEHIND THE WELL. JUMP ITS SHOCKWAVES AND BEAT IT."}
-			],
-			"done": "THE GREAT HOPPER IS BEATEN. THE OLD WELL IS QUIET AGAIN."
+			"done": "THE OLD STOREHOUSE IS OPEN, AND ITS TREASURE IS YOURS."
 		},
 		{
 			"id": "carp",
 			"title": "THE GOLDEN CARP",
 			"known_if": "maren_asked",
 			"steps": [
-				{"where": "shore", "until": ["caught_minnow", "caught_perch", "caught_silver_eel", "caught_alien_guppy"], "text": "CATCH A MINNOW, A PERCH, A SILVER EEL AND AN ALIEN GUPPY AT THE SHORE."},
-				{"where": "shore", "until": "caught_golden_carp", "text": "NOW THE GOLDEN CARP MAY BITE AT MAREN'S FISHING POST. IT PULLS HARD."}
+				{
+					"where": "shore",
+					"until": [
+						"caught_minnow",
+						"caught_perch",
+						"caught_silver_eel",
+						"caught_glow_guppy"
+					],
+					"text": "CATCH A MINNOW, A PERCH, A SILVER EEL AND A GLOW GUPPY ON PALM SHORE."
+				},
+				{
+					"where": "shore",
+					"until": "caught_golden_carp",
+					"text": "NOW THE GOLDEN CARP MAY BITE AT MAREN'S JETTY. IT PULLS HARD."
+				}
 			],
 			"done": "YOU CAUGHT THE GOLDEN CARP. MAREN CAN HARDLY BELIEVE IT."
 		},
@@ -202,8 +80,16 @@
 			"title": "CORWIN'S STURDY LINE",
 			"known_if": "corwin_asked",
 			"steps": [
-				{"where": "village", "until": "seasoned_angler", "text": "LAND EIGHT KINDS OF FISH, IN ANY WATER. THE FISH LOG IN YOUR BAG COUNTS THEM."},
-				{"where": "village", "until": "corwin_line", "text": "EIGHT KINDS! CAPTAIN CORWIN ON THE HARBOR DOCKS PROMISED YOU HIS STURDY LINE."}
+				{
+					"where": "sunhaven",
+					"until": "seasoned_angler",
+					"text": "LAND EIGHT KINDS OF FISH, IN ANY WATER. THE FISH LOG IN YOUR BAG COUNTS THEM."
+				},
+				{
+					"where": "sunhaven",
+					"until": "corwin_line",
+					"text": "EIGHT KINDS! CAPTAIN CORWIN ON THE SUNHAVEN DOCKS PROMISED YOU HIS STURDY LINE."
+				}
 			],
 			"done": "CORWIN GAVE YOU HIS STURDY LINE. A FISH CAN SLIP AWAY ONE MORE TIME."
 		},
@@ -212,49 +98,42 @@
 			"title": "THE STARFIN",
 			"known_if": "starfin_told",
 			"steps": [
-				{"where": "village", "until": ["caught_sea_bass", "caught_lanternfish", "caught_giant_tuna"], "text": "CATCH A SEA BASS, A LANTERNFISH AND A GIANT TUNA IN THE DEEP WATER OFF THE DOCKS."},
-				{"where": "village", "until": "caught_starfin", "text": "NOW THE STARFIN MAY RISE FROM THE DEEP WATER. IT FIGHTS LIKE A STORM."}
+				{
+					"where": "sunhaven",
+					"until": [
+						"caught_sea_bass",
+						"caught_lanternfish",
+						"caught_giant_tuna"
+					],
+					"text": "CATCH A SEA BASS, A LANTERNFISH AND A GIANT TUNA IN THE DEEP WATER OFF THE DOCKS."
+				},
+				{
+					"where": "sunhaven",
+					"until": "caught_starfin",
+					"text": "NOW THE STARFIN MAY RISE FROM THE DEEP WATER. IT FIGHTS LIKE A STORM."
+				}
 			],
 			"done": "YOU LANDED THE STARFIN, THE FISH WITH A STAR INSIDE. CORWIN IS AMAZED."
-		},
-		{
-			"id": "lighthouse",
-			"title": "THE DARK LIGHTHOUSE",
-			"known_if": "tamsin_met",
-			"steps": [
-				{"where": "village", "until": "lantern", "text": "THE LIGHTHOUSE LAMP IS COLD. TOBIN'S STORE ON MARKET ROW SELLS A LANTERN."},
-				{"where": "village", "until": "lighthouse_lit", "text": "CLIMB THE DARK LIGHTHOUSE ON THE ISLE AND LIGHT THE GREAT LAMP AT THE TOP."},
-				{"where": "village", "until": "tamsin_hook", "text": "THE LAMP BURNS AGAIN! TELL KEEPER TAMSIN AT THE FOOT OF THE TOWER."}
-			],
-			"done": "THE LAMP BURNS AGAIN. TAMSIN GAVE YOU HER GOLDEN HOOK: FISH COME IN FASTER."
-		},
-		{
-			"id": "moonray",
-			"title": "THE MOONRAY",
-			"known_if": "moonray_told",
-			"steps": [
-				{"where": "village", "until": ["caught_coral_snapper", "caught_pufferfish", "caught_parrotfish"], "text": "CATCH A CORAL SNAPPER, A PUFFERFISH AND A PARROTFISH ON THE ISLE'S REEF."},
-				{"where": "village", "until": "caught_moonray", "text": "NOW THE MOONRAY MAY COME TO THE LIGHTHOUSE'S GLOW. IT BITES ONLY AT NIGHT."}
-			],
-			"done": "YOU LANDED THE MOONRAY. KEEPER TAMSIN HAS NOT SEEN ONE IN YEARS."
-		},
-		{
-			"id": "cliffs",
-			"title": "THE GULL CLIFFS",
-			"known_if": "visited_gull_cliffs_side",
-			"steps": [
-				{"where": "shore", "until": "feather_cloak", "text": "CLIMB THE LEDGES ABOVE THE SHORE TO THE GULLS' NEST ON THE HIGH OUTCROP."},
-				{"where": "shore", "until": "cliffs_heart", "text": "GLIDE INTO THE WIND OVER THE ALIEN VENT, RIDE IT UP, THEN GLIDE ONTO THE WEST CLIFF TOP."}
-			],
-			"done": "YOU RODE THE WIND TO THE TOP OF THE GULL CLIFFS."
 		},
 		{
 			"id": "stars",
 			"title": "THE FALLEN STARS",
 			"known_if": "stargazer_asked",
 			"steps": [
-				{"where": "fields", "until": ["star_shard_fields", "star_shard_woods", "star_shard_shore"], "text": "STAR SHARDS FELL IN THE FIELDS, THE WOODS AND ON THE SHORE. THEY GLOW ONLY AT NIGHT."},
-				{"where": "village", "until": "stargazer_reward", "text": "BRING THE THREE STAR SHARDS TO VESPER, WHO WATCHES THE STARS IN THE VILLAGE AT NIGHT."}
+				{
+					"where": "sunhaven",
+					"until": [
+						"star_shard_town",
+						"star_shard_farm",
+						"star_shard_shore"
+					],
+					"text": "STAR SHARDS FELL IN SUNHAVEN, ON YOUR FARM AND ON PALM SHORE. THEY GLOW ONLY AT NIGHT."
+				},
+				{
+					"where": "sunhaven",
+					"until": "stargazer_reward",
+					"text": "BRING THE THREE STAR SHARDS TO VESPER ON THE LIGHTHOUSE POINT AT NIGHT."
+				}
 			],
 			"done": "VESPER MADE YOU A MOON PENDANT: YOUR SWORD HITS HARDER UNDER THE NIGHT SKY."
 		},
@@ -263,46 +142,63 @@
 			"title": "A NOSE FOR TREASURE",
 			"known_if": "dog_adopted",
 			"steps": [
-				{"where": "", "until": ["dug_village", "dug_woods", "dug_fields", "dug_shore", "dug_hollow", "dug_ring"], "text": "YOUR DOG CAN SMELL BURIED THINGS. WALK THE KINGDOM WITH IT AND LET IT DIG UP ALL SIX."}
+				{
+					"where": "",
+					"until": [
+						"dug_sunhaven",
+						"dug_shore"
+					],
+					"text": "YOUR DOG CAN SMELL BURIED THINGS. WALK THE ISLANDS WITH IT AND LET IT DIG THEM ALL UP."
+				}
 			],
-			"done": "YOUR DOG DUG UP ALL SIX BURIED THINGS. GOOD DOG!"
+			"done": "YOUR DOG DUG UP EVERY BURIED THING. GOOD DOG!"
 		},
 		{
 			"id": "smith",
 			"title": "HEDDA'S FORGE",
 			"known_if": "smith_met",
 			"steps": [
-				{"where": "village", "until": "mail", "text": "BEATEN ALIENS DROP SCRAP. HEDDA THE SMITH FORGES IRON MAIL FOR 5 SCRAP AND 50 COINS."},
-				{"where": "village", "until": "mail_tempered", "text": "FOR 15 SCRAP AND 120 COINS, HEDDA CAN TEMPER YOUR MAIL INTO STARMETAL MAIL."}
+				{
+					"where": "sunhaven",
+					"until": "mail",
+					"text": "BEATEN FOES DROP SCRAP. HEDDA THE SMITH FORGES IRON MAIL FOR 5 SCRAP AND 50 COINS."
+				},
+				{
+					"where": "sunhaven",
+					"until": "mail_tempered",
+					"text": "FOR 15 SCRAP AND 120 COINS, HEDDA CAN TEMPER YOUR MAIL INTO STARMETAL MAIL."
+				}
 			],
 			"done": "HEDDA FORGED YOU STARMETAL MAIL: TWO STEEL PLATES GUARD YOUR HEARTS."
 		}
 	],
-	"secrets": ["beach_cliff_wall", "grotto_wall", "ship_secret_wall", "shrine_seal", "well_bomb_bag", "den_wall", "mine_savings"],
-	"heart_pieces": ["village_piece", "fields_piece", "beach_piece", "cave_piece", "woods_piece", "hollow_piece", "mine_lift_piece", "mine_alcove_piece", "ring_piece", "ring_nook_piece", "crypt_piece", "hatchery_piece", "grotto_glide_piece", "well_corner_piece", "cave_vent_piece", "cliffs_sky_piece"],
+	"secrets": [],
+	"heart_pieces": [
+		"sunhaven_piece",
+		"storehouse_piece",
+		"farm_piece",
+		"shore_piece"
+	],
 	"hints": [
-		{"id": "village_piece", "where": "village", "text": "BEHIND FARMER BRAM'S HAYSTACKS, AT THE END OF HIS FENCE IN THE VILLAGE, SOMETHING SHINES."},
-		{"id": "beach_cliff_wall", "where": "shore", "text": "ON THE SUNNY SHORE, WAVES ROAR BEHIND THE CRACKED CLIFF EAST OF THE STAIRS. A BOMB WILL OPEN IT."},
-		{"id": "grotto_wall", "where": "grotto", "text": "IN THE SEA GROTTO, CRACKED ROCK SEALS A CHEST AWAY. ONE MORE BOMB WILL OPEN IT."},
-		{"id": "beach_piece", "where": "shore", "text": "OUT IN THE SHALLOW SEA OFF THE SUNNY SHORE, SOMETHING GLITTERS. WADE OUT TO IT."},
-		{"id": "cave_piece", "where": "cave", "text": "IN THE CRYSTAL CAVE, SOMETHING FLOATS IN THE AIR ABOVE THE HIGHEST PLANK. JUMP UP TO IT."},
-		{"id": "fields_piece", "where": "fields", "text": "IN THE FIELDS, PAST THE PINK CRYSTALS, A PATH RUNS NORTH ALONG THE ALIEN WALL. FOLLOW IT TO ITS END."},
-		{"id": "well_bomb_bag", "where": "village", "text": "IN THE OLD WELL, HOLD {jump} AS YOU LAND ON A SPRINGBOARD. IT THROWS YOU UP TO THE HIGHEST PLANK."},
-		{"id": "den_wall", "where": "village", "text": "AT THE FOOT OF THE OLD WELL, A CRACKED WALL CROAKS. BLOW IT OPEN WITH A BOMB."},
-		{"id": "shrine_seal", "where": "shrine", "text": "IN THE FORGOTTEN SHRINE, PUSH THE THREE STONE BLOCKS INTO THE THREE SOCKETS, AND THE OLD SEAL BREAKS."},
-		{"id": "woods_piece", "where": "woods", "text": "IN THE WHISPERING WOODS, A THICKET IN THE SOUTH-EAST CORNER HIDES SOMETHING. CUT THROUGH IT."},
-		{"id": "ring_nook_piece", "where": "ring", "text": "AT THE PROVING RING, HEDGES WALL IN A NOOK ON THE EAST SIDE. ONE BUSH THERE CAN BE CUT."},
-		{"id": "ring_piece", "where": "ring", "text": "IN THE PROVING RING, STRIKE THE GONG AND BEAT ALL THREE WAVES OF FOES. THE PRIZE BEHIND THE GATE IS YOURS."},
-		{"id": "hollow_piece", "where": "hollow", "text": "IN THE HOLLOW, A THICKET IN THE NORTH-EAST CORNER HIDES SOMETHING. CUT THROUGH IT."},
-		{"id": "mine_lift_piece", "where": "mine", "text": "IN THE OLD MINE, RIDE THE LIFT UP THE SHAFT TO THE LEDGE AT THE TOP."},
-		{"id": "mine_alcove_piece", "where": "mine", "text": "AT THE FAR END OF THE OLD MINE, ROTTEN PLANKS ZIG-ZAG UP TO AN ALCOVE. KEEP MOVING AND THEY HOLD."},
-		{"id": "crypt_piece", "where": "crypt", "text": "IN THE DARK OF THE SUNKEN CRYPT, CRACKED ROCK SEALS AN OLD TOMB. A BOMB WILL OPEN IT."},
-		{"id": "hatchery_piece", "where": "hatchery", "text": "IN THE ALIEN HATCHERY, A CRACKED ALIEN WALL SEALS A POD CHAMBER. A BOMB WILL OPEN IT."},
-		{"id": "grotto_glide_piece", "where": "grotto", "text": "HIGH IN THE AIR OF THE SEA GROTTO, SOMETHING SHINES. GLIDE TO IT FROM THE LEDGE WITH THE COIN CHEST."},
-		{"id": "well_corner_piece", "where": "village", "text": "IN THE OLD WELL, WALK OFF THE WEST END OF THE HIGHEST PLANK, HOLD {jump} AND GLIDE TOWARDS THE WEST WALL."},
-		{"id": "cliffs_sky_piece", "where": "shore", "text": "OVER THE SEA AT THE GULL CLIFFS, SOMETHING FLOATS IN THE SKY. RIDE THE WIND TO ITS TOP, THEN GLIDE EAST."},
-		{"id": "cave_vent_piece", "where": "cave", "text": "AN ALIEN VENT BREATHES ON THE BRICK SHELF OF THE CRYSTAL CAVE. RIDE ITS WIND UP, THEN GLIDE LEFT."},
-		{"id": "mine_savings", "where": "mine", "text": "HIGH OVER THE OLD MINE'S FIRST LAVA PIT, HEAT RISES LIKE A CHIMNEY. GLIDE IN IT, AND IT CARRIES YOU UP TO A NOOK."},
-		{"id": "ship_secret_wall", "where": "ship", "gone_after": "ship_escaped", "text": "IN THE GREAT HALL OF THE ALIEN MOTHERSHIP, THE WEST END OF THE NORTH WALL IS CRACKED. A ROOM HIDES BEHIND IT."}
+		{
+			"id": "sunhaven_piece",
+			"where": "sunhaven",
+			"text": "AT THE FAR END OF THE LIGHTHOUSE POINT IN SUNHAVEN, SOMETHING SHINES IN THE GRASS."
+		},
+		{
+			"id": "storehouse_piece",
+			"where": "sunhaven",
+			"text": "IN THE LOCKED STOREHOUSE BY YOUR COTTAGE. ITS KEY LIES IN A CHEST ON PALM SHORE."
+		},
+		{
+			"id": "farm_piece",
+			"where": "sunhaven",
+			"text": "UP IN THE NORTH-WEST CORNER OF YOUR FARM, BY THE OLD WILLOW, SOMETHING SHINES."
+		},
+		{
+			"id": "shore_piece",
+			"where": "shore",
+			"text": "OUT IN THE SHALLOWS OFF PALM SHORE, A LITTLE SANDBAR HIDES A PIECE OF HEART. WADE OUT!"
+		}
 	]
 }

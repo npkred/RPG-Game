@@ -1,9 +1,9 @@
 class_name Bomb
 extends CharacterBody2D
-## A lit bomb. It stays where the hero put it down (in side-view rooms it
-## drops to the floor), blinks faster and faster, then blows up. Everything
-## within the blast is hit: enemies lose blast_damage, cracked walls break.
-## The hero loses a heart too if he is still that close.
+## A lit bomb. It stays where the hero put it down, blinks faster and faster,
+## then blows up. Everything within the blast is hit: enemies lose
+## blast_damage, cracked walls break. The hero loses a heart too if still
+## that close.
 
 const EXPLOSION_SCENE: PackedScene = preload("res://src/effects/explosion.tscn")
 ## How the blast finds things to hit: walls and objects (layer 1) and
@@ -15,12 +15,8 @@ const BLAST_MASK := 1 | 4
 ## Reach of the blast, in pixels from the bomb.
 @export var blast_radius: float = 54.0
 @export var blast_damage: int = 2
-## Hearts the hero loses when he is caught in the blast.
+## Hearts the hero loses when caught in the blast.
 @export var self_damage: int = 1
-@export var gravity: float = 1100.0
-
-## True in side-view rooms: the bomb falls.
-var side_view: bool = false
 
 var _time: float = 0.0
 var _exploded: bool = false
@@ -35,10 +31,6 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	if side_view:
-		velocity.y = minf(velocity.y + gravity * delta, 600.0)
-		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
-		move_and_slide()
 	# Blinks red, faster and faster, and swells a little before the blast.
 	var left := maxf(fuse_time - _time, 0.0)
 	var blink := lerpf(0.08, 0.45, clampf(left / fuse_time, 0.0, 1.0))

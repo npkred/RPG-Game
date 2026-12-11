@@ -5,7 +5,7 @@ extends Node2D
 ## Each shadow is the thing's own picture laid flat on the ground, dark and
 ## slanted away from the light, so a tall tree throws a long shadow and a
 ## coin that hops leaves its shadow below it. Room adds this node by itself,
-## just under the "Actors" (room.gd); side-view rooms have none. Where two
+## just under the "Actors" (room.gd). Where two
 ## shadows overlap the ground is no darker than under one
 ## (assets/shaders/ground_shadow.gdshader).
 ##

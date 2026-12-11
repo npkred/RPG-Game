@@ -7,7 +7,7 @@ extends StaticBody2D
 
 @export_multiline var message: String = "HELLO!"
 ## Once Later If has happened (an item id, or the id of a boss, chest, door or
-## any other saved flag, like ship_escaped), the sign says Later Message.
+## any other saved flag, like storm_broken), the sign says Later Message.
 @export var later_if: StringName = &""
 @export_multiline var later_message: String = ""
 

@@ -16,55 +16,48 @@ extends RefCounted
 ##   hurting enemies (and the hero, if too close) and breaking cracked walls.
 ## - Heart container: one more heart, and all hearts filled.
 ## - Piece of heart: counted (GameState.heart_pieces). Every fourth piece
-##   gives one more heart. Hidden around the kingdom (heart_piece.tscn).
-## - Sword upgrade (the Golden Edge, sold in the cottage): the sword and the
-##   spin attack hit twice as hard.
-## - Bow upgrade (steel arrowheads, from the hunter in the Whispering Woods):
-##   arrows hit twice as hard.
-## - Shield (sold in the cottage): enemy shots that fly at the side the hero
-##   faces glance off (src/entities/player/hero_shield.gd).
-## - Lucky charm (from Doran the miner, for his lost pickaxe): defeated foes,
-##   cut plants and broken pots leave hearts twice as often (src/core/loot.gd).
-## - Wind boots (in the back chamber of the Alien Hatchery): the hero walks
-##   faster and the dash is ready again sooner (src/entities/player/player.gd).
-## - Lantern (sold in the cottage): the hero sees much further in dark rooms
+##   gives one more heart. Hidden around the islands (heart_piece.tscn).
+## - Sword upgrade (the Golden Edge, from Hedda the smith in Sunhaven): the
+##   sword and the spin attack hit twice as hard.
+## - Bow upgrade (steel arrowheads): arrows hit twice as hard.
+## - Shield (from Hedda): enemy shots that fly at the side the hero faces
+##   glance off (src/entities/player/hero_shield.gd).
+## - Lucky charm: defeated foes, cut plants and broken pots leave hearts
+##   twice as often (src/core/loot.gd).
+## - Wind boots: the hero walks faster and the dash is ready again sooner
+##   (src/entities/player/player.gd).
+## - Lantern: the hero sees much further in dark rooms
 ##   (src/effects/darkness.gd) and can light old braziers by walking up to
 ##   them (src/entities/objects/brazier.gd).
-## - Hunter's quiver (for winning Rowan's archery range in the Whispering
-##   Woods): the bow shoots three arrows at once, fanning out
+## - Hunter's quiver: the bow shoots three arrows at once, fanning out
 ##   (src/entities/player/player.gd).
-## - Big bomb bag (at the bottom of the Old Well under the village): the hero
-##   can carry GameState.BAG_BOMBS bombs instead of GameState.MAX_BOMBS, and
-##   the bag comes with BOMB_BAG_FILL bombs in it.
-## - Fishing rod (from Maren the angler on the Sunny Shore): facing any
-##   water, the sword button casts a line and starts the fishing mini-game
+## - Big bomb bag: the hero can carry GameState.BAG_BOMBS bombs instead of
+##   GameState.MAX_BOMBS, and the bag comes with BOMB_BAG_FILL bombs in it.
+## - Fishing rod (from Maren the angler on Palm Shore): facing any water, the
+##   sword button casts a line and starts the fishing mini-game
 ##   (src/entities/objects/fishing_line.gd, fishing_spot.gd); the catch goes
 ##   into the bag (src/core/fish_bag.gd).
-## - Feather cloak (on a ledge high on the Gull Cliffs): in side-view rooms,
-##   holding the jump button while falling glides; rising wind from alien
-##   vents carries a gliding hero up (src/entities/player/hero_glide.gd).
-## - Scout eye (in the wreck of the mothership east of the Sunny Shore, after
-##   the end): the map marks each place where a piece of heart or a secret is
-##   still hidden (src/ui/menus/world_map.gd).
+## - Scout eye: the map marks each place where a piece of heart or a secret
+##   is still hidden (src/ui/menus/world_map.gd).
 ## - Moon pendant (from Vesper the stargazer, for the three fallen star
 ##   shards): at night, out under the sky, the sword and the spin attack hit
 ##   one harder (src/core/day_night.gd).
-## - Mail (forged by Hedda the smith in Meadow Village for coins and alien
-##   scrap): steel plates after the hearts take blows for the hero and mend
-##   by themselves; Hedda can temper it into starmetal mail with more plates
+## - Mail (forged by Hedda the smith in Sunhaven for coins and scrap): steel
+##   plates after the hearts take blows for the hero and mend by themselves;
+##   Hedda can temper it into starmetal mail with more plates
 ##   (src/core/armor.gd). Its picture shows which mail it is.
-## - Sturdy line (from Captain Corwin in Meadow Harbor, once the fish log
-##   holds FISH_LOG_FOR_LINE kinds): in the fishing game the catch bar
+## - Sturdy line (from Captain Corwin on the Sunhaven docks, once the fish
+##   log holds FISH_LOG_FOR_LINE kinds): in the fishing game the catch bar
 ##   drains more slowly while the fish is out of the green
 ##   (src/ui/fishing/fishing_game.gd).
-## - Shiny lure (sold by Tobin on Market Row): fish bite sooner, and the
-##   rarest fish bite twice as often.
-## - Golden hook (from Tamsin, the keeper of Lighthouse Isle, once the lamp of
-##   the lighthouse burns again): in the fishing game the catch bar fills
-##   faster.
-## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern on Market
-##   Row): every heart is full again at once. Eaten on the spot, not kept,
-##   so it is not on the ITEMS page.
+## - Shiny lure (sold by Tobin in the general store): fish bite sooner, and
+##   the rarest fish bite twice as often.
+## - Golden hook: in the fishing game the catch bar fills faster.
+## - The three Sun Shards (one in each island temple): the pieces of the
+##   Sunstone, the lamp of the Sunhaven lighthouse.
+## - Hot meal (fish stew, sold by Greta in the Salty Gull tavern): every
+##   heart is full again at once. Eaten on the spot, not kept, so it is not
+##   on the ITEMS page.
 
 const SWORD := &"sword"
 const BOW := &"bow"
@@ -86,7 +79,6 @@ const LANTERN := &"lantern"
 const QUIVER := &"quiver"
 const BOMB_BAG := &"bomb_bag"
 const FISHING_ROD := &"fishing_rod"
-const FEATHER_CLOAK := &"feather_cloak"
 ## The prize of the Champion's Trial: hearts mend while the hero is not hurt
 ## (src/autoload/hero_stats.gd).
 const CHAMPION_CREST := &"champion_crest"
@@ -101,11 +93,11 @@ const GOLDEN_HOOK := &"golden_hook"
 ## gives the sturdy line.
 const FISH_LOG_FOR_LINE := 8
 const FISH_LOG_FLAG := &"seasoned_angler"
-const EARTH_STONE := &"earth_stone"
-const SEA_STONE := &"sea_stone"
-const SUN_STONE := &"sun_stone"
-## The three Kingstones, in the order the HUD shows them.
-const KINGSTONES: Array[StringName] = [EARTH_STONE, SEA_STONE, SUN_STONE]
+const JUNGLE_SHARD := &"shard_jungle"
+const TIDE_SHARD := &"shard_tide"
+const EMBER_SHARD := &"shard_ember"
+## The three Sun Shards, in the order the HUD shows them.
+const SUN_SHARDS: Array[StringName] = [JUNGLE_SHARD, TIDE_SHARD, EMBER_SHARD]
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
 ## ...and the dash is ready again in this part of the usual time.
@@ -135,7 +127,6 @@ const LANTERN_ICON_PATH := "res://assets/ui/icons/icon_lantern.png"
 const QUIVER_ICON_PATH := "res://assets/ui/icons/icon_quiver.png"
 const BOMB_BAG_ICON_PATH := "res://assets/ui/icons/icon_bomb_bag.png"
 const FISHING_ROD_ICON_PATH := "res://assets/ui/icons/icon_fishing_rod.png"
-const FEATHER_CLOAK_ICON_PATH := "res://assets/ui/icons/icon_feather_cloak.png"
 const CHAMPION_CREST_ICON_PATH := "res://assets/ui/icons/icon_champion_crest.png"
 const SCOUT_EYE_ICON_PATH := "res://assets/ui/icons/icon_scout_eye.png"
 const MOON_PENDANT_ICON_PATH := "res://assets/ui/icons/icon_moon_pendant.png"
@@ -145,9 +136,9 @@ const MEAL_ICON_PATH := "res://assets/ui/icons/icon_meal.png"
 const STURDY_LINE_ICON_PATH := "res://assets/ui/icons/icon_sturdy_line.png"
 const SHINY_LURE_ICON_PATH := "res://assets/ui/icons/icon_shiny_lure.png"
 const GOLDEN_HOOK_ICON_PATH := "res://assets/ui/icons/icon_golden_hook.png"
-const EARTH_STONE_ICON_PATH := "res://assets/ui/icons/icon_earth_stone.png"
-const SEA_STONE_ICON_PATH := "res://assets/ui/icons/icon_sea_stone.png"
-const SUN_STONE_ICON_PATH := "res://assets/ui/icons/icon_sun_stone.png"
+const JUNGLE_SHARD_ICON_PATH := "res://assets/ui/icons/icon_shard_jungle.png"
+const TIDE_SHARD_ICON_PATH := "res://assets/ui/icons/icon_shard_tide.png"
+const EMBER_SHARD_ICON_PATH := "res://assets/ui/icons/icon_shard_ember.png"
 
 
 ## Whether the hero can own several of this item (shown as a number):
@@ -156,7 +147,6 @@ static func is_counted(item_id: StringName) -> bool:
 	return item_id in [COINS, KEY, POTION, BOMBS] or Farm.crop_of_seed(item_id) != &""
 
 
-## How many of the three Kingstones the hero carries.
 ## How many times as hard the hero's sword hits: 2 with the Golden Edge
 ## (bought in the cottage), 3 once Hedda the smith has tempered it into the
 ## Starmetal Edge, otherwise 1.
@@ -166,8 +156,9 @@ static func sword_factor() -> int:
 	return 3 if GameState.has_flag(SWORD_TEMPERED_FLAG) else 2
 
 
-static func kingstones_found() -> int:
-	return KINGSTONES.filter(func(id: StringName) -> bool: return GameState.has_item(id)).size()
+## How many of the three Sun Shards the hero carries.
+static func shards_found() -> int:
+	return SUN_SHARDS.filter(func(id: StringName) -> bool: return GameState.has_item(id)).size()
 
 
 ## The small picture shown in the HUD and above an opened chest.
@@ -214,8 +205,6 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(SHINY_LURE_ICON_PATH) as Texture2D
 		GOLDEN_HOOK:
 			return load(GOLDEN_HOOK_ICON_PATH) as Texture2D
-		FEATHER_CLOAK:
-			return load(FEATHER_CLOAK_ICON_PATH) as Texture2D
 		CHAMPION_CREST:
 			return load(CHAMPION_CREST_ICON_PATH) as Texture2D
 		SCOUT_EYE:
@@ -227,12 +216,12 @@ static func icon(item_id: StringName) -> Texture2D:
 			return load(STAR_MAIL_ICON_PATH if tempered else MAIL_ICON_PATH) as Texture2D
 		MEAL:
 			return load(MEAL_ICON_PATH) as Texture2D
-		EARTH_STONE:
-			return load(EARTH_STONE_ICON_PATH) as Texture2D
-		SEA_STONE:
-			return load(SEA_STONE_ICON_PATH) as Texture2D
-		SUN_STONE:
-			return load(SUN_STONE_ICON_PATH) as Texture2D
+		JUNGLE_SHARD:
+			return load(JUNGLE_SHARD_ICON_PATH) as Texture2D
+		TIDE_SHARD:
+			return load(TIDE_SHARD_ICON_PATH) as Texture2D
+		EMBER_SHARD:
+			return load(EMBER_SHARD_ICON_PATH) as Texture2D
 	return null
 
 
@@ -269,13 +258,13 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 		SHIELD:
 			return "A SHIELD! SHOTS THAT FLY AT\nYOUR FRONT GLANCE OFF IT."
 		LUCKY_CHARM:
-			return "DORAN'S LUCKY CHARM! FOES NOW\nLEAVE HEARTS TWICE AS OFTEN."
+			return "A LUCKY CHARM! FOES NOW\nLEAVE HEARTS TWICE AS OFTEN."
 		WIND_BOOTS:
 			return "WIND BOOTS! YOU RUN FASTER, AND\nYOUR DASH IS READY SOONER."
 		LANTERN:
 			return "A LANTERN! YOU SEE FURTHER IN\nTHE DARK, AND IT CAN LIGHT\nOLD BRAZIERS."
 		QUIVER:
-			return "ROWAN'S QUIVER! YOUR BOW NOW\nSHOOTS THREE ARROWS AT ONCE."
+			return "A HUNTER'S QUIVER! YOUR BOW NOW\nSHOOTS THREE ARROWS AT ONCE."
 		BOMB_BAG:
 			return (
 				"THE BIG BOMB BAG! YOU CAN CARRY\n%d BOMBS NOW, AND IT HELD %d."
@@ -289,10 +278,6 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "A SHINY LURE! FISH BITE SOONER,\nAND RARE FISH MORE OFTEN."
 		GOLDEN_HOOK:
 			return "THE GOLDEN HOOK! THE CATCH\nBAR FILLS FASTER."
-		FEATHER_CLOAK:
-			return Controls.fill_in(
-				"A FEATHER CLOAK! HOLD {jump} WHILE\nFALLING TO GLIDE. RISING WIND\nCARRIES YOU UP."
-			)
 		CHAMPION_CREST:
 			return "THE CHAMPION'S CREST! WHILE NO\nFOE HURTS YOU, YOUR HEARTS\nSLOWLY MEND."
 		MOON_PENDANT:
@@ -308,22 +293,15 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 			return "A HOT BOWL OF FISH STEW!\nEVERY HEART IS FULL AGAIN."
 		SCOUT_EYE:
 			return (
-				"THE ALIENS' SCOUT EYE! YOUR MAP\nNOW MARKS WHERE PIECES OF HEART\n"
+				"THE SCOUT'S SPYGLASS! YOUR MAP\nNOW MARKS WHERE PIECES OF HEART\n"
 				+ "AND SECRETS STILL HIDE."
 			)
-		EARTH_STONE:
-			return (
-				"THE EARTH KINGSTONE! IT HUMS\nLIKE THE DEEP ROCK AROUND IT.\n" + _kingstone_count()
-			)
-		SEA_STONE:
-			return (
-				"THE SEA KINGSTONE! IT IS COOL\nAND SMELLS OF SALT AND SPRAY.\n"
-				+ _kingstone_count()
-			)
-		SUN_STONE:
-			return (
-				"THE SUN KINGSTONE! IT GLOWS\nWARM IN THE DARK OF THE TOMB.\n" + _kingstone_count()
-			)
+		JUNGLE_SHARD:
+			return "THE JUNGLE SUN SHARD! IT IS\nWARM AND SMELLS OF LEAVES.\n" + _shard_count()
+		TIDE_SHARD:
+			return "THE TIDE SUN SHARD! IT IS COOL\nAND SPARKLES LIKE THE SEA.\n" + _shard_count()
+		EMBER_SHARD:
+			return "THE EMBER SUN SHARD! IT GLOWS\nLIKE A COAL IN YOUR HANDS.\n" + _shard_count()
 		HEART_PIECE:
 			# Called after the piece is counted: 0 means it completed a heart.
 			if GameState.heart_pieces == 0:
@@ -335,9 +313,9 @@ static func found_message(item_id: StringName, amount: int = 1) -> String:
 	return "YOU FOUND SOMETHING!"
 
 
-# The last line of a Kingstone's message (it is counted already).
-static func _kingstone_count() -> String:
-	var found := kingstones_found()
-	if found >= KINGSTONES.size():
-		return "ALL THREE! THE PORTAL IS SAFE."
-	return "KINGSTONES FOUND: %d OF %d." % [found, KINGSTONES.size()]
+# The last line of a Sun Shard's message (it is counted already).
+static func _shard_count() -> String:
+	var found := shards_found()
+	if found >= SUN_SHARDS.size():
+		return "ALL THREE! TAKE THEM TO TAMSIN."
+	return "SUN SHARDS FOUND: %d OF %d." % [found, SUN_SHARDS.size()]

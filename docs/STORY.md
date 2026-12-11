@@ -122,16 +122,20 @@ night.
 
 ## What to build, in order
 
-1. This plan, and the bright palette every new picture uses.
+Done steps are marked (done).
+
+1. This plan, and the bright palette every new picture uses. (done)
 2. The island tile sheet and a room builder that turns text maps into rooms.
+   (done)
 3. The platformer goes: the side-view rooms, jumping, gliding and the
-   side-view creatures.
+   side-view creatures. (done)
 4. Sunhaven and the farm, with every building, the docks and the lighthouse.
-5. Palm Shore with its creatures; the boats between the islands.
+   (done)
+5. Palm Shore with its creatures (done); the boats between the islands.
 6. Verdant Isle and the Jungle Temple with Thornmaw.
 7. Coral Isle and the Tide Temple with King Pincer.
 8. Ember Isle and the Ember Temple with Cinderhulk.
 9. The lighthouse relit, Blackgale Fort and Captain Vex.
 10. The Eye of the Storm and Thalassor; the story pages and the ending.
 11. The old world goes: Meadow Village, the fields, the caves, the alien
-    mothership and their creatures, with the tests and docs updated.
+    mothership and their creatures, with the tests and docs updated. (done)

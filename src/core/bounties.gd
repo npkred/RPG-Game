@@ -1,6 +1,6 @@
 class_name Bounties
 extends RefCounted
-## The bounty board in Meadow Village (src/entities/objects/bounty_board.gd).
+## The bounty board in Sunhaven (src/entities/objects/bounty_board.gd).
 ## It puts up one bounty at a time from data/world/bounties.json, in order:
 ## "beat so many of one kind of creature". A bounty goes up the first time the
 ## hero reads the board, and only creatures beaten after that count

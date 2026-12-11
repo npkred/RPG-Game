@@ -28,7 +28,7 @@ static func has_happened(id: String) -> bool:
 
 
 ## The quests the hero knows about, the unfinished ones first, then the bounty
-## up on the board in the village (src/core/bounties.gd), then the finished
+## up on the board in Sunhaven (src/core/bounties.gd), then the finished
 ## quests; each as {"id", "title", "text", "done", "where", "step", "steps"}:
 ## "step" is how many of the quest's "steps" are done (the bounty has
 ## neither).

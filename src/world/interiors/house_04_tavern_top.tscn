@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://src/entities/npcs/card_dealer.tscn" id="8_card_dealer"]
 [ext_resource type="PackedScene" path="res://src/entities/objects/shop_item.tscn" id="9_shop_item"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToVillage"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ToTown"]
 size = Vector2(32, 24)
 
 [node name="House04TavernTop" type="Node2D"]
@@ -30,16 +30,16 @@ position = Vector2(240, 296)
 
 [node name="Exits" type="Node2D" parent="."]
 
-[node name="ToVillage" type="Area2D" parent="Exits"]
+[node name="ToTown" type="Area2D" parent="Exits"]
 position = Vector2(240, 340)
 collision_layer = 64
 collision_mask = 2
 script = ExtResource("3_room_exit")
-target_room = "res://src/world/overworld/village_top.tscn"
+target_room = "res://src/world/overworld/sunhaven_top.tscn"
 target_entry = &"Tavern"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToVillage"]
-shape = SubResource("RectangleShape2D_ToVillage")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/ToTown"]
+shape = SubResource("RectangleShape2D_ToTown")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -48,17 +48,17 @@ y_sort_enabled = true
 position = Vector2(176, 120)
 speaker_name = "GRETA"
 picture = ExtResource("5_barkeep")
-talk = PackedStringArray("WELCOME TO THE SALTY GULL! SIT DOWN, DEAR, YOU LOOK LIKE YOU HAVE BEEN FIGHTING ALIENS ALL DAY.", "MY FISH STEW FILLS EVERY HEART IN YOU. TEN COINS A BOWL. WALK UP TO THE BOWL BY THE BAR TO HAVE ONE.", "FOR A BED, SEE OLD FENWICK AT THE INN NEXT DOOR. HE SNORES, BUT HIS BEDS ARE SOFT.")
-later_if = &"ship_escaped"
-later_talk = PackedStringArray("THE HERO OF STARFALL KINGDOM, IN MY TAVERN! THE STEW IS ON THE HOUSE... NO, WAIT, IT IS STILL TEN COINS.", "LYRA HAS BEEN SINGING ABOUT YOU ALL WEEK. THE SONG HAS TWELVE VERSES NOW.")
+talk = PackedStringArray("WELCOME TO THE SALTY GULL! SIT DOWN, DEAR, YOU LOOK LIKE YOU HAVE BEEN FIGHTING CRABS ALL DAY.", "MY FISH STEW FILLS EVERY HEART IN YOU. TEN COINS A BOWL. WALK UP TO THE BOWL BY THE BAR TO HAVE ONE.", "FOR A BED, SEE OLD FENWICK AT THE INN NEXT DOOR. HE SNORES, BUT HIS BEDS ARE SOFT.")
+later_if = &"storm_broken"
+later_talk = PackedStringArray("THE HERO OF THE STARFALL ISLES, IN MY TAVERN! THE STEW IS ON THE HOUSE... NO, WAIT, IT IS STILL TEN COINS.", "LYRA HAS BEEN SINGING ABOUT YOU ALL WEEK. THE SONG HAS TWELVE VERSES NOW.")
 
 [node name="LyraBard" parent="Actors" instance=ExtResource("7_villager")]
 position = Vector2(432, 88)
 speaker_name = "LYRA THE BARD"
 picture = ExtResource("6_bard")
 talk = PackedStringArray("A SONG FOR A TRAVELER! WELL, A VERSE. THE REST COSTS EXTRA.", "THEY SAY THE DEEP WATER OFF THE DOCKS HIDES FISH THAT GLOW LIKE STARS. CAPTAIN CORWIN SWEARS HE HAS SEEN THEM.", "AND THE GOLDEN CARP? MAREN ON THE SUNNY SHORE KNOWS MORE ABOUT THAT ONE.", "OH, AND IF YOU PLAY CARDS WITH MARLOW, KNOW WHEN TO TAKE THE POT. HE NEVER LEAVES THE TABLE POORER.")
-later_if = &"ship_escaped"
-later_talk = PackedStringArray("OH, IT IS YOU! HYDRA, WHO SMASHED THE OVERMIND! I AM WRITING A SONG ABOUT YOU.", "WHAT RHYMES WITH KINGSTONE? RING... STONE... I WILL WORK ON IT.")
+later_if = &"storm_broken"
+later_talk = PackedStringArray("OH, IT IS YOU! HYDRA, WHO BROKE THE STORM! I AM WRITING A SONG ABOUT YOU.", "WHAT RHYMES WITH THALASSOR? CALAMARI... I WILL WORK ON IT.")
 
 [node name="MarlowDealer" parent="Actors" instance=ExtResource("8_card_dealer")]
 position = Vector2(336, 248)

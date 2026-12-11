@@ -1,6 +1,6 @@
 class_name StrayDog
 extends Villager
-## The stray dog hiding in the Whispering Woods: a villager the hero can
+## The stray dog hiding on Palm Shore: a villager the hero can
 ## pet. It whimpers now and then while the hero is near. Talking to it sets
 ## Sets Flag (Dog.ADOPTED_FLAG) and Hidden If is the same flag, so once the
 ## talk is over the stray gets up and becomes the hero's dog

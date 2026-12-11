@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/entities/enemies/crawler.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sand_crab.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(30, 18)
+
+[node name="SandCrab" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+blood_color = Color(0.95, 0.6, 0.35, 1)
+scrap_chance = 0.15
+max_health = 2
+wander_speed = 45.0
+chase_speed = 85.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+offset = Vector2(0, -18)
+hframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_body")

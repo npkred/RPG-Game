@@ -1,17 +1,16 @@
 {
-	"_help": "The bounties of the board in Meadow Village (src/core/bounties.gd), one at a time, in this order. creature: the kind of creature (its id in bestiary.json); what: how the board names them; count: how many to beat after the bounty goes up; coins and xp: the reward. Keep what short, so that the board's lines fit.",
+	"_help": "The bounties of the board in Sunhaven (src/core/bounties.gd), one at a time, in this order. creature: the kind of creature (its id in bestiary.json); what: how the board names them; count: how many to beat after the bounty goes up; coins and xp: the reward. Keep what short, so that the board's lines fit.",
 	"bounties": [
-		{"id": "walkers", "creature": "alien_walker", "what": "CRYSTAL WALKERS", "count": 10, "coins": 20, "xp": 40},
-		{"id": "bats", "creature": "blood_bat", "what": "BLOOD BATS", "count": 6, "coins": 20, "xp": 40},
-		{"id": "wisps", "creature": "wisp", "what": "WISPS", "count": 8, "coins": 25, "xp": 50},
-		{"id": "spiders", "creature": "cave_spider", "what": "CAVE SPIDERS", "count": 5, "coins": 25, "xp": 50},
-		{"id": "drones", "creature": "alien_drone", "what": "ALIEN DRONES", "count": 5, "coins": 30, "xp": 60},
-		{"id": "burrowers", "creature": "alien_burrower", "what": "ALIEN BURROWERS", "count": 6, "coins": 30, "xp": 60},
-		{"id": "mages", "creature": "ghost_mage", "what": "GHOST MAGES", "count": 4, "coins": 35, "xp": 70},
-		{"id": "hoppers", "creature": "alien_hopper", "what": "ALIEN HOPPERS", "count": 6, "coins": 35, "xp": 70},
-		{"id": "guards", "creature": "alien_guard", "what": "CRYSTAL GUARDS", "count": 4, "coins": 40, "xp": 80},
-		{"id": "skimmers", "creature": "alien_skimmer", "what": "ALIEN SKIMMERS", "count": 4, "coins": 40, "xp": 80},
-		{"id": "hatchlings", "creature": "alien_hatchling", "what": "HATCHLINGS", "count": 10, "coins": 50, "xp": 100},
-		{"id": "prowlers", "creature": "alien_prowler", "what": "ALIEN PROWLERS", "count": 4, "coins": 50, "xp": 100}
+		{"id": "crabs", "creature": "sand_crab", "what": "SAND CRABS", "count": 8, "coins": 20, "xp": 40},
+		{"id": "gulls", "creature": "gull", "what": "STORM GULLS", "count": 6, "coins": 20, "xp": 40},
+		{"id": "panthers", "creature": "shade_panther", "what": "SHADE PANTHERS", "count": 3, "coins": 30, "xp": 60},
+		{"id": "snapjaws", "creature": "snapjaw", "what": "SNAPJAWS", "count": 6, "coins": 25, "xp": 50},
+		{"id": "vines", "creature": "burrowing_vine", "what": "BURROWING VINES", "count": 5, "coins": 30, "xp": 60},
+		{"id": "jellies", "creature": "jellyfish", "what": "GLOW JELLIES", "count": 8, "coins": 30, "xp": 60},
+		{"id": "shellbacks", "creature": "shellback", "what": "SHELLBACKS", "count": 4, "coins": 35, "xp": 70},
+		{"id": "bats", "creature": "cinder_bat", "what": "CINDER BATS", "count": 6, "coins": 35, "xp": 70},
+		{"id": "slimes", "creature": "ember_slime", "what": "EMBER SLIMES", "count": 6, "coins": 40, "xp": 80},
+		{"id": "corsairs", "creature": "corsair", "what": "CORSAIRS", "count": 6, "coins": 45, "xp": 90},
+		{"id": "gunners", "creature": "corsair_gunner", "what": "CORSAIR GUNNERS", "count": 4, "coins": 50, "xp": 100}
 	]
 }

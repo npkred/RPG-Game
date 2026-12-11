@@ -164,6 +164,11 @@ class Room:
         return Raw('ExtResource("%s")' % rid)
 
     @staticmethod
+    def name_value(text):
+        """A StringName for a property, such as &"tamsin_met"."""
+        return name_value(text)
+
+    @staticmethod
     def raw(text):
         """Text put in the scene as it is, such as Color(1, 0.5, 0, 1)."""
         return Raw(text)

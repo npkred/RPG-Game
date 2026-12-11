@@ -1,7 +1,7 @@
 class_name ShopItem
 extends Area2D
 ## Something for sale, with its price below it. Touching it buys it when the
-## hero has enough coins (and enough alien scrap, at Hedda the smith's forge;
+## hero has enough coins (and enough scrap, at Hedda the smith's forge;
 ## with a Price of 0 it costs only scrap, like the coins Hedda gives for it).
 ## While the hero stands near it, or the mouse points at it, a tip tells what
 ## it is, what it does and what it costs (src/ui/hud/world_tip.gd).
@@ -15,7 +15,7 @@ const SHORT_COLOR := Color(1.0, 0.45, 0.4)
 @export_range(1, 99) var amount: int = 1
 ## Coins asked. 0: none (then set a Scrap Price).
 @export_range(0, 999) var price: int = 20
-## Alien scrap asked as well as the coins (Hedda the smith). 0: none.
+## Scrap asked as well as the coins (Hedda the smith). 0: none.
 @export_range(0, 99) var scrap_price: int = 0
 ## Empty: it can be bought again and again. A name (no other chest or door
 ## uses it): it is sold only once, and stays gone.
@@ -172,4 +172,4 @@ func _short_message() -> String:
 	var have := str(GameState.scrap)
 	if price > 0:
 		have = "%d AND %d" % [GameState.coins, GameState.scrap]
-	return "THAT COSTS %s.\nYOU HAVE %s. BEATEN\nALIENS DROP SCRAP." % [_cost(), have]
+	return "THAT COSTS %s.\nYOU HAVE %s. BEATEN\nFOES DROP SCRAP." % [_cost(), have]

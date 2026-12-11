@@ -37,9 +37,6 @@ const SOUND_GAP := 3.1
 ## How loud the rain sound is at full rain (decibels).
 const SOUND_DB := -9.0
 
-## On in a side-view room: no splashes, as there is no ground seen from above.
-var side_view: bool = false
-
 var _amount: float = 0.0
 var _flash: float = 0.0
 var _time: float = 0.0
@@ -167,8 +164,6 @@ func _update_splashes(delta: float) -> void:
 		if splash.z + delta < SPLASH_TIME:
 			kept.append(Vector3(splash.x, splash.y, splash.z + delta))
 	_splashes = kept
-	if side_view:
-		return
 	var view := get_viewport_rect().size
 	_splash_due += SPLASHES_PER_SECOND * _amount * delta
 	while _splash_due >= 1.0:

@@ -1,7 +1,7 @@
 class_name Hud
 extends CanvasLayer
 ## The on-screen display: hearts (and the plates of Hedda's mail after them),
-## coins, keys, potions, bombs, alien scrap (once the hero has found some),
+## coins, keys, potions, bombs, scrap (once the hero has found some),
 ## the level with the stamina and XP bars, items, room names, messages and
 ## fades, and the tips over things in the room (src/ui/hud/world_tip.gd).
 ## It is laid out on a 320 x 180 grid and drawn twice as big (the Scale of the

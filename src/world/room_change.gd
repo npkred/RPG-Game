@@ -2,10 +2,8 @@ class_name RoomChange
 extends Node
 ## Changes the room it is in once After has happened: tiles are swapped for
 ## others, and the room's name, background colour, ambience and music can
-## change too, and things in it can be taken away. The Corrupted Fields have
-## one: once the adventure is over (ship_escaped), the purple ground turns back
-## to grass, the alien walls to stone and the fields get a new name. The Sunny
-## Shore has one that takes away the rockfall in front of the way east.
+## change too, and things in it can be taken away (for example once the
+## adventure is over, storm_broken, or once a flag of the story is saved).
 ##
 ## Put it straight under the room's top node (the editor: Add Child Node,
 ## Node, then drag this script onto it). In Tile Swaps, each key is a tile's
@@ -17,7 +15,7 @@ extends Node
 
 ## Nothing changes until this has happened (an item id or a saved flag).
 ## Empty: the room is always changed.
-@export var after: StringName = &"ship_escaped"
+@export var after: StringName = &"storm_broken"
 ## Old tile (column, row in the tile sheet) -> the new tile.
 @export var tile_swaps: Dictionary[Vector2i, Vector2i] = {}
 ## The room's new name at the top of the screen. Empty: it keeps its name.

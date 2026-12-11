@@ -2,7 +2,7 @@ class_name HudTips
 extends RefCounted
 ## The tips of the HUD (src/ui/hud/hud.gd): point the mouse at the hearts,
 ## the plates, a counter, the level, a bar, the sun or moon, an item slot or
-## a Kingstone socket, and a tip tells what it is and how many the hero has
+## a Sun Shard socket, and a tip tells what it is and how many the hero has
 ## (src/ui/hud/world_tip.gd shows it, below the thing pointed at). Each spot
 ## is a box on the HUD's 320 x 180 grid with a tip (a Dictionary, as
 ## src/ui/menus/screen_page.gd says).
@@ -16,7 +16,7 @@ const CLOCK_ICON := "res://assets/ui/icons/icon_clock.png"
 const COUNTER_WIDTH := 22.0
 const COIN_WIDTH := 40.0
 const SCRAP_TEXT := (
-	"BEATEN ALIENS DROP IT. HEDDA THE SMITH IN MEADOW VILLAGE FORGES IT INTO MAIL"
+	"BEATEN FOES DROP IT. HEDDA THE SMITH IN SUNHAVEN FORGES IT INTO MAIL"
 	+ " AND BLADES, AND BUYS WHAT YOU DO NOT NEED."
 )
 const HEART_TEXT := (
@@ -114,7 +114,7 @@ static func _counter_spots(hud: Hud) -> Array[Dictionary]:
 	if scrap.visible:
 		var scrap_tip := {
 			"icon": scrap.texture,
-			"title": "ALIEN SCRAP %d" % GameState.scrap,
+			"title": "SCRAP %d" % GameState.scrap,
 			"text": SCRAP_TEXT,
 			"color": GOLD,
 		}
@@ -184,10 +184,10 @@ static func _slot_spots(bar: HudBar) -> Array[Dictionary]:
 		if GameState.has_item(item_id):
 			corner.x -= HudBar.SLOT_STEP
 			list.append(_item_spot(Rect2(corner, HudBar.SLOT_SIZE), item_id))
-	if bar.shows_kingstones():
-		for i: int in Items.KINGSTONES.size():
-			var spot := HudBar.KINGSTONE_SPOT + Vector2(i * HudBar.KINGSTONE_STEP, 0)
-			list.append(_item_spot(Rect2(spot, Vector2(10, 10)), Items.KINGSTONES[i]))
+	if bar.shows_shards():
+		for i: int in Items.SUN_SHARDS.size():
+			var spot := HudBar.SHARD_SPOT + Vector2(i * HudBar.SHARD_STEP, 0)
+			list.append(_item_spot(Rect2(spot, Vector2(10, 10)), Items.SUN_SHARDS[i]))
 	return list
 
 

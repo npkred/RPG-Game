@@ -75,7 +75,7 @@ func is_busy() -> bool:
 # walking into it.
 func _hero_push_direction() -> Vector2:
 	var hero := get_tree().get_first_node_in_group(&"player") as Player
-	if hero == null or hero.side_view or not hero.input_enabled:
+	if hero == null or not hero.input_enabled:
 		return Vector2.ZERO
 	var wanted := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if wanted.length() < 0.5:

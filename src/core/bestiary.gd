@@ -23,7 +23,7 @@ static func creatures() -> Array[Dictionary]:
 
 
 ## The kind of an enemy: the file name of its scene without .tscn
-## (&"alien_walker").
+## (&"sand_crab").
 static func kind_of(enemy: Node) -> StringName:
 	return StringName(enemy.scene_file_path.get_file().get_basename())
 

@@ -7,7 +7,7 @@ extends NightTests
 ## loot that hops out and flies to the hero. tests/depth_tests.gd extends this
 ## script; this one extends tests/night_tests.gd.
 
-const COMBO_FOE_SCENE: PackedScene = preload("res://src/entities/enemies/alien_walker.tscn")
+const COMBO_FOE_SCENE: PackedScene = preload("res://src/entities/enemies/sand_crab.tscn")
 ## Where a creature to hit stands, from the hero: in reach of the sword, clear
 ## of the hero's own body.
 const FOE_SPOT := Vector2(36, 0)
@@ -15,7 +15,7 @@ const FOE_SPOT := Vector2(36, 0)
 
 ## The combo, the finisher and the streak; then the dash and the loot.
 func test_sword_combos() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	GameState.give_item(Items.SWORD)
 	var hero := game.player
 	var combo := hero.get_node_or_null(^"Combo") as HeroCombo
@@ -89,16 +89,15 @@ func test_sword_combos() -> void:
 
 
 ## Health bars over creatures, creatures that wind up before they attack,
-## arrows that count in the streak, the sprint after a dash and the plunge.
+## arrows that count in the streak and the sprint after a dash.
 func test_fighting_moves() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	GameState.give_item(Items.SWORD)
 	await _check_health_bar()
 	await _check_wind_up()
 	await _check_arrow_streak()
 	await _check_sprint()
 	await _stop_game()
-	await _check_plunge()
 
 
 # A creature's health bar shows once it is hurt (a boss has the big bar at
@@ -126,7 +125,7 @@ func _health_bar(foe: Enemy) -> FoeHealthBar:
 	return null
 
 
-# A walker close to the hero stops, winds up (crouches, shakes, glows red),
+# A crab close to the hero stops, winds up (crouches, shakes, glows red),
 # then leaps at the hero. A blow during the wind-up stops the attack.
 func _check_wind_up() -> void:
 	var hero := game.player
@@ -201,49 +200,6 @@ func _check_sprint() -> void:
 	Input.action_release(&"move_right")
 	await _frames(2)
 	_check(not sprint.sprinting, "letting go ends the sprint")
-
-
-# In a side-view room, down and the sword in the air: Hydra plunges, bounces
-# off a creature under the blade, and the landing shakes creatures close by.
-func _check_plunge() -> void:
-	await _start_game(WELL, &"Den")
-	var hero := game.player
-	var plunge := hero.get_node(^"Plunge") as HeroPlunge
-	var combo := hero.get_node(^"Combo") as HeroCombo
-	GameState.give_item(Items.SWORD)
-	# Open ground on the well's floor, between the springboard and the pots.
-	await _clear_foes()
-	hero.global_position = Vector2(340, 880)
-	await _frames(2)
-	await _wait_until(hero.is_on_floor, 120)
-	var ground := hero.global_position
-	var near := _combo_foe(Vector2(36, 0), 20, false)
-	hero.global_position = ground + Vector2(0, -90)
-	await _frames(2)
-	Input.action_press(&"move_down")
-	hero.start_attack()
-	Input.action_release(&"move_down")
-	_check(plunge.plunging and not hero.is_attacking(), "down and the sword in the air: a plunge")
-	_check(hero.velocity.y >= HeroPlunge.FALL_SPEED, "Hydra drops like a stone")
-	await _wait_until(func() -> bool: return not plunge.plunging, 60)
-	_check(hero.is_on_floor() and near.health == 19, "the landing shakes a creature close by")
-	near.queue_free()
-	var under := _combo_foe(Vector2.ZERO, 20, false)
-	hero.global_position = ground + Vector2(0, -90)
-	await _frames(int(hero.attack_time * 60.0) + 2)
-	combo.streak = 0
-	Input.action_press(&"move_down")
-	hero.start_attack()
-	Input.action_release(&"move_down")
-	var hit := await _wait_until(func() -> bool: return under.health < 20, 60)
-	var hard := 20 - under.health == 2 * hero.sword_damage
-	_check(
-		hit and hard, "the blade hits a creature under it twice as hard (%d)" % (20 - under.health)
-	)
-	_check(hero.velocity.y < 0.0, "and Hydra bounces off it")
-	_check(combo.streak >= 1, "the plunge counts in the streak")
-	under.queue_free()
-	await _stop_game()
 
 
 # The finisher throws a creature back further than a plain swing, and one

@@ -73,8 +73,6 @@ func _holding() -> bool:
 	if not _hero.input_enabled:
 		return false
 	var held := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	if _hero.side_view:
-		return absf(held.x) > 0.3
 	return held.length() > 0.3
 
 

@@ -29,7 +29,7 @@ const LINES: Array[Array] = [
 	[&"resume", "RESUME", "icon_menu_resume", "BACK TO THE ADVENTURE."],
 	[&"character", "CHARACTER", "icon_tab_hero", "YOUR LEVEL AND STATS. {bag} OPENS IT TOO."],
 	[&"items", "ITEMS", "icon_tab_items", "YOUR ITEMS, UPGRADES AND FISH. {bag} OPENS IT TOO."],
-	[&"map", "MAP", "icon_menu_map", "THE KINGDOM, AND TRAVEL BY WAYSTONE."],
+	[&"map", "MAP", "icon_menu_map", "THE ISLANDS, AND TRAVEL BY WAYSTONE."],
 	[&"quests", "QUESTS", "icon_menu_quests", "WHAT EACH QUEST ASKS OF YOU NEXT."],
 	[&"creatures", "CREATURES", "icon_menu_creatures", "EVERY CREATURE YOU HAVE BEATEN."],
 	[&"feats", "FEATS", "icon_menu_feats", "GOALS TO EARN ON YOUR ADVENTURE."],

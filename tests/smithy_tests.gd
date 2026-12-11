@@ -1,28 +1,28 @@
 class_name SmithyTests
-extends StoryTests
-## Game checks of Hedda the smith: her forge in Meadow Village, the alien
-## scrap beaten aliens leave, the iron mail she forges from it and tempers
+extends CreatureTests
+## Game checks of Hedda the smith: her forge in Sunhaven, the scrap iron
+## beaten corsairs leave, the iron mail she forges from it and tempers
 ## into starmetal mail, the Starmetal Edge she makes of the Golden Edge, and
 ## the steel plates of the mail, which take blows for the hero and mend by
 ## themselves (src/core/armor.gd).
 ## tests/trophy_tests.gd extends this script; this one extends
-## tests/story_tests.gd.
+## tests/creature_tests.gd.
 
 # Where the hero stands to talk to Hedda, near enough to hear the anvil.
-const BY_HEDDA := Vector2(1160, 212)
+const BY_HEDDA := Vector2(2112, 276)
 # Somewhere away from the two shop items, to walk off them.
-const AWAY := Vector2(1160, 330)
+const AWAY := Vector2(2180, 330)
 
 
 func test_smithy() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	await _frames(2)
 	_remove_enemies()
 	var forge := _find_actor("Forge") as Forge
 	var hedda := _find_actor("HeddaSmith") as Villager
 	var iron := _find_actor("IronMail") as ShopItem
 	var star := _find_actor("StarmetalMail") as ShopItem
-	_check(forge != null and hedda != null, "Hedda the smith works at a forge in the village")
+	_check(forge != null and hedda != null, "Hedda the smith works at a forge in Sunhaven")
 	_check(iron != null and star != null, "and sells mail there")
 	if forge == null or hedda == null or iron == null or star == null:
 		await _stop_game()
@@ -49,7 +49,7 @@ func test_smithy() -> void:
 	await _stop_game()
 
 
-# A beaten alien with a Scrap Chance leaves alien scrap; the first piece says
+# A beaten foe with a Scrap Chance leaves scrap iron; the first piece says
 # what it is for, and the HUD starts counting it.
 func _test_scrap_drops() -> void:
 	Enemy.scrap_drops = true
@@ -67,14 +67,14 @@ func _test_scrap_drops() -> void:
 	for node: Node in game.room.find_children("*", "", true, false):
 		if node is ScrapPickup:
 			shards.append(node as ScrapPickup)
-	_check(shards.size() == 1, "a beaten alien guard leaves alien scrap (%d)" % shards.size())
+	_check(shards.size() == 1, "a beaten corsair leaves scrap iron (%d)" % shards.size())
 	if shards.is_empty():
 		return
 	game.player.global_position = shards[0].global_position
 	var picked := func() -> bool: return GameState.scrap == 1
 	_check(await _wait_until(picked, 60), "touching it, the hero picks it up")
 	var message := game.get_hud().current_message()
-	_check(message.contains("ALIEN SCRAP"), "the first piece says what it is for: " + message)
+	_check(message.contains("SCRAP IRON"), "the first piece says what it is for: " + message)
 	_check(GameState.has_flag(ScrapPickup.FOUND_FLAG), "and is remembered")
 	await _frames(2)
 	_check(game.get_hud().get_node(^"Counters/ScrapIcon").visible, "the HUD counts the scrap")
@@ -163,7 +163,7 @@ func _test_star_edge() -> void:
 	game.toggle_pause()
 	game.player.global_position = AWAY
 	await _frames(20)
-	var foe := (load(WALKER_PATH) as PackedScene).instantiate() as Enemy
+	var foe := (load(CRAB_PATH) as PackedScene).instantiate() as Enemy
 	foe.max_health = 10
 	foe.heart_drop_chance = 0.0
 	foe.coin_drop_chance = 0.0

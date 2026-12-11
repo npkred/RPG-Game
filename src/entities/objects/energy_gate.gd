@@ -1,6 +1,6 @@
 class_name EnergyGate
 extends StaticBody2D
-## A wall of alien energy across a doorway. It shuts down for good once
+## A wall of old temple magic across a doorway. It shuts down for good once
 ## everything named in Opened By has happened (for example two power crystals
 ## shattered with arrows), and each time one more happens it tells the hero
 ## how many are left. Nothing else gets through it.

@@ -9,13 +9,13 @@ extends CombatTests
 ## tests/combat_tests.gd.
 
 const SHADOW_ARROW := "res://src/entities/projectiles/arrow.tscn"
-const SHADOW_DRONE := "res://src/entities/enemies/alien_drone.tscn"
+const SHADOW_GULL := "res://src/entities/enemies/gull.tscn"
 
 
 ## Shadows, clouds, see-through trees and the arc of a thrown creature.
 func test_depth() -> void:
 	_check_sun_path()
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	var shadows := game.room.get_node_or_null(^"SunShadows") as SunShadows
 	var clouds := game.room.get_node_or_null(^"CloudShadows") as CloudShadows
 	var veil := game.room.get_node_or_null(^"SeeThrough") as SeeThrough
@@ -35,18 +35,12 @@ func test_depth() -> void:
 	await _check_see_through(veil)
 	await _check_thrown_arc()
 	await _stop_game()
-	# Indoors the light stays the same and no clouds pass; side-view rooms
-	# have none of it.
+	# Indoors the light stays the same and no clouds pass.
 	await _start_game(COTTAGE, &"Door")
 	shadows = game.room.get_node_or_null(^"SunShadows") as SunShadows
 	var indoors := shadows != null and shadows.cast().is_equal_approx(SunShadows.INDOOR_CAST)
 	_check(indoors, "a room indoors has shadows from a light that stays put")
 	_check(game.room.get_node_or_null(^"CloudShadows") == null, "no clouds pass indoors")
-	await _stop_game()
-	await _start_game(WELL, &"Top")
-	var none := game.room.get_node_or_null(^"SunShadows") == null
-	none = none and game.room.get_node_or_null(^"SeeThrough") == null
-	_check(none, "a side-view room has no ground shadows and no see-through things")
 	await _stop_game()
 
 
@@ -74,11 +68,11 @@ func _check_what_casts(shadows: SunShadows) -> void:
 	var puff := Sprite2D.new()
 	_check(not SunShadows.casts(puff), "a puff of smoke (a bare picture) casts none")
 	puff.free()
-	var drone := (load(SHADOW_DRONE) as PackedScene).instantiate() as Enemy
-	drone.position = hero.position + Vector2(200, -150)
-	game.room.add_actor(drone)
-	_check(not SunShadows.casts(drone), "the drone draws its own shadow, so it gets none")
-	drone.free()
+	var gull := (load(SHADOW_GULL) as PackedScene).instantiate() as Enemy
+	gull.position = hero.position + Vector2(200, -150)
+	game.room.add_actor(gull)
+	_check(not SunShadows.casts(gull), "the gull draws its own shadow, so it gets none")
+	gull.free()
 	var house := _find_actor("House")
 	var low := house != null and float(house.get_meta(SunShadows.HEIGHT_META, 1.0)) < 1.0
 	_check(low, "a house counts as lower than its picture (the roof is seen from above)")
@@ -141,31 +135,29 @@ func _check_light(shadows: SunShadows, clouds: CloudShadows) -> void:
 	_check(smooth and get_tree().physics_interpolation, "movement is drawn smoothly")
 
 
-# A willow turns see-through while the hero stands behind it, and solid
+# A palm turns see-through while the hero stands behind it, and solid
 # again once they step out in front; a sign is too small to hide anyone.
 func _check_see_through(veil: SeeThrough) -> void:
 	var hero := game.player
 	var home := hero.global_position
-	var tree := _find_actor("WillowTree7") as Node2D
-	var sign := _find_actor("HintSign") as Node2D
-	_check(tree != null and sign != null, "the village has a willow and a sign")
+	var tree := _find_actor("Tree13") as Node2D
+	var sign := _find_actor("WelcomeSign") as Node2D
+	_check(tree != null and sign != null, "Sunhaven has a palm and a sign")
 	if tree == null or sign == null:
 		return
 	var leaves := tree.get_node(^"Sprite") as Sprite2D
 	var board := sign.get_node(^"Sprite") as Sprite2D
 	await _frames(SeeThrough.RESCAN_FRAMES + 2)
-	_check(
-		veil.tall_count() > 5, "the village's trees and houses are tall (%d)" % veil.tall_count()
-	)
+	_check(veil.tall_count() > 5, "the town's trees and houses are tall (%d)" % veil.tall_count())
 	var behind := tree.global_position + Vector2(0, -40)
-	_check(SeeThrough.hides(leaves, behind), "a willow hides who stands behind it")
+	_check(SeeThrough.hides(leaves, behind), "a palm hides who stands behind it")
 	_check(
 		not SeeThrough.hides(leaves, tree.global_position + Vector2(0, 30)), "not who is in front"
 	)
 	hero.global_position = behind
 	await _frames(40)
 	var faded := leaves.self_modulate.a
-	_check(faded < 0.6, "the willow turns see-through for the hero (%.2f)" % faded)
+	_check(faded < 0.6, "the palm turns see-through for the hero (%.2f)" % faded)
 	hero.global_position = sign.global_position + Vector2(0, -8)
 	await _frames(40)
 	_check(leaves.self_modulate.a > 0.95, "and solid again when the hero leaves")

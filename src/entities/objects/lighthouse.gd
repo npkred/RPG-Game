@@ -1,10 +1,9 @@
 class_name Lighthouse
 extends House
-## The lighthouse of Lighthouse Isle: a house whose door leads into the tower
-## (src/world/interiors/house_06_lighthouse_side.tscn). Its lamp went dark
-## when aliens nested in the tower. Once the great lamp at the top burns
-## again (a brazier whose Brazier Id is LIT_FLAG), the glass of the lamp room
-## glows, at night it lights the dark round the top of the tower instead of
+## The lighthouse of Sunhaven. Its lamp, the Sunstone, went dark when the
+## corsairs smashed it. Once the three Sun Shards are back and the lamp burns
+## again (the flag LIT_FLAG, set by Tamsin the keeper), the glass of the lamp
+## room glows, at night it lights the dark round the top of the tower instead of
 ## the door, and two beams of light sweep round over the sea.
 
 ## Set by the great lamp at the top of the tower once it is lit.

@@ -2,7 +2,7 @@ class_name StorageScreen
 extends CanvasLayer
 ## The screen of the storage chest in the hero's home
 ## (src/entities/objects/storage_chest.gd). It lists what the chest can hold
-## (src/core/home.gd): potions, bombs, alien scrap and every fish there is in
+## (src/core/home.gd): potions, bombs, scrap and every fish there is in
 ## the bag or in the chest, with how many are in the BAG and in the CHEST.
 ## The world waits while it is open.
 ##

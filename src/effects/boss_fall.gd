@@ -8,7 +8,7 @@ extends Node2D
 ##
 ## Only the picture: the boss itself is gone at once, so its heart, its
 ## message and whatever it opens come straight away. Enemy.die() makes one
-## for every enemy with a Boss Name (the Overmind has an end of its own).
+## for every enemy with a Boss Name.
 
 ## Seconds before it bursts.
 const TIME := 1.3

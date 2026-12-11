@@ -6,7 +6,7 @@ with the game. Files always go in a sub-folder, never loose in `assets/`.
 | Sub-folder | For |
 |---|---|
 | `sprites/` | Characters, enemies, items, weapons, objects, effects (PNG) |
-| `tilesets/` | Tile sheets (PNG) and the TileSet resources built from them. Top-down and side-view tiles are separate sheets (`cave_rock_side.png`) |
+| `tilesets/` | Tile sheets (PNG) and the TileSet resources built from them, for example `overworld/islands_top.png` and `islands_top.tres` for the island rooms |
 | `backgrounds/` | Skies, parallax layers, backdrops (PNG) |
 | `ui/` | HUD, menu, icon, portrait and map art (PNG) |
 | `audio/` | `music/` and `ambience/` (OGG), `sfx/` (WAV), or your own sub-folder such as `voice/` |

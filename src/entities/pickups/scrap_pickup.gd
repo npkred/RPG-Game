@@ -1,13 +1,13 @@
 class_name ScrapPickup
 extends CoinPickup
-## A twisted shard of alien metal, left by a beaten alien (Scrap Chance in
+## A twisted bit of old iron, left by a beaten foe (Scrap Chance in
 ## src/entities/enemies/enemy.gd). It glints and flies to the hero like a
-## coin; touching it adds it to the hero's alien scrap, which Hedda the smith
+## coin; touching it adds it to the hero's scrap, which Hedda the smith
 ## forges into mail (src/core/armor.gd). The first one says what it is for.
 
 ## Set when the first piece of scrap has been picked up.
 const FOUND_FLAG := &"scrap_found"
-const FIRST_MESSAGE := "ALIEN SCRAP! HEDDA THE SMITH IN\nTHE VILLAGE CAN FORGE THIS."
+const FIRST_MESSAGE := "SCRAP IRON! HEDDA THE SMITH IN\nSUNHAVEN CAN FORGE THIS."
 
 
 func _collect() -> void:

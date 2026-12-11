@@ -1,12 +1,12 @@
 {
-	"_help": "What Hedda the smith says (her forge stands in the north-east of Meadow Village, src/world/overworld/village_top.tscn; the mail she sells is two shop items beside it, see src/core/armor.gd; below them she sells the shield and the Golden Edge for coins). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. A stage's sets is a flag set when it is said. scrap_found is set when the hero picks up the first alien scrap (src/entities/pickups/scrap_pickup.gd), mail is the iron mail and mail_tempered is set when Hedda tempers it into starmetal mail (then a third shop item, ScrapTrade, buys spare scrap for coins, and once the hero also has the Golden Edge a fourth, StarmetalEdge, tempers it: sword_tempered). The game tests check every id.",
+	"_help": "What Hedda the smith says (the forge stands in the north-east of Sunhaven, src/world/overworld/sunhaven_top.tscn; the mail Hedda sells is two shop items beside it, see src/core/armor.gd; below them Hedda sells the shield and the Golden Edge for coins). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. A stage's sets is a flag set when it is said. scrap_found is set when the hero picks up the first scrap iron (src/entities/pickups/scrap_pickup.gd), mail is the iron mail and mail_tempered is set when Hedda tempers it into starmetal mail (then a third shop item, ScrapTrade, buys spare scrap for coins, and once the hero also has the Golden Edge a fourth, StarmetalEdge, tempers it: sword_tempered). The game tests check every id.",
 	"stages": [
 		{
 			"if": "",
 			"sets": "smith_met",
 			"lines": [
-				"AH, A CUSTOMER! I AM HEDDA, THE VILLAGE SMITH. MIND THE SPARKS.",
-				"THOSE ALIENS ARE HALF MADE OF METAL, YOU KNOW. WHEN ONE FALLS, IT OFTEN LEAVES A SHARD BEHIND: ALIEN SCRAP.",
+				"AH, A CUSTOMER! I AM HEDDA, THE SMITH OF SUNHAVEN. MIND THE SPARKS.",
+				"THE CORSAIRS AND THE STORM HAVE WASHED A LOT OF OLD IRON ONTO OUR BEACHES. BEATEN FOES OFTEN LEAVE A BIT BEHIND: SCRAP.",
 				"BRING ME SCRAP AND A FEW COINS, AND I WILL FORGE YOU IRON MAIL. ITS STEEL PLATE TAKES A BLOW FOR YOU, AND IT MENDS BY ITSELF.",
 				"FOR COINS ALONE I SELL A SHIELD AND THE GOLDEN EDGE, A GILDED EDGE THAT MAKES YOUR SWORD HIT TWICE AS HARD."
 			]
@@ -15,7 +15,7 @@
 			"if": "scrap_found",
 			"sets": "smith_met",
 			"lines": [
-				"SCRAP! LET ME SEE... STRANGE STUFF. IT BENDS LIKE COPPER, BUT NOTHING I HAVE CAN BREAK IT.",
+				"SCRAP! LET ME SEE... SHIP NAILS, A BIT OF A CORSAIR CUTLASS. GOOD IRON UNDER THE RUST.",
 				"FIVE PIECES AND FIFTY COINS, AND THE IRON MAIL ON THE GROUND THERE IS YOURS. JUST PICK IT UP."
 			]
 		},
@@ -29,13 +29,16 @@
 		{
 			"if": "mail_tempered",
 			"lines": [
-				"STARMETAL MAIL! THE FINEST THING I EVER MADE, AND FROM THE ALIENS' OWN METAL, TOO.",
-				"IF THEY EVER COME BACK, THEY WILL FIND YOU MUCH HARDER TO DENT.",
+				"STARMETAL MAIL! THE FINEST THING I EVER MADE. I TEMPERED IT IN SPARKS FROM A FALLEN STAR.",
+				"THE CORSAIRS WILL FIND YOU MUCH HARDER TO DENT NOW.",
 				"GOT SCRAP TO SPARE? I PAY THIRTY COINS FOR EVERY FIVE PIECES. IT MAKES FINE NAILS."
 			]
 		},
 		{
-			"if": ["mail_tempered", "sword_upgrade"],
+			"if": [
+				"mail_tempered",
+				"sword_upgrade"
+			],
 			"lines": [
 				"THAT GOLDEN EDGE I SOLD YOU IS PRETTY. SOFT, THOUGH. GOLD ALWAYS IS.",
 				"TWENTY SCRAP AND A HUNDRED AND FIFTY COINS, AND I TEMPER IT WITH STARMETAL. IT WILL BITE THREE TIMES AS DEEP AS PLAIN STEEL.",
@@ -45,8 +48,8 @@
 		{
 			"if": "sword_tempered",
 			"lines": [
-				"HOW DOES THE STARMETAL EDGE SWING? SEE HOW IT GLOWS VIOLET? THAT IS THE ALIEN METAL SINGING.",
-				"MAIL AND BLADE, BOTH FROM THEIR OWN SHIPS. I LIKE TO THINK THE ALIENS HATE THAT.",
+				"HOW DOES THE STARMETAL EDGE SWING? SEE HOW IT GLOWS? THAT IS THE STAR IN THE METAL, SINGING.",
+				"MAIL AND BLADE, BOTH FROM CORSAIR IRON. I LIKE TO THINK CAPTAIN VEX HATES THAT.",
 				"SCRAP TO SPARE? THIRTY COINS FOR EVERY FIVE PIECES, AS ALWAYS."
 			]
 		}

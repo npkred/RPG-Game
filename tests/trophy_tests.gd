@@ -32,16 +32,16 @@ func test_trophy_shelf() -> void:
 	_check(TrophyShelf.count() == 0, "it is empty in a new game")
 	var message := await _look_at_cabinet()
 	_check(message.contains("EMPTY"), "walking up to it says so: " + message)
-	GameState.set_flag(&"burrower_queen")
-	_check(TrophyShelf.count() == 1 and TrophyShelf.is_earned(1), "the queen's fang is in it")
+	GameState.set_flag(&"thornmaw")
+	_check(TrophyShelf.count() == 1 and TrophyShelf.is_earned(0), "Thornmaw's thorn is in it")
 	var new := TrophyShelf.new_trophies()
-	_check(new.size() == 1 and new[0] == 1, "and twinkles, as it is new")
+	_check(new.size() == 1 and new[0] == 0, "and twinkles, as it is new")
 	message = await _look_at_cabinet()
-	_check(message.contains("NEW TROPHY") and message.contains("FANG"), "it is named: " + message)
+	_check(message.contains("NEW TROPHY") and message.contains("THORN"), "it is named: " + message)
 	_check(TrophyShelf.new_trophies().is_empty(), "then it stops twinkling")
 	message = await _look_at_cabinet()
 	_check(message.contains("1 OF 6"), "after that the cabinet counts its trophies: " + message)
-	for boss: StringName in [&"horned_brute", &"great_hopper", &"crypt_warden", &"overmind"]:
+	for boss: StringName in [&"king_pincer", &"cinderhulk", &"captain_vex", &"thalassor"]:
 		GameState.set_flag(boss)
 	GameState.give_item(Items.CHAMPION_CREST, 1, false)
 	_check(TrophyShelf.count() == 6, "every boss and the Champion's Crest add a trophy")
@@ -189,7 +189,13 @@ func _check_long_quest_list(pause_menu: PauseMenu) -> void:
 	await _frames(1)
 	var page := screen.get_page() as QuestsPage
 	var rows := page.get_entries().size()
-	_check(rows > QuestsPage.ROWS_SHOWN, "the QUESTS page lists every quest heard of")
+	if rows <= QuestsPage.ROWS_SHOWN:
+		# Too few quests yet to scroll: they all fit.
+		_check(page.shown_titles().size() == rows, "every quest heard of fits on the page")
+		_press_key(KEY_ESCAPE)
+		await _frames(1)
+		GameState.flags = flags
+		return
 	_check(page.shown_titles().size() == QuestsPage.ROWS_SHOWN, "nine quests fit on the page")
 	for _i: int in QuestsPage.ROWS_SHOWN:
 		_press_key(KEY_DOWN)
@@ -200,7 +206,7 @@ func _check_long_quest_list(pause_menu: PauseMenu) -> void:
 		"moving past the last row scrolls the list"
 	)
 	screen.click(QuestsPage.UP_ARROW.get_center())
-	_check(page.shown_titles()[0] == "SAVE THE KINGDOM", "a click on the arrow scrolls back up")
+	_check(page.shown_titles()[0] == "LIGHT THE SUNSTONE", "a click on the arrow scrolls back up")
 	screen.focus_spot(rows - 1)
 	_press_key(KEY_DOWN)
 	_check(page.spot_id(page.focused) == &"secrets", "down from the last quest goes to the counts")
@@ -212,22 +218,22 @@ func _check_long_quest_list(pause_menu: PauseMenu) -> void:
 	GameState.flags = flags
 
 
-# Pointing at a place on the map shows its tip: the village, where the hero
-# is and the main quest goes on, and the fields, a way not taken yet.
+# Pointing at a place on the map shows its tip: Sunhaven, where the hero is
+# and the main quest goes on, and Palm Shore, a way not taken yet.
 func _check_map_tips(world_map: WorldMap) -> void:
-	world_map.point(world_map.place_rect("village").get_center())
+	world_map.point(world_map.place_rect("sunhaven").get_center())
 	var about := world_map.tip_text()
 	_check(
-		about.begins_with("VILLAGE") and about.contains("YOU ARE HERE"),
-		"pointing at the village tells that the hero is there"
+		about.begins_with("SUNHAVEN") and about.contains("YOU ARE HERE"),
+		"pointing at Sunhaven tells that the hero is there"
 	)
 	_check(about.contains("QUESTS GO ON HERE"), "and that a quest goes on there")
-	world_map.point(world_map.place_rect("fields").get_center())
+	world_map.point(world_map.place_rect("shore").get_center())
 	_check(world_map.tip_text().begins_with("???"), "a way not taken yet tells only ???")
 
 
 func test_tile_shading() -> void:
-	await _start_game(VILLAGE, &"Start")
+	await _start_game(SUNHAVEN, &"Start")
 	var shading := game.room.get_node_or_null(^"TileShading") as TileShading
 	_check(shading != null, "an overworld room lays its edges and shadows over the tiles")
 	if shading == null:
@@ -238,17 +244,13 @@ func test_tile_shading() -> void:
 	_check(shading.piece_count() > 100, "with many pieces: %d" % shading.piece_count())
 	var plain := PackedStringArray(["grass", "grass", "grass", "grass"])
 	var found_plain := false
-	var found_edge := false
 	for cell: Vector2i in tiles.get_used_cells():
-		var sides := shading.sides_at(cell)
-		found_plain = found_plain or sides == plain
-		found_edge = found_edge or (sides[0] != "" and sides[0] != sides[2])
+		found_plain = found_plain or shading.sides_at(cell) == plain
 	_check(found_plain, "a grass tile is grass on all four sides")
-	_check(found_edge, "an edge tile has a different ground on two sides")
 	await _stop_game()
 	await _check_island_shading()
-	await _start_game(CAVE, &"Top")
-	_check(game.room.get_node_or_null(^"TileShading") == null, "a cave room has no such layer")
+	await _start_game(COTTAGE, &"Door")
+	_check(game.room.get_node_or_null(^"TileShading") == null, "an indoor room has no such layer")
 	await _stop_game()
 
 

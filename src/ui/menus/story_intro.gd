@@ -11,7 +11,7 @@ extends CanvasLayer
 ## frees itself, or opens Next Scene when that is set.
 ##
 ## The same script shows the ending (src/ui/menus/story_ending.tscn, opened
-## when the Overmind falls): its Data File is data/dialogue/story_ending.json
+## when the storm wyrm falls): its Data File is data/dialogue/story_ending.json
 ## and its Next Scene the victory screen.
 
 signal finished

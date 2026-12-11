@@ -8,7 +8,7 @@ extends StaticBody2D
 ## the item (or the thing has happened) named in Later If, Later Talk is said
 ## instead; Last If and Last Talk work the same and win over both. The names
 ## are item ids from src/core/items.gd (sword, bow ...) or the ids of chests,
-## doors and bosses (horned_brute ...).
+## doors and bosses (thornmaw ...).
 ## Write {attack}, {jump}, {move} ... to name the player's buttons.
 ##
 ## A villager with a lot to say over the story uses a Dialogue File instead
