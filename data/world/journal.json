@@ -22,9 +22,9 @@
 					"text": "ROW FROM THE SECOND PIER TO CORAL ISLE. THE TIDE SUN SHARD IS IN ITS SUNKEN TEMPLE."
 				},
 				{
-					"where": "sunhaven",
+					"where": "ember",
 					"until": "shard_ember",
-					"text": "FIND THE EMBER SUN SHARD IN THE EMBER TEMPLE ON EMBER ISLE."
+					"text": "ROW FROM THE THIRD PIER TO EMBER ISLE. THE EMBER SUN SHARD BURNS IN ITS VOLCANO."
 				},
 				{
 					"where": "sunhaven",
@@ -174,13 +174,18 @@
 	],
 	"secrets": [
 		"verdant_glade",
-		"coral_grotto"
+		"coral_grotto",
+		"ember_hollow"
 	],
 	"heart_pieces": [
 		"sunhaven_piece",
 		"storehouse_piece",
 		"farm_piece",
-		"shore_piece"
+		"shore_piece",
+		"ember_piece",
+		"verdant_piece",
+		"coral_piece",
+		"forge_piece"
 	],
 	"hints": [
 		{
@@ -212,6 +217,31 @@
 			"id": "coral_grotto",
 			"where": "coral",
 			"text": "THE ROCK IN THE WEST OF CORAL ISLE HAS A CRACKED WALL ON ITS SOUTH SIDE. A BOMB OPENS IT."
+		},
+		{
+			"id": "ember_hollow",
+			"where": "ember",
+			"text": "THE BASALT CLIFF IN THE EAST OF EMBER ISLE HAS A CRACKED WALL ON ITS SOUTH SIDE. A BOMB OPENS IT."
+		},
+		{
+			"id": "ember_piece",
+			"where": "ember",
+			"text": "BELOW THE EAST CLIFF OF EMBER ISLE A PIECE OF HEART SITS ON A ROCK IN THE LAVA. DASH IN WIND BOOTS!"
+		},
+		{
+			"id": "verdant_piece",
+			"where": "verdant",
+			"text": "IN THE NORTH-EAST CORNER OF VERDANT ISLE, A WALL OF BUSHES HIDES A LITTLE GROVE. CUT YOUR WAY IN."
+		},
+		{
+			"id": "coral_piece",
+			"where": "coral",
+			"text": "OFF THE NORTH-WEST TIP OF CORAL ISLE, THE SHALLOWS LEAD OUT TO A TINY SANDBAR."
+		},
+		{
+			"id": "forge_piece",
+			"where": "ember_temple",
+			"text": "IN THE EMBER TEMPLE'S FORGE, A CRACKED WALL IN THE NORTH-EAST HIDES A PIECE OF HEART. A BOMB OPENS IT."
 		}
 	]
 }

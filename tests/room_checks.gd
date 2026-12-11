@@ -429,9 +429,10 @@ func _check_brazier(path: String, node: Node, tiles: TileMapLayer) -> void:
 	if brazier == null:
 		return
 	var what := "%s: brazier %s" % [path, brazier.name]
-	var own := brazier.brazier_id != &"" and not braziers.has(brazier.brazier_id)
-	_check(own, what + " has a Brazier Id of its own")
-	braziers[brazier.brazier_id] = true
+	if not (brazier.always_lit and brazier.brazier_id == &""):
+		var own := brazier.brazier_id != &"" and not braziers.has(brazier.brazier_id)
+		_check(own, what + " has a Brazier Id of its own (or is Always Lit)")
+		braziers[brazier.brazier_id] = true
 	_check(not is_solid(tiles, brazier.position + Vector2(0, -3)), what + " stands inside a wall")
 
 

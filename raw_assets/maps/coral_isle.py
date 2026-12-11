@@ -22,10 +22,10 @@ MAP = """
 ~~~~~~~~~~~~~~~~~~~~~~a||~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~ww||ww~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~wwwwwwwww||wwwwwwwww~~~~~~~~~~~~~~
-~~~~~~~~~~~~wwwwwwwwwww||wwwwwwwwwww~~~~~~~~~~~~
-~~~~~~~~~~ww''''''''''''''''''''''''ww~~~~~~~~~~
-~~~~~~~~~''''s''''''''''''''''s''''''''~~~~~~~~~
-~~~~~~~w''''''''''''S'''''o''''''''g''''w~~~~~~~
+~~~ww~~~~~~~wwwwwwwwwww||wwwwwwwwwww~~~~~~~~~~~~
+~~w''w~~~~ww''''''''''''''''''''''''ww~~~~~~~~~~
+~~w''wwww''''s''''''''''''''''s''''''''~~~~~~~~~
+~~~ww~~w''''''''''''S'''''o''''''''g''''w~~~~~~~
 ~~~~~RRRRRRRR'''g''''''''''''''''''''''''w~~~~~~
 ~~~~~R''''''R''''''''''''''''''W'''''s''''~~~~~~
 ~~~~~R''''''R'''''''''''''''''''''''''''*'w~~~~~
@@ -101,6 +101,9 @@ def _finds(room):
     room.add(OBJ + "chest.tscn", "IsletChest", 45, 19, chest_id=n("coral_islet"),
              item_id=n("golden_hook"))
     room.add(OBJ + "dig_spot.tscn", "DigSpot", 38, 15, pickup_id=n("dug_coral"), amount=20)
+    # The sandbar off the north-west tip, through the shallows.
+    room.add("res://src/entities/pickups/heart_piece.tscn", "HeartPiece", 3, 5,
+             pickup_id=n("coral_piece"))
 
 
 def _creatures(room):

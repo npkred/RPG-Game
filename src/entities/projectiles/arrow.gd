@@ -6,6 +6,10 @@ extends Area2D
 ## long streak) glows gold, trails light, hits one harder and flies on
 ## through every creature in its way.
 ##
+## An arrow that flies through a burning brazier catches fire (FIRE ARROW):
+## it hurts one more, and lights a cold brazier it hits (src/entities/
+## objects/brazier.gd), so braziers out of reach can be lit from afar.
+##
 ## Its picture, assets/sprites/weapons/arrow_turns.png (drawn by
 ## raw_assets/sprites/make_arrow_art.py), holds the arrow already turned 32
 ## ways; the arrow shows the one nearest to the way it flies, so it stays
@@ -26,6 +30,8 @@ var direction: Vector2 = Vector2.RIGHT
 var combo: HeroCombo = null
 ## True for a power shot.
 var power: bool = false
+## True once it has flown through a burning brazier (catch_fire()).
+var burning: bool = false
 var _spent: bool = false
 var _pierced: Array[Node2D] = []
 
@@ -51,19 +57,44 @@ func _physics_process(delta: float) -> void:
 	lifetime -= delta
 	if lifetime <= 0.0:
 		queue_free()
+	if burning:
+		queue_redraw()
+
+
+## Sets the arrow alight: it hurts one more and lights cold braziers.
+func catch_fire() -> void:
+	if burning:
+		return
+	burning = true
+	damage += 1
+	_sprite.modulate = Color(1.8, 1.1, 0.55)
+	Sound.play(&"brazier_light", 0.15)
+	queue_redraw()
 
 
 func _draw() -> void:
+	# The sprite is drawn above the flight line (see visual_height).
+	var tip := _sprite.position
+	if burning:
+		# Flames licking back from the head, flickering.
+		var flicker := 3.0 * sin(lifetime * 60.0)
+		draw_line(tip + Vector2(-24.0 + flicker, 0.0), tip, Color(0.95, 0.35, 0.15, 0.55), 5.0)
+		draw_line(tip + Vector2(-16.0 - flicker, 0.0), tip, Color(1.0, 0.65, 0.2, 0.85), 3.0)
+		draw_line(tip + Vector2(-8.0, 0.0), tip, Color(1.0, 0.95, 0.6, 1.0), 1.0)
+		return
 	if not power:
 		return
 	# A streak of gold light behind the arrow.
-	var tip := _sprite.position
 	draw_line(tip + Vector2(-26.0, 0.0), tip + Vector2(-4.0, 0.0), Color(1.0, 0.8, 0.3, 0.45), 3.0)
 	draw_line(tip + Vector2(-20.0, 0.0), tip, Color(1.0, 0.97, 0.8, 0.9), 1.0)
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if _spent or body in _pierced:
+		return
+	var brazier := body as Brazier
+	if brazier != null:
+		_meet_brazier(brazier)
 		return
 	var foe := body as Enemy
 	if not power or foe == null:
@@ -78,3 +109,18 @@ func _on_body_entered(body: Node2D) -> void:
 		queue_free()
 	else:
 		_pierced.append(body)
+
+
+# Through a burning brazier the arrow flies on, alight; a burning arrow
+# lights a cold one. Any other arrow stops at a cold brazier.
+func _meet_brazier(brazier: Brazier) -> void:
+	if brazier.is_lit():
+		_pierced.append(brazier)
+		catch_fire()
+		return
+	if burning:
+		brazier.light()
+	else:
+		Sound.play(&"arrow_hit")
+	_spent = true
+	queue_free()

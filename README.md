@@ -601,14 +601,36 @@ short walkthrough of what is there so far:
    strike. Badly hurt, it charges faster and blows a ring of bubbles each
    time it gets up. It leaves a heart container and the **Tide Sun Shard**.
 
-**Still to come:** the boat from the third pier will row Hydra to **Ember
-Isle**, where Cinderhulk, a magma giant, guards the last Sun Shard in the
-Ember Temple. With all three shards Keeper Tamsin relights the lamp, and its
-beam shows the way to **Blackgale Fort**, where Captain Vex waits, and on to
-the **Eye of the Storm**, where Thalassor the Tidewyrm rises from the
-whirlpool. Several of their creatures are already made (cinder bats, ember
-slimes, corsairs and corsair gunners), and so are the pictures of the
-bosses; the islands and the bosses' fights are next.
+5. **Ember Isle**, black rock and rivers of lava. Once the Tide Sun Shard
+   is found, a third **rowing boat** waits at the end of the third pier.
+   **Sooty Pell**, an old prospector, keeps camp by the
+   pier and has tips. Lava burns: cross it on bridges, or **dash** over a
+   stream one tile wide. **Ember slimes** and **cinder bats** live here. A
+   lava lake in the west has islets one tile apart (a chest waits on the
+   last one); the cliff in the east has a cracked wall a bomb opens; and a
+   wider pool in the south-east hides a piece of heart on an islet two tiles
+   out. The **Ember Temple** sits in the volcano's mouth in the south.
+   Inside: the temple's old fire burns in the hall, and a moat of lava two
+   tiles wide splits it. Shoot an arrow through the old fire and it
+   **catches fire**: a burning arrow lights a cold brazier where it lands.
+   Light the two braziers on their islets across the moat and the gate to
+   the lair opens. In the forge, east, small streams of lava are easy
+   dashes; the chest at the end holds the **wind boots**, which make every
+   dash longer (over two tiles of lava). A cracked wall in the forge hides
+   a piece of heart. Through the gate sleeps **Cinderhulk**, a giant of
+   cooling lava. Near it, it wakes: it raises a fist (its shadow shows
+   where it lands) and smashes the floor, sending a ring of **fire waves**
+   rolling out; hide behind the four pillars or dash through a gap. Now and
+   then it leans in and charges. Each third of its health lost sends it
+   down on one knee for a moment: strike then. It leaves a heart container
+   and the **Ember Sun Shard**.
+
+**Still to come:** with all three shards Keeper Tamsin relights the lamp,
+and its beam shows the way to **Blackgale Fort**, where Captain Vex waits,
+and on to the **Eye of the Storm**, where Thalassor the Tidewyrm rises from
+the whirlpool. Their creatures are already made (corsairs and corsair
+gunners), and so are the pictures of the bosses; the fort, the storm and
+the bosses' fights are next.
 The whole plan is in [docs/STORY.md](docs/STORY.md).
 
 **The end:** when Thalassor falls, the storm breaks: the ending is told in
@@ -630,12 +652,14 @@ blow costs you twice the hearts, and foes, plants and pots leave hearts half
 as often. The slot's line on the title screen says (HERO), and so does the
 HERO page of the HERO screen.
 
-**Pieces of heart:** four are hidden on Hearth Isle so far: one out on the
-lighthouse point in Sunhaven, one in the locked storehouse, one in a corner
-of Hydra's farm and one on the sandbar off Palm Shore (Orla the seer sells
-hints, and the dog barks at them). Each one fills a quarter of an empty
-heart after your last heart in the HUD; every fourth gives you one more heart
-for good. More will hide on the other islands.
+**Pieces of heart:** eight are hidden so far. Four are on Hearth Isle: one
+out on the lighthouse point in Sunhaven, one in the locked storehouse, one in
+a corner of Hydra's farm and one on the sandbar off Palm Shore. One is in a
+grove behind bushes on Verdant Isle, one on a sandbar off Coral Isle, one on
+a rock in the lava of Ember Isle and one behind a cracked wall in the Ember
+Temple's forge (Orla the seer sells hints, and the dog barks at them). Each
+one fills a quarter of an empty heart after your last heart in the HUD;
+every fourth gives you one more heart for good.
 
 The numbers under the hearts count your coins, keys, potions and bombs. A
 bomb blinks for a moment after you set it down, then blows up: it hurts
@@ -716,9 +740,11 @@ interiors are not built that way: change them in the editor.
 | The shade panther (the night hunter of Palm Shore) | Where it is: ShadePanther in `src/world/overworld/palm_shore_top.tscn` (placed by `raw_assets/maps/palm_shore.py`). How fast it stalks and pounces, how close it keeps: select it for **Stalk Speed**, **Stalk Distance**, **Notice Distance** and **Pounce Speed**; how long it crouches and rests: the values at the top of `src/entities/enemies/prowler.gd`. Health and scrap: `src/entities/enemies/shade_panther.tscn`. The picture: `raw_assets/sprites/make_isle_creatures_art.py`; the growl: `growl.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Thornmaw, the Jungle Temple's boss (how fast it tunnels, how long it stays up, its seed fans and vines, its health) | `src/entities/bosses/thornmaw.gd` (the numbers are in the Inspector when you select Thornmaw in `src/entities/bosses/thornmaw.tscn`); where it waits: `src/world/dungeons/jungle_temple_03_lair_top.tscn` |
 | King Pincer, the Tide Temple's boss (how fast it walks and charges, how long it winds up and stays dizzy, its ring of bubbles, its health) | `src/entities/bosses/king_pincer.gd` (the numbers are in the Inspector when you select King Pincer in `src/entities/bosses/king_pincer.tscn`); where it waits: `src/world/dungeons/tide_temple_03_lair_top.tscn` |
+| Cinderhulk, the Ember Temple's boss (how near the hero must come to wake it, how fast it walks and charges, how long it raises its fist and kneels, how many fire waves each smash sends, how often it charges, its health) | `src/entities/bosses/cinderhulk.gd` (the numbers are in the Inspector when you select Cinderhulk in `src/entities/bosses/cinderhulk.tscn`); where it waits: `src/world/dungeons/ember_temple_03_lair_top.tscn`. Its fire wave: `src/entities/projectiles/ground_wave.tscn`, drawn by `raw_assets/sprites/make_ember_wave_art.py` |
+| Lava (where it burns, how much) | Lava is a tile in the island tile sheet (`L` in the room plans in `raw_assets/maps/`); every tile marked as a hazard burns the hero for one heart and knocks them back the way they came (`_check_hazards` in `src/entities/player/player.gd`). A dash, or the moment of safety after a hit, carries the hero over it unhurt |
 | The jungle toad (how far and how high it leaps, how long it crouches) | `src/entities/enemies/hopper.gd`, used by `src/entities/enemies/jungle_toad.tscn` |
 | The Sun Shard a temple boss leaves behind | `src/entities/pickups/sun_shard.tscn`; which shard each boss leaves: its **Shard Id** in the Inspector |
-| The rowing boats between the islands (where they go, when they wait) | Select the boat in its room (`BoatVerdant` and `BoatCoral` at the ends of the first and second piers in `src/world/overworld/sunhaven_top.tscn`, `BoatHome` on each island): **Target Room**, **Target Entry** and **Shown If**. The script is `src/entities/objects/row_boat.gd` |
+| The rowing boats between the islands (where they go, when they wait) | Select the boat in its room (`BoatVerdant`, `BoatCoral` and `BoatEmber` at the ends of the first, second and third piers in `src/world/overworld/sunhaven_top.tscn`, `BoatHome` on each island): **Target Room**, **Target Entry** and **Shown If**. The script is `src/entities/objects/row_boat.gd` |
 | The dog (where the stray hides, how it follows, what it smells, what lies buried) | The stray: StrayDog in `src/world/overworld/palm_shore_top.tscn`; its words: `src/entities/npcs/stray_dog.tscn`. How fast it runs, how far it smells and how long it barks and digs: the values at the top of `src/entities/npcs/dog.gd`. The buried things: the DigSpot nodes in Sunhaven and on Palm Shore (`src/entities/objects/dig_spot.tscn`): select one for its **Pickup Id** (one of `SPOTS` in `src/entities/objects/dig_spot.gd`), **Item Id** and **Amount**. The quest: `dog` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_dog_art.py` (portrait: `raw_assets/ui/make_portraits.py`); the bark, whimper and digging: `bark.wav`, `whine.wav` and `dig.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Hedda the smith, scrap and the mail (the prices, how many plates, how fast they mend, which foes leave scrap) | Hedda: HeddaSmith in `src/world/overworld/sunhaven_top.tscn`; what Hedda says: `data/dialogue/hedda.json`. The forge: Forge in the same room (`src/entities/objects/forge.tscn`; its glow, light and anvil: the values at the top of `forge.gd`). The prices: IronMail, StarmetalMail, StarmetalEdge and ScrapTrade (the coins Hedda gives for scrap: **Amount**) in the same room, **Price** and **Scrap Price** (when one appears: **Shown If** and **Also Shown If**); they are set in `_forge()` of `raw_assets/maps/sunhaven.py`. How hard the Starmetal Edge hits: `_damage_factor()` in `src/entities/player/player.gd`; its violet swing: `_gild()` in the same script. How many plates and how fast they mend: `IRON_PLATES`, `STARMETAL_PLATES` and `MEND_TIME` in `src/core/armor.gd`. Which foes leave scrap: select the enemy's top node in its scene, **Scrap Chance** in the Inspector (an elite leaves `ELITE_SCRAP`, in `src/entities/enemies/enemy.gd`). The quest: `smith` in `data/world/journal.json`. The pictures: `raw_assets/sprites/make_smithy_art.py` (Hedda: `make_villagers.py`; portrait: `raw_assets/ui/make_portraits.py`); the anvil, the clang, the scrap and the mending: `anvil.wav`, `armor_clang.wav`, `scrap_pickup.wav` and `plate_mend.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | Sleeping in the cottage bed (the hours you wake at) | Select the Bed in `src/world/interiors/house_01_cottage_top.tscn`: **Night Hour** and **Morning Hour**. How long the screen stays dark, and the message: `src/entities/objects/bed.gd` |
@@ -746,7 +772,7 @@ interiors are not built that way: change them in the editor.
 | The HUD's tips (what pointing the mouse at the hearts, counters, bars and slots says) | `src/ui/hud/hud_tips.gd` (the words: the constants at the top; the items' names and words come from `data/world/items.json`); the tip box itself: `src/ui/hud/world_tip.gd` and `src/ui/menus/info_tip.gd` |
 | Items and their messages | `src/core/items.gd` |
 | The lucky charm (how much more often hearts drop) | `CHARM_FACTOR` and `CHARM_MAX_CHANCE` in `src/core/loot.gd` |
-| The wind boots (how much faster, how much sooner the dash is ready) | `WIND_BOOTS_SPEED` and `WIND_BOOTS_DASH_COOLDOWN` in `src/core/items.gd` |
+| The wind boots (how much faster, how much sooner the dash is ready, how much further it goes) | `WIND_BOOTS_SPEED`, `WIND_BOOTS_DASH_COOLDOWN` and `WIND_BOOTS_DASH_REACH` in `src/core/items.gd` |
 | Dark rooms (how dark, how far the hero sees with and without the lantern) | Tick **Dark** on a room's top node. How dark: **Strength** in `src/effects/darkness.gd`; how far the hero sees: `HERO_RADIUS` and `LANTERN_RADIUS` there |
 | Fishing (the fish, what each is worth, in which waters it bites, how often, how hard it pulls) | `data/items/fish.json` (its `about` line explains every value). Which water a room has: **Water Kind** on the room's top node (fresh, sea, lagoon, deep or reef). How long a bite takes, the perfect hook, the balance bar (how fast the green moves, how fast the catch bar fills and drains), the runs (how often, how many presses) and what the golden hook and sturdy line change: the constants at the top of `src/ui/fishing/fishing_game.gd` (a fish's `speed` in `fish.json` makes it swim faster, give less time to hook it and need more presses in a run; its `zone` sets the size of the green part). Casting by any water (how far the line reaches, how near a creature may be): the constants at the top of `src/entities/objects/fishing_line.gd`. A fishing spot: `src/entities/objects/fishing_spot.tscn` (its Talk lines are shown while the hero has no rod). The bag: `src/core/fish_bag.gd` (how many of one kind it holds, what the waters are called) and the FISH page of the HERO screen, `src/ui/menus/fish_page.gd`. Who buys fish: tick **Buys Catch** on a villager |
 | The card game in the Salty Gull (what a game costs, the pots, the cards) | `STAKE`, `POTS`, `LOWEST` and `HIGHEST` at the top of `src/ui/cards/card_game.gd`; Marlow's rules: Talk on MarlowDealer in `src/world/interiors/house_04_tavern_top.tscn` (the scene is `src/entities/npcs/card_dealer.tscn`) |
@@ -756,7 +782,7 @@ interiors are not built that way: change them in the editor.
 | Where furniture may go in the cottage | HomeDecor in `src/world/interiors/house_01_cottage_top.tscn`: `area` (the floor tiles, column, row, width, height), `wall_tile` (the plain wall panel paintings hang on) and `reserved` (wall tiles kept bare); the planning desk: PlanDesk in the same scene; the rules and the red messages: `src/entities/objects/home_decor.gd` |
 | The casino's blackjack (what a hand costs, when the dealer stops) | `BET` and `DEALER_STANDS` at the top of `src/ui/cards/blackjack_game.gd`; the purple High or Low table's stakes: Stakes on HighLowTable in `src/world/interiors/house_07_casino_top.tscn` |
 | Archery ranges (the clock, the prize) | `src/entities/objects/archery_range.tscn` and `archery_target.tscn` (no room has one yet); a range's **Range Id**, **Time Limit** and **Reward Item** are in the Inspector. See "Archery ranges" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
-| Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**. See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
+| Braziers (how far their light reaches) | `src/entities/objects/brazier.tscn`; select a Brazier in its room for its **Brazier Id**, or tick **Always Lit** for a fire that never goes out (an arrow shot through a lit brazier catches fire and lights a cold one where it lands: `src/entities/projectiles/arrow.gd`). See "Dark rooms and braziers" in [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md#12-how-a-room-is-built) |
 | Batting shots back (how much faster, how long and how hard a batted shot flies) | `BATTED_SPEEDUP`, `BATTED_LIFETIME` and `BATTED_DAMAGE` in `src/entities/projectiles/enemy_shot.gd`. A kind of shot that cannot be batted: untick **Can Bat Back** on its scene's top node (as on `src/entities/projectiles/ground_wave.tscn`); the golden shot: `raw_assets/sprites/make_batted_orb_art.py`; the ting: `orb_deflect.wav`, made by `raw_assets/audio/synth/make_sfx.py` |
 | The shield (which shots it stops, how wide its front is) | `src/entities/player/hero_shield.gd`; the flash it shows: `src/effects/shield_flash.gd` |
 | Aiming the bow: exactly at the mouse pointer, or in eight directions with keys (how long a diagonal is kept after its keys are let go) | `src/entities/player/hero_bow.gd`. The arrow turned 32 ways: `assets/sprites/weapons/arrow_turns.png` (drawn by `raw_assets/sprites/make_arrow_art.py`) |

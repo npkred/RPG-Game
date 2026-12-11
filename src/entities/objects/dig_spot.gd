@@ -6,7 +6,9 @@ extends Node2D
 ## dug up once (Pickup Id, one of SPOTS) and leaves a small hole. The node's
 ## position is the middle of the spot, on open ground the dog can reach.
 
-const SPOTS: Array[StringName] = [&"dug_sunhaven", &"dug_shore", &"dug_verdant", &"dug_coral"]
+const SPOTS: Array[StringName] = [
+	&"dug_sunhaven", &"dug_shore", &"dug_verdant", &"dug_coral", &"dug_ember"
+]
 const HOLE_COLOR := Color(0.24, 0.16, 0.1)
 const RIM_COLOR := Color(0.48, 0.35, 0.21)
 ## Half the width and half the height of the hole left behind (pixels).

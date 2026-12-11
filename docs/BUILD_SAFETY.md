@@ -416,7 +416,8 @@ The engine test proves that every file loads. The game tests go further: they
 `tests/run_tests.gd` holds the tests. They are spread over several files
 that build on each other: the checks of every room in `tests/room_checks.gd`;
 the rowing boats, Verdant Isle, the Jungle Temple, Thornmaw, Coral Isle,
-the Tide Temple and King Pincer in `tests/isle_tests.gd`; wading, fishing (on the shore, by the farm pond and
+the Tide Temple, King Pincer, Ember Isle, the Ember Temple and Cinderhulk
+in `tests/isle_tests.gd`; wading, fishing (on the shore, by the farm pond and
 off the piers), the bag of fish, Sunhaven's store, tavern and inn, the card
 game and saves brought over from the game's old name in
 `tests/life_tests.gd`; levels, stats and text,
@@ -500,7 +501,11 @@ pressing the same buttons a player would, and checks the result:
 | Thornmaw waits in its lair and a storm seal shuts the door; nothing hits it under the ground; it bursts out, a sword hurts it, it spits a fan of seeds; when it falls the seal breaks and the Jungle Sun Shard lies there; walking over it picks it up (one shard of three) |
 | the boat at the end of the second pier waits for the first Sun Shard, then rows the hero to Coral Isle, where Old Nerys lives by the pier; the boat there rows back to the second pier |
 | in the Tide Temple a chest holds bombs and a bomb breaks the cracked wall in the east; the block slides up, over the bridge and into the rune socket, which opens the hall's south gate; a blast opens the alcove with the big bomb bag |
-| King Pincer waits in its lair behind a storm seal; sword and arrow clang off its shell, a bomb hurts it; it winds up and charges, and a charge into the wall leaves it dizzy; dizzy, the sword hurts it; badly hurt, it blows bubbles as it gets up; when it falls the seal breaks and walking over the Tide Sun Shard picks it up |
+| King Pincer waits in its lair behind a storm seal; sword and arrow clang off its shell, a bomb hurts it; it winds up and charges, and a charge into the wall leaves it dizzy; dizzy, a real swing of the sword hurts it; badly hurt, it blows bubbles as it gets up; when it falls the seal breaks and walking over the Tide Sun Shard picks it up |
+| the boat at the end of the third pier waits for the second Sun Shard, then rows the hero to Ember Isle, where Sooty Pell keeps camp; the boat there rows back to the third pier |
+| a dash ends in a river of lava two tiles wide and the lava burns; in the wind boots the dash crosses it unhurt; a plain dash crosses a stream one tile wide unhurt |
+| in the Ember Temple the old fire burns and both braziers across the lava are cold; a plain arrow stops at a cold brazier and does not light it; an arrow shot through the old fire catches and lights the brazier it reaches; with both lit the gate to the lair opens; the forge's chest holds the wind boots and a blast opens the alcove |
+| Cinderhulk sleeps on one knee and does not hurt; a storm seal shuts the door; it wakes when the hero comes near; a swing of the sword hurts it; its smash sends fire waves rolling out; a third of its health gone, it kneels; when it falls the seal breaks and walking over the Ember Sun Shard picks it up |
 
 The tests never touch your own saved games or settings: they save into
 `user://test_save_game.cfg` and `test_save_game_2.cfg` (deleted at the end)

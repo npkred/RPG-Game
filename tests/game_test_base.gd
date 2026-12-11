@@ -40,6 +40,10 @@ const CORAL := "res://src/world/overworld/coral_isle_top.tscn"
 const TIDE_HALL := "res://src/world/dungeons/tide_temple_01_hall_top.tscn"
 const TIDE_DEEP := "res://src/world/dungeons/tide_temple_02_deep_top.tscn"
 const TIDE_LAIR := "res://src/world/dungeons/tide_temple_03_lair_top.tscn"
+const EMBER := "res://src/world/overworld/ember_isle_top.tscn"
+const EMBER_HALL := "res://src/world/dungeons/ember_temple_01_hall_top.tscn"
+const EMBER_FORGE := "res://src/world/dungeons/ember_temple_02_forge_top.tscn"
+const EMBER_LAIR := "res://src/world/dungeons/ember_temple_03_lair_top.tscn"
 ## Every room of the game. Add new rooms here so they get checked too.
 const ROOMS := [
 	SUNHAVEN,
@@ -60,6 +64,10 @@ const ROOMS := [
 	TIDE_HALL,
 	TIDE_DEEP,
 	TIDE_LAIR,
+	EMBER,
+	EMBER_HALL,
+	EMBER_FORGE,
+	EMBER_LAIR,
 ]
 
 var game: Game = null
@@ -601,7 +609,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	GameState.set_flag(&"maren_asked")
 	_check(_journal_texts("title")[1] == "THE GOLDEN CARP", "a quest begun shows up")
 	GameState.set_flag(&"shore_piece")
-	_check(Journal.count("heart_pieces") == Vector2i(1, 4), "the journal counts the pieces")
+	_check(Journal.count("heart_pieces") == Vector2i(1, 8), "the journal counts the pieces")
 	var lines := Journal.wrap("AAA BBB CCC", 7).split("\n")
 	_check(lines == PackedStringArray(["AAA BBB", "CCC"]), "journal text wraps at spaces")
 	var screen := pause_menu.open_journal()
@@ -609,7 +617,7 @@ func _check_journal(pause_menu: PauseMenu) -> void:
 	_check(screen.get_tab() == HeroScreen.Tab.QUESTS, "QUESTS opens the QUESTS page")
 	var page := screen.get_page() as QuestsPage
 	_check(page.shown_titles().size() == 3, "the QUESTS page shows the three quests")
-	_check(page.shown_text().contains("PIECES OF HEART 1 OF 4"), "the QUESTS page counts pieces")
+	_check(page.shown_text().contains("PIECES OF HEART 1 OF 8"), "the QUESTS page counts pieces")
 	_check(not page.scroll(1), "nothing to scroll on a short list")
 	screen.focus_spot(0)
 	_check(screen.tip_text().begins_with("LIGHT THE SUNSTONE"), "the main quest has a tip")

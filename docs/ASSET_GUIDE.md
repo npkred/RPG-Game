@@ -400,7 +400,7 @@ the palette from the start is best: then the script finds nothing to change.
 | Picture | From | Used for |
 |---|---|---|
 | `sprites/player/hero_*.png` (15 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus a fall shown when the hero is beaten; `hero_jump_side.png` and `hero_plunge_side.png` are left from the old side-view rooms and no longer used) | your updated sheet and your Hydra sketch, drawn again by `raw_assets/sprites/make_hero.py`: spiky blue hair over a face you can see, a white armoured suit, a dark gunmetal plate over the shoulders with its lower edge a V, two vents on the chest, small diamonds on the upper arms, dark bracers and gloves, steel-blue boots with gold bands, dark eyes with a slash mark on each cheek, and the steel sword with a blue gem. Each frame is posed on one skeleton, so the proportions never change, and the walks have 8 frames each | the hero's animations (see below) |
-| `sprites/bosses/thornmaw.png` (4 frames of 96 x 104: buried, bursting out, up with the jaws shut, jaws wide open), `king_pincer.png` (4 frames of 80 x 96: two of walking, lowered for the charge, dizzy), `cinderhulk.png` (6 frames of 80 x 96: two of walking, the fist raised, the fist smashing down, charging, down on one knee), `captain_vex.png` (6 frames of 80 x 96, the same order: two of walking, the cutlass raised, the slash, the lunge, down on one knee), `thalassor.png` (2 frames of 128 x 128: guarded with the eye shut, open with the eye open) | drawn for the game by `raw_assets/sprites/make_island_bosses_art.py` with the bright palette | the five bosses of the story: Thornmaw in the Jungle Temple, King Pincer in the Tide Temple, Cinderhulk in the Ember Temple, Captain Vex in Blackgale Fort and Thalassor the Tidewyrm, the last boss. Thornmaw and King Pincer fight already (`src/entities/bosses/`); the others are still to come. Each faces left with its feet at the bottom middle; the game will mirror it |
+| `sprites/bosses/thornmaw.png` (4 frames of 96 x 104: buried, bursting out, up with the jaws shut, jaws wide open), `king_pincer.png` (4 frames of 80 x 96: two of walking, lowered for the charge, dizzy), `cinderhulk.png` (6 frames of 80 x 96: two of walking, the fist raised, the fist smashing down, charging, down on one knee), `captain_vex.png` (6 frames of 80 x 96, the same order: two of walking, the cutlass raised, the slash, the lunge, down on one knee), `thalassor.png` (2 frames of 128 x 128: guarded with the eye shut, open with the eye open) | drawn for the game by `raw_assets/sprites/make_island_bosses_art.py` with the bright palette | the five bosses of the story: Thornmaw in the Jungle Temple, King Pincer in the Tide Temple, Cinderhulk in the Ember Temple, Captain Vex in Blackgale Fort and Thalassor the Tidewyrm, the last boss. Thornmaw, King Pincer and Cinderhulk fight already (`src/entities/bosses/`); the others are still to come. Each faces left with its feet at the bottom middle; the game will mirror it |
 | `sprites/enemies/sand_crab.png` (4 frames of 48 x 36: a sideways scuttle), `gull.png` (3 frames of 40 x 28: wings up, wings down, the dive), `snapjaw.png` (2 frames of 40 x 44: jaws shut, jaws open to spit), `jungle_toad.png` (3 frames of 40 x 32: sitting, crouched, leaping), `burrowing_vine.png` (4 frames of 52 x 60: buried, half out, up, up and spitting), `jellyfish.png` (4 frames of 28 x 40: a gentle pulse) | drawn for the game by `raw_assets/sprites/make_shore_creatures_art.py` with the bright palette | the sand crabs and storm gulls of Palm Shore; the snapjaws, burrowing vines and jungle toads of Verdant Isle (the toad's scene is `src/entities/enemies/jungle_toad.tscn`); the glow jellies of Coral Isle and the Tide Temple. The gull and the toad face left; the game mirrors them |
 | `sprites/enemies/shellback.png` (2 frames of 58 x 64: a two-step walk), `cinder_bat.png` (4 frames of 58 x 40: a flap), `ember_slime.png` (4 frames of 48 x 40: a creeping cycle), `corsair.png` (2 frames of 58 x 64: a two-step walk), `corsair_gunner.png` (5 frames of 48 x 64: four of an idle sway, then firing), `shade_panther.png` (4 frames of 56 x 36: two steps of walking, crouched to pounce, pouncing) | drawn for the game by `raw_assets/sprites/make_isle_creatures_art.py` with the bright palette | the shade panther that hunts Palm Shore at night; the shellbacks, cinder bats, ember slimes, corsairs and corsair gunners of the islands still to come. They face left; the game mirrors them. The shields of the shellback and the corsair are drawn by the game, not the picture. The game draws the panther's eyes once more over the dark of the night (`EYE_SPOTS` in `src/entities/enemies/prowler.gd`, `PANTHER_EYES` in the script): if you move its head in the picture, move those too |
 | `sprites/weapons/arrow.png` | your sheet (real size, like the hero) | the source of the arrow pictures below. `sword.png` (the old crystal blade, 15 x 48) and `bow.png` are kept but not used: the hero's frames show the sword and bow |
@@ -425,7 +425,7 @@ the palette from the start is best: then the script finds nothing to change.
 | `sprites/items/coin.png` | drawn for the game: 4 frames of 12 x 12 side by side (a spinning coin) | coins dropped by enemies |
 | `sprites/objects/padlock.png` | drawn for the game | the lock on a locked house door |
 | `sprites/weapons/bomb.png` (2 frames of 24 x 24), `sprites/effects/explosion.png` (6 frames of 96 x 96) | drawn for the game by `raw_assets/sprites/make_bomb_art.py` | a lit bomb (the second frame is its red blink) and its blast |
-| `sprites/objects/cracked_cliff.png` (64 x 32), `cracked_rock.png` (32 x 64), `cracked_tide_wall.png` (32 x 64) | the same script, cut out of the island tile sheet (the rock wall, R in the room plans, and the Tide Temple wall, T) with cracks drawn on (run it again after redrawing those tiles) | cracked walls a bomb can break: the grotto in the rock on Coral Isle (`cracked_cliff.png`), the two in the Tide Temple (`cracked_tide_wall.png`) |
+| `sprites/objects/cracked_cliff.png` (64 x 32), `cracked_rock.png`, `cracked_tide_wall.png`, `cracked_basalt.png` and `cracked_ember_wall.png` (32 x 64) | the same script, cut out of the island tile sheet (the rock wall, R in the room plans, the Tide Temple wall, T, the basalt wall, B, and the Ember Temple wall, E) with cracks drawn on (run it again after redrawing those tiles) | cracked walls a bomb can break: the grotto in the rock on Coral Isle (`cracked_cliff.png`), the two in the Tide Temple (`cracked_tide_wall.png`), the hollow in the east cliff of Ember Isle (`cracked_basalt.png`) and the alcove in the Ember Temple's forge (`cracked_ember_wall.png`) |
 | `ui/hud/hud_bomb.png` (7 x 7), `ui/icons/icon_bombs.png` (10 x 10) | the same script | the bomb counter, and bombs on a shop table or above a chest |
 | `sprites/objects/pot.png` (28 x 30) | drawn for the game by `raw_assets/sprites/make_pot_art.py` | a breakable clay pot |
 | `sprites/objects/farm_soil.png` (2 frames of 32 x 32: dry tilled soil, watered soil) | drawn for the game by `raw_assets/sprites/make_farm_art.py` | the tilled patches of the field on Hydra's farm (`src/entities/objects/farm_field.gd`). Each frame fills its whole cell, so patches side by side make one field; the game draws the dark edge where a patch meets grass |
@@ -434,11 +434,12 @@ the palette from the start is best: then the script finds nothing to change.
 | `ui/icons/seed_packets.png` (4 frames of 16 x 16) | the same script | the seed packets for sale at the seed stand, one per crop in the same order |
 | `sprites/objects/forest_oak.png` (80 x 112), `forest_pine.png` (64 x 112) | drawn for the game by `raw_assets/sprites/make_woods_art.py` | an oak and a pine for `src/entities/objects/forest_tree.tscn` (the oak is what the scene shows until its **Picture** is changed); no room uses them now |
 | `ui/icons/icon_bomb_bag.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_well_art.py` | the big bomb bag (to be found in the Tide Temple), above its chest when opened |
-| `sprites/weapons/ground_wave.png` (24 x 16) | drawn for the game by `raw_assets/sprites/make_hopper_art.py` | a shockwave rolling along the floor (`src/entities/projectiles/ground_wave.tscn`, an enemy shot that cannot be batted back); no creature sends one yet |
+| `sprites/weapons/ground_wave.png` (24 x 16) | drawn for the game by `raw_assets/sprites/make_ember_wave_art.py` with the bright palette | a wave of fire rolling along the floor (`src/entities/projectiles/ground_wave.tscn`, an enemy shot that cannot be batted back): Cinderhulk's smash sends a ring of them |
 | `ui/portraits/*.png` (3 frames of 96 x 96: mouth shut, talking, blinking) | drawn for the game by `raw_assets/ui/make_portraits.py` | the villagers' portraits in the dialogue box, one for each picture in `sprites/npcs/` |
 | `ui/icons/icon_bow_upgrade.png` (10 x 10) | the bow icon with its wood turned gold by `raw_assets/sprites/make_upgrade_art.py` | the steel arrowheads (to be found on Verdant Isle), in the HUD's bow slot |
 | `ui/icons/icon_shield.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_shield_art.py` | the shield on the floor of Hedda's forge, and in the HUD (left of the sword slot) once bought |
 | `sprites/items/lucky_shell.png` (18 x 16) | drawn for the game by `raw_assets/sprites/make_shell_art.py` | the picture a lost thing for a side quest shows unless you pick another (`src/entities/pickups/quest_item.tscn`); no quest uses one yet |
+| `sprites/npcs/miner.png` (2 frames of 48 x 80) and `ui/portraits/miner.png` | `raw_assets/sprites/make_villagers.py` and `raw_assets/ui/make_portraits.py` | Sooty Pell, the old prospector of Ember Isle, with a lamp on the helmet and soot on the cheeks |
 | `sprites/npcs/seer.png` (2 frames of 48 x 80) | drawn for the game by `raw_assets/sprites/make_villagers.py`, like the other villagers | Orla the seer in Sunhaven, in a starry robe with a crystal ball |
 | `sprites/objects/waystone.png` (2 frames of 32 x 48: asleep, awake) | drawn for the game by `raw_assets/sprites/make_waystone_art.py` | the waystones; the glow on the ground and the rising specks are drawn by `waystone.gd`, not a picture |
 | `ui/icons/icon_lucky_charm.png` (10 x 10) | drawn for the game by `raw_assets/sprites/make_mine_art.py` | the lucky charm (to be found on Coral Isle), in the HUD (left of the sword slot, after the shield) |
@@ -710,7 +711,13 @@ walking up to it with the lantern lights it for good, and a lit brazier
 lights up the dark round it (**Light Radius**). Once every brazier in the
 room burns, the dark fades away and the whole room is lit, also on every
 later visit. Give an energy gate the brazier ids in its Opened By to open
-it with them, or a boss the ids in its Wakes After. No room is dark yet.
+it with them. No room is dark yet.
+Tick **Always Lit** for a fire that burns from the start (it needs no id).
+An arrow shot through a lit brazier **catches fire** (one more point of
+damage), and a burning arrow lights a cold brazier where it lands; a plain
+arrow just stops at it. The Ember Temple's hall uses this: its old fire
+burns in the middle, and the two braziers that open the gate stand across
+the lava (`raw_assets/maps/ember_temple_01_hall.py`).
 Anything else can give light too: put it in the group `lights` and give it
 a `light_radius` (see the top of `darkness.gd`). The game tests check that
 every brazier has an id of its own and stands clear of walls.
@@ -786,7 +793,7 @@ the golden carp, the deep-sea fish, the starfin, the line and the lure.
 
 **Rowing boats.** A rowing boat (`src/entities/objects/row_boat.tscn`)
 takes the hero to another room across the water: the boats at the ends of
-the Sunhaven piers row to the other islands (so far the first pier's boat to Verdant Isle, and the second pier's to Coral Isle). The
+the Sunhaven piers row to the other islands (the first pier's boat to Verdant Isle, the second pier's to Coral Isle and the third pier's to Ember Isle). The
 boat shows its own picture (`row_boat.png`, rocking on the water); put the
 RowBoat node in `Actors` at the end of a pier and set **Target Room** and
 **Target Entry** (a Marker2D in that room). Next to it a hint says ROW and
@@ -937,7 +944,8 @@ villager to both scripts and run them again.
 | `innkeeper.png` | Fenwick (the Rose and Anchor) |
 | `host.png`, `croupier.png` | Viola and Silas (the Lucky Star) |
 | `carpenter.png` | Juniper (Hearth & Home) |
-| `elder.png` | nobody yet (left from the old world, free for a new villager) |
+| `elder.png` | Old Nerys, the hermit of the reef (Coral Isle) |
+| `miner.png` | Sooty Pell, the old prospector (Ember Isle) |
 
 **Adding a villager:** in Godot, open the room, drag `villager.tscn` from the
 FileSystem dock onto the Actors node, move it where they should stand (the
@@ -1075,13 +1083,15 @@ a room's Actors node. Its position is the bottom middle of the wall. In the
 Inspector give it a **Wall Id** no other chest, door or wall uses (so it stays
 broken), and a **Picture**: `cracked_cliff.png` for a rock wall (two tiles
 wide), `cracked_rock.png` for the same standing upright, `cracked_tide_wall.png`
-for the Tide Temple's walls, or your own. The wall takes the size of its picture. Put it
+for the Tide Temple's walls, `cracked_basalt.png` and `cracked_ember_wall.png`
+for the black rock of Ember Isle and the Ember Temple's walls, or your own. The wall takes the size of its picture. Put it
 over a gap in the wall tiles, with whatever it hides behind it (a way on, a
 chest, a piece of heart). **Rubble Color** is the colour of the stones that
 fly off. If the wall hides a secret place, add its Wall Id to `secrets` in
 `data/world/journal.json` (section 18), so the QUESTS page and the victory
-screen count it. Coral Isle and the Tide Temple have some: see
-`raw_assets/maps/coral_isle.py` and `tide_temple_01_hall.py`.
+screen count it. Coral Isle, the Tide Temple, Ember Isle and the Ember
+Temple have some: see `raw_assets/maps/coral_isle.py`,
+`tide_temple_01_hall.py`, `ember_isle.py` and `ember_temple_02_forge.py`.
 
 The game tests check that every cracked wall has a Wall Id and a picture.
 
@@ -1111,9 +1121,9 @@ seal's colour and message are `SEAL_COLOR` and `SEAL_MESSAGE` at the top of
 `src/world/room.gd`. A boss that only wakes later seals the room when it
 wakes.
 
-**The bosses.** Their pictures are ready in `assets/sprites/bosses/`
-(section 11); their scenes will go in `src/entities/bosses/`, which is empty
-for now. Any enemy with a **Boss Name** in the Inspector gets the health bar
+**The bosses.** Their pictures are in `assets/sprites/bosses/`
+(section 11) and their scenes in `src/entities/bosses/`: Thornmaw, King
+Pincer and Cinderhulk so far; Captain Vex and Thalassor are still to come. Any enemy with a **Boss Name** in the Inspector gets the health bar
 at the top of the screen while it is in the room, and **Boss Title** is the
 line of words under the name on the title card that comes up across the
 middle of the screen when its fight starts (`src/ui/hud/boss_intro.gd`; keep

@@ -5,8 +5,10 @@ extends LifeTests
 ## crystals and gate, the push block that opens the bow's nook) and
 ## Thornmaw, who guards the Jungle Sun Shard; Coral Isle, the Tide Temple
 ## (bombs, cracked walls and the block for the rune socket) and King Pincer,
-## who guards the Tide Sun Shard. tests/run_tests.gd extends this
-## script; this one extends tests/life_tests.gd.
+## who guards the Tide Sun Shard; Ember Isle, its lava, the Ember Temple
+## (burning arrows, its braziers and gate, the wind boots) and Cinderhulk,
+## who guards the Ember Sun Shard. tests/run_tests.gd extends this script;
+## this one extends tests/life_tests.gd.
 
 
 # The boat at the end of the first pier waits until Tamsin has sent Hydra
@@ -228,8 +230,8 @@ func test_king_pincer() -> void:
 	_check(await _wait_until(charging, 400), "it winds up and charges")
 	var dizzy := func() -> bool: return boss.state == KingPincer.State.DIZZY
 	_check(await _wait_until(dizzy, 200), "a charge into the wall leaves it dizzy")
-	boss.take_hit(1, boss.global_position + Vector2(0, 40), &"sword")
-	_check(boss.health == health - 2, "while it is dizzy, the sword hurts it")
+	await _swing_at(boss)
+	_check(boss.health < health - 1, "while it is dizzy, a swing of the sword hurts it")
 	boss.health = boss.max_health / 2
 	boss.stun()
 	var bubbles := func() -> bool: return _find_actor_of(EnemyShot) != null
@@ -249,6 +251,192 @@ func test_king_pincer() -> void:
 		var got := func() -> bool: return GameState.has_item(Items.TIDE_SHARD)
 		_check(await _wait_until(got, 60), "walking over the shard picks it up")
 	await _stop_game()
+
+
+# The boat at the end of the third pier waits for the second shard and rows
+# to Ember Isle, where Sooty Pell keeps camp; a boat there rows back.
+func test_boats_to_ember_isle() -> void:
+	await _start_game(SUNHAVEN, &"Pier3")
+	var boat := _find_actor("BoatEmber") as RowBoat
+	_check(boat != null and not boat.visible, "the boat to Ember Isle waits for the second shard")
+	if boat == null:
+		await _stop_game()
+		return
+	GameState.items[Items.TIDE_SHARD] = true
+	await _frames(3)
+	_check(boat.visible, "then it waits at the end of the third pier")
+	_check(boat.can_talk_with(game.player), "the hero steps off the pier right next to it")
+	boat.start_talking()
+	var there := func() -> bool: return game.room.scene_file_path == EMBER and not game.is_busy()
+	_check(await _wait_until(there, 180), "the boat rows the hero to Ember Isle")
+	var home := _find_actor("BoatHome") as RowBoat
+	_check(home != null and home.can_talk_with(game.player), "a boat waits there to row back")
+	_check(home != null and home.target_entry == &"Pier3", "back to the third pier")
+	_check(_find_actor("SootyPell") is Villager, "Sooty Pell keeps camp by the pier")
+	await _stop_game()
+
+
+# A dash carries the hero over lava one tile wide unhurt, but not over the
+# two tiles of the river; the wind boots' longer dash crosses those too.
+func test_dash_over_lava() -> void:
+	await _start_game(EMBER, &"Waystone")
+	_lots_of_hearts()
+	_remove_enemies()
+	var hearts := GameState.health
+	# Just north of the river (rows 14 and 15), well east of the bridge.
+	var start := Vector2(30.5 * T, 14 * T - 2)
+	_check(game.room.is_hazard_at(start + Vector2(0, 8)), "the river of lava runs there")
+	var landed := await _dash_from(start, Vector2.DOWN)
+	_check(game.room.is_hazard_at(landed + Vector2(0, -3)), "a plain dash ends in the river")
+	_check(GameState.health < hearts, "and the lava burns")
+	GameState.restore_full_health()
+	hearts = GameState.health
+	GameState.items[Items.WIND_BOOTS] = true
+	landed = await _dash_from(start, Vector2.DOWN)
+	_check(landed.y > 16 * T, "in the wind boots, the dash crosses it (%d)" % landed.y)
+	_check(GameState.health == hearts, "without a burn")
+	await _stop_game()
+	await _start_game(EMBER_FORGE, &"West")
+	_lots_of_hearts()
+	_remove_enemies()
+	hearts = GameState.health
+	# Just west of the first stream (column 6).
+	landed = await _dash_from(Vector2(6 * T - 2, 9.5 * T), Vector2.RIGHT)
+	_check(landed.x > 7 * T, "a plain dash crosses a stream one tile wide (%d)" % landed.x)
+	_check(GameState.health == hearts, "unhurt")
+	await _stop_game()
+
+
+# The temple's old fire burns in the hall: an arrow shot through it catches
+# fire and lights a cold brazier across the lava; a plain arrow does not.
+# With both braziers lit, the gate to the lair opens. The wind boots wait
+# in the forge, east, and a bomb opens the alcove there.
+func test_ember_temple() -> void:
+	await _start_game(EMBER_HALL, &"North")
+	_remove_enemies()
+	var flame := _find_actor("EternalFlame") as Brazier
+	var west := _find_actor("BrazierWest") as Brazier
+	var east := _find_actor("BrazierEast") as Brazier
+	var gate := _find_actor("Gate") as EnergyGate
+	_check(flame != null and flame.is_lit(), "the temple's old fire burns in the hall")
+	_check(west != null and east != null, "two braziers stand across the lava")
+	_check(gate != null and not gate.is_open(), "and the gate to the lair is shut")
+	if flame == null or west == null or east == null:
+		await _stop_game()
+		return
+	_check(not west.is_lit() and not east.is_lit(), "both are cold")
+	var middle := Vector2(0, -5)
+	# A plain arrow, shot straight at the east brazier, stops at it.
+	var plain := _shoot_from(east.position + middle + Vector2(0, -120), Vector2.DOWN)
+	await _frames(30)
+	_check(not is_instance_valid(plain), "a plain arrow stops at a cold brazier")
+	_check(not east.is_lit(), "and does not light it")
+	# Through the old fire towards the west brazier.
+	var aim := (west.position - flame.position).normalized()
+	var burning := _shoot_from(flame.position + middle - aim * 60.0, aim)
+	await _frames(8)
+	_check(is_instance_valid(burning) and burning.burning, "an arrow through the fire catches")
+	_check(await _wait_until(west.is_lit, 90), "and the burning arrow lights the west brazier")
+	aim = (east.position - flame.position).normalized()
+	_shoot_from(flame.position + middle - aim * 60.0, aim)
+	_check(await _wait_until(east.is_lit, 120), "the east one too")
+	var open := func() -> bool: return GameState.has_flag(&"ember_gate")
+	_check(await _wait_until(open, 120), "with both lit, the gate to the lair opens")
+	await _stop_game()
+	await _start_game(EMBER_FORGE, &"West")
+	_remove_enemies()
+	var chest := _find_actor("BootsChest") as Chest
+	_check(chest != null and chest.item_id == Items.WIND_BOOTS, "the wind boots wait in the forge")
+	if chest != null:
+		chest.open()
+	_check(GameState.has_item(Items.WIND_BOOTS), "and the hero puts them on")
+	var alcove := _find_actor("AlcoveWall") as CrackedWall
+	if alcove != null:
+		alcove.take_hit(1, alcove.position, &"bomb")
+	_check(GameState.has_flag(&"ember_alcove_wall"), "a blast opens the alcove")
+	await _stop_game()
+
+
+# Cinderhulk sleeps on one knee until the hero comes near, and seals the
+# door while it lives. A sword hurts it; its smash sends a ring of fire
+# waves; a third of its health gone sends it to one knee. It leaves the
+# Ember Sun Shard when it falls.
+func test_cinderhulk() -> void:
+	await _start_game(EMBER_LAIR, &"North")
+	_lots_of_hearts()
+	var boss := _find_actor("Cinderhulk") as Cinderhulk
+	_check(boss != null, "Cinderhulk waits in the lair")
+	if boss == null:
+		await _stop_game()
+		return
+	await _frames(5)
+	_check(boss.state == Cinderhulk.State.ASLEEP, "asleep on one knee")
+	_check(not boss.is_harmful(), "a sleeping giant does not hurt")
+	var seal := _find_actor("BossSeal") as EnergyGate
+	_check(seal != null and not seal.is_open(), "a storm seal shuts the door")
+	game.player.position = boss.position + Vector2(0, -100)
+	var awake := func() -> bool: return boss.state != Cinderhulk.State.ASLEEP
+	_check(await _wait_until(awake, 30), "it wakes when the hero comes near")
+	var health := boss.health
+	await _swing_at(boss)
+	_check(boss.health < health, "a swing of the sword hurts it")
+	game.player.position = boss.position + Vector2(0, -140)
+	boss.start_smash()
+	var ring := func() -> bool: return boss.rings > 0
+	_check(await _wait_until(ring, 90), "it raises a fist and smashes the floor")
+	_check(_find_actor_of(EnemyShot) != null, "sending fire waves rolling out")
+	boss.health = boss.max_health * 2 / 3 + 1
+	boss.take_hit(2, boss.position + Vector2(0, -40), &"sword")
+	_check(boss.state == Cinderhulk.State.KNEEL, "a third of its health gone, it kneels")
+	boss.health = 1
+	boss.take_hit(1, boss.position + Vector2(0, -40), &"sword")
+	var gone := func() -> bool: return GameState.has_flag(&"cinderhulk")
+	_check(await _wait_until(gone, 240), "Cinderhulk falls")
+	if seal != null:
+		_check(await _wait_until(seal.is_open, 120), "and the storm seal breaks")
+	var shard := func() -> bool: return _find_actor_of(SunShard) != null
+	_check(await _wait_until(shard, 240), "the Ember Sun Shard lies where it fell")
+	var sun_shard := _find_actor_of(SunShard) as SunShard
+	if sun_shard != null:
+		game.player.global_position = sun_shard.global_position
+		var got := func() -> bool: return GameState.has_item(Items.EMBER_SHARD)
+		_check(await _wait_until(got, 60), "walking over the shard picks it up")
+	await _stop_game()
+
+
+# Puts the hero just beside foe, facing it, and swings the sword once.
+func _swing_at(foe: Enemy) -> void:
+	var hero := game.player
+	hero.position = foe.position + Vector2(-48, 0)
+	hero.facing = Vector2.RIGHT
+	hero.protect(1.0)
+	await _frames(2)
+	hero.start_attack()
+	await _frames(int(hero.attack_time * 60.0) + 4)
+
+
+# Puts the hero at spot, dashes in direction and returns where the dash ended
+# (a few frames later, once any burn has been felt).
+func _dash_from(spot: Vector2, direction: Vector2) -> Vector2:
+	var hero := game.player
+	hero.position = spot
+	hero.velocity = Vector2.ZERO
+	hero.facing = direction
+	await _frames(25)
+	hero.start_dash()
+	await _frames(int(hero.dash_time * 60.0) + 2)
+	var end := hero.position
+	await _frames(3)
+	return end
+
+
+# Shoots one of the hero's arrows from spot in direction.
+func _shoot_from(spot: Vector2, direction: Vector2) -> Arrow:
+	var arrow := (load("res://src/entities/projectiles/arrow.tscn") as PackedScene).instantiate()
+	(arrow as Arrow).direction = direction
+	(arrow as Arrow).position = spot
+	game.room.add_actor(arrow)
+	return arrow as Arrow
 
 
 func _find_actor_of(kind: Variant) -> Node:

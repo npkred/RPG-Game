@@ -4,7 +4,11 @@ extends StaticBody2D
 ## (saved in GameState by its Brazier Id). A lit brazier burns and lights up
 ## the dark round it (src/effects/darkness.gd). Once every brazier in a dark
 ## room burns, the whole room is lit. An energy gate can wait for brazier ids
-## in its Opened By, like the seal in the Sunken Crypt.
+## in its Opened By, like the gate in the Ember Temple.
+## An arrow shot through a burning brazier catches fire, and a burning arrow
+## lights a cold brazier it hits (src/entities/projectiles/arrow.gd). A
+## brazier with Always Lit on burns from the start: the first flame to light
+## arrows at.
 
 const FLAME_COLOR := Color(1.0, 0.68, 0.28)
 const COLD_MESSAGE := "AN OLD BRAZIER, COLD FOR AGES.\nA FLAME COULD LIGHT IT."
@@ -21,6 +25,8 @@ const FLAME_SPEED := 8.0
 @export_range(0.0, 1.0) var light_warmth: float = 1.0
 ## Shown when the hero walks up to it cold, without the lantern.
 @export_multiline var cold_message: String = COLD_MESSAGE
+## On: it burns from the start and needs no Brazier Id.
+@export var always_lit: bool = false
 
 var _age: float = 0.0
 var _hint_cooldown: float = 0.0
@@ -43,9 +49,9 @@ func _process(delta: float) -> void:
 	_show_flame()
 
 
-## True once the hero has lit this brazier.
+## True once the hero has lit this brazier (or when it is Always Lit).
 func is_lit() -> bool:
-	return brazier_id != &"" and GameState.has_flag(brazier_id)
+	return always_lit or (brazier_id != &"" and GameState.has_flag(brazier_id))
 
 
 ## Lights the brazier (once): saved, with a sound and a burst of sparks.

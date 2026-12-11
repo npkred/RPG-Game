@@ -30,6 +30,10 @@ const CORAL := "res://src/world/overworld/coral_isle_top.tscn"
 const TIDE_HALL := "res://src/world/dungeons/tide_temple_01_hall_top.tscn"
 const TIDE_DEEP := "res://src/world/dungeons/tide_temple_02_deep_top.tscn"
 const TIDE_LAIR := "res://src/world/dungeons/tide_temple_03_lair_top.tscn"
+const EMBER := "res://src/world/overworld/ember_isle_top.tscn"
+const EMBER_HALL := "res://src/world/dungeons/ember_temple_01_hall_top.tscn"
+const EMBER_FORGE := "res://src/world/dungeons/ember_temple_02_forge_top.tscn"
+const EMBER_LAIR := "res://src/world/dungeons/ember_temple_03_lair_top.tscn"
 # Open grass in Sunhaven, west of the town square: room to swing a sword,
 # throw a bomb and line creatures up.
 const MEADOW := Vector2(560, 512)
@@ -291,6 +295,40 @@ func _show_coral() -> void:
 	(boss.get_node(^"Sprite") as Sprite2D).frame = KingPincer.DIZZY_FRAME
 	await _frames(2)
 	await _save("09r_king_pincer_dizzy")
+
+
+# The boat at the third pier, Ember Isle (the camp by the pier, the river of
+# lava and its bridge, the lava lake, the volcano's mouth), the Ember Temple's
+# hall with a burning arrow on its way to a brazier, the forge, and
+# Cinderhulk asleep, then smashing the floor.
+func _show_ember() -> void:
+	GameState.items[Items.TIDE_SHARD] = true
+	await _show_room(SUNHAVEN, &"Pier3", Vector2(32.75, 30.5) * 32.0, "09s_pier3_boat")
+	await _show_room(EMBER, &"Boat", Vector2(23.5, 7) * 32.0, "09t_ember_camp")
+	await _show_room(EMBER, &"Boat", Vector2(23.5, 15) * 32.0, "09u_ember_river")
+	await _show_room(EMBER, &"Boat", Vector2(15, 22) * 32.0, "09v_ember_lake")
+	await _show_room(EMBER, &"Boat", Vector2(23.5, 29) * 32.0, "09w_ember_volcano")
+	await _show_calm_room(EMBER_HALL, &"North", Vector2(12.5, 4.5) * 32.0)
+	var arrow := (load("res://src/entities/projectiles/arrow.tscn") as PackedScene).instantiate()
+	(arrow as Arrow).direction = Vector2(-0.6, 0.8)
+	(arrow as Arrow).position = Vector2(416, 171) + Vector2(0.6, -0.8) * 40.0
+	_game.room.add_actor(arrow as Arrow)
+	await _frames(14)
+	await _save("09x_ember_hall")
+	await _show_calm_room(EMBER_FORGE, &"West", Vector2(4, 8) * 32.0)
+	await _save("09y_ember_forge")
+	await _show_room(EMBER_LAIR, &"North", Vector2(10.5, 3.5) * 32.0, "")
+	var boss := _game.room.get_node_or_null(^"Actors/Cinderhulk") as Cinderhulk
+	if boss == null:
+		return
+	_game.get_hud().hide_message()
+	_game.get_hud().show_room_name("")
+	await _frames(2)
+	await _save("09z_cinderhulk_asleep")
+	boss.wake()
+	boss.start_smash()
+	await _frames(int(boss.raise_time * 60.0) + 12)
+	await _save("09za_cinderhulk_smash")
 
 
 # Hydra's farm up the path north of Sunhaven: a few rows of crops, some

@@ -20,6 +20,13 @@
 			"scene": "res://src/entities/bosses/king_pincer.tscn",
 			"frame": 0,
 			"text": "THE TIDE TEMPLE'S BOSS. ITS SHELL TURNS BLADES. LURE IT INTO A PILLAR, THEN STRIKE."
+		},
+		{
+			"id": "cinderhulk",
+			"name": "CINDERHULK",
+			"scene": "res://src/entities/bosses/cinderhulk.tscn",
+			"frame": 0,
+			"text": "THE EMBER TEMPLE'S BOSS. ITS FIST SENDS FIRE ROLLING. HIDE BEHIND PILLARS."
 		}
 	]
 }

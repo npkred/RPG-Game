@@ -51,6 +51,8 @@ island.
 | Juniper | Hearth & Home | Furniture for Hydra's cottage |
 | Hedda | The forge | Sword upgrades and armour plates |
 | Maren | Palm Shore | Fishing |
+| Old Nerys | Coral Isle | A hermit of the reef; tips on the Tide Temple |
+| Sooty Pell | Ember Isle | An old prospector camped by the pier; tips on lava, fire and the Ember Temple |
 | Captain Vex Blackgale | Blackgale Fort | Leader of the Storm Corsairs, the villain |
 | Thalassor the Tidewyrm | The Eye of the Storm | The storm serpent, the last boss |
 
@@ -102,8 +104,14 @@ sunken Tide Temple, Hydra finds bombs, breaks its cracked walls and sinks the
 old stone block into its socket. King Pincer, whose shell turns every blade,
 guards the second shard: crashed into a pillar, it is dizzy and open.
 
-**Chapter 4: Ember Isle.** Up the volcano into the Ember Temple. Cinderhulk
-guards the third shard.
+**Chapter 4: Ember Isle.** Sooty Pell, an old prospector camped by the
+pier, warns of the lava and tells of the temple's fire that never goes out.
+Across rivers of lava and up the volcano into the Ember Temple, Hydra learns
+to light braziers with arrows shot through that fire and finds the wind
+boots, whose longer dash crosses the wide lava. Cinderhulk, a giant of
+cooling lava, guards the third shard: its smash sends rings of fire rolling
+over the floor, and each time it loses a third of its strength it sinks to
+one knee.
 
 **Chapter 5: the light returns.** Tamsin sets the three shards in the lamp.
 Its beam cuts a path through the storm to Blackgale Fort.
@@ -135,11 +143,11 @@ Done steps are marked (done).
    side-view creatures. (done)
 4. Sunhaven and the farm, with every building, the docks and the lighthouse.
    (done)
-5. Palm Shore with its creatures (done); the boats between the islands
-   (done for Verdant Isle and Coral Isle; one more boat for Ember Isle).
+5. Palm Shore with its creatures (done); the boats between the islands.
+   (done)
 6. Verdant Isle and the Jungle Temple with Thornmaw. (done)
 7. Coral Isle and the Tide Temple with King Pincer. (done)
-8. Ember Isle and the Ember Temple with Cinderhulk.
+8. Ember Isle and the Ember Temple with Cinderhulk. (done)
 9. The lighthouse relit, Blackgale Fort and Captain Vex.
 10. The Eye of the Storm and Thalassor; the story pages and the ending.
 11. The old world goes: Meadow Village, the fields, the caves, the alien

@@ -551,7 +551,9 @@ func _top_down_movement(delta: float) -> void:
 
 
 func _dash_movement(delta: float) -> void:
-	velocity = _dash_direction * dash_speed * _speed_factor()
+	var boots := GameState.has_item(Items.WIND_BOOTS)
+	var reach := Items.WIND_BOOTS_DASH_REACH if boots else 1.0
+	velocity = _dash_direction * dash_speed * _speed_factor() * reach
 	_trail_timer -= delta
 	if _trail_timer <= 0.0:
 		_trail_timer = 0.03

@@ -18,11 +18,11 @@ HALL = "res://src/world/dungeons/jungle_temple_01_hall_top.tscn"
 
 MAP = """
 ################################################
-#;;;;;;;;;;;;;JJJJJJJJJjjJJJJJJJJJ;;;;;;;;;;;;;#
-#;;z;;;;;m;;;;JJJJJJJJJjjJJJJJJJJJ;;;;z;;;;;;;;#
-#;;;;;;;;;;;;;JJJJJJJjjjjjjJJJJJJJ;;;;;;;;m;;;;#
-#;;;;"";;;;;;;JJJJJJJjjjjjjJJJJJJJ;;;;;;;;;;;;;#
-#;;;;"";;;;;;;JJJJJJJjjjjjjJJJJJJJ;;;;"";;;;;;;#
+#;;;;;;;;;;;;;JJJJJJJJJjjJJJJJJJJJ;;;;;;;*;;;;;#
+#;;z;;;;;m;;;;JJJJJJJJJjjJJJJJJJJJ;;;;z;;*;;;;;#
+#;;;;;;;;;;;;;JJJJJJJjjjjjjJJJJJJJ;;;;;;;*m;;;;#
+#;;;;"";;;;;;;JJJJJJJjjjjjjJJJJJJJ;;;;;;;*;;;;;#
+#;;;;"";;;;;;;JJJJJJJjjjjjjJJJJJJJ;;;;"";******#
 #;;;;;;;;;;;;;;jjjjj0jjjjjj0jjjjj;;;;;"";;;;;z;#
 #;;m;;;;;;;;;;;jjXjjjjjjjjjjjjXjj;;;;;;;;;;;;;;#
 #;;;;;;;;;;;;;;jjjjjjjj==jjjjjjjj;;;;;;;;;;;;;;#
@@ -93,9 +93,12 @@ def _finds(room):
              message="VERDANT ISLE. THE OLD PATH RUNS NORTH\nTO THE JUNGLE TEMPLE.")
     # The glade behind the bushes in the north-west.
     room.add(OBJ + "chest.tscn", "GladeChest", 4, 11, chest_id=n("verdant_glade"),
-             item_id=n("potion"))
+             item_id=n("bow_upgrade"))
+    # The grove behind the bushes in the north-east.
     room.add(OBJ + "chest.tscn", "Chest", 44, 2, chest_id=n("verdant_coins"),
              item_id=n("coins"), amount=25)
+    room.add("res://src/entities/pickups/heart_piece.tscn", "HeartPiece", 45, 3,
+             pickup_id=n("verdant_piece"))
     room.add(OBJ + "dig_spot.tscn", "DigSpot", 40, 26, pickup_id=n("dug_verdant"), amount=20)
 
 

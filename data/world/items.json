@@ -99,8 +99,8 @@
 			{
 				"id": "wind_boots",
 				"name": "WIND BOOTS",
-				"text": "YOU RUN FASTER, AND YOUR DASH IS READY AGAIN SOONER.",
-				"where": "SOMEWHERE ON EMBER ISLE."
+				"text": "YOU RUN FASTER, AND YOUR DASH IS READY SOONER AND GOES FURTHER: OVER LAVA TWO TILES WIDE.",
+				"where": "IN THE FORGE OF THE EMBER TEMPLE ON EMBER ISLE."
 			},
 			{
 				"id": "lucky_charm",

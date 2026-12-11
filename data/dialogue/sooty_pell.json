@@ -1,0 +1,34 @@
+{
+	"_help": "What Sooty Pell, the old prospector of Ember Isle, says (at the camp on the north beach, src/world/overworld/ember_isle_top.tscn). The LAST stage whose if has happened is said, so keep them in order. if is an item id or a flag, or a list: all of them must have happened. Talking to Pell sets pell_met (the villager's Sets Flag). wind_boots is the item from the Ember Temple's forge; shard_ember is set when Hydra picks up the Ember Sun Shard. The game tests check every id.",
+	"stages": [
+		{
+			"if": "",
+			"lines": [
+				"HO THERE! MIND YOUR BOOTS, THE GROUND IS HOT. NAME'S PELL. SOOTY PELL. I DIG FOR FIRE OPALS ON THIS OLD VOLCANO.",
+				"NIGHT BEFORE LAST, CORSAIRS ROWED IN AND CARRIED SOMETHING BRIGHT UP INTO THE EMBER TEMPLE, IN THE CRATER. THEN THE BIG ONE WOKE. I HEARD IT STOMP.",
+				"LAVA BURNS ANY FOOT THAT TOUCHES IT. BUT A QUICK DASH WITH {dash} CARRIES YOU OVER A THIN STREAM WITHOUT A SCORCH."
+			]
+		},
+		{
+			"if": "pell_met",
+			"lines": [
+				"THE OLD PRIESTS LIT THEIR BRAZIERS FROM AFAR: THEY SHOT AN ARROW THROUGH A FLAME, AND IT FLEW ON BURNING. CLEVER FOLK.",
+				"THE TEMPLE SMITHS KEPT A PAIR OF WIND BOOTS IN THEIR FORGE. WITH THOSE, A DASH CARRIES YOU OVER LAVA TWICE AS WIDE.",
+				"AND THE CLIFF EAST OF HERE RINGS HOLLOW WHEN I TAP IT. A BOMB WOULD TELL US WHAT IS BEHIND IT."
+			]
+		},
+		{
+			"if": "wind_boots",
+			"lines": [
+				"THE WIND BOOTS! NOW YOU CAN DASH OVER WIDER LAVA. I ONCE SAW SOMETHING SHINY ON A ROCK IN THE POOL BELOW THE EAST CLIFF..."
+			]
+		},
+		{
+			"if": "shard_ember",
+			"lines": [
+				"THE MOUNTAIN HAS GONE QUIET. YOU BEAT THE BIG ONE, DIDN'T YOU? AND THAT GLOW IN YOUR POCKET IS WHAT THE CORSAIRS BROUGHT!",
+				"TAKE IT HOME TO YOUR LIGHTHOUSE. I'LL KEEP DIGGING. THESE OPALS WON'T FIND THEMSELVES."
+			]
+		}
+	]
+}

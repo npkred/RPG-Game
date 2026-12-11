@@ -100,8 +100,11 @@ const EMBER_SHARD := &"shard_ember"
 const SUN_SHARDS: Array[StringName] = [JUNGLE_SHARD, TIDE_SHARD, EMBER_SHARD]
 ## With the wind boots the hero walks this much faster...
 const WIND_BOOTS_SPEED := 1.2
-## ...and the dash is ready again in this part of the usual time.
+## ...and the dash is ready again in this part of the usual time...
 const WIND_BOOTS_DASH_COOLDOWN := 0.5
+## ...and goes this much further again (on top of the faster walk): about
+## three tiles instead of two, enough to cross lava two tiles wide.
+const WIND_BOOTS_DASH_REACH := 1.25
 ## With the quiver the two extra arrows fly off this far to each side (radians).
 const QUIVER_SPREAD := 0.2
 ## Bombs that come in the big bomb bag.
