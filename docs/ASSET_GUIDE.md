@@ -179,7 +179,7 @@ What this means when you draw:
 2. **The whole screen is 640 x 360 pixels.** A background that fills the
    screen is exactly that size.
 3. **Tile size: 32 x 32.** That makes the screen 20 tiles wide and a little
-   over 11 tiles high. The hero is 73 pixels tall, a bit over 2 tiles. The
+   over 11 tiles high. The hero is 64 pixels tall, 2 tiles. The
    tile sets and rooms use 32; the tools do not check it. Size characters and
    objects to fit the grid, for example 32 x 32 or 32 x 64.
 4. **Sprite sheets use a regular grid.** Every frame has the same size and
@@ -377,7 +377,7 @@ been drawn again at full detail from your designs, with animation frames.
 
 | Picture | From | Used for |
 |---|---|---|
-| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet: the blue-haired hero, redrawn from the front, the back and the side and posed frame by frame (in flat colours, kept in `raw_assets/sprites/hero_plain/`), then given its detail by `raw_assets/sprites/make_hero_detail.py`: polished metal shading on every armour plate, steel-blue boots with gold bands, highlights in the hair; then `raw_assets/sprites/hero_gear.py` paints the gear from your second Hydra sketch: a dark gunmetal plate over the shoulders, striped chest vents, diamonds on the arms, dark gloves and bracers, dark eyes with slash marks on the cheeks, and the sword as a steel blade with a dark crossguard and a blue gem | the hero's animations (see below) |
+| `sprites/player/hero_*.png` (14 strips: standing, walking, swinging and shooting seen from the front, the back and the side, plus jumping and falling) | your updated sheet and your Hydra sketch, drawn again by `raw_assets/sprites/make_hero.py`: spiky blue hair over a face you can see, a white armoured suit, a dark gunmetal plate over the shoulders with its lower edge a V, two vents on the chest, small diamonds on the upper arms, dark bracers and gloves, steel-blue boots with gold bands, dark eyes with a slash mark on each cheek, and the steel sword with a blue gem. Each frame is posed on one skeleton, so the proportions never change, and the walks have 8 frames each | the hero's animations (see below) |
 | `sprites/enemies/alien_walker.png` (4 frames of 48 x 64: a walk cycle, frame 0 standing, 1 and 3 a step with one leg lifted) | your crystal alien sketch (a diamond head with a glowing core, wide V-shaped shoulders, a chest narrowing to a point, arms and legs of crystal shards with diamond joints), drawn in the pink of the aliens' crystals by `raw_assets/sprites/make_crystal_walker_art.py` | the crystal walker (the game still calls its scene `alien_walker`). It faces left; the game mirrors it. It breaks into pink shards |
 | `sprites/enemies/wisp.png` (4 frames of 28 x 40: the flame flickering), `ghost_mage.png` (5 frames of 48 x 64: 4 of the robe waving, then casting with a hand raised), `blood_bat.png` (4 frames of 58 x 40: the wings flapping) | your designs from your sheets (the flame wisp, the hatted mage, the red bat), drawn again at full detail with shading and animation by `raw_assets/sprites/make_original_enemies_art.py` (which also keeps the drawing of your first, green one-eyed walker) | the three enemies. The mage faces left; the game mirrors it |
 | `sprites/bosses/horned_brute.png` (4 frames of 80 x 96: two of walking, head down to charge, dizzy) | your design from your first sheet, drawn again at full detail by `raw_assets/sprites/make_original_enemies_art.py` | the boss of the lair. It faces right; the game mirrors it |
@@ -514,15 +514,15 @@ left). In every frame the hero's boots stand at pixel (60, 94), so the hero
 does not jump around when the animation changes. To redraw a frame, open the
 strip in a pixel-art editor (Aseprite, LibreSprite or Piskel, for example),
 draw inside that frame's 120 x 96 box, keep the boots at the same spot and
-save over the old file. The detail (metal shading, boots, hair highlights, and
-the gear from your sketch: shoulder plate, vents, arm diamonds, gloves,
-bracers, face marks, the steel sword) is added by a script: you can draw the pose in the flat colours of the strips in
-`raw_assets/sprites/hero_plain/` (two greys for the armour, a darker grey for
-the far arm and leg, two blues for the hair, two skin colours, black lines)
-and run `python3 raw_assets/sprites/make_hero_detail.py`, which shades every
-strip again and saves it here. A frame drawn straight into `assets/` in other
-colours is fine too: the script is only needed for the automatic shading. The
-strips are collected in
+save over the old file. All 14 strips are drawn by a script,
+`python3 raw_assets/sprites/make_hero.py`: each part of the body is a solid
+shape on a small skeleton, lit from the top left, and each frame is a pose
+(where the joints are). To change the hero's colours, change the lists at the
+top of the script (`HAIR`, `SUIT`, `GUNMETAL`, `GLOVE`, `BOOT` and so on); to
+change a movement, change the poses in `walk_side()`, `walk_front()`,
+`idle()` and `build()`. Then run the script again: it saves every strip here
+and writes `hero_frames.tres` to match. Running it replaces frames you drew
+by hand, so keep a copy of those. The strips are collected in
 `sprites/player/hero_frames.tres`: double-click it in Godot and the
 **SpriteFrames** panel opens at the bottom. There you can change an
 animation's speed (FPS) and whether it loops, or add frames from a strip with
@@ -533,14 +533,12 @@ them: `idle_down`, `idle_up`, `idle_side`, `walk_down`, `walk_up`,
 `shoot_up`, `shoot_side`, `jump_side`, `fall_side`. `_down` shows the hero's
 front (walking towards the screen), `_up` their back, `_side` their right side.
 Swings and shots play once; the others loop. The sword in the swing frames is
-Hydra's sword from your sketch (a steel blade with a dark line down its
-middle, a dark crossguard with a blue gem); in the plain strips it is still
-drawn in the old crystal colours, which `hero_gear.py` turns into steel. The
-crescent of light that follows a swing is drawn by
+Hydra's sword from your sketch (a steel blade with a gold crossguard and a
+blue gem). The crescent of light that follows a swing is drawn by
 `src/effects/sword_slash.gd` (code, not a picture), whose colours and size can be
 changed in its exported settings. The light blue water line over
 their legs while they wade is a shader (`assets/shaders/wading.gdshader`), not
-part of the pictures. The hero is 73 pixels tall; the Sprite node in
+part of the pictures. The hero is 64 pixels tall; the Sprite node in
 `src/entities/player/player.tscn` has the Offset `(0, -46)`.
 
 **The tile sheets.** Each tile is 32 x 32 real pixels (no doubled pixels).

@@ -31,7 +31,7 @@ process_physics_priority = -1
 script = ExtResource("4_glide")
 
 [node name="Cloak" type="Sprite2D" parent="Glide"]
-position = Vector2(0, -50)
+position = Vector2(0, -40)
 texture = ExtResource("5_cloak")
 hframes = 2
 

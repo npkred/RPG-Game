@@ -23,7 +23,7 @@ from PIL import Image
 ROOT = (sys.argv[1] if len(sys.argv) > 1 else ".").rstrip("/") + "/"
 
 # The old crystal sword's colours -> Hydra's steel sword (as in
-# raw_assets/sprites/hero_gear.py).
+# raw_assets/sprites/make_hero.py).
 STEEL = {
     (166, 252, 219, 255): (242, 246, 253, 255),  # the lit edge
     (218, 224, 234, 255): (204, 212, 230, 255),
